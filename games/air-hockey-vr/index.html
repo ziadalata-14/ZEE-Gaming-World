@@ -1,16 +1,19 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07101e"><meta name="description" content="ZEE Air Hockey VR. A self-contained Quest-compatible WebXR air hockey game with adjustable seated and standing table positions."><title>ZEE | Air Hockey VR - V2 Easy & Celebration</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07101e"><meta name="description" content="ZEE Air Hockey VR. A self-contained Quest-compatible WebXR air hockey game with adjustable seated and standing table positions."><title>ZEE | Air Hockey VR - V3 Your Speed</title>
 <style>
 :root{color-scheme:dark;--ink:#edf6ff;--muted:#8da1b8;--cyan:#54e7ed;--orange:#ff9b58;--edge:#294054;--panel:rgba(9,20,34,.94)}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#050b14;font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer;transition:background .15s,border-color .15s;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button:active{filter:brightness(.9)}#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}.header{position:fixed;left:30px;right:30px;top:23px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}.brand{display:flex;gap:13px;align-items:center}.monogram{display:grid;place-items:center;width:43px;height:43px;border:1px solid #54e7ed88;font-size:26px;font-weight:900;font-style:italic;background:#0a2332;color:var(--cyan);border-radius:11px}.brand strong{font-size:17px;letter-spacing:2.4px}.brand small{display:block;font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:3px}.headerActions{display:flex;gap:8px;pointer-events:auto}.smallBtn{background:#0e1a28dc;color:#dbe6f0;border:1px solid #294054;border-radius:9px;padding:9px 14px;min-height:38px}.smallBtn:hover{background:#203747}.hudScore{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:22px;display:flex;gap:20px;align-items:center;padding:8px 25px;border:1px solid #253c50;border-radius:12px;background:#0b1829dc;z-index:2}.hudScore span{font-size:10px;letter-spacing:1.5px;color:var(--muted)}.hudScore b{font-size:28px;font-weight:650}.hudScore .you{color:var(--cyan)}.hudScore .cpu{color:var(--orange)}.hudScore i{font-style:normal;color:#53697c}.panel{position:fixed;top:105px;left:30px;width:356px;max-height:calc(100dvh - 176px);overflow:auto;padding:25px 24px 21px;border:1px solid #2c4255;border-radius:19px;background:linear-gradient(155deg,rgba(16,33,51,.97),rgba(7,16,29,.95));box-shadow:0 18px 60px #0005;z-index:3;scrollbar-width:thin;scrollbar-color:#36576a #102033}.eyebrow{font-size:10px;letter-spacing:2.5px;font-weight:700;color:var(--cyan)}h1{font-size:38px;line-height:1.05;letter-spacing:-1.2px;margin:12px 0 11px;font-weight:650}h1 em{color:var(--cyan);font-style:normal}.intro{font-size:13px;color:#a1b1c1;margin:0 0 21px;line-height:1.65}.cta{display:block;width:100%;min-height:46px;margin-top:9px;border-radius:10px;border:1px solid #395163;font-weight:700;font-size:13px;letter-spacing:.4px;color:var(--ink);background:#172a3b}.cta:hover{background:#243e53}.cta.primary{background:var(--cyan);color:#062331;border-color:var(--cyan)}.cta.primary:hover{background:#8df4f3}.vrStatus{font-size:11px;color:#90a5b7;margin:10px 0 19px;line-height:1.5;min-height:17px}.tabs{display:flex;border-bottom:1px solid #2b4154;gap:18px;margin-bottom:17px}.tabs button{border:0;border-bottom:2px solid transparent;background:none;color:#91a8bc;font-weight:700;letter-spacing:1.2px;padding:10px 0;font-size:10px}.tabs button.active{color:var(--cyan);border-color:var(--cyan)}.tab{display:none}.tab.active{display:block}.rowLabel{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8b9ca;margin:16px 0 8px;letter-spacing:.3px}.rowLabel b{font-weight:600;color:#e2f1ff}.seg{display:flex;gap:6px}.seg button{flex:1;border:1px solid #304859;border-radius:8px;background:#112334;color:#a7b9c9;padding:8px 4px;font-size:12px;min-height:36px}.seg button.selected{background:#143b48;color:#85f8f6;border-color:#49abb5}.seg button:hover{border-color:#7babb9}input[type=range]{width:100%;accent-color:var(--cyan);margin:0;height:24px;cursor:pointer}.help{font-size:11px;color:#8da4b8;line-height:1.65}.rule{height:1px;background:#233a4c;margin:17px 0}.settingBtns{display:flex;gap:7px;margin-top:13px}.settingBtns button{flex:1;font-size:11px;min-height:36px;padding:6px}.note{border-left:2px solid #486070;padding-left:10px;margin:15px 0 0;color:#8da4b8;font-size:11px;line-height:1.6}.controlLine{padding:8px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #203343;font-size:11px}.controlLine strong{color:#d0e6ef;font-weight:600}.controlLine span{color:#93a9bc;text-align:right}.footer{position:fixed;bottom:22px;left:30px;right:30px;display:flex;justify-content:space-between;gap:20px;color:#8da4b8;font-size:11px;z-index:2;pointer-events:none}.footer strong{font-weight:500;color:#c4d7e7}.pill{display:inline-block;font-size:9px;letter-spacing:1.1px;padding:5px 10px;border:1px solid #304657;border-radius:50px;background:#0a1929c9;color:#a9c1d2}.footer .right{text-align:right}#centerMsg{position:fixed;left:50%;top:41%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;z-index:2;display:none;text-shadow:0 4px 26px #000}#centerMsg strong{display:block;font-size:72px;color:#eafcff;line-height:1.1}#centerMsg span{font-size:13px;letter-spacing:3px;color:#b5e4ed}#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#112c3ef5;border:1px solid #3d677b;border-radius:11px;padding:11px 20px;max-width:min(600px,90vw);text-align:center;font-size:12px;z-index:10;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}.hidden{display:none!important}.inVR .desktopUI{display:none!important}#error{position:fixed;inset:15%;padding:30px;background:#142437;z-index:100;border:1px solid #ff9b58;border-radius:16px;display:none;white-space:pre-wrap}.version{margin-top:18px;padding-top:14px;border-top:1px solid #263d50;display:flex;justify-content:space-between;color:#607d93;font-size:9px;letter-spacing:.5px}.safety{font-size:10px;line-height:1.6;color:#8196aa;margin:13px 0 0}.busy{opacity:.65;pointer-events:none}
+.speedControl{margin-top:14px;padding:0 12px 8px;border:1px solid #315369;border-radius:11px;background:#0c2233}.speedControl .rowLabel{margin-top:12px}.speedScale{display:flex;justify-content:space-between;color:#87a8bd;font-size:10px;margin-top:2px}.speedButtons{margin-top:9px}.speedControl .help{margin:9px 0 0}.speedControl b{color:var(--cyan)}@media(max-width:1100px){.hudScore{top:72px;gap:12px;padding:4px 15px}.hudScore b{font-size:22px}}
 #centerMsg.celebrating{padding:17px 27px 19px;border:1px solid #62d4dc80;border-radius:16px;background:rgba(6,25,39,.88);box-shadow:0 10px 35px #0005}#centerMsg.celebrating span{display:block;margin-top:8px;letter-spacing:1.7px;color:#b5edf5}@media(max-width:800px){.header{left:16px;right:16px;top:15px}.brand strong{font-size:13px}.brand small{font-size:8px}.monogram{width:35px;height:35px;font-size:22px}.hudScore{top:72px;gap:12px;padding:4px 15px}.hudScore b{font-size:22px}.panel{top:122px;left:16px;width:min(342px,calc(100vw - 32px));max-height:calc(100dvh - 178px);padding:19px}h1{font-size:32px}.footer{left:16px;right:16px;bottom:12px;font-size:10px}.footer .right{display:none}.headerActions button{font-size:11px;padding:7px 10px}.desktopOnlyWide{display:none}}
 </style></head><body>
 <canvas id="view" aria-label="3D air hockey game. Use your mouse, touch, or arrow keys to move the blue paddle." tabindex="0"></canvas>
-<div class="header desktopUI"><div class="brand"><div class="monogram">Z</div><div><strong>AIR HOCKEY</strong><small>ZEE / IMMERSIVE ARCADE</small></div></div><div class="headerActions"><button class="smallBtn" id="soundBtn" aria-label="Toggle game sound">Sound on</button><button class="smallBtn desktopOnlyWide" id="cameraBtn">View</button><button class="smallBtn" id="menuBtn">Menu / Pause</button></div></div>
+<div class="header desktopUI"><div class="brand"><div class="monogram">Z</div><div><strong>AIR HOCKEY</strong><small>ZEE / IMMERSIVE ARCADE</small></div></div><div class="headerActions"><button class="smallBtn" id="soundBtn" aria-label="Toggle game sound">Sound on</button><button class="smallBtn desktopOnlyWide" id="cameraBtn">View</button><button class="smallBtn desktopOnlyWide" id="speedBtn" aria-label="Pause and adjust puck speed">Puck 100%</button><button class="smallBtn" id="menuBtn">Menu / Pause</button></div></div>
 <div class="hudScore desktopUI"><span class="you">YOU</span><b id="scoreYou" class="you">0</b><i>:</i><b id="scoreAI" class="cpu">0</b><span class="cpu">CPU</span></div>
 <section class="panel desktopUI" id="panel"><div class="eyebrow" id="panelKicker">THE TABLE IS YOURS</div><h1 id="panelTitle">Own<br>the <em>ice.</em></h1><p class="intro" id="panelIntro">A fast, physical arcade duel.<br>Stand up. Sit down. Make it your table.</p>
 <button id="vrBtn" class="cta primary">ENTER VR &nbsp; / &nbsp; QUEST</button><button id="playBtn" class="cta">PLAY ON SCREEN</button><div id="vrStatus" class="vrStatus">Checking immersive VR support...</div>
 <div class="tabs" role="tablist"><button data-tab="match" class="active" role="tab">MATCH</button><button data-tab="table" role="tab">TABLE FIT</button><button data-tab="controls" role="tab">CONTROLS</button></div>
-<div class="tab active" id="tab-match"><div class="rowLabel"><span>OPPONENT</span><b>First to 7</b></div><div class="seg" id="difficulty"><button data-difficulty="easy">Easy</button><button data-difficulty="normal" class="selected">Normal</button><button data-difficulty="hard">Hard</button></div><div class="rowLabel"><span>PLAY YOUR WAY</span><b id="modeSummary">Standing</b></div><div class="seg modeButtons"><button data-mode="standing">Standing</button><button data-mode="seated">Seated</button></div><p class="note" id="difficultyNote">Blue is yours. Hit the puck into the orange goal. The paddle stays on the table and on your half.</p><button class="cta" id="newBtn">NEW MATCH</button></div>
+<div class="tab active" id="tab-match"><div class="rowLabel"><span>OPPONENT</span><b>First to 7</b></div><div class="seg" id="difficulty"><button data-difficulty="easy">Easy</button><button data-difficulty="normal" class="selected">Normal</button><button data-difficulty="hard">Hard</button></div>
+<div class="speedControl"><label class="rowLabel" for="puckSpeed"><span>PUCK SPEED</span><b id="puckSpeedValue">100%</b></label><input type="range" id="puckSpeed" min="25" max="200" step="5" value="100" aria-describedby="puckSpeedHelp"><div class="speedScale"><span>25% / Slower</span><span>200% / Faster</span></div><div class="settingBtns speedButtons"><button class="smallBtn" id="speedDown" aria-label="Decrease puck speed by five percent">- 5%</button><button class="smallBtn" id="speedReset">Reset 100%</button><button class="smallBtn" id="speedUp" aria-label="Increase puck speed by five percent">+ 5%</button></div><p class="help" id="puckSpeedHelp">Only the puck changes speed. Your setting stays the same on every difficulty.</p></div>
+<div class="rowLabel"><span>PLAY YOUR WAY</span><b id="modeSummary">Standing</b></div><div class="seg modeButtons"><button data-mode="standing">Standing</button><button data-mode="seated">Seated</button></div><p class="note" id="difficultyNote">Blue is yours. Hit the puck into the orange goal. The paddle stays on the table and on your half.</p><button class="cta" id="newBtn">NEW MATCH</button></div>
 <div class="tab" id="tab-table"><div class="seg modeButtons"><button data-mode="standing">Standing</button><button data-mode="seated">Seated</button></div>
 <label class="rowLabel" for="height"><span>TABLE HEIGHT</span><b id="heightValue"></b></label><input type="range" id="height" min=".55" max="1.25" step=".01">
 <label class="rowLabel" for="distance"><span>DISTANCE FROM YOU</span><b id="distanceValue"></b></label><input type="range" id="distance" min=".12" max=".70" step=".01">
@@ -20,7 +23,7 @@
 <label class="rowLabel" for="forward"><span>PADDLE FORWARD OFFSET</span><b id="forwardValue"></b></label><input type="range" id="forward" min="0" max=".3" step=".01">
 <p class="help">Reach assistance lets a smaller hand movement cover more of your half. Height is fixed until you adjust it; it does not follow your head.</p><div class="settingBtns"><button class="smallBtn" id="saveBtn">Save this fit</button></div><p class="help" id="savedNotice">Separate seated and standing settings are saved automatically.</p></div>
 <div class="tab" id="tab-controls"><div class="rowLabel"><span>PADDLE HAND</span><b>VR only</b></div><div class="seg" id="hand"><button data-hand="right">Right</button><button data-hand="left">Left</button></div><div class="rule"></div><div class="controlLine"><strong>Move your controller</strong><span>Move the paddle</span></div><div class="controlLine"><strong>Trigger + laser</strong><span>Select menu buttons</span></div><div class="controlLine"><strong>B or Y</strong><span>Pause / menu</span></div><div class="controlLine"><strong>A or X</strong><span>Pause + face table toward you</span></div><div class="controlLine"><strong>Table-fit menu</strong><span>Left stick: height / distance<br>Right stick: rotation</span></div><p class="note">Desktop: mouse / touch / arrows to move. Space pauses. R starts a new match. V enters VR.</p><p class="safety">The table is virtual, not physical support. Keep the swing area clear, use controller straps, and do not lean on it. This game does not change your Quest boundary.</p></div>
-<div class="version"><span>V2 / EASY + CONFETTI</span><span>Designed by Ziad Alata</span></div></section>
+<div class="version"><span>V3 / YOUR SPEED</span><span>Designed by Ziad Alata</span></div></section>
 <div id="centerMsg" class="desktopUI"><strong></strong><span></span></div><div id="toast" class="desktopUI" role="status"></div>
 <div class="footer desktopUI"><div><span class="pill" id="statusPill">READY TO PLAY</span><span class="desktopOnlyWide"> &nbsp; <strong>Mouse</strong> move &nbsp; <strong>Space</strong> pause &nbsp; <strong>V</strong> VR</span></div><div class="right">A full 3D WebXR game<br><span id="fitFooter">Adjust the table to fit you.</span></div></div>
 <div id="error" role="alert"></div>
@@ -28,13 +31,14 @@
 window.addEventListener('error',function(e){if(e.error){const p=document.getElementById('error');p.style.display='block';p.textContent='The game encountered an error.\n\n'+e.message+'\n\nReload the page. If this repeats, share this message with ZEE.';}});
 </script>
 <script>
-/* ZEE Air Hockey V2 - deterministic, table-local, fixed-step physics. */
+/* ZEE Air Hockey V3 - user-controlled puck speed; fixed-step time is unchanged. */
 (function(root){
 'use strict';
 const C=Object.freeze({W:1.16,L:2.16,HW:.58,HL:1.08,GOAL:.40,GH:.20,POST:.014,PUCK:.033,PAD:.072,DT:1/240,MAX_PUCK:5.4,MAX_PLAYER:4.5,WIN:7});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const SPEED=Object.freeze({MIN:.25,MAX:2,STEP:.05,DEFAULT:1,GLIDE:.95,SERVE:1.10,MAX_PUCK:2.40});
 class Hockey {
- constructor(seed=14591){this.seed=seed>>>0;this.difficulty='normal';this.onEvent=()=>{};this.newMatch(false);}
+ constructor(seed=14591){this.seed=seed>>>0;this.difficulty='normal';this.puckSpeed=SPEED.DEFAULT;this.onEvent=()=>{};this.newMatch(false);}
  random(){this.seed=(1664525*this.seed+1013904223)>>>0;return this.seed/4294967296;}
  emit(type,data={}){this.onEvent({type,...data});}
  pad(x,z){return {x,z,vx:0,vz:0,tx:x,tz:z,ox:x,oz:z};}
@@ -46,15 +50,26 @@ class Hockey {
  start(){if(this.state==='ready'||this.state==='matchover')this.newMatch(true);}
  target(x,z){if(Number.isFinite(x)&&Number.isFinite(z)){this.player.tx=clamp(x,-C.HW+C.PAD,C.HW-C.PAD);this.player.tz=clamp(z,C.PAD+.012,C.HL-C.PAD);}}
  snapPlayer(){this.player.x=this.player.tx;this.player.z=this.player.tz;this.player.vx=this.player.vz=0;}
- serve(){const s=this.serveSide,easy=this.difficulty==='easy';this.puck={x:(this.random()-.5)*.16,z:0,vx:(this.random()-.5)*(easy?.18:.35),vz:s*(easy?.46:.73)};this.rally=0;this.idleTime=0;
-  if(easy){this.think=.4;this.strike=0;this.ai.tx=this.ai.x;this.ai.tz=this.ai.z;}
-  this.state='playing';this.emit('serve');}
- limitPuckSpeed(){
-  const p=this.puck,speed=Math.hypot(p.vx,p.vz);
-  // Easy is explicitly assisted: gentle incoming returns, useful outgoing shots.
-  const max=this.difficulty==='easy'?(p.vz>0?1.05:2.20):C.MAX_PUCK;
-  if(speed>max){p.vx*=max/speed;p.vz*=max/speed;}
- }
+  puckSpeedLimits(){return {min:SPEED.GLIDE*this.puckSpeed,max:SPEED.MAX_PUCK*this.puckSpeed,serve:SPEED.SERVE*this.puckSpeed};}
+  setPuckSpeed(value){
+   if(typeof value!=='number'||!Number.isFinite(value))return false;
+   const next=Math.round(clamp(value,SPEED.MIN,SPEED.MAX)/SPEED.STEP)*SPEED.STEP;
+   const old=this.puckSpeed;this.puckSpeed=Math.round(next*100)/100;
+   // Rescale the current puck, not the clock, paddles, AI, audio, or celebrations.
+   if(this.puck&&old>0){const ratio=this.puckSpeed/old;this.puck.vx*=ratio;this.puck.vz*=ratio;this.limitPuckSpeed();}
+   return true;
+  }
+  serve(){const s=this.serveSide,easy=this.difficulty==='easy',x=(this.random()-.5)*.16,sideways=(this.random()-.5)*.35,unit=Math.hypot(sideways,1),v=SPEED.SERVE*this.puckSpeed;
+   this.puck={x,z:0,vx:sideways/unit*v,vz:s/unit*v};this.rally=0;this.idleTime=0;
+   if(easy){this.think=.4;this.strike=0;this.ai.tx=this.ai.x;this.ai.tz=this.ai.z;}
+   this.state='playing';this.emit('serve');}
+  limitPuckSpeed(){
+   const p=this.puck,speed=Math.hypot(p.vx,p.vz);if(speed<1e-8||!Number.isFinite(speed))return;
+   const limits=this.puckSpeedLimits(),target=clamp(speed,limits.min,limits.max);
+   if(target!==speed){p.vx*=target/speed;p.vz*=target/speed;}
+   // A moving puck keeps a gentle glide, rather than reverting to Easy slow motion.
+   // A stopped puck stays stopped; existing goals, pauses and unstick logic are retained.
+  }
  point(who){
   if(this.state!=='playing')return;
   this.score[who]++;this.bestRally=Math.max(this.bestRally,this.rally);this.puck.vx=this.puck.vz=0;this.serveSide=who===0? -1:1;
@@ -77,10 +92,10 @@ class Hockey {
    this.timer-=dt;if(this.timer<=0){this.state='countdown';this.timer=this.difficulty==='easy'?1.8:1.2;this.lastCount=2;this.puck={x:0,z:0,vx:0,vz:0};this.emit('state');}return;
   }
   this.planAI(dt);this.move(this.ai,{easy:.40,normal:1.5,hard:2.05}[this.difficulty]||1.5,dt,-1);
-  if(this.difficulty==='easy')this.limitPuckSpeed();
+  this.limitPuckSpeed();
   this.integrate(dt);
   if(this.state!=='playing')return;
-  const p=this.puck,friction=Math.exp(-.065*dt);p.vx*=friction;p.vz*=friction;
+  const p=this.puck,friction=Math.exp(-.065*dt);p.vx*=friction;p.vz*=friction;this.limitPuckSpeed();
   if(Math.hypot(p.vx,p.vz)<.065)this.idleTime+=dt;else this.idleTime=0;
   if(this.idleTime>7){this.puck={x:0,z:0,vx:0,vz:0};this.state='countdown';this.timer=1.25;this.lastCount=2;this.emit('unstick');}
  }
@@ -189,7 +204,7 @@ class Hockey {
   const nx=dx+ux*t,nz=dz+uz*t,len=Math.hypot(nx,nz);if(len>1e-10)hit(t,nx/len,nz/len);
  }
 }
-root.ZeeHockey={Hockey,C,clamp};if(typeof module!=='undefined')module.exports=root.ZeeHockey;
+root.ZeeHockey={Hockey,C,SPEED,clamp};if(typeof module!=='undefined')module.exports=root.ZeeHockey;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
@@ -418,12 +433,12 @@ const $=id=>document.getElementById(id),{Hockey,C,clamp}=ZeeHockey,{M,Renderer,n
 const canvas=$('view'),R=new Renderer(canvas),gl=R.gl,A=makeAssets(R),game=new Hockey();
 const STORE='ZEE_AIR_HOCKEY_VR_V1_FIT';
 const defaults={standing:{height:.92,distance:.24,rotation:0,reach:1.1,forward:.04},seated:{height:.73,distance:.16,rotation:0,reach:1.7,forward:.16}};
-let saved={mode:'standing',hand:'right',difficulty:'normal',sound:true,profiles:JSON.parse(JSON.stringify(defaults))},storageOK=true;
+let saved={mode:'standing',hand:'right',difficulty:'normal',puckSpeed:1,sound:true,profiles:JSON.parse(JSON.stringify(defaults))},storageOK=true;
 try{const data=JSON.parse(localStorage.getItem(STORE)||'null');if(data&&typeof data==='object'){
- if(['seated','standing'].includes(data.mode))saved.mode=data.mode;if(['left','right'].includes(data.hand))saved.hand=data.hand;if(['easy','normal','hard'].includes(data.difficulty))saved.difficulty=data.difficulty;if(typeof data.sound==='boolean')saved.sound=data.sound;
+ if(['seated','standing'].includes(data.mode))saved.mode=data.mode;if(['left','right'].includes(data.hand))saved.hand=data.hand;if(['easy','normal','hard'].includes(data.difficulty))saved.difficulty=data.difficulty;if(typeof data.sound==='boolean')saved.sound=data.sound;if(typeof data.puckSpeed==='number'&&Number.isFinite(data.puckSpeed)){game.setPuckSpeed(data.puckSpeed);saved.puckSpeed=game.puckSpeed;}
  const limits={height:[.55,1.25],distance:[.12,.7],rotation:[-45,45],reach:[1,2.2],forward:[0,.30]};for(const mode of ['standing','seated'])for(const k in limits){const v=data.profiles?.[mode]?.[k];if(typeof v==='number'&&Number.isFinite(v))saved.profiles[mode][k]=clamp(v,...limits[k]);}
 }}catch(e){storageOK=false;}
-let fit=saved.profiles[saved.mode];game.difficulty=saved.difficulty;
+let fit=saved.profiles[saved.mode];game.difficulty=saved.difficulty;game.setPuckSpeed(saved.puckSpeed);
 let menuOpen=true,menuTab='match',menuDirty=true,menuButtons=[],menuHover='',pauseReason='',scoreDirty=true,lastScoreKey='',lastMessageKey='';
 let anchor={x:0,z:0,yaw:0},rootMatrix=M.identity(),floorMatrix=M.identity(),invRoot=M.identity();
 let panelPose=M.identity(),invPanel=M.identity(),panelWidth=1.08,panelHeight=.945;
@@ -464,17 +479,20 @@ function closeMenu(){
 function toggleMenu(){if(menuOpen){if(game.state==='ready'||game.state==='matchover')startMatch();else closeMenu();}else openMenu();}
 function startMatch(){stopCheer();confetti.clear();resultDelay=0;messageTimer=0;goalFlash=0;particles.length=0;trail.length=0;initAudio();game.newMatch(true);closeMenu();}
 function setHand(h){saved.hand=h;lastControllerPoint=null;trackedLoss=0;syncUI();save();menuDirty=true;}
-function setDifficulty(d){if(!['easy','normal','hard'].includes(d))return;saved.difficulty=d;game.difficulty=d;game.think=0;game.strike=0;game.limitPuckSpeed();syncUI();save();menuDirty=true;scoreDirty=true;}
+function setPuckSpeed(value){if(!game.setPuckSpeed(value))return;saved.puckSpeed=game.puckSpeed;trail.length=0;syncUI();save();menuDirty=true;scoreDirty=true;}
+function speedPercent(){return Math.round(game.puckSpeed*100)+'%';}
+function setDifficulty(d){if(!['easy','normal','hard'].includes(d))return;saved.difficulty=d;game.difficulty=d;game.think=0;game.strike=0;syncUI();save();menuDirty=true;scoreDirty=true;}
 function syncLabels(){
+ $('puckSpeedValue').textContent=speedPercent();$('puckSpeed').value=Math.round(game.puckSpeed*100);$('puckSpeed').setAttribute('aria-valuetext',speedPercent()+' puck speed');$('speedBtn').textContent='Puck '+speedPercent();$('speedDown').disabled=game.puckSpeed<=.25;$('speedUp').disabled=game.puckSpeed>=2;
  $('heightValue').textContent=Math.round(fit.height*100)+' cm';$('distanceValue').textContent=Math.round(fit.distance*100)+' cm';$('rotationValue').textContent=Math.round(fit.rotation)+' deg';$('reachValue').textContent=fit.reach.toFixed(1)+'x';$('forwardValue').textContent=Math.round(fit.forward*100)+' cm';$('modeSummary').textContent=saved.mode==='seated'?'Seated':'Standing';$('fitFooter').textContent=(saved.mode==='seated'?'Seated':'Standing')+' / table '+Math.round(fit.height*100)+' cm / reach '+fit.reach.toFixed(1)+'x';$('savedNotice').textContent=storageOK?'Seated and standing settings save separately, in this browser.':'Storage unavailable; settings apply for this session only.';
 }
 function syncUI(){
  $('panel').classList.toggle('hidden',!menuOpen);const started=game.state!=='ready';$('panelTitle').innerHTML=started?(game.state==='matchover'?(game.winner===0?'Your <em>win.</em>':'Next <em>round?</em>'):'Take a<br><em>breather.</em>'):'Own<br>the <em>ice.</em>';
- $('panelKicker').textContent=started?'YOUR TABLE. YOUR PACE.':'THE TABLE IS YOURS';$('panelIntro').textContent=started?(pauseReason||'The match is paused. Adjust the table, then get back in the game.'):'A fast, physical arcade duel. Stand up. Sit down. Make it your table.';
+ $('panelKicker').textContent=started?'YOUR TABLE. YOUR PACE.':'THE TABLE IS YOURS';$('panelIntro').textContent=started?(pauseReason||'The match is paused. Set your puck speed or adjust the table, then resume.'):'A fast, physical arcade duel. Stand up. Sit down. Make it your table.';
  $('playBtn').textContent=game.state==='ready'?'PLAY ON SCREEN':game.state==='matchover'?'PLAY AGAIN':'RESUME MATCH';$('newBtn').classList.toggle('hidden',!started);$('soundBtn').textContent=saved.sound?'Sound on':'Sound off';
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===menuTab));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.id==='tab-'+menuTab));
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('selected',b.dataset.mode===saved.mode));document.querySelectorAll('[data-hand]').forEach(b=>b.classList.toggle('selected',b.dataset.hand===saved.hand));document.querySelectorAll('[data-difficulty]').forEach(b=>b.classList.toggle('selected',b.dataset.difficulty===saved.difficulty));
- $('difficultyNote').textContent=saved.difficulty==='easy'?'EASY / RELAXED: slower returns, a slower opponent, and extra time to react. Blue is yours. First to 7.':'Blue is yours. Hit the puck into the orange goal. The paddle stays on the table and on your half.';
+ $('difficultyNote').textContent=saved.difficulty==='easy'?'EASY: a slower, forgiving opponent. You control puck speed above. Blue is yours. First to 7.':saved.difficulty==='normal'?'NORMAL: a more responsive opponent. Puck speed stays at your chosen setting. First to 7.':'HARD: a sharper opponent, not an automatically faster puck. You choose the pace.';
  for(const k of ['height','distance','rotation','reach','forward'])$(k).value=fit[k];syncLabels();menuDirty=true;
 }
 // Original embedded synthesized Hey! cheer; other sounds are synthesized live.
@@ -522,9 +540,9 @@ game.onEvent=e=>{
 function message(main,subline,seconds){messageText=main;messageSub=subline;messageTimer=seconds;lastMessageKey='';}
 function updateScore(){
  const line=menuOpen?(game.state==='ready'?'READY TO PLAY':'PAUSED'):game.state==='countdown'?'GET READY  '+Math.max(1,Math.ceil(game.timer)):game.state==='matchover'?(game.winner===0?'YOU WIN':'CPU WINS'):game.state==='goal'?'GOAL':'FIRST TO 7';
- const key=[...game.score,line,saved.difficulty,game.rally,saved.mode].join('|');if(key===lastScoreKey&&!scoreDirty)return;lastScoreKey=key;scoreDirty=false;
+ const key=[...game.score,line,saved.difficulty,saved.puckSpeed,game.rally,saved.mode].join('|');if(key===lastScoreKey&&!scoreDirty)return;lastScoreKey=key;scoreDirty=false;
  const c=A.scoreCtx;c.clearRect(0,0,1024,320);rr(c,0,0,1024,320,20,'#091a29','#315066');c.lineWidth=3;c.strokeStyle='#57e1eb';c.beginPath();c.moveTo(22,12);c.lineTo(370,12);c.stroke();c.strokeStyle='#fca16d';c.beginPath();c.moveTo(654,12);c.lineTo(1002,12);c.stroke();
- text(c,'YOU',202,57,28,'#74e9f4',700);text(c,'CPU',822,57,28,'#ffae7b',700);text(c,String(game.score[0]).padStart(2,'0'),202,157,130,'#83f1fa',700);text(c,String(game.score[1]).padStart(2,'0'),822,157,130,'#ffc099',700);text(c,'Z',512,111,50,'#6d98b2',800);text(c,line,512,188,22,'#d4ecf5',700);text(c,saved.difficulty.toUpperCase()+'   /   RALLY '+game.rally,512,277,20,'#7396ad',500);c.fillStyle='#29455a';c.fillRect(42,236,940,1);
+ text(c,'YOU',202,57,28,'#74e9f4',700);text(c,'CPU',822,57,28,'#ffae7b',700);text(c,String(game.score[0]).padStart(2,'0'),202,157,130,'#83f1fa',700);text(c,String(game.score[1]).padStart(2,'0'),822,157,130,'#ffc099',700);text(c,'Z',512,111,50,'#6d98b2',800);text(c,line,512,188,22,'#d4ecf5',700);text(c,saved.difficulty.toUpperCase()+'  /  SPEED '+speedPercent()+'  /  RALLY '+game.rally,512,277,20,'#7396ad',500);c.fillStyle='#29455a';c.fillRect(42,236,940,1);
  R.updateTexture(A.scoreTex,A.scoreCanvas);$('scoreYou').textContent=game.score[0];$('scoreAI').textContent=game.score[1];$('statusPill').textContent=line;
 }
 function updateMessage(){
@@ -542,6 +560,7 @@ function action(id){clickSound();
  else if(id.startsWith('mode:'))setMode(id.slice(5));
  else if(id.startsWith('diff:'))setDifficulty(id.slice(5));
  else if(id.startsWith('hand:'))setHand(id.slice(5));
+ else if(id==='speed:down')setPuckSpeed(game.puckSpeed-.05);else if(id==='speed:up')setPuckSpeed(game.puckSpeed+.05);else if(id==='speed:reset')setPuckSpeed(1);
  else if(id==='auto')autoFit();else if(id==='face'){faceTable();toast('Table centered in front of you.');}
  else if(id==='reset'){saved.profiles[saved.mode]={...defaults[saved.mode]};fit=saved.profiles[saved.mode];updateRoot();syncUI();save();}
  else if(id==='save'){save(true);pauseReason=storageOK?'Fit saved in this browser.':'Storage unavailable: fit applies for this session.';menuDirty=true;}
@@ -551,15 +570,18 @@ function action(id){clickSound();
 }
 function drawVRMenu(){
  if(!menuDirty&&currentTime-lastMenuDraw<.25)return;lastMenuDraw=currentTime;menuDirty=false;menuButtons=[];const c=A.menuCtx;c.clearRect(0,0,1024,896);rr(c,0,0,1024,896,28,'#091c2b','#39566c');c.fillStyle='#51dbe7';c.fillRect(34,0,250,5);
- text(c,'ZEE / AIR HOCKEY V2',44,53,29,'#b7dbe8',700,'left');text(c,game.state==='ready'?'WELCOME':game.state==='matchover'?(game.winner===0?'YOU WIN':'CPU WINS'):'MATCH PAUSED',980,53,21,'#59dce8',700,'right');
+ text(c,'ZEE / AIR HOCKEY V3',44,53,29,'#b7dbe8',700,'left');text(c,game.state==='ready'?'WELCOME':game.state==='matchover'?(game.winner===0?'YOU WIN':'CPU WINS'):'MATCH PAUSED',980,53,21,'#59dce8',700,'right');
  const button=(id,label,x,y,w,h,selected=false,primary=false)=>{const hover=menuHover===id;rr(c,x,y,w,h,12,primary?'#61e6ec':hover?'#285269':selected?'#164553':'#132d40',hover?'#b6f7ff':selected?'#4ec1cc':'#33566c');text(c,label,x+w/2,y+h/2,primary?26:23,primary?'#052b39':selected?'#a1f7fa':'#d4e6ef',650);menuButtons.push({id,x,y,w,h});};
  button('tab:match','MATCH',38,98,300,56,menuTab==='match');button('tab:table','TABLE FIT',362,98,300,56,menuTab==='table');button('tab:controls','CONTROLS',686,98,300,56,menuTab==='controls');
  if(menuTab==='match'){
-  text(c,'BLUE IS YOURS.',512,221,42,'#d8f6ff',750);text(c,'First to 7. Hit the puck into the orange goal.',512,276,25,'#8eb0c5',500);
-  text(c,'OPPONENT',48,340,20,'#7195af',700,'left');button('diff:easy','EASY',38,369,300,66,saved.difficulty==='easy');button('diff:normal','NORMAL',362,369,300,66,saved.difficulty==='normal');button('diff:hard','HARD',686,369,300,66,saved.difficulty==='hard');
-  text(c,'PLAY YOUR WAY',48,476,20,'#7195af',700,'left');button('mode:standing','STANDING',38,505,462,66,saved.mode==='standing');button('mode:seated','SEATED',524,505,462,66,saved.mode==='seated');
-  text(c,'Table '+Math.round(fit.height*100)+' cm  /  Reach '+fit.reach.toFixed(1)+'x  /  '+saved.hand+' hand',512,625,24,'#b1cddc',500);
-  text(c,pauseReason||(saved.difficulty==='easy'?'EASY / RELAXED: gentle returns. Slower opponent.':'Use Table Fit to make the table comfortable.'),512,677,20,'#84abbd',500);
+   text(c,'YOUR TABLE. YOUR SPEED.',512,202,34,'#d8f6ff',750);text(c,'First to 7. Blue is yours. Tune the puck to your comfort.',512,246,23,'#8eb0c5',500);
+   text(c,'OPPONENT',48,290,20,'#7195af',700,'left');button('diff:easy','EASY',38,314,300,60,saved.difficulty==='easy');button('diff:normal','NORMAL',362,314,300,60,saved.difficulty==='normal');button('diff:hard','HARD',686,314,300,60,saved.difficulty==='hard');
+   text(c,'PUCK SPEED',48,410,23,'#a6d5e6',700,'left');text(c,speedPercent(),976,410,32,'#87f1f5',750,'right');
+   button('speed:down','- 5%',38,434,240,62);button('speed:reset','RESET 100%',302,434,420,62);button('speed:up','+ 5%',746,434,240,62);
+   rr(c,48,514,928,8,4,'#28465b');rr(c,48,514,Math.max(8,(game.puckSpeed-.25)/1.75*928),8,4,'#51dbe7');
+   text(c,'25% / SLOWER',48,545,17,'#83aabe',600,'left');text(c,'200% / FASTER',976,545,17,'#83aabe',600,'right');text(c,'One speed setting for all levels. Saves automatically.',512,575,20,'#a6cddd',500);
+   button('mode:standing','STANDING',38,608,462,60,saved.mode==='standing');button('mode:seated','SEATED',524,608,462,60,saved.mode==='seated');
+   text(c,pauseReason||('Table '+Math.round(fit.height*100)+' cm  /  Reach '+fit.reach.toFixed(1)+'x  /  '+saved.hand+' hand'),512,699,20,'#84abbd',500);
   button('play',game.state==='ready'?'START MATCH':game.state==='matchover'?'PLAY AGAIN':'RESUME',38,728,614,72,false,true);button('new','NEW MATCH',676,728,310,72);
  }else if(menuTab==='table'){
   button('mode:standing','STANDING',38,182,300,54,saved.mode==='standing');button('mode:seated','SEATED',362,182,300,54,saved.mode==='seated');button('auto','AUTO FIT',686,182,300,54);
@@ -686,6 +708,7 @@ function pointerMove(e){if(menuOpen||session)return;const rect=canvas.getBoundin
 canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerdown',e=>{initAudio();if(!menuOpen){canvas.setPointerCapture(e.pointerId);pointerMove(e);}});canvas.addEventListener('pointerup',e=>{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);});canvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!e.repeat){if(e.code==='Space'||e.code==='Escape')toggleMenu();if(e.code==='KeyR')startMatch();if(e.code==='KeyV')enterVR();}keys.add(e.code);});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();if(!session&&!menuOpen)openMenu('match','Window focus changed. Resume when ready.');});document.addEventListener('visibilitychange',()=>{if(document.hidden)openMenu('match','View interrupted. Resume when ready.');});window.addEventListener('resize',resize);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;openMenu('match');$('error').style.display='block';$('error').textContent='The graphics context was lost. Reload the page to restore the game. Your saved table fit will be kept.';});canvas.addEventListener('webglcontextrestored',()=>location.reload());
+$('speedBtn').onclick=()=>openMenu('match');$('speedDown').onclick=()=>action('speed:down');$('speedUp').onclick=()=>action('speed:up');$('speedReset').onclick=()=>action('speed:reset');$('puckSpeed').addEventListener('input',e=>setPuckSpeed(Number(e.target.value)/100));
 $('vrBtn').onclick=enterVR;$('playBtn').onclick=()=>action('play');$('newBtn').onclick=()=>action('new');$('menuBtn').onclick=toggleMenu;$('soundBtn').onclick=()=>action('sound');$('cameraBtn').onclick=()=>{showcase=!showcase;};$('autoBtn').onclick=()=>action('auto');$('centerBtn').onclick=()=>action('face');$('resetFitBtn').onclick=()=>action('reset');$('saveBtn').onclick=()=>action('save');
 for(const k of ['height','distance','rotation','reach','forward'])$(k).addEventListener('input',e=>setFit(k,Number(e.target.value)));
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>action('tab:'+b.dataset.tab);for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>action('mode:'+b.dataset.mode);for(const b of document.querySelectorAll('[data-difficulty]'))b.onclick=()=>action('diff:'+b.dataset.difficulty);for(const b of document.querySelectorAll('[data-hand]'))b.onclick=()=>action('hand:'+b.dataset.hand);
@@ -694,8 +717,8 @@ async function checkVR(){if(!window.isSecureContext){$('vrStatus').textContent='
 updateRoot();syncUI();checkVR();resize();requestAnimationFrame(desktopLoop);
 if(new URLSearchParams(location.search).has('test')||window.__ZEE_TEST_MODE__){
  window.__AIR_TEST__={game,C,M,R,action,openMenu,closeMenu,enterVR,controlToPaddle,panelRay,setFit,autoFit,faceTable,render,positionPanel,
- get state(){return {menuOpen,menuTab,fit:{...fit},saved:JSON.parse(JSON.stringify(saved)),anchor:{...anchor},session:!!session,hasVRPose,controllers:controllers.map(c=>({hand:c.hand,tracked:!!c.grip,hit:c.hit?.id})),root:Array.from(rootMatrix),panel:Array.from(panelPose),panelWidth,panelHeight,menuButtons:menuButtons.slice(),frames,xrFrames,renderedEyes,desktopFrames,calls:R.calls,triangles:R.triangles,meshes:R.meshes,textures:R.textures,errors:gl.getError(),score:game.score.slice(),phase:game.state,particles:particles.length,confetti:confetti.pieces.length,confettiVertices:paperMesh.count,confettiBursts:confetti.bursts,resultDelay,cheerReady:!!cheerBuffer,cheerPlays,cheerErrors,cheerActive:!!cheerSource,audioState:audio?.state,masterGain:master?.gain.value,version:2};},
- tick,confetti,playCheer,stopCheer,
+ get state(){return {menuOpen,menuTab,fit:{...fit},saved:JSON.parse(JSON.stringify(saved)),anchor:{...anchor},session:!!session,hasVRPose,controllers:controllers.map(c=>({hand:c.hand,tracked:!!c.grip,hit:c.hit?.id})),root:Array.from(rootMatrix),panel:Array.from(panelPose),panelWidth,panelHeight,menuButtons:menuButtons.slice(),frames,xrFrames,renderedEyes,desktopFrames,calls:R.calls,triangles:R.triangles,meshes:R.meshes,textures:R.textures,errors:gl.getError(),score:game.score.slice(),phase:game.state,particles:particles.length,confetti:confetti.pieces.length,confettiVertices:paperMesh.count,confettiBursts:confetti.bursts,resultDelay,cheerReady:!!cheerBuffer,cheerPlays,cheerErrors,cheerActive:!!cheerSource,audioState:audio?.state,masterGain:master?.gain.value,version:3,puckSpeed:game.puckSpeed,puckSpeedLimits:game.puckSpeedLimits()};},
+ tick,confetti,playCheer,stopCheer,setPuckSpeed,drawVRMenu,processControllers,updateScore,
  setTestClock(on){window.__ZEE_FREEZE_TEST__=on;},
  advance(seconds){for(let t=0;t<seconds;t+=C.DT)game.step(C.DT);scoreDirty=true;},
  buttonWorld(id){const b=menuButtons.find(b=>b.id===id);if(!b)return null;return M.point(panelPose,[((b.x+b.w/2)/1024-.5)*panelWidth,(.5-(b.y+b.h/2)/896)*panelHeight,.001]);},
