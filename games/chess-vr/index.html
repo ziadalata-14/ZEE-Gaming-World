@@ -1,20 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10281f"><meta name="zee-build" content="chess-v3-living-library"><title>ZEE Chess VR V3 - The Living Library</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10281f"><meta name="zee-build" content="chess-v3.1-vr-compatibility"><title>ZEE Chess VR V3.1 - VR Compatibility</title>
 <style>
 :root{color-scheme:dark;--cream:#efe1c4;--gold:#d1b477;--muted:#adc1b2;--green:#10291f}*{box-sizing:border-box}html,body{margin:0;min-height:100%;overflow:hidden}body{background:#122a21;color:var(--cream);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,a{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #f5d78b;outline-offset:3px}button:disabled{cursor:default;opacity:.5}button{border:1px solid #60705a;color:#ece3ce;background:#203b2c;border-radius:8px;min-height:43px;padding:9px 13px;font-weight:550;transition:background .15s,border-color .15s}button:hover:not(:disabled){background:#3b5740;border-color:#c8b17a}button.selected,.primary{background:var(--gold);border-color:var(--gold);color:#152c21;font-weight:750}button.selected:hover,.primary:hover{background:#e0c78e;color:#14291e}#world{position:fixed;inset:0;display:block;width:100vw;height:100vh;touch-action:none}#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#081b12ba 0%,#081b1200 42%),linear-gradient(0deg,#081b1290,transparent 23%)}#brand{position:fixed;top:25px;left:32px;display:flex;align-items:center;gap:12px;pointer-events:none}.crest{font-family:Georgia,serif;font-size:39px;border:1px solid #cbb17a88;width:53px;height:59px;display:grid;place-items:center;background:#10291faa}.brandname{font-size:15px;letter-spacing:3px;font-weight:800}.brandname small{display:block;font-size:9px;letter-spacing:3.1px;color:#cdbb94;margin-top:3px}#topActions{position:fixed;right:28px;top:28px;display:flex;gap:9px;align-items:center}.glass{background:#122b20e8;backdrop-filter:blur(8px);border:1px solid #bdab7540;box-shadow:0 18px 64px #0003}#menu{position:fixed;right:28px;top:93px;width:354px;max-height:calc(100vh - 185px);overflow:auto;padding:25px 24px 23px;border-radius:14px;scrollbar-width:thin}#menu.setup{left:32px;right:auto;top:115px;width:382px;max-height:calc(100vh - 195px);padding:29px 28px;background:linear-gradient(135deg,#112c22f5,#11291fe8)}.eyebrow{font-size:10px;font-weight:750;letter-spacing:2.8px;color:var(--gold);margin-bottom:13px}h1{font-family:Georgia,"Times New Roman",serif;font-size:32px;line-height:1.08;letter-spacing:-.6px;font-weight:400;margin:0 0 11px}#menu.setup h1{font-size:47px;max-width:300px;line-height:1.06}.subtitle{font-size:13px;color:var(--muted);margin:0 0 19px}.section-label{font-size:9px;letter-spacing:2px;color:#c2b284;font-weight:750;margin:18px 0 9px}.button-row{display:flex;gap:8px;margin:10px 0}.button-row button{flex:1;min-width:0;font-size:12px;padding:9px 7px}.note{font-size:11px;line-height:1.65;color:#b0bfae;margin:11px 0}.move-row{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #ffffff13;font-size:13px}.move-row span{color:#91ad9b;font-size:11px}#hud{position:fixed;top:106px;left:32px;border-radius:11px;padding:16px 21px;max-width:340px;pointer-events:none}#hudTitle{font:25px Georgia,serif;color:#ebd7ab}#hudDetail{color:#aac1b0;font-size:11px;margin-top:6px}#bottom{position:fixed;bottom:21px;left:32px;right:28px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;pointer-events:none}#version{font-size:9px;letter-spacing:2px;color:#e0c58f;font-weight:700}#helpLine{font-size:11px;color:#d3dbcb;margin-top:5px}#engineBadge{font-size:10px;color:#d0d4bf;text-align:right}#toast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);max-width:min(680px,90vw);background:#10291ff5;border:1px solid #c6ae7166;border-radius:10px;padding:13px 22px;color:#f0dfb8;text-align:center;font-size:13px;box-shadow:0 8px 28px #0006;pointer-events:none}#loading,#fatal{position:fixed;inset:0;background:#10271f;display:grid;place-content:center;text-align:center;padding:35px;font-size:22px;z-index:8}#loading small{display:block;margin-top:15px;color:#c2ae7e;font:12px system-ui;letter-spacing:2px}#fatal{background:#2a211b;font-size:17px}#menu[hidden],#hud[hidden],#toast[hidden],#loading[hidden],#fatal[hidden]{display:none!important}.immersive #brand,.immersive #menu,.immersive #hud,.immersive #shade,.immersive #topActions,.immersive #bottom,.immersive #toast{display:none!important}
 @media(max-height:760px) and (min-width:761px){#brand{top:17px}#topActions{top:20px}#menu.setup{top:93px;padding:20px 25px;width:355px;max-height:calc(100vh - 155px)}#menu.setup h1{font-size:37px}.subtitle{margin-bottom:12px}.section-label{margin-top:12px}.button-row{margin:7px 0}.button-row button{min-height:37px;padding:6px}.note{margin:7px 0}#bottom{bottom:14px}}
 @media(max-width:760px){#brand{left:15px;top:15px}.crest{width:38px;height:44px;font-size:30px}.brandname{font-size:11px;letter-spacing:1.5px}.brandname small{font-size:7px;letter-spacing:1.4px}#topActions{right:13px;top:16px;gap:6px}#topActions button{font-size:10px;padding:8px 9px;min-height:38px}#viewButton{display:none}#menu,#menu.setup{left:15px;right:15px;top:85px;width:auto;max-height:calc(100vh - 165px);padding:23px}#menu.setup h1{font-size:37px;max-width:none}#hud{top:80px;left:15px;max-width:calc(100vw - 30px);padding:12px 16px}#hudTitle{font-size:22px}#bottom{left:16px;right:15px;bottom:16px}#engineBadge{display:none}#helpLine{max-width:280px;font-size:10px}#shade{background:linear-gradient(0deg,#081b12c0,transparent 50%)}#toast{bottom:75px;width:90vw}.subtitle{margin-bottom:12px}.section-label{margin-top:12px}.button-row{margin:8px 0}}
 
 #menu h1{font-size:38px}#menu .section-label{margin-top:12px}#menu .button-row{margin:8px 0}#menu .button-row button{font-size:12px;min-height:39px}#menu .subtitle{margin-bottom:13px}#hud{max-width:450px}#hudDetail{line-height:1.6}.brandname small{letter-spacing:2px}#bottom{pointer-events:none}#version{letter-spacing:2px}#topActions{z-index:9}#menu{scrollbar-width:thin}#menu .note{font-size:12px;line-height:1.55}#shade{pointer-events:none}
+
+#vrHelp{position:fixed;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%);width:min(540px,94vw);max-height:86vh;overflow:auto;padding:25px;border-radius:15px;background:#10291ffb;box-shadow:0 0 0 100vmax #06170eb3}
+#vrHelp[hidden],.immersive #vrHelp{display:none!important}#vrHelp p{font-size:13px;line-height:1.6}#vrHelp pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 monospace;color:#d0d8cf;max-height:220px;overflow:auto}#vrHelp summary{cursor:pointer;padding:8px 0}#vrHelpStatus{color:#eed7a6}#vrReloadButton[hidden]{display:none}
+@media(max-width:760px){#topActions{top:65px}#menu,#menu.setup{top:112px;max-height:calc(100vh - 184px)}#hud{top:112px}}
 </style></head><body>
 <canvas id="world" aria-label="Interactive three-dimensional chessboard"></canvas><div id="shade"></div>
 <div id="brand"><div class="crest" aria-hidden="true">&#9816;</div><div class="brandname">ZEE CHESS VR<small>THE GRAND LIBRARY</small></div></div>
-<div id="topActions"><button id="viewButton" data-action="view">Board view</button><button data-action="menu">Menu</button><button id="vrButton" class="primary" data-action="enterVR">Enter seated VR</button></div>
+<div id="topActions"><button data-action="vrHelp">VR help</button><button id="viewButton" data-action="view">Board view</button><button data-action="menu">Menu</button><button id="vrButton" class="primary" data-action="enterVR">Enter seated VR</button></div>
 <div id="hud" class="glass" hidden aria-live="polite"><div id="hudTitle"></div><div id="hudDetail"></div></div>
 <section id="menu" class="glass setup" aria-label="Chess menu"></section>
 <div id="toast" hidden role="status" aria-live="polite"></div>
-<div id="bottom"><div><div id="version">V3 / THE LIVING LIBRARY</div><div id="helpLine">Designed for seated play on Meta Quest 3</div></div><div id="engineBadge"></div></div>
+<div id="bottom"><div><div id="version">V3.1 / VR COMPATIBILITY</div><div id="helpLine">Designed for seated play on Meta Quest 3</div></div><div id="engineBadge"></div></div>
 <div id="loading"><div style="font:42px Georgia;color:#ead6aa">The Grand Library</div><small>PREPARING YOUR CHESS TABLE</small></div><div id="fatal" hidden role="alert"></div>
+
+<section id="vrHelp" class="glass" hidden role="dialog" aria-label="VR compatibility and report">
+<h2 style="font:28px Georgia;margin:0 0 12px">VR connection &amp; graphics</h2>
+<p id="vrHelpStatus" role="status"></p>
+<button id="vrGraphicsButton" data-action="vrGraphics">Compatibility graphics: ON</button>
+<p class="note">Use compatibility graphics for your first Quest test. It keeps the library, weather, animations and sounds, but uses a lighter VR image and no live shadow-map pass. Controller play remains available. Experimental hand tracking is requested only with compatibility graphics OFF.</p>
+<div class="button-row"><button data-action="vrReport">Download VR report</button><button data-action="vrHelpClose">Close</button></div>
+<details><summary>Show technical report</summary><pre id="vrHelpText"></pre></details>
+<p class="note">The report stays in this browser. Nothing is uploaded. It includes browser and graphics details, startup events and errors, not your moves or tracking coordinates.</p>
+<button id="vrReloadButton" data-action="vrReload" hidden>Reload saved match after graphics recovery failure</button>
+</section>
 <!-- All rendering, rules, music and opponent code below are local. No CDN requests. -->
 <script>
 /* ZEE Chess VR V3 - original chess rules, shared with the search worker. */
@@ -196,18 +211,24 @@ vec3 h=normalize(l+eye);float spec=pow(max(dot(n,h),0.),mix(110.,12.,uRough))*(u
 float rim=pow(1.-max(dot(n,eye),0.),4.);if(uMode==2)c+=color*rim*.2;c=c/(vec3(.48)+c);c=pow(max(c,vec3(0.)),vec3(1./2.2));outColor=vec4(c,alpha);
 }`;
 class GalleryRenderer {
- constructor(canvas){this.canvas=canvas;this.gl=canvas.getContext('webgl2',{antialias:true,alpha:true,xrCompatible:true,powerPreference:'high-performance'});if(!this.gl)throw Error('WebGL2 is required. Please use a current Quest or desktop browser.');const gl=this.gl;this.program=this.programOf(VERT,FRAG);this.depthProgram=this.programOf('#version 300 es\nlayout(location=0) in vec3 aP;uniform mat4 uM;void main(){gl_Position=uM*vec4(aP,1.);}','#version 300 es\nprecision highp float;void main(){}');this.U={};for(const n of ['uModel','uVP','uLight','uNormal','uTint','uEye','uAmbient','uSun','uFire','uTime','uRough','uShadowOn','uCozy','uMode','uTexture','uDepth'])this.U[n]=gl.getUniformLocation(this.program,n);this.depthU=gl.getUniformLocation(this.depthProgram,'uM');this.buffers=0;this.triangles=0;this.draws=0;this.shadowDirty=true;this.light=M4.identity();this.shadowCenter=[0,.7,-.62];
-   this.depthTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.depthTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1024,1024,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);this.shadowFbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadowFbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,this.depthTex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);this.hasShadow=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.white=this.texture(null);this.settings={ambient:[.38,.32,.25],sun:[1.08,.94,.75],clear:[.055,.064,.061],fire:[0,.5,-3.1]};this.resize();}
+ constructor(canvas){this.canvas=canvas;this.gl=canvas.getContext('webgl2',{antialias:true,alpha:true,xrCompatible:true,powerPreference:'high-performance'});if(!this.gl)throw Error('WebGL2 is required. Please use a current Quest or desktop browser.');this.cpuGeometry=[];this.textureRecords=new Map();this.buffers=0;this.triangles=0;this.draws=0;this.contextLost=false;this.generation=0;this.xrActive=false;this.xrSafe=false;this.initGLObjects();this.white=this.texture(null);this.settings={ambient:[.38,.32,.25],sun:[1.08,.94,.75],clear:[.055,.064,.061],fire:[0,.5,-3.1]};this.resize();}
+ initGLObjects(){const gl=this.gl;this.program=this.programOf(VERT,FRAG);this.depthProgram=this.programOf('#version 300 es\nlayout(location=0) in vec3 aP;uniform mat4 uM;void main(){gl_Position=uM*vec4(aP,1.);}','#version 300 es\nprecision highp float;void main(){}');this.U={};for(const n of ['uModel','uVP','uLight','uNormal','uTint','uEye','uAmbient','uSun','uFire','uTime','uRough','uShadowOn','uCozy','uMode','uTexture','uDepth'])this.U[n]=gl.getUniformLocation(this.program,n);this.depthU=gl.getUniformLocation(this.depthProgram,'uM');this.shadowDirty=true;this.light=M4.identity();this.shadowCenter=[0,.7,-.62];
+   this.depthTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.depthTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1024,1024,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);this.shadowFbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadowFbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,this.depthTex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);this.hasShadow=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}
+ restoreResources(){if(this.gl.isContextLost())throw Error('Graphics context is still unavailable');this.initGLObjects();for(const item of this.cpuGeometry)this.uploadGeometry(item);for(const rec of this.textureRecords.values()){rec.handle=this.gl.createTexture();this.uploadTexture(rec.handle,rec.canvas);}this.contextLost=false;this.generation++;this.shadowDirty=true;}
+ uploadGeometry(item){const gl=this.gl;item.vao=gl.createVertexArray();item.buffer=gl.createBuffer();gl.bindVertexArray(item.vao);gl.bindBuffer(gl.ARRAY_BUFFER,item.buffer);gl.bufferData(gl.ARRAY_BUFFER,item.source,gl.STATIC_DRAW);for(const [i,size,offset] of [[0,3,0],[1,3,12],[2,3,24],[3,2,36]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,44,offset);}gl.bindVertexArray(null);}
+ uploadTexture(handle,canvas){const gl=this.gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,handle);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);if(canvas)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);}
+ resolveTexture(key){return this.textureRecords.get(key)?.handle||key;}
+
  programOf(v,f){let gl=this.gl;const compile=(type,source)=>{let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};let p=gl.createProgram(),vs=compile(gl.VERTEX_SHADER,v),fs=compile(gl.FRAGMENT_SHADER,f);gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.deleteShader(vs);gl.deleteShader(fs);return p;}
- geometry(g){let gl=this.gl,vao=gl.createVertexArray(),b=gl.createBuffer(),d=new Float32Array(g.data||g);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);let stride=44;for(const [i,size,offset] of [[0,3,0],[1,3,12],[2,3,24],[3,2,36]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,offset);}gl.bindVertexArray(null);this.buffers++;return{vao,buffer:b,count:d.length/11};}
+ geometry(g){const d=new Float32Array(g.data||g),item={source:d,count:d.length/11,vao:null,buffer:null};this.uploadGeometry(item);this.cpuGeometry.push(item);this.buffers++;return item;}
  mesh(geo,options={}){return{geo,matrix:M4.identity(),tint:[1,1,1,1],mode:0,rough:.45,cast:false,receive:true,visible:true,texture:null,...options};}
- texture(canvas){let gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);if(canvas)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return t;}
- updateTexture(t,c){let gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);}
+ texture(canvas){const t=this.gl.createTexture();this.textureRecords.set(t,{handle:t,canvas});this.uploadTexture(t,canvas);return t;}
+ updateTexture(t,c){const rec=this.textureRecords.get(t);if(rec)rec.canvas=c;if(this.contextLost||this.gl.isContextLost())return;this.uploadTexture(this.resolveTexture(t),c);}
  resize(){let d=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}}
- shadow(meshes){if(!this.hasShadow||!this.shadowDirty)return;let gl=this.gl,c=this.shadowCenter;this.light=M4.multiply(M4.ortho(-1.15,1.15,-1.15,1.15,.1,6),M4.lookAt(V3.add(c,[-1.4,3,1.6]),c));gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadowFbo);gl.viewport(0,0,1024,1024);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(this.depthProgram);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);for(const m of meshes){if(!m.visible||!m.cast)continue;gl.uniformMatrix4fv(this.depthU,false,M4.multiply(this.light,m.matrix));gl.bindVertexArray(m.geo.vao);gl.drawArrays(gl.TRIANGLES,0,m.geo.count);}gl.disable(gl.POLYGON_OFFSET_FILL);gl.enable(gl.BLEND);this.shadowDirty=false;}
- begin(framebuffer=null){let gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.clearColor(...this.settings.clear,this.settings.clearAlpha??1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.draws=0;this.triangles=0;}
+ shadow(meshes){if(this.contextLost||this.xrSafe||!this.hasShadow||!this.shadowDirty)return;let gl=this.gl,c=this.shadowCenter;this.light=M4.multiply(M4.ortho(-1.15,1.15,-1.15,1.15,.1,6),M4.lookAt(V3.add(c,[-1.4,3,1.6]),c));gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadowFbo);gl.viewport(0,0,1024,1024);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(this.depthProgram);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);for(const m of meshes){if(!m.visible||!m.cast)continue;gl.uniformMatrix4fv(this.depthU,false,M4.multiply(this.light,m.matrix));gl.bindVertexArray(m.geo.vao);gl.drawArrays(gl.TRIANGLES,0,m.geo.count);}gl.disable(gl.POLYGON_OFFSET_FILL);gl.enable(gl.BLEND);this.shadowDirty=false;}
+ begin(framebuffer=null){let gl=this.gl;gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.STENCIL_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);gl.depthMask(true);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(...this.settings.clear,this.settings.clearAlpha??1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);this.draws=0;this.triangles=0;}
  render(meshes,vp,eye,time,viewport){let gl=this.gl;gl.viewport(...viewport);gl.useProgram(this.program);gl.uniformMatrix4fv(this.U.uVP,false,vp);gl.uniformMatrix4fv(this.U.uLight,false,this.light);gl.uniform3fv(this.U.uEye,eye);gl.uniform3fv(this.U.uAmbient,this.settings.ambient);gl.uniform3fv(this.U.uSun,this.settings.sun);gl.uniform3fv(this.U.uFire,this.settings.fire);gl.uniform1f(this.U.uTime,this.settings.motionEnabled===false?0:time);gl.uniform1f(this.U.uCozy,this.settings.firePower??1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.depthTex);gl.uniform1i(this.U.uDepth,1);gl.uniform1i(this.U.uTexture,0);gl.activeTexture(gl.TEXTURE0);
-   for(const m of meshes){if(!m.visible)continue;gl.uniformMatrix4fv(this.U.uModel,false,m.matrix);gl.uniformMatrix3fv(this.U.uNormal,false,m.matrix._normal||(m.matrix._normal=M4.normal(m.matrix)));gl.uniform4fv(this.U.uTint,m.tint);gl.uniform1i(this.U.uMode,m.mode);gl.uniform1f(this.U.uRough,m.rough);gl.uniform1f(this.U.uShadowOn,m.receive&&this.hasShadow?1:0);gl.bindTexture(gl.TEXTURE_2D,m.texture||this.white);gl.bindVertexArray(m.geo.vao);gl.depthMask(m.tint[3]>.95);gl.drawArrays(gl.TRIANGLES,0,m.geo.count);this.draws++;this.triangles+=m.geo.count/3;}gl.depthMask(true);gl.bindVertexArray(null);}
+   for(const m of meshes){if(!m.visible)continue;gl.uniformMatrix4fv(this.U.uModel,false,m.matrix);gl.uniformMatrix3fv(this.U.uNormal,false,m.matrix._normal||(m.matrix._normal=M4.normal(m.matrix)));gl.uniform4fv(this.U.uTint,m.tint);gl.uniform1i(this.U.uMode,m.mode);gl.uniform1f(this.U.uRough,m.rough);gl.uniform1f(this.U.uShadowOn,m.receive&&this.hasShadow&&!this.xrSafe?1:0);gl.bindTexture(gl.TEXTURE_2D,this.resolveTexture(m.texture||this.white));gl.bindVertexArray(m.geo.vao);gl.depthMask(m.tint[3]>.95);gl.drawArrays(gl.TRIANGLES,0,m.geo.count);this.draws++;this.triangles+=m.geo.count/3;}gl.depthMask(true);gl.bindVertexArray(null);}
 }
 function canvasSurface(w,h,paint){let c=document.createElement('canvas');c.width=w;c.height=h;paint?.(c.getContext('2d'),c);return c;}
 function rayPlane(origin,direction,matrix,width,height){let inv=M4.inverse(matrix),o=M4.transform(inv,origin),d=M4.transform(inv,direction,0);if(Math.abs(d[2])<1e-6)return null;let t=-o[2]/d[2];if(t<=0)return null;let p=V3.add(o,V3.mul(d,t));if(Math.abs(p[0])>width/2||Math.abs(p[1])>height/2)return null;let world=M4.transform(matrix,p);return{distance:V3.length(V3.sub(world,origin)),u:p[0]/width+.5,v:.5-p[1]/height,point:world};}
@@ -355,7 +376,7 @@ class ChessInterface {
  }
  renderDOM(schema){let a=this.app;this.dom.hidden=!this.open&&!a.promotion&&!a.confirm;this.dom.classList.toggle('setup',this.page==='setup'&&!a.promotion&&!a.confirm);this.dom.setAttribute('aria-label',schema.title);const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let html='<div class="eyebrow">'+esc(schema.kicker)+'</div><h1>'+esc(schema.title)+'</h1><p class="subtitle">'+esc(schema.subtitle)+'</p>';
    for(let row of schema.rows){if(row.label)html+='<div class="section-label">'+esc(row.label)+'</div>';else if(row.text)html+='<p class="note">'+esc(row.text)+'</p>';else if(row.move)html+='<div class="move-row"><b>'+esc(row.move)+'</b><span>'+esc(row.moveDetail)+'</span></div>';else if(row.buttons)html+='<div class="button-row">'+row.buttons.map(b=>'<button data-action="'+esc(b.action)+'" class="'+(b.active?'selected':'')+'" '+(b.disabled?'disabled':'')+'>'+esc(b.text)+'</button>').join('')+'</div>';}
-   this.dom.innerHTML=html;document.getElementById('hudTitle').textContent=a.statusTitle();document.getElementById('hudDetail').textContent=a.statusDetail();document.getElementById('hud').hidden=!a.active;document.getElementById('helpLine').textContent=a.active?'Click a piece, then a destination.  M: menu  /  H: hint  /  U: undo':'Designed for seated play on Meta Quest 3';document.getElementById('version').textContent='V3  /  THE LIVING LIBRARY';document.getElementById('engineBadge').textContent=a.engineInfo;document.getElementById('viewButton').textContent=a.view==='board'?'Room view':'Board view';
+   this.dom.innerHTML=html;document.getElementById('hudTitle').textContent=a.statusTitle();document.getElementById('hudDetail').textContent=a.statusDetail();document.getElementById('hud').hidden=!a.active;document.getElementById('helpLine').textContent=a.active?'Click a piece, then a destination.  M: menu  /  H: hint  /  U: undo':'Designed for seated play on Meta Quest 3';document.getElementById('version').textContent='V3.1  /  VR COMPATIBILITY';document.getElementById('engineBadge').textContent=a.engineInfo;document.getElementById('viewButton').textContent=a.view==='board'?'Room view':'Board view';
  }
  drawCanvas(schema){const c=this.canvas.getContext('2d'),w=900,h=1040;c.clearRect(0,0,w,h);c.fillStyle='#102820';c.fillRect(0,0,w,h);c.strokeStyle='#9b8453';c.lineWidth=3;c.strokeRect(12,12,w-24,h-24);c.strokeStyle='#355447';c.lineWidth=1;c.strokeRect(22,22,w-44,h-44);c.textAlign='left';c.fillStyle='#d1b77c';c.font='bold 19px sans-serif';c.fillText(schema.kicker,50,64);c.fillStyle='#f1e5cc';c.font='42px Georgia';c.fillText(schema.title,50,126,800);c.fillStyle='#b4c4b8';c.font='23px sans-serif';c.fillText(schema.subtitle,50,169,800);
    let wanted=0;for(let r of schema.rows)wanted+=r.label?38:r.buttons?70:r.move?52:62;let factor=Math.min(1,800/wanted),y=195;this.buttons=[];
@@ -374,7 +395,7 @@ class ZeeChessApp {
  constructor(){
   this.canvas=document.getElementById('world');this.renderer=new GalleryRenderer(this.canvas);this.gallery=new ChessGallery(this.renderer);this.audio=new LibraryAudio();this.settings=this.loadSettings();this.gallery.settings=this.settings;this.gallery.setAtmosphere(this.settings.light);this.gallery.updatePlacement();Object.assign(this.audio.settings,this.settings);
   this.match=new ChessMatch();this.side=1;this.active=false;this.selected=-1;this.legal=[];this.hover=-1;this.hintMove=null;this.promotion=null;this.confirm=null;this.result=this.match.status();this.busy=false;this.animating=false;this.hintBusy=false;this.held=null;this.view='room';this.worker=null;this.workerURL=null;this.job=null;this.jobCounter=0;this.epoch=0;this.pendingTimer=null;this.engineInfo='ZEE Engine / separate worker';this.engineError=false;this.toastText='';this.toastUntil=0;this.storageOK=true;this.saved=this.readSaved();this.lastVP=M4.identity();this.eye=[0,1.3,.2];this.landingSound=null;this.xr={session:null,space:null,layer:null,head:null,inputs:new Map(),floorMode:true,recenter:false,paused:false};this.ui=new ChessInterface(this);this.controllerGeo=this.renderer.geometry(Geo.sphere(.026,.020,.035,16,10));this.cursorGeo=this.renderer.geometry(Geo.sphere(.006,.006,.006,12,8));
-  this.initWorker();this.attach();this.checkVR();this.frameBound=t=>this.desktopFrame(t);this.xrFrameBound=(t,f)=>this.xrFrame(t,f);requestAnimationFrame(this.frameBound);window.ZEEChess={version:3,app:this};this.ui.mark();document.getElementById('loading').hidden=true;
+  this.initWorker();this.attach();this.checkVR();this.frameBound=t=>this.desktopFrame(t);this.xrFrameBound=(t,f)=>this.xrFrame(t,f);requestAnimationFrame(this.frameBound);window.ZEEChess={version:'3.1',app:this};this.ui.mark();document.getElementById('loading').hidden=true;
  }
  loadSettings(){let defaults={height:.70,distance:.62,scale:1,heightSet:false,newSide:1,level:1,light:0,coords:true,grab:true,fx:.55,ambience:.18,music:.10,muted:false};try{let d=JSON.parse(localStorage.getItem('zee.chess.v2.preferences')||'null');if(d&&typeof d==='object')for(let k of Object.keys(defaults))if(typeof d[k]===typeof defaults[k])defaults[k]=d[k];}catch{}const clamp=(v,a,b,f)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):f;defaults.height=clamp(defaults.height,.42,1.02,.70);defaults.distance=clamp(defaults.distance,.38,1.02,.62);defaults.scale=clamp(defaults.scale,.75,1.18,1);defaults.level=Math.round(clamp(defaults.level,0,3,1));defaults.light=Math.round(clamp(defaults.light,0,2,0));defaults.newSide=[-1,0,1].includes(defaults.newSide)?defaults.newSide:1;for(let k of ['fx','ambience','music'])defaults[k]=clamp(defaults[k],0,1,0);return defaults;}
  saveSettings(){try{localStorage.setItem('zee.chess.v2.preferences',JSON.stringify(this.settings));}catch{this.storageOK=false;}Object.assign(this.audio.settings,this.settings);this.audio.update();this.gallery.settings=this.settings;this.ui.mark();}
@@ -403,13 +424,67 @@ class ZeeChessApp {
  action(action){let [key,arg,val]=action.split(':');switch(key){case'noop':return;case'side':this.settings.newSide=+arg;break;case'level':this.settings.level=+arg;break;case'light':this.settings.light=+arg;this.gallery.setAtmosphere(+arg);break;case'new':this.newGame();return;case'confirmNew':{let side=this.confirm?.side;this.confirm=null;this.newGame(side,true);return;}case'cancelConfirm':this.confirm=null;this.ui.set('play',false);return;case'rematch':this.newGame(this.side,true);return;case'switch':this.newGame(-this.side,true);return;case'resume':this.resume();return;case'save':this.autosave(true);return;case'undo':this.undo();return;case'hint':if(this.held)this.cancelGrab();this.askEngine(true);return;case'retry':this.engineError=false;this.cancelEngine();this.initWorker();this.ui.mark();return;case'promote':{let m=this.promotion?.options.find(m=>m.promotion===+arg);if(m){this.promotion=null;this.ui.set('play',false);this.commitMove(m);}return;}case'cancelPromotion':this.promotion=null;this.ui.set('play',false);this.selected=-1;this.legal=[];return;case'page':this.cancelGrab();this.ui.set(arg,true);return;case'close':if(!this.active){this.ui.set('setup',true);return;}this.ui.open=false;this.ui.mark();return;case'menu':if(this.promotion||this.confirm){this.ui.open=true;this.ui.mark();return;}this.cancelGrab();this.ui.set(this.active?'play':'setup',!this.ui.open);return;case'adjust':{this.cancelGrab();let cfg={height:[.025,.42,1.02],distance:[.04,.38,1.02],scale:[.05,.75,1.18]}[arg];if(!cfg)return;this.settings[arg]=Math.max(cfg[1],Math.min(cfg[2],Math.round((this.settings[arg]+cfg[0]*Number(val))*1000)/1000));if(arg==='height')this.settings.heightSet=true;this.gallery.updatePlacement();break;}case'recenter':this.recenter();return;case'resetSeat':this.cancelGrab();Object.assign(this.settings,{height:.70,distance:.62,scale:1,heightSet:false});this.recenter();break;case'toggle':if(!['coords','grab','muted'].includes(arg))return;this.settings[arg]=!this.settings[arg];if(arg==='grab')this.cancelGrab();this.gallery.updatePlacement();break;case'volume':if(!['fx','ambience','music'].includes(arg))return;this.settings[arg]=Math.max(0,Math.min(1,Math.round((this.settings[arg]+.1*Number(val))*10)/10));break;case'history':if(arg==='prev')this.ui.historyOffset=Math.min(Math.max(0,this.match.history.length-1),this.ui.historyOffset+10);else this.ui.historyOffset=0;this.ui.mark();return;case'enterVR':this.enterVR();return;case'exitVR':this.xr.session?.end().catch(e=>this.toast(e.message));return;case'view':this.view=this.view==='board'?'room':'board';this.ui.mark();return;case'export':this.exportPGN();return;default:return;}this.saveSettings();}
  recenter(){this.cancelGrab();let g=this.gallery;if(this.xr.session&&this.xr.head){let h=this.xr.head,m=h.matrix,forward=V3.norm([-m[8],0,-m[10]]);g.yaw=Math.atan2(-forward[0],-forward[2]);g.seat=[h.position.x,0,h.position.z];g.floor=this.xr.floorMode?0:h.position.y-1.20;if(!this.settings.heightSet)this.settings.height=Math.max(.42,Math.min(1.02,h.position.y-g.floor-.49));}else{g.seat=[0,0,0];g.yaw=0;g.floor=0;}g.updatePlacement();this.saveSettings();this.toast('Table centered in front of your seat.');}
  exportPGN(){try{let b=new Blob([this.match.pgn()],{type:'application/x-chess-pgn'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='ZEE_Chess_Match.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}catch(e){this.toast('PGN export is unavailable in this browser.');}}
- attach(){this.canvas.addEventListener('pointerdown',e=>{if(this.xr.session||e.button!==0)return;this.audio.start();let ray=this.mouseRay(e.clientX,e.clientY),hit=this.gallery.rayPick(ray.o,ray.d);if(hit)this.chooseSquare(hit.square);});this.canvas.addEventListener('pointermove',e=>{if(this.xr.session||!this.active)return;let ray=this.mouseRay(e.clientX,e.clientY),hit=this.gallery.rayPick(ray.o,ray.d);this.hover=hit?.square??-1;});this.canvas.addEventListener('pointerleave',()=>{if(!this.xr.session)this.hover=-1;});window.addEventListener('keydown',e=>{if(e.repeat||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;let map={m:'menu',h:'hint',u:'undo',r:'recenter',Escape:'menu'};let act=map[e.key]||map[e.key.toLowerCase()];if(act){e.preventDefault();this.action(act);}});document.addEventListener('visibilitychange',()=>{if(document.hidden){this.cancelGrab();this.audio.suspend();}else if(this.active)this.audio.start();});this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.cancelEngine();this.cancelGrab();this.toast('Graphics connection lost. Reload the game to restore your saved match.',60000);});window.addEventListener('beforeunload',()=>{if(this.active)this.autosave();});}
+ attach(){this.canvas.addEventListener('pointerdown',e=>{if(this.xr.session||e.button!==0)return;this.audio.start();let ray=this.mouseRay(e.clientX,e.clientY),hit=this.gallery.rayPick(ray.o,ray.d);if(hit)this.chooseSquare(hit.square);});this.canvas.addEventListener('pointermove',e=>{if(this.xr.session||!this.active)return;let ray=this.mouseRay(e.clientX,e.clientY),hit=this.gallery.rayPick(ray.o,ray.d);this.hover=hit?.square??-1;});this.canvas.addEventListener('pointerleave',()=>{if(!this.xr.session)this.hover=-1;});window.addEventListener('keydown',e=>{if(e.repeat||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;let map={m:'menu',h:'hint',u:'undo',r:'recenter',Escape:'menu'};let act=map[e.key]||map[e.key.toLowerCase()];if(act){e.preventDefault();this.action(act);}});document.addEventListener('visibilitychange',()=>{if(document.hidden){this.cancelGrab();this.audio.suspend();}else if(this.active)this.audio.start();});this.canvas.addEventListener('webglcontextlost',e=>this.onGraphicsLost(e));this.canvas.addEventListener('webglcontextrestored',()=>this.onGraphicsRestored());window.addEventListener('beforeunload',()=>{if(this.active)this.autosave();});}
  mouseRay(x,y){let rect=this.canvas.getBoundingClientRect(),nx=(x-rect.left)/rect.width*2-1,ny=1-(y-rect.top)/rect.height*2,inv=M4.inverse(this.lastVP),p0=M4.project(inv,[nx,ny,-1]),p1=M4.project(inv,[nx,ny,1]);return{o:p0,d:V3.norm(V3.sub(p1,p0))};}
  async checkVR(){let el=document.getElementById('vrButton');if(!navigator.xr){el.title='Open the hosted HTTPS game in Meta Quest Browser to enter VR.';el.textContent='Enter VR on Quest';return;}try{let ok=await navigator.xr.isSessionSupported('immersive-vr');el.textContent=ok?'Enter seated VR':'VR headset not detected';el.title=ok?'Use your current seated position.':'A compatible VR browser and headset are required.';}catch{el.title='VR availability could not be checked.';}}
- async enterVR(mode='immersive-vr'){if(this.xr.session)return;this.audio.start();if(!navigator.xr){this.toast('Open the HTTPS game from your hub in Meta Quest Browser to enter VR.',6500);return;}let session=null;try{if(!await navigator.xr.isSessionSupported(mode))throw Error(mode==='immersive-ar'?'Passthrough is not supported in this browser. Use standard VR.':'VR is not available.');this.pendingXRMode=mode;session=await navigator.xr.requestSession(mode,{optionalFeatures:['local-floor','hand-tracking']});let gl=this.renderer.gl;await gl.makeXRCompatible();let layer=new XRWebGLLayer(session,gl,{alpha:mode==='immersive-ar',antialias:true,framebufferScaleFactor:.9});session.updateRenderState({baseLayer:layer,depthNear:.02,depthFar:40});try{if('fixedFoveation'in layer)layer.fixedFoveation=.5;}catch{}
-    let space,floorMode=true;try{space=await session.requestReferenceSpace('local-floor');}catch{space=await session.requestReferenceSpace('local');floorMode=false;}this.xr={session,space,layer,floorMode,mode,head:null,inputs:new Map(),recenter:true,paused:false};this.cancelGrab();document.body.classList.add('immersive');this.ui.set(this.active?'play':'setup',!this.active);this.hover=-1;
-    session.addEventListener('end',()=>this.onXREnd());session.addEventListener('select',e=>{if(this.xr.paused||(e.inputSource.hand&&this.enh?.handSuppressed(e.inputSource)))return;this.audio.start();let data=this.xr.inputs.get(e.inputSource);if(!data?.ray||this.held)return;let hit=this.pointerHit(data.ray.o,data.ray.d);if(hit?.ui){this.action(hit.action);this.haptic(e.inputSource);}else if(hit){this.chooseSquare(hit.square);this.haptic(e.inputSource,.18,25);}});session.addEventListener('squeezestart',e=>{if(!this.xr.paused)this.startGrab(e.inputSource);});session.addEventListener('squeezeend',e=>this.releaseGrab(e.inputSource));session.addEventListener('inputsourceschange',e=>{for(let source of e.removed){if(this.held?.source===source)this.cancelGrab();this.xr.inputs.delete(source);}});session.addEventListener('visibilitychange',()=>{this.xr.paused=session.visibilityState!=='visible';if(this.xr.paused){this.cancelGrab();this.audio.suspend();}else this.audio.start();if(this.enh)this.enh.lastTick=performance.now();});space.addEventListener?.('reset',()=>{this.xr.recenter=true;this.cancelGrab();});session.requestAnimationFrame(this.xrFrameBound);
-   }catch(e){if(session)try{await session.end();}catch{}this.onXREnd();this.toast('Could not enter VR: '+e.message,7000);}}
+ async enterVR(mode='immersive-vr'){
+  if(this.xr.session||this.xrEntering)return;
+  this.initVRCompatibility();
+  const gl=this.renderer.gl;
+  if(!navigator.xr){this.showVRHelp('WebXR is unavailable here. Open the published HTTPS game in Meta Quest Browser.');return;}
+  if(this.renderer.contextLost||gl.isContextLost()){this.showVRHelp('Graphics are recovering. Wait for recovery, then enter VR again.');return;}
+  this.audio.start();this.xrEntering=true;this.xrStopping=false;this.beginVRReport(mode);
+  document.getElementById('vrButton').disabled=true;
+  let session=null;
+  try{
+   // Request in the button's user gesture; capability checks already run in checkVR().
+   const optionalFeatures=['local-floor'];
+   if(!this.vrCompatibility&&this.settings.hands)optionalFeatures.push('hand-tracking');
+   this.pendingXRMode=mode;this.vrLog('session-request',{mode,optionalFeatures});
+   session=await navigator.xr.requestSession(mode,{optionalFeatures});
+   this.pendingXRSession=session;
+   session.addEventListener('end',()=>{session._zeeEnded=true;this.finishXRSession(session);});
+   this.vrLog('session-created',{visibility:session.visibilityState,blendMode:session.environmentBlendMode||'unknown',features:Array.from(session.enabledFeatures||[])});
+   if(gl.getContextAttributes()?.xrCompatible!==true){this.vrLog('making-context-compatible');await this.awaitXRStep(gl.makeXRCompatible(),'graphics compatibility');}
+   if(session._zeeEnded)throw Error('VR session ended during startup');
+   if(this.renderer.contextLost||gl.isContextLost())throw Error('Graphics context was lost while starting VR');
+   this.vrLog('context-ready',{generation:this.renderer.generation});
+   const layer=this.createVRLayer(session,mode);
+   let space,floorMode=true;
+   try{space=await this.awaitXRStep(session.requestReferenceSpace('local-floor'),'floor tracking');}
+   catch{space=await this.awaitXRStep(session.requestReferenceSpace('local'),'local tracking');floorMode=false;}
+   if(session._zeeEnded)throw Error('VR session ended before tracking was ready');
+   this.xr={session,space,layer,floorMode,mode,head:null,inputs:new Map(),recenter:true,paused:session.visibilityState==='hidden',frames:0,noPose:0,errors:0,lastSubmitted:performance.now(),lastCallback:performance.now(),contextGeneration:this.renderer.generation};
+   this.pendingXRSession=null;this.renderer.xrActive=true;this.renderer.xrSafe=this.vrCompatibility;
+   this.renderer.settings.clearAlpha=mode==='immersive-ar'?0:1;
+   this.cancelGrab();document.getElementById('vrHelp').hidden=true;document.body.classList.add('immersive');
+   this.ui.set(this.active?'play':'setup',!this.active);this.hover=-1;
+   this.vrLog('tracking-ready',{referenceSpace:floorMode?'local-floor':'local',compatibility:this.vrCompatibility});
+   session.addEventListener('select',e=>{
+    if(this.xr.session!==session||this.xr.paused||(e.inputSource.hand&&this.enh?.handSuppressed(e.inputSource)))return;
+    try{this.audio.start();const data=this.xr.inputs.get(e.inputSource);if(!data?.ray||this.held)return;const hit=this.pointerHit(data.ray.o,data.ray.d);if(hit?.ui){this.action(hit.action);this.haptic(e.inputSource);}else if(hit){this.chooseSquare(hit.square);this.haptic(e.inputSource,.18,25);}}
+    catch(e){this.failXR('controller selection',e);}
+   });
+   session.addEventListener('squeezestart',e=>{if(this.xr.session===session&&!this.xr.paused)try{this.startGrab(e.inputSource);}catch(e){this.failXR('controller grip',e);}});
+   session.addEventListener('squeezeend',e=>{if(this.xr.session===session)try{this.releaseGrab(e.inputSource);}catch(e){this.failXR('controller release',e);}});
+   session.addEventListener('inputsourceschange',e=>{if(this.xr.session!==session)return;for(const source of e.removed){if(this.held?.source===source)this.cancelGrab();this.xr.inputs.delete(source);}});
+   session.addEventListener('visibilitychange',()=>{
+    if(this.xr.session!==session)return;this.xr.paused=session.visibilityState!=='visible';
+    this.xr.lastCallback=this.xr.lastSubmitted=performance.now();
+    this.vrLog('visibility',{state:session.visibilityState});
+    if(this.xr.paused){this.cancelGrab();this.audio.suspend();}else this.audio.start();
+    if(this.enh)this.enh.lastTick=performance.now();
+   });
+   space.addEventListener?.('reset',()=>{if(this.xr.session!==session)return;this.xr.recenter=true;this.cancelGrab();this.vrLog('reference-space-reset');});
+   this.xrEntering=false;this.vrWatch=setInterval(()=>this.checkVRHealth(),1000);
+   session.requestAnimationFrame(this.xrFrameBound);
+  }catch(e){
+   this.vrLog('startup-error',{name:e.name||'Error',message:e.message});this.lastVRError='VR startup: '+e.message;
+   if(session&&!session._zeeEnded)try{await this.awaitXRStep(session.end(),'session shutdown',4000);}catch(endError){this.vrLog('session-end-error',{message:endError.message});}
+   this.finishXRSession(session,true);this.showVRHelp(this.lastVRError);
+  }finally{this.xrEntering=false;document.getElementById('vrButton').disabled=false;this.persistVRReport();}
+ }
+
  onXREnd(){this.cancelGrab();this.xr={session:null,space:null,layer:null,head:null,inputs:new Map(),floorMode:true,recenter:false,paused:false};document.body.classList.remove('immersive');this.gallery.seat=[0,0,0];this.gallery.yaw=0;this.gallery.floor=0;this.gallery.updatePlacement();this.renderer.resize();this.ui.mark();}
  pointerHit(o,d){let ui=this.ui.hit(o,d),board=this.gallery.rayPick(o,d);if(ui&&(!board||ui.distance<board.distance))return ui;return board;}
  updateXRInputs(frame){const xr=this.xr;let hover=-1,uiHover='',extras=[];for(let source of xr.session.inputSources){let prev=xr.inputs.get(source)||{},rayPose=frame.getPose(source.targetRaySpace,xr.space),gripPose=source.gripSpace?frame.getPose(source.gripSpace,xr.space):null;let data={...prev,ray:null,grip:gripPose?new Float32Array(gripPose.transform.matrix):null};if(rayPose){let m=rayPose.transform.matrix;data.ray={o:[m[12],m[13],m[14]],d:V3.norm([-m[8],-m[9],-m[10]])};}xr.inputs.set(source,data);let b=source.gamepad?.buttons?.[5]?.pressed||false;if(b&&!prev.menuDown&&!xr.paused)this.action('menu');data.menuDown=b;
@@ -419,8 +494,56 @@ class ZeeChessApp {
  }
  tick(t){if(this.busy&&this.job&&t-this.job.started>12000)this.failEngine('The computer took too long. Select Retry computer.');if(this.toastText&&t>this.toastUntil){this.toastText='';document.getElementById('toast').hidden=true;this.ui.mark();}let was=this.animating;this.animating=this.gallery.update(t,this.held);if(was&&!this.animating){if(this.landingSound&&this.landingSound.epoch===this.epoch){this.audio.place(this.landingSound.capture);if(this.result.over)this.audio.finish(this.result.winner===this.side);else if(this.match.pos.inCheck())this.audio.check();}this.landingSound=null;this.ui.mark();}this.audio.tick();if(this.active&&!this.busy&&!this.animating&&!this.promotion&&!this.confirm&&!this.result.over&&!this.engineError&&this.match.pos.turn!==this.side)this.askEngine(false);this.ui.update();}
  sceneState(){let check=this.match.pos.inCheck()?this.match.pos.kings[this.match.pos.turn===1?0:1]:-1;return{selected:this.selected,legal:this.legal,hover:this.hover,last:this.match.history.at(-1),check,hint:this.hintMove};}
- desktopFrame(t){requestAnimationFrame(this.frameBound);if(this.xr.session)return;this.renderer.resize();this.tick(t);let g=this.gallery,c=M4.transform(g.tableMatrix,[0,0,0]),room=this.view==='room';let aspect=innerWidth/innerHeight;this.eye=room?[c[0]+.95,c[1]+.95,c[2]+2.50]:[c[0]+.07,c[1]+.80,c[2]+.76];let target=room?[c[0]-.25,c[1]+.55,c[2]-.42]:[c[0],c[1]+.04,c[2]];let fov=room?.95:(aspect<.85?1.12:.78);this.lastVP=M4.multiply(M4.perspective(fov,aspect),M4.lookAt(this.eye,target));let meshes=g.meshes(this.sceneState());this.renderer.shadow(meshes);this.renderer.begin();this.renderer.render(meshes,this.lastVP,this.eye,t/1000,[0,0,this.canvas.width,this.canvas.height]);}
- xrFrame(t,frame){let xr=this.xr;if(!xr.session||frame.session!==xr.session)return;xr.session.requestAnimationFrame(this.xrFrameBound);let pose=frame.getViewerPose(xr.space);if(!pose){xr.head=null;if(this.enh)this.enh.lastTick=t;return;}xr.head={position:pose.transform.position,matrix:new Float32Array(pose.transform.matrix)};if(xr.recenter){xr.recenter=false;this.recenter();}this.tick(t);let extras=this.updateXRInputs(frame);this.ui.update();let meshes=this.gallery.meshes(this.sceneState());meshes.push(...extras,...this.ui.update());this.renderer.shadow(meshes);this.renderer.begin(xr.layer.framebuffer);for(let view of pose.views){let vp=M4.multiply(view.projectionMatrix,view.transform.inverse.matrix),port=xr.layer.getViewport(view),p=view.transform.position;this.renderer.render(meshes,vp,[p.x,p.y,p.z],t/1000,[port.x,port.y,port.width,port.height]);}}
+ desktopFrame(t){requestAnimationFrame(this.frameBound);if(this.xr.session||this.xrEntering||this.renderer.contextLost||this.renderer.gl.isContextLost())return;this.renderer.resize();this.tick(t);let g=this.gallery,c=M4.transform(g.tableMatrix,[0,0,0]),room=this.view==='room';let aspect=innerWidth/innerHeight;this.eye=room?[c[0]+.95,c[1]+.95,c[2]+2.50]:[c[0]+.07,c[1]+.80,c[2]+.76];let target=room?[c[0]-.25,c[1]+.55,c[2]-.42]:[c[0],c[1]+.04,c[2]];let fov=room?.95:(aspect<.85?1.12:.78);this.lastVP=M4.multiply(M4.perspective(fov,aspect),M4.lookAt(this.eye,target));let meshes=g.meshes(this.sceneState());this.renderer.shadow(meshes);this.renderer.begin();this.renderer.render(meshes,this.lastVP,this.eye,t/1000,[0,0,this.canvas.width,this.canvas.height]);}
+ xrFrame(t,frame){
+  const xr=this.xr,r=this.renderer,gl=r.gl;
+  if(!xr.session||frame.session!==xr.session||this.xrStopping)return;
+  let stage='frame scheduling';
+  try{
+   xr.session.requestAnimationFrame(this.xrFrameBound);xr.lastCallback=performance.now();
+   if(r.contextLost||gl.isContextLost()){if(this.enh)this.enh.lastTick=t;return;}
+   stage='active framebuffer';
+   // updateRenderState is asynchronous. Render ONLY the layer active for this frame.
+   const layer=xr.session.renderState.baseLayer;
+   if(!layer||layer!==xr.layer){if(this.enh)this.enh.lastTick=t;return;}
+   stage='head tracking';
+   const pose=frame.getViewerPose(xr.space);
+   if(!pose||!pose.views?.length){xr.head=null;xr.noPose++;if(xr.noPose===1)this.vrLog('waiting-for-head-pose');if(this.enh)this.enh.lastTick=t;return;}
+   if(!pose.transform?.matrix||!Array.from(pose.transform.matrix).every(Number.isFinite))throw Error('Invalid headset transform');
+   if(xr.noPose){this.vrLog('head-tracking-returned',{missedFrames:xr.noPose});xr.noPose=0;}
+   xr.head={position:pose.transform.position,matrix:new Float32Array(pose.transform.matrix)};
+   stage='seat alignment';if(xr.recenter){xr.recenter=false;this.recenter();}
+   stage='game update';this.tick(t);
+   stage='controller tracking';const extras=this.updateXRInputs(frame);
+   stage='scene preparation';this.ui.update();const meshes=this.gallery.meshes(this.sceneState());meshes.push(...extras,...this.ui.update());
+   stage='shadow pass';r.shadow(meshes);
+   stage='headset framebuffer';r.begin(layer.framebuffer);
+   if(xr.frames===0||xr.contextGeneration!==r.generation){
+    const status=gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    if(status!==gl.FRAMEBUFFER_COMPLETE)throw Error('Headset framebuffer is incomplete (0x'+status.toString(16)+')');
+    xr.contextGeneration=r.generation;
+   }
+   stage='stereo rendering';const sizes=[];let views=0;
+   for(const view of pose.views){
+    const port=layer.getViewport(view),pm=view.projectionMatrix,vm=view.transform?.inverse?.matrix,p=view.transform?.position;
+    if(!port||port.width<=0||port.height<=0)throw Error('No drawable viewport for '+(view.eye||'headset'));
+    if(pm?.length!==16||vm?.length!==16||!Array.from(pm).every(Number.isFinite)||!Array.from(vm).every(Number.isFinite)||![p?.x,p?.y,p?.z].every(Number.isFinite))throw Error('Invalid '+(view.eye||'headset')+' view');
+    r.render(meshes,M4.multiply(pm,vm),[p.x,p.y,p.z],t/1000,[port.x,port.y,port.width,port.height]);
+    sizes.push({eye:view.eye,width:port.width,height:port.height});views++;
+   }
+   stage='graphics validation';
+   if(xr.frames<6||xr.frames%180===0||xr.errors){
+    const errors=[];for(let i=0;i<8;i++){const code=gl.getError();if(code===gl.NO_ERROR)break;errors.push('0x'+code.toString(16));}
+    if(errors.length){this.vrLog('graphics-errors',{errors});xr.errors++;if(xr.errors>=2)throw Error('Repeated WebGL errors: '+errors.join(', '));}
+    else xr.errors=0;
+   }
+   xr.frames++;xr.lastSubmitted=performance.now();
+   if(this.vrReport){this.vrReport.submittedFrames=xr.frames;this.vrReport.lastStatus='Rendering '+views+' eye views';}
+   if(xr.frames===1){this.vrLog('first-stereo-frame',{views:sizes,drawCalls:r.draws,triangles:r.triangles,framebuffer:[layer.framebufferWidth,layer.framebufferHeight],contextGeneration:r.generation});}
+   if(xr.frames%180===0)this.persistVRReport();
+  }catch(e){this.failXR(stage,e);}
+ }
+
 }
 /* V3 THE LIVING LIBRARY. Additive expansion of the approved V2.
    Original rules, board picking, seated rig, workers and cached carved set retained.
@@ -450,7 +573,7 @@ class WeatherWindow {
   // Distant chalet with small warm windows.
   c.fillStyle=night?'#20312f':'#6b604b';c.fillRect(150,480,91,57);c.fillStyle=night?'#342f2c':'#574b42';c.beginPath();c.moveTo(134,485);c.lineTo(194,447);c.lineTo(254,485);c.fill();c.fillStyle=night?'#ecb86c':'#beac80';for(let x of [165,205])c.fillRect(x,495,15,20);if(snow){c.strokeStyle='#e5eeea';c.lineWidth=5;c.beginPath();c.moveTo(135,483);c.lineTo(194,446);c.lineTo(254,484);c.stroke();}
  }
- update(t,s,force=false){let key=[s.weather,s.light].join(':');if(key!==this.key){this.key=key;this.build(s);force=true;}let interval=s.motion?85:700;if(!force&&t-this.last<interval)return;this.last=t;let c=this.ctx,w=1152,h=768,sec=s.motion?t*.001:0,weather=s.weather,night=s.light===2,snow=weather==='snow',wind=weather==='wind'||weather==='autumn',rain=['rain','storm'].includes(weather);c.drawImage(this.back,0,0);
+ update(t,s,force=false){let key=[s.weather,s.light].join(':');if(key!==this.key){this.key=key;this.build(s);force=true;}let interval=s.motion?(this.r.xrSafe?150:85):700;if(!force&&t-this.last<interval)return;this.last=t;let c=this.ctx,w=1152,h=768,sec=s.motion?t*.001:0,weather=s.weather,night=s.light===2,snow=weather==='snow',wind=weather==='wind'||weather==='autumn',rain=['rain','storm'].includes(weather);c.drawImage(this.back,0,0);
   // Soft cloud banks; no strobing storms.
   if(weather!=='aurora'){c.globalAlpha=night?.13:.18;c.fillStyle=['rain','storm','snow','fog'].includes(weather)?'#e1e7e5':'#ffffff';for(let j=0;j<7;j++){let x=((j*223+sec*(wind?15:3))%1500)-180,y=90+(j%3)*54;c.beginPath();c.ellipse(x,y,155+(j%2)*55,30,0,0,Math.PI*2);c.fill();}c.globalAlpha=1;}
   for(let tr of this.trees){if(tr.x>400&&tr.x<940&&tr.y>570)continue;let sway=(s.motion?Math.sin(sec*(wind?1.7:.55)+tr.seed)* (wind?tr.h*.06:tr.h*.008):0),x=tr.x,y=tr.y,hh=tr.h*.65;c.strokeStyle=night?'#172a2a':'#4a5140';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x+sway,y-hh);c.stroke();let palette=night?['#19382f','#1f3e36','#26473e']:snow?['#547e76','#70958b','#9fbbb0']:weather==='autumn'?['#b38143','#c69b57','#8a7243']:['#315f4c','#3c6d53','#507b5a'];for(let j=0;j<4;j++){c.fillStyle=palette[(j+tr.seed)%3];let yy=y-hh+j*hh*.2,ww=tr.w*(.4+j*.21);c.beginPath();c.moveTo(x+sway*(1-j*.16),yy-22);for(let edge=1;edge<=6;edge++){let q=edge/6;c.lineTo(x+sway*(1-q)-ww*q*(edge%2?.90:1.08),yy-22+q*(hh*.34+22));}for(let edge=6;edge>=1;edge--){let q=edge/6;c.lineTo(x+sway*(1-q)+ww*q*(edge%2?1.05:.91),yy-22+q*(hh*.34+22));}c.closePath();c.fill();c.strokeStyle=night?'#243e3433':'#92aa7233';c.lineWidth=.65;c.beginPath();for(let branch=1;branch<5;branch++){let q=branch/5,by=yy-18+q*(hh*.31+18);c.moveTo(x+sway*(1-q),by-3);c.lineTo(x-ww*q*.9,by+8);c.moveTo(x+sway*(1-q),by-3);c.lineTo(x+ww*q*.9,by+8);}c.stroke();if(snow){c.fillStyle=night?'#8baaa6':'#e2ebe5';c.beginPath();c.moveTo(x+sway*(1-j*.16),yy-22);c.lineTo(x-ww*.65,yy+hh*.16);c.lineTo(x+ww*.6,yy+hh*.16);c.fill();}}}
@@ -634,7 +757,7 @@ ZeeChessApp.prototype.action=function(action){let e=this.enh;if(!e)return V2BASE
  V2BASE.action.call(this,action);
 };
 
-ChessInterface.prototype.schema=function(){let a=this.app,e=a.enh;if(!e||a.promotion||a.confirm)return V2UI.schema.call(this);let s=a.settings,rows=[],title='',subtitle='',kicker='V3 / THE LIVING LIBRARY';const B=(text,action,active=false,disabled=false)=>({text,action,active,disabled}),text=value=>rows.push({text:value}),label=value=>rows.push({label:value}),buttons=(...items)=>rows.push({buttons:items}),back=()=>buttons(B('Back',a.active?'page:play':'page:setup'),B('Close panel','close'));
+ChessInterface.prototype.schema=function(){let a=this.app,e=a.enh;if(!e||a.promotion||a.confirm)return V2UI.schema.call(this);let s=a.settings,rows=[],title='',subtitle='',kicker='V3.1 / VR COMPATIBILITY';const B=(text,action,active=false,disabled=false)=>({text,action,active,disabled}),text=value=>rows.push({text:value}),label=value=>rows.push({label:value}),buttons=(...items)=>rows.push({buttons:items}),back=()=>buttons(B('Back',a.active?'page:play':'page:setup'),B('Close panel','close'));
  switch(this.page){
  case'setup':title='Your move. Your world.';subtitle='A warm library. A thoughtful companion.';label('CHOOSE YOUR SET');buttons(B('Light','side:1',s.newSide===1),B('Dark','side:-1',s.newSide===-1),B('Random','side:0',s.newSide===0));label('COMPUTER LEVEL');buttons(...LEVELS.map((n,i)=>B(n,'level:'+i,s.level===i)));text((s.newSide===-1?'Computer opens':'Light moves first')+' / '+(s.clock?s.clock+' min per side':'Untimed'));buttons(B('Start a new match','new',true));if(a.saved)buttons(B('Continue saved match','resume'));if(a.active)buttons(B(e.parked?'Return to original match':'Current match',e.parked?'returnMatch':'close'));buttons(B('Weather & fireplace','page:weather'),B('Companion & style','page:style'));buttons(B('Puzzles & club','page:activities'),B('Clock & coaching','page:options'));buttons(B('Seat & controls','page:seat'),B('Audio','page:audio'));buttons(B('Journal','page:journal'),B('Hands / passthrough','page:experimental'));text('Seated VR / either controller / no walking required');break;
  case'play':title=a.result.over?(a.result.winner===a.side?'Well played.':a.result.winner?'A match to learn from.':'A drawn game.'):a.statusTitle();subtitle=a.statusDetail();if(a.engineError)buttons(B('Retry computer','retry',true));if(e.parked)buttons(B('Return to original match','returnMatch',true));buttons(B('Coach / hint','page:coach'),B('Undo turn','undo',false,!a.canUndo()));buttons(B('Review match','review:current'),B('Move history','page:moves'));buttons(B('Weather & fireplace','page:weather'),B('Companion & style','page:style'));buttons(B('Puzzles & club','page:activities'),B('Journal','page:journal'));buttons(B('Seat & controls','page:seat'),B('Audio','page:audio'));buttons(B('Clock & coaching','page:options'),B('New match','page:setup'));if(a.result.over){buttons(B('Rematch','rematch',true),B('Switch sides','switch'));text('Result: '+a.result.kind+(e.mode==='ladder'&&e.assisted?' / Assisted: no ladder promotion':''));}else buttons(B('Save','save'),B('Close panel','close',true));if(a.xr.session)buttons(B('Leave VR','exitVR'));break;
@@ -650,13 +773,117 @@ ChessInterface.prototype.schema=function(){let a=this.app,e=a.enh;if(!e||a.promo
  case'analysis':title='Moments worth a look.';subtitle=e.analysis?(e.analysis.done?'Review finished':'Reviewing')+' / '+e.analysis.examined+' of '+e.analysis.queue.length+' sampled positions':'No review yet';if(e.analysis?.done){if(!e.analysis.points.length)text('No clear alternative found in these samples. This does not mean the game was mistake-free.');for(let p of e.analysis.points){text('Ply '+(p.ply+1)+': played '+p.played+'; search preferred '+p.best+' (depth '+p.depth+').');buttons(B('Review this position','analysis:jump:'+p.ply));}}else if(e.analysis){text('Bounded search runs separately from the VR renderer. You may stop at any time.');buttons(B('Stop analysis','analysis:cancel'));}text('Approximate custom-engine analysis, not Stockfish or a verified accuracy rating. Up to 12 of your positions are sampled.');buttons(B('Replay','page:replay'),B('Return to match','returnMatch'));break;
  case'journal':{let finished=e.journal.filter(x=>['win','loss','draw'].includes(x.outcome)),wins=finished.filter(x=>x.outcome==='win').length,loss=finished.filter(x=>x.outcome==='loss').length,draw=finished.filter(x=>x.outcome==='draw').length;title='Your chess journal.';subtitle=wins+' wins / '+loss+' losses / '+draw+' draws (stored entries)';let start=e.historyPage*4;if(!e.journal.length)text('Completed matches and snapshots of replaced games will appear here.');for(let i=start;i<Math.min(start+4,e.journal.length);i++){let j=e.journal[i];buttons(B((i+1)+'. '+j.outcome.toUpperCase()+' / '+LEVELS[j.level]+' / '+(j.assisted?'assisted':'unassisted'),'archive:review:'+i));text(String(j.date).slice(0,10)+' / '+(j.side===1?'Light':'Dark')+' / '+j.game.moves.length+' plies');}buttons(B('Newer','archive:prev',false,start===0),B('Older','archive:next',false,start+4>=e.journal.length));text('Up to 40 entries, saved only in this browser. Clearing site data removes them.');back();break;}
  case'audio':title='Listen to the library.';subtitle='Independent volume controls / no external audio files';for(let [key,name] of [['fx','PIECES & FEEDBACK'],['ambience','FIREPLACE'],['music','QUIET MUSIC']]){label(name);buttons(B('-','volume:'+key+':-1'),B(Math.round(s[key]*100)+'%','noop',false,true),B('+','volume:'+key+':1'));}label('WEATHER AT THE WINDOW');buttons(B('-','weatherVolume:-1'),B(Math.round(s.weatherVolume*100)+'%','noop',false,true),B('+','weatherVolume:1'));buttons(B(s.muted?'Unmute all':'Mute all','toggle:muted',s.muted));back();break;
- case'experimental':title='Beyond controllers.';subtitle='Experimental / requires real-headset testing';buttons(B('Hand pickup '+(s.hands?'ON':'OFF'),'room:hands',s.hands));text('With supported hand tracking: pinch near a piece to pick it up, release over a legal square. Point-and-pinch may use the browser ray. Controllers remain supported.');buttons(B('Experimental passthrough','enterAR',true,!!a.xr.session));text('Manual table alignment only: use Set my seat, height and distance. No automatic surface detection, real-world occlusion or persistent anchors.');text('Leave an active VR session before switching modes. Unsupported devices get a message, not a broken game.');if(a.xr.session)buttons(B('Leave VR','exitVR'));back();break;
+ case'experimental':title='Beyond controllers.';subtitle='Experimental / requires real-headset testing';buttons(B('Hand pickup '+(s.hands?'ON':'OFF'),'room:hands',s.hands));text(a.vrCompatibility?'Compatibility mode starts with controllers. To request experimental hand tracking, leave VR, open VR help, turn compatibility OFF, then enter again.':'With supported hand tracking: pinch near a piece to pick it up, release over a legal square. Point-and-pinch may use the browser ray. Controllers remain supported.');buttons(B('Experimental passthrough','enterAR',true,!!a.xr.session));text('Manual table alignment only: use Set my seat, height and distance. No automatic surface detection, real-world occlusion or persistent anchors.');text('Leave an active VR session before switching modes. Unsupported devices get a message, not a broken game.');if(a.xr.session)buttons(B('Leave VR','exitVR'));back();break;
  default:return V2UI.schema.call(this);
  }
  return{title,subtitle,kicker,rows};
 };
 
-try{window.zeeApp=new ZeeChessApp();window.zeeApp.enh=new LivingLibrary(window.zeeApp);window.ZEEChess.version=3;}catch(e){console.error(e);document.getElementById('loading').hidden=true;let f=document.getElementById('fatal');f.hidden=false;f.textContent='The chess room could not start: '+e.message;}
+/* V3.1: targeted WebXR startup, context recovery and local diagnostics.
+   These controls do not change chess rules, audio, weather choices or V3 saves. */
+const V31BASE={onXREnd:ZeeChessApp.prototype.onXREnd,action:ZeeChessApp.prototype.action};
+ZeeChessApp.prototype.initVRCompatibility=function(){
+ if(this.v31Ready)return;this.v31Ready=true;
+ this.vrCompatibility=safeRead('zee.chess.v31.compatibility',true)!==false;
+ this.vrReport=safeRead('zee.chess.v31.lastVRReport',null);this.lastVRError='';this.xrEntering=false;this.xrStopping=false;this.vrWatch=null;this.graphicsLostAt=0;this.graphicsRestoreTimer=null;this.pendingXRSession=null;
+ this.refreshVRHelp();
+};
+ZeeChessApp.prototype.beginVRReport=function(mode){
+ const gl=this.renderer.gl;this.lastVRError='';
+ this.vrReport={build:'ZEE Chess VR V3.1 / VR Compatibility',started:new Date().toISOString(),mode,compatibility:this.vrCompatibility,browser:navigator.userAgent,secureContext:window.isSecureContext,context:gl.getContextAttributes(),webglVersion:gl.getParameter(gl.VERSION),maxTextureSize:gl.getParameter(gl.MAX_TEXTURE_SIZE),submittedFrames:0,lastStatus:'Starting',events:[],note:'Local technical report. Frame counts mean drawing commands completed, not proof of visible headset output. No move history or tracking coordinates.'};
+ this.persistVRReport();
+};
+ZeeChessApp.prototype.vrLog=function(event,detail={}){
+ if(!this.vrReport)this.vrReport={build:'ZEE Chess VR V3.1 / VR Compatibility',started:new Date().toISOString(),events:[],submittedFrames:0};
+ this.vrReport.events.push({event,at:new Date().toISOString(),...detail});
+ if(this.vrReport.events.length>60)this.vrReport.events.splice(0,this.vrReport.events.length-60);
+ this.persistVRReport();
+};
+ZeeChessApp.prototype.persistVRReport=function(){try{if(this.vrReport)localStorage.setItem('zee.chess.v31.lastVRReport',JSON.stringify(this.vrReport));}catch{}};
+ZeeChessApp.prototype.refreshVRHelp=function(message){
+ const status=document.getElementById('vrHelpStatus');if(!status)return;
+ status.textContent=message||this.lastVRError||this.vrReport?.lastStatus||'Start with compatibility graphics ON, then select Enter seated VR.';
+ const b=document.getElementById('vrGraphicsButton');b.textContent='Compatibility graphics: '+(this.vrCompatibility?'ON':'OFF');b.classList.toggle('selected',this.vrCompatibility);b.disabled=!!this.xr.session||this.xrEntering;
+ document.getElementById('vrHelpText').textContent=JSON.stringify(this.vrReport||{build:'V3.1',status:'No VR attempt recorded on this device'},null,2);
+ document.getElementById('vrReloadButton').hidden=!this.graphicsRecoveryFailed;
+};
+ZeeChessApp.prototype.showVRHelp=function(message){this.refreshVRHelp(message);document.getElementById('vrHelp').hidden=false;};
+ZeeChessApp.prototype.downloadVRReport=function(){
+ this.persistVRReport();const content=JSON.stringify(this.vrReport||{build:'V3.1',status:'No VR attempt recorded'},null,2),url=URL.createObjectURL(new Blob([content],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='ZEE_Chess_V3_1_VR_Report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);this.refreshVRHelp('VR report prepared. Attach that JSON file when reporting a headset problem.');
+};
+ZeeChessApp.prototype.awaitXRStep=function(promise,label,timeout=12000){
+ return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Timed out during '+label)),timeout);Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
+};
+ZeeChessApp.prototype.createVRLayer=function(session,mode){
+ const options={alpha:mode==='immersive-ar',depth:true,stencil:false,antialias:!this.vrCompatibility,framebufferScaleFactor:this.vrCompatibility?.75:.9,ignoreDepthValues:true};
+ const layer=new XRWebGLLayer(session,this.renderer.gl,options);
+ session.updateRenderState({baseLayer:layer,depthNear:.02,depthFar:40});
+ try{if('fixedFoveation' in layer)layer.fixedFoveation=.5;}catch{}
+ this.vrLog('layer-created',{options,width:layer.framebufferWidth,height:layer.framebufferHeight,antialias:layer.antialias??'unknown',ignoreDepthValues:layer.ignoreDepthValues??'unknown'});
+ return layer;
+};
+ZeeChessApp.prototype.finishXRSession=function(session,force=false){
+ if(!force&&session!==this.xr.session&&session!==this.pendingXRSession)return;
+ clearInterval(this.vrWatch);this.vrWatch=null;
+ this.pendingXRSession=null;this.xrEntering=false;this.xrStopping=false;
+ if(this.vrReport){this.vrReport.lastStatus=this.lastVRError||'Session ended; desktop restored';this.vrLog('session-ended',{submittedFrames:this.xr.frames||0});}
+ this.onXREnd();document.getElementById('vrButton').disabled=false;
+ if(this.lastVRError)this.showVRHelp(this.lastVRError);
+};
+ZeeChessApp.prototype.onXREnd=function(){
+ this.renderer.xrActive=false;this.renderer.xrSafe=false;this.renderer.shadowDirty=true;
+ if(!this.renderer.gl.isContextLost())this.renderer.gl.bindFramebuffer(this.renderer.gl.FRAMEBUFFER,null);
+ V31BASE.onXREnd.call(this);
+ this.refreshVRHelp();
+};
+ZeeChessApp.prototype.failXR=function(stage,error){
+ if(this.xrStopping)return;
+ this.lastVRError='VR stopped at '+stage+': '+(error?.message||String(error));
+ this.vrLog('xr-error',{stage,name:error?.name||'Error',message:error?.message||String(error)});
+ this.cancelGrab();this.cancelEngine();this.autosave();this.xrStopping=true;
+ const session=this.xr.session||this.pendingXRSession;
+ if(session){Promise.resolve(session.end()).catch(e=>this.vrLog('session-end-error',{message:e.message})).finally(()=>{if(this.xr.session===session||this.pendingXRSession===session)this.finishXRSession(session,true);});}
+ else {this.finishXRSession(null,true);this.showVRHelp(this.lastVRError);}
+};
+ZeeChessApp.prototype.checkVRHealth=function(){
+ const xr=this.xr;if(!xr.session||this.xrStopping)return;
+ if(xr.paused||xr.session.visibilityState==='hidden'||xr.session.visibilityState==='visible-blurred'){xr.lastSubmitted=performance.now();return;}
+ if(this.renderer.contextLost){if(performance.now()-this.graphicsLostAt>12000)this.failXR('graphics recovery',Error('Graphics did not recover; use VR help and download the report.'));return;}
+ if(performance.now()-xr.lastSubmitted>12000)this.failXR(xr.frames?'frame delivery':'first headset image',Error(xr.noPose?'Head tracking did not become available. Recenter the headset and try again.':'No drawable headset frames arrived. Download the VR report.'));
+};
+ZeeChessApp.prototype.onGraphicsLost=function(event){
+ event.preventDefault();this.initVRCompatibility();this.graphicsLostAt=performance.now();this.renderer.contextLost=true;
+ this.vrLog('webgl-context-lost',{duringStartup:this.xrEntering,immersive:!!this.xr.session});
+ this.cancelEngine();this.cancelGrab();this.autosave();if(this.enh)this.enh.lastTick=performance.now();
+ this.toast('Restoring graphics. Your current match is retained.',12000);
+ clearTimeout(this.graphicsRestoreTimer);this.graphicsRestoreTimer=setTimeout(()=>{if(this.renderer.contextLost){this.graphicsRecoveryFailed=true;this.lastVRError='Graphics did not recover. Reload the page to resume the saved match.';if(this.xr.session)this.failXR('graphics recovery',Error(this.lastVRError));else this.showVRHelp(this.lastVRError);}},12000);
+};
+ZeeChessApp.prototype.onGraphicsRestored=async function(){
+ clearTimeout(this.graphicsRestoreTimer);this.graphicsRestoreTimer=null;
+ try{
+  this.renderer.restoreResources();this.gallery.updatePlacement();this.graphicsRecoveryFailed=false;this.ui.mark();this.enh?.window.update(performance.now(),this.settings,true);
+  if(this.enh){this.enh.clockDisplayKey='';this.enh.drawClock();this.enh.lastTick=performance.now();}
+  const xr=this.xr;
+  if(xr.session&&!this.xrEntering){
+   if(this.renderer.gl.getContextAttributes()?.xrCompatible!==true)await this.awaitXRStep(this.renderer.gl.makeXRCompatible(),'restored graphics compatibility');
+   if(this.xr===xr&&!xr.session._zeeEnded){xr.layer=this.createVRLayer(xr.session,xr.mode);xr.lastSubmitted=performance.now();xr.errors=0;}
+  }
+  this.vrLog('graphics-restored',{generation:this.renderer.generation,geometryCount:this.renderer.cpuGeometry.length,textureCount:this.renderer.textureRecords.size});
+  this.toast('Graphics restored. Your match is unchanged.',3500);
+ }catch(e){this.graphicsRecoveryFailed=true;this.renderer.contextLost=true;this.vrLog('graphics-recovery-error',{message:e.message});if(this.xr.session)this.failXR('graphics recovery',e);else{this.lastVRError='Graphics recovery failed: '+e.message;this.showVRHelp(this.lastVRError);}}
+};
+ZeeChessApp.prototype.action=function(action){
+ switch(action){
+  case'vrHelp':this.showVRHelp();return;
+  case'vrHelpClose':document.getElementById('vrHelp').hidden=true;return;
+  case'vrReport':this.downloadVRReport();return;
+  case'vrGraphics':if(this.xr.session||this.xrEntering)return;this.vrCompatibility=!this.vrCompatibility;try{localStorage.setItem('zee.chess.v31.compatibility',JSON.stringify(this.vrCompatibility));}catch{}this.refreshVRHelp('Applies on the next VR entry. Compatibility ON is recommended for this test.');return;
+  case'vrReload':this.autosave();location.reload();return;
+ }
+ return V31BASE.action.call(this,action);
+};
+
+try{window.zeeApp=new ZeeChessApp();window.zeeApp.enh=new LivingLibrary(window.zeeApp);window.ZEEChess.version='3.1';window.zeeApp.initVRCompatibility();}catch(e){console.error(e);document.getElementById('loading').hidden=true;let f=document.getElementById('fatal');f.hidden=false;f.textContent='The chess room could not start: '+e.message;}
 
 </script>
 </body></html>
