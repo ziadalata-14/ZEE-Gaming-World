@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v5.3 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v5.4 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -312,7 +312,7 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v5.3</h1>
+      <h1>ASTRA CORE VR v5.4</h1>
       <p>
         Stand on the Orbital Starbridge overlooking luminous deep-space nebulae and five planets.
         Shatter 16 rows of energy cells for prismatic power-up bursts, detonate Plasma Cores,
@@ -390,7 +390,7 @@
     const PADDLE_Z = 2.36;
     const PADDLE_H = 0.088;
     const PADDLE_D = 0.144;
-    const BASE_PADDLE_W = 0.86;
+    const BASE_PADDLE_W = 0.56; // Unified sleek paddle width (same size in single & dual mode!)
     const DUAL_PADDLE_W = 0.56;
     const BALL_R = 0.090;
     const DRAIN_Z = HALF_L + 0.34;
@@ -2360,7 +2360,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 14px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.3  •  SMOOTH EDITION'), 280, 152);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.4  •  SMOOTH EDITION'), 280, 152);
       boardTex.needsUpdate = true;
     }
 
@@ -3146,6 +3146,7 @@
       dualMode: false,
       paddleX: 0, targetPaddleX: 0, paddleVelX: 0,
       leftPaddleX: -0.78, targetLeftPaddleX: -0.78, leftPaddleVelX: 0,
+      paddlesTouching: false,
       stunTimer: 0,
       activeEffects: { WIDE: 0, LASER: 0, SLOW: 0, MAGNET: 0 },
       laserCooldown: 0, powerupCooldown: 2.0, shake: 0, nonBrickHits: 0
@@ -3342,9 +3343,15 @@
 
     function toggleDualMode() {
       state.dualMode = !state.dualMode; paddleLeft.visible = state.dualMode;
+      state.paddlesTouching = false;
       if (state.dualMode) {
-        state.leftPaddleX = -0.78; state.targetLeftPaddleX = -0.78;
-        state.paddleX = Math.max(0.45, state.paddleX); state.targetPaddleX = state.paddleX;
+        const pw = currentPaddleWidth();
+        const minGap = pw + 0.012;
+        const maxX = HALF_W - pw / 2 - 0.02;
+        state.leftPaddleX = Math.max(-maxX, -Math.max(0.72, minGap * 0.6));
+        state.targetLeftPaddleX = state.leftPaddleX;
+        state.paddleX = Math.min(maxX, Math.max(state.leftPaddleX + minGap, state.paddleX, 0.55));
+        state.targetPaddleX = state.paddleX;
       } else {
         state.targetPaddleX = 0; balls.forEach((b) => { if (b.docked) b.dockedPaddle = 'main'; });
       }
@@ -3447,7 +3454,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.3', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.4', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -3925,14 +3932,67 @@
       }
 
       state.targetPaddleX = Math.max(-maxX, Math.min(maxX, state.targetPaddleX));
-      const prevPx = state.paddleX, damp = Math.min(1, dt * (state.stunTimer > 0 ? 8 : 18));
-      state.paddleX += (state.targetPaddleX - state.paddleX) * damp;
+      state.targetLeftPaddleX = Math.max(-maxX, Math.min(maxX, state.targetLeftPaddleX));
+
+      const prevPx = state.paddleX;
+      const prevLx = state.leftPaddleX;
+      const damp = Math.min(1, dt * (state.stunTimer > 0 ? 8 : 18));
+      let nextPx = prevPx + (state.targetPaddleX - prevPx) * damp;
+      let nextLx = prevLx + (state.targetLeftPaddleX - prevLx) * damp;
+
+      // Real-life solid body collision between Left & Right paddles in Dual Mode (zero overlap/pass-through!)
+      if (state.dualMode) {
+        const minGap = pw + 0.012; // Full crimson-cap-to-crimson-cap width + 1.2cm clean contact margin
+        const gap = nextPx - nextLx;
+        if (gap < minGap) {
+          const overlap = minGap - gap;
+          const inL = Math.max(0, nextLx - prevLx); // Left paddle pushing right
+          const inR = Math.max(0, prevPx - nextPx); // Right paddle pushing left
+          const totalIn = inL + inR;
+
+          if (totalIn > 0.00001) {
+            // Stop each paddle proportionally to its inward motion so a stationary paddle isn't dragged!
+            nextLx -= overlap * (inL / totalIn);
+            nextPx += overlap * (inR / totalIn);
+          } else {
+            // Both parked when WIDE activates: symmetrically push apart so caps never clip
+            nextLx -= overlap * 0.5;
+            nextPx += overlap * 0.5;
+          }
+
+          // Re-enforce outer arena walls while keeping both paddles strictly non-overlapping
+          if (nextLx < -maxX) {
+            nextLx = -maxX;
+            if (nextPx < nextLx + minGap) nextPx = nextLx + minGap;
+          }
+          if (nextPx > maxX) {
+            nextPx = maxX;
+            if (nextLx > nextPx - minGap) nextLx = nextPx - minGap;
+          }
+
+          // Prevent keyboard/thumbstick target wind-up past the physical contact stop
+          if (!renderer.xr.isPresenting && state.targetLeftPaddleX > nextLx) {
+            state.targetLeftPaddleX = nextLx;
+          }
+
+          // Subtle clink + light VR haptic tap on fresh bumper-to-bumper contact
+          if (!state.paddlesTouching && totalIn > 0.004) {
+            sfx.wall((nextLx + nextPx) * 0.5, PADDLE_Z);
+            pulseHaptics(0.22, 24, 'both');
+          }
+          state.paddlesTouching = true;
+        } else {
+          state.paddlesTouching = false;
+        }
+      } else {
+        state.paddlesTouching = false;
+      }
+
+      state.paddleX = nextPx;
       const rawPv = Math.max(-7, Math.min(7, (state.paddleX - prevPx) / Math.max(0.001, dt)));
       state.paddleVelX = state.paddleVelX * 0.65 + rawPv * 0.35;
 
-      state.targetLeftPaddleX = Math.max(-maxX, Math.min(maxX, state.targetLeftPaddleX));
-      const prevLx = state.leftPaddleX;
-      state.leftPaddleX += (state.targetLeftPaddleX - state.leftPaddleX) * damp;
+      state.leftPaddleX = nextLx;
       const rawLv = Math.max(-7, Math.min(7, (state.leftPaddleX - prevLx) / Math.max(0.001, dt)));
       state.leftPaddleVelX = state.leftPaddleVelX * 0.65 + rawLv * 0.35;
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v5.2 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v5.3 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -312,7 +312,7 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v5.2</h1>
+      <h1>ASTRA CORE VR v5.3</h1>
       <p>
         Stand on the Orbital Starbridge overlooking luminous deep-space nebulae and five planets.
         Shatter 16 rows of energy cells for prismatic power-up bursts, detonate Plasma Cores,
@@ -388,8 +388,8 @@
     const HALF_L = ARENA_L / 2;
     const CORNER_CHAMFER = 0.36; // Verified crisp clearance > ball diameter around bricks (0,0) & (9,0)
     const PADDLE_Z = 2.36;
-    const PADDLE_H = 0.14;
-    const PADDLE_D = 0.24;
+    const PADDLE_H = 0.088;
+    const PADDLE_D = 0.144;
     const BASE_PADDLE_W = 0.86;
     const DUAL_PADDLE_W = 0.56;
     const BALL_R = 0.090;
@@ -1423,31 +1423,18 @@
           varying vec3 vWorldPos;
           ${GLSL_NOISE_3D}
 
-          // Smooth 3D cellular crater bowls with raised rims
-          float craterField(vec3 p) {
-            vec3 i = floor(p);
-            vec3 f = fract(p);
-            float minD = 2.0;
-            for (int x = -1; x <= 1; x++) {
-              for (int y = -1; y <= 1; y++) {
-                for (int z = -1; z <= 1; z++) {
-                  vec3 nb = vec3(float(x), float(y), float(z));
-                  vec3 cid = i + nb;
-                  vec3 rnd = vec3(hash31(cid + 1.1), hash31(cid + 5.7), hash31(cid + 9.3));
-                  float d = length(nb + rnd - f);
-                  minD = min(minD, d);
-                }
-              }
-            }
-            float bowl = smoothstep(0.42, 0.08, minD) * -0.55;
-            float rim  = smoothstep(0.54, 0.42, minD) * smoothstep(0.30, 0.42, minD) * 0.42;
+          // Ultra-fast loop-free 3D crater & highland relief (zero nested loops -> compiles instantly on Quest 3!)
+          float fastCrater(vec3 p) {
+            float n = noise3(p);
+            float bowl = smoothstep(0.24, 0.06, n) * -0.55;
+            float rim  = smoothstep(0.36, 0.24, n) * smoothstep(0.14, 0.24, n) * 0.45;
             return bowl + rim;
           }
 
           float rockHeight(vec3 p) {
-            float base = fbm5(p * 3.4 + vec3(uDesert * 5.2, 1.7, 2.3));
-            float cr1 = craterField(p * 4.5);
-            float cr2 = craterField(p * 11.0) * 0.42;
+            float base = fbm4(p * 3.4 + vec3(uDesert * 5.2, 1.7, 2.3));
+            float cr1  = fastCrater(p * 5.8);
+            float cr2  = fastCrater(p * 12.5 + vec3(3.1, 7.4, 2.2)) * 0.45;
             return base * 0.65 + cr1 * 0.45 + cr2 * 0.30;
           }
 
@@ -1457,15 +1444,15 @@
             vec3 V = normalize(cameraPosition - vWorldPos);
             vec3 L = normalize(uSunDir);
 
-            // Finite-difference micro-relief normal perturbation for razor-sharp crater shadows!
-            float eps = 0.012;
+            // Fast 2-tangent micro-relief normal perturbation (3 samples instead of 4, zero nested loops!)
+            float eps = 0.016;
             float h0 = rockHeight(p);
-            vec3 grad = vec3(
-              rockHeight(normalize(p + vec3(eps, 0.0, 0.0))) - h0,
-              rockHeight(normalize(p + vec3(0.0, eps, 0.0))) - h0,
-              rockHeight(normalize(p + vec3(0.0, 0.0, eps))) - h0
-            ) / eps;
-            vec3 Np = normalize(N - (grad - N * dot(grad, N)) * 0.16);
+            vec3 upRef = abs(p.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+            vec3 T = normalize(cross(upRef, p));
+            vec3 B = cross(p, T);
+            float dT = (rockHeight(normalize(p + T * eps)) - h0) / eps;
+            float dB = (rockHeight(normalize(p + B * eps)) - h0) / eps;
+            vec3 Np = normalize(N - (T * dT + B * dB) * 0.14);
 
             float mare = smoothstep(0.32, 0.64, fbm4(p * 2.2 + vec3(uDesert * 4.0)));
             vec3 albedo;
@@ -1961,7 +1948,52 @@
       color: 0xffe4a0, emissive: 0xffb338, emissiveIntensity: 1.5, roughness: 0.2, metalness: 0.1
     });
 
-    const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(155, 48, 32), skyShaderMat);
+    // Pre-bake the seamless 3D GLSL sky ONCE per sector into a 1024px CubeMap!
+    // (1 textureCube sample per pixel instead of 47 3D noise octaves every frame -> eliminates VR GPU stalls!)
+    const skyCubeRT = new THREE.WebGLCubeRenderTarget(1024, {
+      format: THREE.RGBAFormat,
+      generateMipmaps: false,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      encoding: THREE.sRGBEncoding
+    });
+    const skyCubeCam = new THREE.CubeCamera(0.1, 10, skyCubeRT);
+    const skyBakeScene = new THREE.Scene();
+    skyBakeScene.add(new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), skyShaderMat));
+
+    function bakeSeamlessSkyCube() {
+      const prevXR = renderer.xr.enabled;
+      const prevRT = renderer.getRenderTarget();
+      const prevTone = renderer.toneMapping;
+      renderer.xr.enabled = false;
+      renderer.toneMapping = THREE.NoToneMapping; // Avoid double tone-mapping when sampled on skyMesh
+      skyCubeCam.update(renderer, skyBakeScene);
+      renderer.toneMapping = prevTone;
+      renderer.setRenderTarget(prevRT);
+      renderer.xr.enabled = prevXR;
+    }
+
+    const skyDisplayMat = new THREE.ShaderMaterial({
+      uniforms: { uSkyCube: { value: skyCubeRT.texture } },
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform samplerCube uSkyCube;
+        varying vec3 vDir;
+        void main() {
+          gl_FragColor = textureCube(uSkyCube, normalize(vDir));
+        }
+      `
+    });
+    const skyMesh = new THREE.Mesh(new THREE.BoxGeometry(280, 280, 280), skyDisplayMat);
     skyMesh.frustumCulled = false;
     scene.add(skyMesh);
 
@@ -2074,7 +2106,7 @@
     planetGroup.rotation.set(0.26, 0.12, 0.34);
 
     const gasGiantMat = createGasGiantMaterial(RING_IN, RING_OUT, GAS_R);
-    const planetMesh = new THREE.Mesh(new THREE.SphereGeometry(GAS_R, 64, 48), gasGiantMat);
+    const planetMesh = new THREE.Mesh(new THREE.SphereGeometry(GAS_R, 48, 36), gasGiantMat);
     planetGroup.add(planetMesh);
 
     const planetRingMat = createPlanetRingMaterial(RING_IN, RING_OUT, GAS_R);
@@ -2088,19 +2120,19 @@
     const exoPlanet = new THREE.Group();
     exoPlanet.position.set(31.0, 14.5, -58.0);
     exoPlanet.rotation.z = -0.24;
-    const exoMesh = new THREE.Mesh(new THREE.SphereGeometry(5.6, 56, 42), exoMat);
+    const exoMesh = new THREE.Mesh(new THREE.SphereGeometry(5.6, 44, 32), exoMat);
     exoPlanet.add(exoMesh);
     courtyardGroup.add(exoPlanet);
 
     // World 3: Airless Cratered Lunar Moon (orbiting near the Ringed Gas Giant)
     const moonMat = createRockyWorldMaterial(false);
-    const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(2.05, 42, 32), moonMat);
+    const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(2.05, 32, 24), moonMat);
     moonMesh.position.set(-7.5, 16.5, -43.0);
     courtyardGroup.add(moonMesh);
 
     // World 4: Distant Rusty-Amber Arid Desert Planet (far-left horizon for grand depth)
     const crimsonMat = createRockyWorldMaterial(true);
-    const crimsonMesh = new THREE.Mesh(new THREE.SphereGeometry(4.1, 48, 36), crimsonMat);
+    const crimsonMesh = new THREE.Mesh(new THREE.SphereGeometry(4.1, 36, 26), crimsonMat);
     crimsonMesh.position.set(-48.0, 7.5, -24.0);
     crimsonMesh.rotation.z = 0.18;
     courtyardGroup.add(crimsonMesh);
@@ -2328,7 +2360,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 14px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.2  •  DEEP SPACE'), 280, 152);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.3  •  SMOOTH EDITION'), 280, 152);
       boardTex.needsUpdate = true;
     }
 
@@ -2521,8 +2553,8 @@
     // =========================================================================
     // RICH METALLIC CAPSULE PADDLE (Brushed Chrome + Cyan Core + Anodized Red Caps)
     // =========================================================================
-    const PADDLE_R = 0.102;
-    const PADDLE_CAP_SPAN = 0.144; // Exact length of each collar + rounded crimson cap
+    const PADDLE_R = 0.061;        // 40% smaller diameter than v5.2 (0.122m vs 0.204m)
+    const PADDLE_CAP_SPAN = 0.108; // Proportional collar + sleek beveled crimson end cap
 
     function createPaddleChromeTex() {
       const W = 512, H = 256, c = makeCanvas(W, H), ctx = c.getContext('2d');
@@ -2584,20 +2616,20 @@
       return finalizeTex(c, true);
     }
 
-    // Smoothly beveled cylindrical end-cap geometry (Lathe rotated along +X)
+    // Smoothly beveled cylindrical end-cap geometry scaled to 40%-slimmer diameter
     function createPaddleCapGeo() {
       const R = PADDLE_R;
       const pts = [
-        new THREE.Vector2(0.001, 0.026),
-        new THREE.Vector2(R * 0.92, 0.026),
-        new THREE.Vector2(R * 1.02, 0.038),
-        new THREE.Vector2(R * 1.02, 0.112),
-        new THREE.Vector2(R * 0.96, 0.126),
-        new THREE.Vector2(R * 0.78, 0.138),
-        new THREE.Vector2(R * 0.44, 0.143),
-        new THREE.Vector2(0.001, 0.144)
+        new THREE.Vector2(0.001, 0.018),
+        new THREE.Vector2(R * 0.92, 0.018),
+        new THREE.Vector2(R * 1.02, 0.027),
+        new THREE.Vector2(R * 1.02, 0.084),
+        new THREE.Vector2(R * 0.96, 0.095),
+        new THREE.Vector2(R * 0.76, 0.103),
+        new THREE.Vector2(R * 0.42, 0.107),
+        new THREE.Vector2(0.001, 0.108)
       ];
-      const geo = new THREE.LatheGeometry(pts, 28);
+      const geo = new THREE.LatheGeometry(pts, 24);
       geo.rotateZ(-Math.PI / 2); // Lathe Y axis -> +X outward cap!
       geo.computeVertexNormals();
       return geo;
@@ -2612,10 +2644,10 @@
     const paddleBarrelGeo = new THREE.CylinderGeometry(PADDLE_R, PADDLE_R, 1.0, 32, 1, false);
     paddleBarrelGeo.rotateZ(Math.PI / 2);
 
-    const paddleCollarGeo = new THREE.CylinderGeometry(PADDLE_R * 0.91, PADDLE_R * 0.91, 0.032, 24);
+    const paddleCollarGeo = new THREE.CylinderGeometry(PADDLE_R * 0.91, PADDLE_R * 0.91, 0.022, 20);
     paddleCollarGeo.rotateZ(Math.PI / 2);
 
-    const paddleLipRingGeo = new THREE.TorusGeometry(PADDLE_R * 0.99, 0.008, 8, 28);
+    const paddleLipRingGeo = new THREE.TorusGeometry(PADDLE_R * 0.99, 0.0055, 8, 24);
     paddleLipRingGeo.rotateY(Math.PI / 2);
 
     const paddleShadowGeo = new THREE.PlaneGeometry(1.0, PADDLE_D * 1.45);
@@ -2678,28 +2710,28 @@
       slotGroup.rotation.x = -(Math.PI / 2 - slotAngle);
       centerGroup.add(slotGroup);
 
-      const slotHousing = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.016, 0.046), slotMat);
+      const slotHousing = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.011, 0.030), slotMat);
       slotGroup.add(slotHousing);
 
-      const energyTube = new THREE.Mesh(new THREE.BoxGeometry(0.89, 0.014, 0.022), frontMat);
-      energyTube.position.y = 0.005;
+      const energyTube = new THREE.Mesh(new THREE.BoxGeometry(0.89, 0.010, 0.015), frontMat);
+      energyTube.position.y = 0.0035;
       slotGroup.add(energyTube);
 
       // Hyper Beam / Surge bright inner filament growing along the cyan tube!
-      const surgeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.016, 0.011), surgeMat);
-      surgeStrip.position.y = 0.008;
+      const surgeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.011, 0.0075), surgeMat);
+      surgeStrip.position.y = 0.0055;
       surgeStrip.scale.x = 0.01;
       slotGroup.add(surgeStrip);
 
       // Central luminous cyan bloom hotspot (signature glow from reference!)
-      const bloomPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.12), bloomMat);
+      const bloomPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.078), bloomMat);
       bloomPlane.rotation.x = -Math.PI / 2;
-      bloomPlane.position.y = 0.016;
+      bloomPlane.position.y = 0.011;
       slotGroup.add(bloomPlane);
 
       // Subtle glossy top rim highlight bar so it also gleams brightly from pure overhead angles
-      const topSlot = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.008, 0.012), frontMat);
-      topSlot.position.set(0, PADDLE_R * 0.99, -0.006);
+      const topSlot = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.006, 0.008), frontMat);
+      topSlot.position.set(0, PADDLE_R * 0.99, -0.004);
       centerGroup.add(topSlot);
 
       // 2. Left & Right Unstretched Gunmetal Collar Joints + Anodized Crimson Rounded End Caps
@@ -2711,7 +2743,7 @@
         if (side < 0) capGroup.scale.x = -1; // Mirror cleanly for left cap!
 
         const collar = new THREE.Mesh(paddleCollarGeo, collarMat);
-        collar.position.x = 0.014;
+        collar.position.x = 0.010;
         collar.castShadow = true;
         capGroup.add(collar);
 
@@ -2728,11 +2760,11 @@
 
         // Twin shoulder laser cannons mounted neatly atop the collar joints (visible when LASER active!)
         const cg = new THREE.Group();
-        const barrelL = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.19, 10), matGold);
-        barrelL.rotation.x = Math.PI / 2; barrelL.position.set(0, 0.02, -0.06); cg.add(barrelL);
-        const tipL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), new THREE.MeshBasicMaterial({ color: 0x5be8ff }));
-        tipL.position.set(0, 0.02, -0.155); cg.add(tipL);
-        cg.position.set(side * 0.30, cy + PADDLE_R * 0.96, -0.03);
+        const barrelL = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.16, 10), matGold);
+        barrelL.rotation.x = Math.PI / 2; barrelL.position.set(0, 0.015, -0.05); cg.add(barrelL);
+        const tipL = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 8), new THREE.MeshBasicMaterial({ color: 0x5be8ff }));
+        tipL.position.set(0, 0.015, -0.13); cg.add(tipL);
+        cg.position.set(side * 0.30, cy + PADDLE_R * 0.94, -0.02);
         cg.visible = false;
         g.add(cg);
         cannons.push({ group: cg, side });
@@ -2849,26 +2881,105 @@
 
     let bricks = [], scarabs = [], balls = [], shards = [], rings = [];
     let trailDots = [], lasers = [], powerups = [], popups = [], enemyOrbs = [];
-    let pendingExplosions = [], surgeBeams = [], flashBursts = [];
+    let pendingExplosions = [], pendingRings = [], surgeBeams = [];
+
+    // PERMANENT 2-LIGHT EXPLOSION FLASH POOL (never added/removed from scene -> ZERO WebGL shader recompile freezes!)
+    const flashPool = [0, 1].map(() => {
+      const light = new THREE.PointLight(0x2be0ff, 0, 6.2);
+      light.position.set(0, -10, 0);
+      arenaGroup.add(light);
+      return { light, life: 0, maxLife: 0.45, peakIntensity: 3.2 };
+    });
+    let flashPoolCursor = 0;
+
+    function triggerFlashBurst(x, y, z, colorHex, peakIntensity, duration) {
+      let slot = flashPool.find((f) => f.life <= 0);
+      if (!slot) { slot = flashPool[flashPoolCursor % flashPool.length]; flashPoolCursor++; }
+      slot.light.position.set(x, y, z);
+      slot.light.color.setHex(colorHex || 0x2be0ff);
+      slot.light.intensity = peakIntensity || 3.2;
+      slot.peakIntensity = peakIntensity || 3.2;
+      slot.life = duration || 0.42;
+      slot.maxLife = slot.life;
+    }
+
+    // POPUP TEXTURE CACHE (prevents allocating new Canvas + GPU Texture on every brick hit!)
+    const popupTexCache = new Map();
+    function getPopupTex(text, color) {
+      const key = text + '|' + (color || '#ffe899');
+      if (popupTexCache.has(key)) return popupTexCache.get(key);
+      if (popupTexCache.size > 96) {
+        const firstKey = popupTexCache.keys().next().value;
+        popupTexCache.get(firstKey).dispose();
+        popupTexCache.delete(firstKey);
+      }
+      const c = makeCanvas(256, 56), ctx = c.getContext('2d');
+      ctx.font = '900 26px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10, 18, 32, 0.9)'; ctx.strokeText(text, 128, 28);
+      ctx.fillStyle = color || '#ffe899'; ctx.fillText(text, 128, 28);
+      const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+      popupTexCache.set(key, tex);
+      return tex;
+    }
+
+    // REUSABLE TRAIL DOT POOL (zero per-frame material/mesh allocation GC stutters!)
+    const TRAIL_POOL_MAX = 48;
+    const trailPool = [];
+    for (let i = 0; i < TRAIL_POOL_MAX; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0x5beaff, transparent: true, opacity: 0.0, depthWrite: false });
+      const m = new THREE.Mesh(trailGeo, mat);
+      m.visible = false;
+      fxGroup.add(m);
+      trailPool.push({ mesh: m, mat, life: 0, maxLife: 0.22 });
+    }
+    let trailPoolCursor = 0;
+
+    // REUSABLE SHOCKWAVE RING POOL (zero per-hit material allocation + no stray setTimeout!)
+    const RING_POOL_MAX = 20;
+    const ringPool = [];
+    for (let i = 0; i < RING_POOL_MAX; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false });
+      const m = new THREE.Mesh(ringGeo, mat);
+      m.visible = false;
+      fxGroup.add(m);
+      ringPool.push({ mesh: m, mat, life: 0, maxLife: 0.36, maxScale: 3.4 });
+    }
+    let ringPoolCursor = 0;
 
     function spawnPopup(text, x, y, z, color) {
-      const c = makeCanvas(280, 64), ctx = c.getContext('2d');
-      ctx.font = '900 28px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(10, 18, 32, 0.9)'; ctx.strokeText(text, 140, 32);
-      ctx.fillStyle = color || '#ffe899'; ctx.fillText(text, 140, 32);
-      const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+      if (popups.length >= 10) {
+        const old = popups.shift();
+        fxGroup.remove(old.mesh); old.mat.dispose();
+      }
+      const tex = getPopupTex(text, color);
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
-      const sp = new THREE.Sprite(mat); sp.position.set(x, y, z); sp.scale.set(0.92, 0.22, 1);
-      fxGroup.add(sp); popups.push({ mesh: sp, mat, tex, life: 0.92, maxLife: 0.92, vy: 0.72 });
+      const sp = new THREE.Sprite(mat); sp.position.set(x, y, z); sp.scale.set(0.90, 0.21, 1);
+      fxGroup.add(sp); popups.push({ mesh: sp, mat, life: 0.88, maxLife: 0.88, vy: 0.72 });
     }
 
     function spawnShockwave(x, z, color, maxScale) {
-      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
-      const m = new THREE.Mesh(ringGeo, mat); m.position.set(x, 0.04, z);
-      fxGroup.add(m); rings.push({ mesh: m, mat, life: 0.36, maxLife: 0.36, maxScale: maxScale || 3.4 });
+      const r = ringPool[ringPoolCursor % RING_POOL_MAX];
+      ringPoolCursor++;
+      r.mesh.position.set(x, 0.04, z);
+      r.mesh.scale.setScalar(1);
+      r.mesh.visible = true;
+      r.mat.color.setHex(color);
+      r.mat.opacity = 0.85;
+      r.life = 0.36;
+      r.maxLife = 0.36;
+      r.maxScale = maxScale || 3.4;
+    }
+
+    const MAX_SHARDS = 135;
+    function trimShardsIfNeeded(incoming) {
+      while (shards.length + incoming > MAX_SHARDS && shards.length > 0) {
+        const old = shards.shift();
+        fxGroup.remove(old.mesh);
+      }
     }
 
     function spawnShards(x, y, z, color, count) {
+      trimShardsIfNeeded(count);
       const mat = getShardMat(color);
       for (let i = 0; i < count; i++) {
         const m = new THREE.Mesh(shardGeo, mat);
@@ -2893,6 +3004,7 @@
     }
 
     function spawnMultiColorExplosion(x, y, z) {
+      trimShardsIfNeeded(58);
       // 42 vibrant multi-colored tumbling jewel shards radiating in full 3D sphere
       for (let i = 0; i < 42; i++) {
         const col = RAINBOW_COLORS[i % RAINBOW_COLORS.length];
@@ -2930,19 +3042,17 @@
           life: 0.52 + Math.random() * 0.35
         });
       }
-      // 3 staggered concentric rainbow shockwave rings gleaming across the marble!
+      // 3 staggered concentric rainbow shockwave rings gleaming across the marble (frame-timed, zero setTimeout!)
       spawnShockwave(x, z, 0x2be0ff, 5.4);
-      setTimeout(() => { if (fxGroup) spawnShockwave(x, z, 0xffd43b, 4.4); }, 65);
-      setTimeout(() => { if (fxGroup) spawnShockwave(x, z, 0xff4fd8, 6.2); }, 130);
+      pendingRings.push({ x, z, color: 0xffd43b, maxScale: 4.4, delay: 0.065 });
+      pendingRings.push({ x, z, color: 0xff4fd8, maxScale: 6.2, delay: 0.130 });
 
-      // Brief dynamic multi-color flash light reflecting off polished marble & golden steel
-      const fl = new THREE.PointLight(0x2be0ff, 3.2, 6.5);
-      fl.position.set(x, y + 0.35, z);
-      arenaGroup.add(fl);
-      flashBursts.push({ light: fl, life: 0.48, maxLife: 0.48 });
+      // Pooled multi-color flash light (ZERO shader recompilation!)
+      triggerFlashBurst(x, y + 0.35, z, 0x2be0ff, 3.4, 0.48);
     }
 
     function spawnPowerupBrickExplosion(x, y, z, accentHex) {
+      trimShardsIfNeeded(38);
       // Vivid colorful prismatic burst announcing that this destroyed block dropped a power-up!
       for (let i = 0; i < 28; i++) {
         const col = RAINBOW_COLORS[i % RAINBOW_COLORS.length];
@@ -2980,17 +3090,20 @@
         });
       }
       spawnShockwave(x, z, accentHex || 0x2be0ff, 4.0);
-      setTimeout(() => { if (fxGroup) spawnShockwave(x, z, 0xff4fd8, 4.9); }, 55);
-      const fl = new THREE.PointLight(accentHex || 0xff4fd8, 2.6, 5.2);
-      fl.position.set(x, y + 0.28, z);
-      arenaGroup.add(fl);
-      flashBursts.push({ light: fl, life: 0.36, maxLife: 0.36 });
+      pendingRings.push({ x, z, color: 0xff4fd8, maxScale: 4.9, delay: 0.055 });
+      // Pooled multi-color flash light (ZERO shader recompilation!)
+      triggerFlashBurst(x, y + 0.28, z, accentHex || 0xff4fd8, 2.8, 0.36);
     }
 
     function spawnTrailDot(x, y, z) {
-      const mat = new THREE.MeshBasicMaterial({ color: 0x5beaff, transparent: true, opacity: 0.62, depthWrite: false });
-      const m = new THREE.Mesh(trailGeo, mat); m.position.set(x, y, z); m.scale.setScalar(0.92);
-      fxGroup.add(m); trailDots.push({ mesh: m, mat, life: 0.22, maxLife: 0.22 });
+      const td = trailPool[trailPoolCursor % TRAIL_POOL_MAX];
+      trailPoolCursor++;
+      td.mesh.position.set(x, y, z);
+      td.mesh.scale.setScalar(0.92);
+      td.mesh.visible = true;
+      td.mat.opacity = 0.62;
+      td.life = 0.22;
+      td.maxLife = 0.22;
     }
 
     function maybeDropPowerup(x, z, chance, isDrone) {
@@ -3054,6 +3167,7 @@
       skyUniforms.uNebA.value.set(t.nebA[0], t.nebA[1], t.nebA[2]);
       skyUniforms.uNebB.value.set(t.nebB[0], t.nebB[1], t.nebB[2]);
       skyUniforms.uNebC.value.set(t.nebC[0], t.nebC[1], t.nebC[2]);
+      bakeSeamlessSkyCube();
       spacePlanetMats.forEach((m) => {
         if (m.uniforms.uSunDir) m.uniforms.uSunDir.value.copy(skyUniforms.uSunDir.value);
       });
@@ -3081,10 +3195,11 @@
       lasers.forEach((l) => fxGroup.remove(l.mesh)); lasers = [];
       enemyOrbs.forEach((o) => fxGroup.remove(o.mesh)); enemyOrbs = [];
       powerups.forEach((p) => { fxGroup.remove(p.mesh); p.lTex.dispose(); p.bodyMat.dispose(); }); powerups = [];
-      trailDots.forEach((t) => { fxGroup.remove(t.mesh); t.mat.dispose(); }); trailDots = [];
+      trailPool.forEach((t) => { t.life = 0; t.mesh.visible = false; });
+      ringPool.forEach((r) => { r.life = 0; r.mesh.visible = false; });
       surgeBeams.forEach((sb) => { fxGroup.remove(sb.mesh); sb.mat.dispose(); }); surgeBeams = [];
-      flashBursts.forEach((f) => arenaGroup.remove(f.light)); flashBursts = [];
-      pendingExplosions = []; beaconMesh.visible = false;
+      flashPool.forEach((f) => { f.life = 0; f.light.intensity = 0; });
+      pendingExplosions = []; pendingRings = []; beaconMesh.visible = false;
     }
 
     function createBall(docked, x, z, vx, vz, dockedPaddle, dockOffsetX) {
@@ -3332,7 +3447,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.2', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.3', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -4235,15 +4350,25 @@
         }
       });
 
-      // Multi-color explosion flash lights cycling hues smoothly over marble floor
-      for (let i = flashBursts.length - 1; i >= 0; i--) {
-        const fb = flashBursts[i];
+      // Pooled explosion flash lights cycling hues smoothly over marble floor (ZERO scene add/remove!)
+      for (let i = 0; i < flashPool.length; i++) {
+        const fb = flashPool[i];
+        if (fb.life <= 0) continue;
         fb.life -= dt;
+        if (fb.life <= 0) { fb.life = 0; fb.light.intensity = 0; continue; }
         const p = Math.max(0, fb.life / fb.maxLife);
-        fb.light.intensity = p * 3.8;
+        fb.light.intensity = p * fb.peakIntensity;
         const colIdx = Math.floor((1 - p) * RAINBOW_COLORS.length) % RAINBOW_COLORS.length;
         fb.light.color.setHex(RAINBOW_COLORS[colIdx]);
-        if (fb.life <= 0) { arenaGroup.remove(fb.light); flashBursts.splice(i, 1); }
+      }
+
+      // Frame-timed staggered rainbow shockwave rings
+      for (let i = pendingRings.length - 1; i >= 0; i--) {
+        pendingRings[i].delay -= dt;
+        if (pendingRings[i].delay <= 0) {
+          const pr = pendingRings.splice(i, 1)[0];
+          spawnShockwave(pr.x, pr.z, pr.color, pr.maxScale);
+        }
       }
 
       for (let i = surgeBeams.length - 1; i >= 0; i--) {
@@ -4260,20 +4385,28 @@
         sh.mesh.scale.setScalar(Math.min(1, Math.max(0.01, sh.life * 1.4)));
         if (sh.life <= 0) { fxGroup.remove(sh.mesh); shards.splice(i, 1); }
       }
-      for (let i = rings.length - 1; i >= 0; i--) {
-        const r = rings[i]; r.life -= dt; const t = 1 - Math.max(0, r.life / r.maxLife);
-        r.mesh.scale.setScalar(1 + t * r.maxScale); r.mat.opacity = (1 - t) * 0.82;
-        if (r.life <= 0) { fxGroup.remove(r.mesh); r.mat.dispose(); rings.splice(i, 1); }
+      for (let i = 0; i < ringPool.length; i++) {
+        const r = ringPool[i];
+        if (r.life <= 0) continue;
+        r.life -= dt;
+        if (r.life <= 0) { r.life = 0; r.mesh.visible = false; continue; }
+        const t = 1 - Math.max(0, r.life / r.maxLife);
+        r.mesh.scale.setScalar(1 + t * r.maxScale);
+        r.mat.opacity = (1 - t) * 0.82;
       }
-      for (let i = trailDots.length - 1; i >= 0; i--) {
-        const td = trailDots[i]; td.life -= dt; const p = Math.max(0, td.life / td.maxLife);
-        td.mesh.scale.setScalar(p * 1.1); td.mat.opacity = p * 0.58;
-        if (td.life <= 0) { fxGroup.remove(td.mesh); td.mat.dispose(); trailDots.splice(i, 1); }
+      for (let i = 0; i < trailPool.length; i++) {
+        const td = trailPool[i];
+        if (td.life <= 0) continue;
+        td.life -= dt;
+        if (td.life <= 0) { td.life = 0; td.mesh.visible = false; continue; }
+        const p = Math.max(0, td.life / td.maxLife);
+        td.mesh.scale.setScalar(p * 1.1);
+        td.mat.opacity = p * 0.58;
       }
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i]; p.life -= dt; p.mesh.position.y += p.vy * dt;
         p.mat.opacity = Math.max(0, p.life / p.maxLife);
-        if (p.life <= 0) { fxGroup.remove(p.mesh); p.mat.dispose(); p.tex.dispose(); popups.splice(i, 1); }
+        if (p.life <= 0) { fxGroup.remove(p.mesh); p.mat.dispose(); popups.splice(i, 1); }
       }
 
       if (!renderer.xr.isPresenting) {
@@ -4313,6 +4446,8 @@
 
     loadLevel(0, false);
     syncOverlays();
+    // Pre-compile all WebGL shaders once upfront so first impacts/explosions never stutter!
+    renderer.compile(scene, camera);
     renderer.setAnimationLoop(animate);
   })();
   </script>
