@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v5.7 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v5.8 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -103,6 +103,20 @@
       width: 68px; height: 5px; accent-color: #3ef2e0; cursor: pointer;
     }
     .bgm-ctrl span { min-width: 28px; text-align: right; color: #7effea; font-variant-numeric: tabular-nums; }
+    .posture-switch {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(12, 29, 52, 0.78);
+      border: 1px solid rgba(226, 178, 78, 0.45);
+      border-radius: 9px; padding: 3px;
+    }
+    .posture-switch .hud-btn {
+      border: 1px solid transparent; padding: 5px 10px; border-radius: 6px;
+      background: transparent; color: #d8c38e;
+    }
+    .posture-switch .hud-btn.active {
+      background: linear-gradient(180deg, #1b9b8e, #126b66);
+      border-color: #7effea; color: #ffffff;
+    }
 
     /* Power-up active pills */
     #powerup-bar {
@@ -303,6 +317,7 @@
 
     <div class="hud-group">
       <button class="hud-btn" id="btn-surge" title="Fire Hyper Beam (E / Right-Click)">BEAM</button>
+      <button class="hud-btn" id="btn-posture" title="Toggle Standing or Sitting VR Mode (V)">STAND</button>
       <button class="hud-btn" id="btn-dual" title="Toggle Dual-Hand Split Paddles">DUAL: OFF</button>
       <button class="hud-btn" id="btn-amb" title="Toggle Space Soundtrack (B)">BGM: ON</button>
       <div class="bgm-ctrl" title="Space Soundtrack Volume ( [ / ] )">
@@ -327,7 +342,7 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v5.7</h1>
+      <h1>ASTRA CORE VR v5.8</h1>
       <p>
         Stand on the Orbital Starbridge overlooking luminous deep-space nebulae and five planets.
         Shatter 16 rows of energy cells for prismatic power-up bursts, detonate Plasma Cores,
@@ -335,6 +350,10 @@
       </p>
       <div class="level-pills" id="level-select"></div>
       <div class="toggle-row">
+        <div class="posture-switch" role="group" aria-label="VR Play Posture">
+          <button class="hud-btn active" id="title-stand-btn" title="Standing VR Table Height">STANDING</button>
+          <button class="hud-btn" id="title-sit-btn" title="Seated VR Table Height &amp; Tilt">SITTING</button>
+        </div>
         <button class="hud-btn" id="title-dual-btn">DUAL-HAND PADDLES: OFF</button>
         <button class="hud-btn active" id="title-amb-btn">SPACE MUSIC: ON</button>
         <div class="bgm-ctrl" title="Background Music Volume">
@@ -458,7 +477,31 @@
     }
 
     const savedStats = safeLoadJSON(STATS_KEY, { levels: {} });
-    const savedPrefs = safeLoadJSON(PREFS_KEY, { vrHeight: 1.12, vrTilt: 0.24, vrDist: -2.16, ambient: true, musicVol: 0.65 });
+    const VR_POSTURE_DEFAULTS = {
+      standing: { height: 1.12, tilt: 0.24, dist: -2.16 },
+      sitting:  { height: 0.76, tilt: 0.30, dist: -1.98 }
+    };
+    const savedPrefs = safeLoadJSON(PREFS_KEY, {
+      posture: 'standing',
+      standHeight: VR_POSTURE_DEFAULTS.standing.height,
+      standTilt:   VR_POSTURE_DEFAULTS.standing.tilt,
+      standDist:   VR_POSTURE_DEFAULTS.standing.dist,
+      sitHeight:   VR_POSTURE_DEFAULTS.sitting.height,
+      sitTilt:     VR_POSTURE_DEFAULTS.sitting.tilt,
+      sitDist:     VR_POSTURE_DEFAULTS.sitting.dist,
+      vrHeight: 1.12, vrTilt: 0.24, vrDist: -2.16,
+      ambient: true, musicVol: 0.65
+    });
+    if (savedPrefs.posture !== 'sitting' && savedPrefs.posture !== 'standing') savedPrefs.posture = 'standing';
+
+    function getActiveVRPose() {
+      const sit = savedPrefs.posture === 'sitting';
+      return {
+        height: sit ? savedPrefs.sitHeight : savedPrefs.standHeight,
+        tilt:   sit ? savedPrefs.sitTilt   : savedPrefs.standTilt,
+        dist:   sit ? savedPrefs.sitDist   : savedPrefs.standDist
+      };
+    }
 
     function getLevelStat(idx) {
       if (!savedStats.levels[idx]) {
@@ -2630,7 +2673,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 14px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.7  •  3D COUNTDOWN'), 280, 152);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.8  •  STAND / SIT VR'), 280, 152);
       boardTex.needsUpdate = true;
     }
 
@@ -2701,18 +2744,33 @@
       const rightPanel = new THREE.Group();
       rightPanel.position.set(HALF_W + 0.85, 0.72, 0.85); rightPanel.rotation.y = -0.28;
       rightPanel.add(new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.56, 0.05), matBronze));
-      [
-        { key: 'surge', txt: 'SRG 0%', fn: () => fireSolarSurge(), accent: '#ff9d2e' },
-        { key: 'hup', txt: 'HEIGHT +', fn: () => adjustVRTable(0.08, 0) },
-        { key: 'hdn', txt: 'HEIGHT -', fn: () => adjustVRTable(-0.08, 0) },
-        { key: 'tup', txt: 'TILT +', fn: () => adjustVRTable(0, 0.05) },
-        { key: 'tdn', txt: 'TILT -', fn: () => adjustVRTable(0, -0.05) },
-        { key: 'exit', txt: 'EXIT XR', fn: () => { if (currentXRSession) currentXRSession.end(); }, accent: '#ff6e78' }
-      ].forEach((b, i) => {
-        const bo = create3DButton(b.txt, 0.78, 0.205, b.fn, { accent: b.accent });
-        bo.mesh.position.set(0, 0.60 - i * 0.24, 0.032);
-        rightPanel.add(bo.mesh); dockMap[b.key] = bo;
-      });
+
+      const bSurge = create3DButton('SRG 0%', 0.78, 0.205, () => fireSolarSurge(), { accent: '#ff9d2e' });
+      bSurge.mesh.position.set(0, 0.60, 0.032); rightPanel.add(bSurge.mesh); dockMap.surge = bSurge;
+
+      // Side-by-side STAND / SIT Posture Selector directly in VR!
+      const bStand = create3DButton('STAND', 0.37, 0.205, () => setPostureUI('standing'), { accent: '#7effea' });
+      bStand.mesh.position.set(-0.205, 0.36, 0.032); rightPanel.add(bStand.mesh); dockMap.stand = bStand;
+      const bSit = create3DButton('SIT', 0.37, 0.205, () => setPostureUI('sitting'), { accent: '#7effea' });
+      bSit.mesh.position.set( 0.205, 0.36, 0.032); rightPanel.add(bSit.mesh); dockMap.sit = bSit;
+
+      // Side-by-side Height - / + and Tilt - / + fine-tuning for current posture
+      const bHdn = create3DButton('HGT -', 0.37, 0.205, () => adjustVRTable(-0.07, 0));
+      bHdn.mesh.position.set(-0.205, 0.12, 0.032); rightPanel.add(bHdn.mesh); dockMap.hdn = bHdn;
+      const bHup = create3DButton('HGT +', 0.37, 0.205, () => adjustVRTable( 0.07, 0));
+      bHup.mesh.position.set( 0.205, 0.12, 0.032); rightPanel.add(bHup.mesh); dockMap.hup = bHup;
+
+      const bTdn = create3DButton('TILT -', 0.37, 0.205, () => adjustVRTable(0, -0.04));
+      bTdn.mesh.position.set(-0.205, -0.12, 0.032); rightPanel.add(bTdn.mesh); dockMap.tdn = bTdn;
+      const bTup = create3DButton('TILT +', 0.37, 0.205, () => adjustVRTable(0,  0.04));
+      bTup.mesh.position.set( 0.205, -0.12, 0.032); rightPanel.add(bTup.mesh); dockMap.tup = bTup;
+
+      const bResetPos = create3DButton('DEF POSE', 0.78, 0.205, () => resetCurrentPosturePose(), { accent: '#ffd978' });
+      bResetPos.mesh.position.set(0, -0.36, 0.032); rightPanel.add(bResetPos.mesh); dockMap.resetPos = bResetPos;
+
+      const bExit = create3DButton('EXIT XR', 0.78, 0.205, () => { if (currentXRSession) currentXRSession.end(); }, { accent: '#ff6e78' });
+      bExit.mesh.position.set(0, -0.60, 0.032); rightPanel.add(bExit.mesh); dockMap.exit = bExit;
+
       vrDockGroup.add(rightPanel);
       return dockMap;
     }
@@ -2766,15 +2824,88 @@
       syncOverlays();
     }
 
+    const vrPoseTarget = { height: 1.12, tilt: 0.24, dist: -2.16 };
+
+    function applyVRPoseTarget(snapNow) {
+      const p = getActiveVRPose();
+      vrPoseTarget.height = p.height;
+      vrPoseTarget.tilt = p.tilt;
+      vrPoseTarget.dist = p.dist;
+      if (snapNow && renderer.xr.isPresenting) {
+        arenaGroup.position.set(0, p.height, p.dist);
+        arenaGroup.rotation.x = p.tilt;
+        pedestalSocket.position.z = p.dist;
+        socketTrim.position.z = p.dist;
+      }
+    }
+
+    function updateVRPoseLerp(dt) {
+      if (!renderer.xr.isPresenting) return;
+      const k = Math.min(1, dt * 8.5);
+      arenaGroup.position.y += (vrPoseTarget.height - arenaGroup.position.y) * k;
+      arenaGroup.position.z += (vrPoseTarget.dist - arenaGroup.position.z) * k;
+      arenaGroup.rotation.x += (vrPoseTarget.tilt - arenaGroup.rotation.x) * k;
+      pedestalSocket.position.z = arenaGroup.position.z;
+      socketTrim.position.z = arenaGroup.position.z;
+    }
+
     function adjustVRTable(dH, dT) {
       sfx.uiClick();
-      savedPrefs.vrHeight = Math.max(0.65, Math.min(1.55, savedPrefs.vrHeight + dH));
-      savedPrefs.vrTilt = Math.max(0.0, Math.min(0.55, savedPrefs.vrTilt + dT));
-      safeSaveJSON(PREFS_KEY, savedPrefs);
-      if (renderer.xr.isPresenting) {
-        arenaGroup.position.set(0, savedPrefs.vrHeight, savedPrefs.vrDist);
-        arenaGroup.rotation.x = savedPrefs.vrTilt;
+      const sit = savedPrefs.posture === 'sitting';
+      if (sit) {
+        savedPrefs.sitHeight = Math.max(0.45, Math.min(1.30, savedPrefs.sitHeight + dH));
+        savedPrefs.sitTilt   = Math.max(0.0,  Math.min(0.55, savedPrefs.sitTilt + dT));
+      } else {
+        savedPrefs.standHeight = Math.max(0.75, Math.min(1.55, savedPrefs.standHeight + dH));
+        savedPrefs.standTilt   = Math.max(0.0,  Math.min(0.55, savedPrefs.standTilt + dT));
       }
+      safeSaveJSON(PREFS_KEY, savedPrefs);
+      applyVRPoseTarget(false);
+    }
+
+    function resetCurrentPosturePose() {
+      sfx.uiClick();
+      const sit = savedPrefs.posture === 'sitting';
+      const def = sit ? VR_POSTURE_DEFAULTS.sitting : VR_POSTURE_DEFAULTS.standing;
+      if (sit) {
+        savedPrefs.sitHeight = def.height; savedPrefs.sitTilt = def.tilt; savedPrefs.sitDist = def.dist;
+      } else {
+        savedPrefs.standHeight = def.height; savedPrefs.standTilt = def.tilt; savedPrefs.standDist = def.dist;
+      }
+      safeSaveJSON(PREFS_KEY, savedPrefs);
+      applyVRPoseTarget(false);
+      spawnPopup(sit ? 'SEATED RESET' : 'STANDING RESET', 0, 0.85, 0.5, '#ffe896');
+    }
+
+    function syncPostureUI() {
+      const sit = savedPrefs.posture === 'sitting';
+      const btnHud = document.getElementById('btn-posture');
+      const btnStand = document.getElementById('title-stand-btn');
+      const btnSit = document.getElementById('title-sit-btn');
+      btnHud.textContent = sit ? 'SIT' : 'STAND';
+      btnHud.classList.toggle('active', sit);
+      btnStand.classList.toggle('active', !sit);
+      btnSit.classList.toggle('active', sit);
+      vrDock.stand.setLabel('STAND', !sit);
+      vrDock.sit.setLabel('SIT', sit);
+      if (renderer.xr.isPresenting && state.mode === 'title') syncOverlays();
+    }
+
+    function setPostureUI(mode) {
+      sfx.unlock();
+      sfx.uiClick();
+      savedPrefs.posture = (mode === 'sitting') ? 'sitting' : 'standing';
+      safeSaveJSON(PREFS_KEY, savedPrefs);
+      applyVRPoseTarget(false);
+      syncPostureUI();
+      if (renderer.xr.isPresenting) {
+        spawnPopup(savedPrefs.posture === 'sitting' ? 'SITTING MODE' : 'STANDING MODE', 0, 0.92, 0.4, '#7effea');
+        pulseHaptics(0.26, 28, 'both');
+      }
+    }
+
+    function togglePostureUI() {
+      setPostureUI(savedPrefs.posture === 'sitting' ? 'standing' : 'sitting');
     }
 
     // =========================================================================
@@ -3175,6 +3306,7 @@
       ballVy: 0,
       bounced: false,
       clawOpen: 0,
+      pendingCountdown: false,
       shipPos: new THREE.Vector3(),
       prevPos: new THREE.Vector3(),
       departStart: new THREE.Vector3()
@@ -3187,11 +3319,12 @@
       delivery.ball = null;
       delivery.bounced = false;
       delivery.clawOpen = 0;
+      delivery.pendingCountdown = false;
       deliveryShip.visible = false;
       deliveryShip.userData.beamMat.opacity = 0;
     }
 
-    function startBallDelivery(owner) {
+    function startBallDelivery(owner, withCountdown) {
       balls.forEach((b) => { arenaGroup.remove(b.mesh); arenaGroup.remove(b.shadowDisc); });
       balls = [];
       const side = (owner === 'left' && state.dualMode) ? 'left' : 'main';
@@ -3207,6 +3340,7 @@
       delivery.ball = b;
       delivery.bounced = false;
       delivery.clawOpen = 0;
+      delivery.pendingCountdown = !!withCountdown;
       delivery.shipPos.set(-3.6, 2.35, -2.15);
       delivery.prevPos.copy(delivery.shipPos);
       delivery.ballY = delivery.shipPos.y - 0.145;
@@ -3317,7 +3451,7 @@
               spawnShockwave(b.x, dropZ, 0x52f7ff, 1.45);
               pulseHaptics(0.28, 32, delivery.owner === 'left' ? 'left' : (state.dualMode ? 'right' : 'both'));
             } else {
-              // Settled cleanly onto paddle — immediately launchable while dropship blasts off!
+              // Settled cleanly onto paddle — dropship blasts off AND 3-2-1-GO starts now!
               b.delivering = false;
               b.docked = true;
               b.dockOffsetX = 0;
@@ -3327,6 +3461,10 @@
               delivery.t = 0;
               delivery.departStart.copy(delivery.shipPos);
               sfx.shipDepart(px);
+              if (delivery.pendingCountdown) {
+                delivery.pendingCountdown = false;
+                startCountdown();
+              }
             }
           }
           b.mesh.position.set(b.x, delivery.ballY, b.z);
@@ -3497,10 +3635,10 @@
     countdownGroup.add(cdOuterRing, cdInnerRing);
 
     const CD_STEPS = [
-      { key: '3',  num: 3, color: 0xff425a, emissive: 0xd91834, ringCol: 0xff5a6e, dur: 0.78, side: cdChromeSideMat },
-      { key: '2',  num: 2, color: 0xffc436, emissive: 0xd98408, ringCol: 0xffd25a, dur: 0.78, side: cdGoldSideMat   },
-      { key: '1',  num: 1, color: 0x34eeff, emissive: 0x0a98d6, ringCol: 0x5ef5ff, dur: 0.78, side: cdChromeSideMat },
-      { key: 'GO', num: 0, color: 0x2effa8, emissive: 0x0cc97a, ringCol: 0x4effc2, dur: 0.85, side: cdGoldSideMat   }
+      { key: '3',  num: 3, color: 0xff425a, emissive: 0xd91834, ringCol: 0xff5a6e, dur: 1.15, side: cdChromeSideMat },
+      { key: '2',  num: 2, color: 0xffc436, emissive: 0xd98408, ringCol: 0xffd25a, dur: 1.15, side: cdGoldSideMat   },
+      { key: '1',  num: 1, color: 0x34eeff, emissive: 0x0a98d6, ringCol: 0x5ef5ff, dur: 1.15, side: cdChromeSideMat },
+      { key: 'GO', num: 0, color: 0x2effa8, emissive: 0x0cc97a, ringCol: 0x4effc2, dur: 1.10, side: cdGoldSideMat   }
     ];
 
     const countdownNodes = CD_STEPS.map((spec) => {
@@ -3542,6 +3680,11 @@
     function isCountdownBlocking() {
       // Blocks ball launch & enemy sentinel fire during 3, 2, 1 — unlocks immediately on GO! (stepIdx === 3)
       return countdown.active && countdown.stepIdx >= 0 && countdown.stepIdx < 3;
+    }
+
+    function isIntroHolding() {
+      return isCountdownBlocking() || delivery.pendingCountdown ||
+        (delivery.active && (delivery.phase === 'approach' || delivery.phase === 'drop'));
     }
 
     function resetCountdown() {
@@ -3596,17 +3739,17 @@
       const p = Math.min(1, countdown.stepTimer / dur);
       const isGo = node.spec.key === 'GO';
 
-      // Elastic 3D punch-in + smooth exit scale
+      // Elastic 3D punch-in + longer stately hold + smooth exit scale
       let sc = 1.0;
-      if (p < 0.24) {
-        const u = p / 0.24;
+      if (p < 0.19) {
+        const u = p / 0.19;
         // Back-ease overshoot so the 3D digit snaps heroically toward the player!
         const c1 = 1.85, c3 = c1 + 1;
         sc = 0.25 + 0.85 * (1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2));
-      } else if (p < 0.78) {
-        sc = 1.05 - ((p - 0.24) / 0.54) * 0.08;
+      } else if (p < 0.81) {
+        sc = 1.05 - ((p - 0.19) / 0.62) * 0.08;
       } else {
-        const e = (p - 0.78) / 0.22;
+        const e = (p - 0.81) / 0.19;
         sc = isGo ? (0.97 + e * 0.55) : (0.97 * (1 - e * 0.35));
       }
 
@@ -3628,8 +3771,8 @@
       cdOuterRing.scale.setScalar(ringScale);
       cdInnerRing.scale.setScalar(ringScale * 0.88);
 
-      // Crisp fade-out only during final 22% of step
-      const fade = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1.0;
+      // Crisp fade-out only during final 19% of step so each 3D numeral lingers proudly
+      const fade = p > 0.81 ? Math.max(0, 1 - (p - 0.81) / 0.19) : 1.0;
       node.faceMat.opacity = fade;
       node.faceMat.emissiveIntensity = (isGo ? 0.95 : 0.65) + (1 - Math.min(1, p * 4)) * 0.95;
       cdOuterRingMat.opacity = fade * (isGo ? 0.88 : 0.72);
@@ -4151,8 +4294,7 @@
       state.paddleX = state.dualMode ? 0.72 : 0; state.targetPaddleX = state.paddleX;
       state.leftPaddleX = -0.72; state.targetLeftPaddleX = -0.72;
       if (withDropship) {
-        startBallDelivery('main');
-        startCountdown();
+        startBallDelivery('main', true);
       } else {
         spawnDockedBall('main');
       }
@@ -4190,9 +4332,8 @@
 
     function launchOrFire(hand) {
       sfx.unlock(); if (state.mode !== 'playing') return;
-      // Hold ball launch until the 3-2-1 countdown hits GO! and the dropship sets the ball on your paddle
-      if (isCountdownBlocking()) return;
-      if (delivery.active && (delivery.phase === 'approach' || delivery.phase === 'drop')) return;
+      // Hold ball launch while dropship delivers the ball & during 3-2-1 until GO!
+      if (isIntroHolding()) return;
       const baseSpeed = LEVELS[state.levelIdx].speed + (state.loop - 1) * 0.42;
       let launched = false;
       balls.forEach((b) => {
@@ -4364,7 +4505,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.7', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal(`ZEE GAMING WORLD • ${savedPrefs.posture.toUpperCase()}`, 'ASTRA CORE VR v5.8', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -4402,6 +4543,9 @@
     }
 
     document.getElementById('btn-play').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); });
+    document.getElementById('title-stand-btn').addEventListener('click', () => setPostureUI('standing'));
+    document.getElementById('title-sit-btn').addEventListener('click', () => setPostureUI('sitting'));
+    document.getElementById('btn-posture').addEventListener('click', () => togglePostureUI());
     document.getElementById('title-dual-btn').addEventListener('click', () => { sfx.unlock(); toggleDualMode(); });
     document.getElementById('title-amb-btn').addEventListener('click', () => toggleAmbientUI());
     document.getElementById('btn-dual').addEventListener('click', () => { sfx.unlock(); toggleDualMode(); });
@@ -4418,6 +4562,7 @@
     document.getElementById('bgm-slider').addEventListener('input', (e) => setMusicVolumeUI(parseInt(e.target.value, 10) / 100));
     document.getElementById('title-bgm-slider').addEventListener('input', (e) => setMusicVolumeUI(parseInt(e.target.value, 10) / 100));
     syncMusicControlsUI();
+    syncPostureUI();
 
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
@@ -4427,6 +4572,7 @@
       else if (e.code === 'KeyP') togglePause();
       else if (e.code === 'KeyM') toggleMuteUI();
       else if (e.code === 'KeyB') toggleAmbientUI();
+      else if (e.code === 'KeyV') togglePostureUI();
       else if (e.code === 'BracketLeft') stepMusicVolumeUI(-0.10);
       else if (e.code === 'BracketRight') stepMusicVolumeUI(0.10);
       else if (e.code === 'KeyR') { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); }
@@ -4548,6 +4694,7 @@
           skyMesh.visible = true; courtyardGroup.visible = true; courtyardGroup.position.set(0, 0, 0); syncSpacePlanetUniforms();
           vrTablePedestal.visible = false;
           arenaGroup.scale.set(1, 1, 1); arenaGroup.position.set(0, 0, 0); arenaGroup.rotation.x = 0;
+          pedestalSocket.position.z = -2.16; socketTrim.position.z = -2.16;
           aimReticle.visible = false;
           camera.position.copy(DESKTOP_CAM_POS); camera.lookAt(DESKTOP_CAM_LOOK);
           applyTOD(LEVELS[state.levelIdx].tod); syncOverlays();
@@ -4565,8 +4712,8 @@
           applyTOD(LEVELS[state.levelIdx].tod);
         }
         arenaGroup.scale.setScalar(0.55);
-        arenaGroup.position.set(0, savedPrefs.vrHeight, savedPrefs.vrDist);
-        arenaGroup.rotation.x = savedPrefs.vrTilt;
+        applyVRPoseTarget(true);
+        syncPostureUI();
         syncOverlays();
       } catch (err) {
         console.warn(`${sessionType} failed:`, err);
@@ -4946,7 +5093,7 @@
     }
 
     function updateBouncePreview() {
-      const docked = (!isCountdownBlocking()) ? balls.find((b) => b.docked && !b.delivering) : null;
+      const docked = (!isIntroHolding()) ? balls.find((b) => b.docked && !b.delivering) : null;
       if (!docked || state.mode !== 'playing') { previewGroup.visible = false; return; }
       previewGroup.visible = true;
       const aimNorm = Math.max(-0.85, Math.min(0.85, docked.dockOffsetX / (currentPaddleWidth() / 2)));
@@ -4964,7 +5111,7 @@
     }
 
     function stepPhysics(dt) {
-      if (!isCountdownBlocking()) state.levelTime += dt;
+      if (!isIntroHolding()) state.levelTime += dt;
       if (state.stunTimer > 0) state.stunTimer = Math.max(0, state.stunTimer - dt);
 
       for (let ei = pendingExplosions.length - 1; ei >= 0; ei--) {
@@ -5073,7 +5220,7 @@
         sc.mesh.rotation.x = Math.max(-0.20, Math.min(0.20, sc.vz * 0.12));
         if (sc.shadowDisc) sc.shadowDisc.position.set(sc.x, 0.008, sc.z);
 
-        if (sc.kind === 'sentinel' && !isCountdownBlocking()) {
+        if (sc.kind === 'sentinel' && !isIntroHolding()) {
           sc.fireTimer -= dt;
           if (sc.fireTimer <= 1.1 && sc.fireTimer > 0) sc.telegraphing = 1 - sc.fireTimer / 1.1;
           else if (sc.fireTimer <= 0) {
@@ -5417,10 +5564,11 @@
     function animate(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now; elapsed += dt;
+      updateVRPoseLerp(dt);
       updateInput(dt);
       if (state.mode === 'playing') {
-        updateCountdown(dt);
         updateBallDelivery(dt);
+        updateCountdown(dt);
         stepPhysics(dt);
       }
       updateAmbientAndFX(dt);
