@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Sunstone Relics VR v3 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v4 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -273,7 +273,7 @@
         <span class="stat-val" id="hud-level">1</span>
       </div>
       <div class="stat">
-        <span class="stat-label">Insects</span>
+        <span class="stat-label">Drones</span>
         <span class="stat-val" id="hud-scarabs">0</span>
       </div>
       <div class="stat">
@@ -281,7 +281,7 @@
         <span class="stat-val" id="hud-combo">x1</span>
       </div>
       <div class="surge-wrap" id="surge-wrap">
-        <span class="stat-label">Surge [E]</span>
+        <span class="stat-label">Hyper [E]</span>
         <div class="surge-track"><div id="surge-fill"></div></div>
       </div>
       <div class="stat">
@@ -291,9 +291,9 @@
     </div>
 
     <div class="hud-group">
-      <button class="hud-btn" id="btn-surge" title="Fire Solar Surge Sunbeam (E / Right-Click)">SURGE</button>
+      <button class="hud-btn" id="btn-surge" title="Fire Hyper Beam (E / Right-Click)">BEAM</button>
       <button class="hud-btn" id="btn-dual" title="Toggle Dual-Hand Split Paddles">DUAL: OFF</button>
-      <button class="hud-btn" id="btn-amb" title="Toggle Desert Breeze & Drum Bed">AMB: ON</button>
+      <button class="hud-btn" id="btn-amb" title="Toggle Space Ambient Pad & Pulse">AMB: ON</button>
       <button class="hud-btn" id="btn-mute" title="Toggle Sound (M)">SFX: ON</button>
       <button class="hud-btn" id="btn-pause" title="Pause (P)">PAUSE</button>
       <button class="hud-btn" id="btn-reset" title="Restart Level (R)">RESET</button>
@@ -301,7 +301,7 @@
   </div>
 
   <div id="powerup-bar"></div>
-  <div id="hint-bar">Mouse / A-D: Glide &nbsp;&bull;&nbsp; Click / Space: Launch &amp; Laser &nbsp;&bull;&nbsp; E / Right-Click: Solar Surge &nbsp;&bull;&nbsp; P: Pause &nbsp;&bull;&nbsp; 1-5: Chambers</div>
+  <div id="hint-bar">Mouse / A-D: Glide &nbsp;&bull;&nbsp; Click / Space: Launch &amp; Laser &nbsp;&bull;&nbsp; E / Right-Click: Hyper Beam &nbsp;&bull;&nbsp; P: Pause &nbsp;&bull;&nbsp; 1-5: Sectors</div>
 
   <div id="xr-btns">
     <button class="xr-btn" id="mr-btn" disabled>CHECKING MR...</button>
@@ -311,23 +311,24 @@
   <!-- Title Overlay (Desktop) -->
   <div class="overlay" id="title-overlay">
     <div class="card">
-      <div class="brand">ZEE GAMING WORLD &bull; WEBXR VR &amp; MR</div>
-      <h1>SUNSTONE RELICS VR v3</h1>
+      <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
+      <h1>ASTRA CORE VR v4</h1>
       <p>
-        Battle across a polished marble &amp; golden-steel court packed with 16 rows of jewel blocks,
-        explosive Sun-Urns, and agile 5-hit flying Scarabs that intercept shots and erupt in multi-color explosions.
+        Orbit above a ringed gas giant on a polished marble &amp; brushed golden-steel deck.
+        Break 16 rows of alloy energy cells, detonate Plasma Cores, and destroy tiny 5-hit
+        flying Cyber-Drones guarding the front, middle, and rear lanes.
       </p>
       <div class="level-pills" id="level-select"></div>
       <div class="toggle-row">
         <button class="hud-btn" id="title-dual-btn">DUAL-HAND PADDLES: OFF</button>
-        <button class="hud-btn active" id="title-amb-btn">AMBIENT AUDIO: ON</button>
+        <button class="hud-btn active" id="title-amb-btn">SPACE AUDIO: ON</button>
       </div>
-      <button class="primary-btn" id="btn-play">PLAY TEMPLE</button>
+      <button class="primary-btn" id="btn-play">LAUNCH SECTOR</button>
       <div class="ctrl-grid">
         <div><b>Desktop:</b> Mouse or A/D / Arrows to glide</div>
         <div><b>Launch / Laser:</b> Left Click or Space</div>
-        <div><b>Solar Surge:</b> Right-Click / E / Shift (at 100%)</div>
-        <div><b>Quest 3 XR:</b> Trigger click/fire &bull; Grip/A/X surge &bull; B/Y dual</div>
+        <div><b>Hyper Beam:</b> Right-Click / E / Shift (at 100%)</div>
+        <div><b>Quest 3 XR:</b> Trigger click/fire &bull; Grip/A/X beam &bull; B/Y dual</div>
       </div>
     </div>
   </div>
@@ -336,7 +337,7 @@
   <div class="overlay hidden" id="pause-overlay">
     <div class="card">
       <h2>PAUSED</h2>
-      <p id="pause-sub">Level 1 &mdash; Solar Courtyard</p>
+      <p id="pause-sub">Sector 1 &mdash; Sapphire Orbit</p>
       <button class="primary-btn" id="btn-resume">RESUME</button>
       <button class="secondary-btn" id="btn-restart-pause">RESTART LEVEL</button>
     </div>
@@ -345,20 +346,20 @@
   <!-- Level Clear Overlay (Desktop) -->
   <div class="overlay hidden" id="clear-overlay">
     <div class="card">
-      <div class="brand" id="clear-loop">CHAMBER CLEARED</div>
-      <h2 id="clear-title">SOLAR COURTYARD</h2>
+      <div class="brand" id="clear-loop">SECTOR CLEARED</div>
+      <h2 id="clear-title">SAPPHIRE ORBIT</h2>
       <div class="medal-badge" id="clear-medal">GOLD MEDAL</div>
       <p id="clear-stats">Score: 0 &bull; Bonus: +1000</p>
-      <button class="primary-btn" id="btn-next">NEXT CHAMBER</button>
+      <button class="primary-btn" id="btn-next">NEXT SECTOR</button>
     </div>
   </div>
 
   <!-- Game Over Overlay (Desktop) -->
   <div class="overlay hidden" id="gameover-overlay">
     <div class="card">
-      <div class="brand">TEMPLE SEALED</div>
+      <div class="brand">SIGNAL LOST</div>
       <h2>GAME OVER</h2>
-      <p id="gameover-stats">Final Score: 0 &bull; Reached Level 1</p>
+      <p id="gameover-stats">Final Score: 0 &bull; Reached Sector 1</p>
       <button class="primary-btn" id="btn-replay">PLAY AGAIN</button>
     </div>
   </div>
@@ -379,7 +380,7 @@
     }
 
     // =========================================================================
-    // CONSTANTS, STORAGE & 5 SHIFTING TIME-OF-DAY TEMPLE CHAMBERS
+    // CONSTANTS, STORAGE & 5 DEEP-SPACE ORBITAL SECTORS
     // =========================================================================
     const ARENA_W = 4.0;
     const ARENA_L = 5.6;
@@ -397,20 +398,31 @@
     const GRID_COLS = 14;
     const GRID_ROWS = 16;
     const CELL_W = 0.252;
-    const CELL_D = 0.165;
+    const CELL_D = 0.155;
     const BRICK_W = 0.230;
-    const BRICK_D = 0.148;
+    const BRICK_D = 0.140;
     const BRICK_H = 0.145;
     const GRID_ORIGIN_X = -((GRID_COLS - 1) * CELL_W) / 2;
-    const GRID_ORIGIN_Z = -2.26;
+    const GRID_ORIGIN_Z = -2.02; // 0.71m rear flight corridor behind Row 0!
 
-    const SCARAB_SCALE = 0.60;
-    const SCARAB_R = 0.18;
+    // Half-size agile Cyber-Drones (1/2 of v3's 0.60 scale!)
+    const SCARAB_SCALE = 0.30;
+    const SCARAB_R = 0.095;
     const SCARAB_MAX_HP = 5;
-    const SCARAB_Z_MIN = 0.56;
-    const SCARAB_Z_MAX = 1.68;
+    const SCARAB_Z_BACK_MIN = -2.60;
+    const SCARAB_Z_BACK_MAX = -2.24;
+    const SCARAB_Z_MID_MIN  = -1.52;
+    const SCARAB_Z_MID_MAX  = -0.18;
+    const SCARAB_Z_FRONT_MIN = 0.62;
+    const SCARAB_Z_FRONT_MAX = 1.68;
 
-    const STATS_KEY = 'sunstone_relics_vr_v3_stats';
+    // Strict power-up pacing (prevents floods during rapid laser bursts)
+    const POWERUP_BRICK_COOLDOWN = 11.5;
+    const POWERUP_DRONE_COOLDOWN = 9.0;
+    const POWERUP_MAX_FALLING = 1;
+    const POWERUP_DRONE_DROP_CHANCE = 0.28;
+
+    const STATS_KEY = 'astra_core_vr_v4_stats';
     const PREFS_KEY = 'sunstone_relics_vr_v2_prefs';
 
     function safeLoadJSON(key, fallback) {
@@ -443,58 +455,58 @@
     const MEDAL_RANK = { '': 0, BRONZE: 1, SILVER: 2, GOLD: 3 };
 
     const TOD_THEMES = {
-      morning: {
-        label: 'Morning Oasis',
-        bg: 0x6eaee0, fog: 0xe7d2ad, fogDensity: 0.020,
-        skyStops: ['#286ea8', '#6aaad9', '#d2e6f0', '#fae0b2', '#deb16b', '#a87d45'],
-        sunColor: 0xfff3d6, sunPos: [7.5, 8.8, 5.2], sunInt: 1.50,
-        hemiSky: 0xdff2ff, hemiGnd: 0x997043, hemiInt: 0.94,
-        rimColor: 0x99ccff, rimInt: 0.42, archInt: 0.55,
-        brazierBase: 0.55, stars: false, exp: 1.07
+      sapphire: {
+        label: 'Sapphire Orbit',
+        bg: 0x050a18, fog: 0x08132a, fogDensity: 0.0085,
+        skyStops: ['#02040c', '#050c1f', '#0a1838', '#11254c', '#081128', '#02040b'],
+        sunColor: 0xe6f2ff, sunPos: [10.0, 11.0, 7.5], sunInt: 1.55,
+        hemiSky: 0x8cbdf2, hemiGnd: 0x202b42, hemiInt: 0.85,
+        rimColor: 0x3ce8ff, rimInt: 0.62, archInt: 0.78,
+        brazierBase: 0.90, planetA: '#3d72b5', planetB: '#9ed2f5', ringCol: 0x8be2ff, exp: 1.12
       },
-      noon: {
-        label: 'High Noon',
-        bg: 0x5aa0dc, fog: 0xdcc397, fogDensity: 0.018,
-        skyStops: ['#1b5ca3', '#4b96d4', '#b8dcf0', '#f7dfb0', '#d8aa65', '#a67a42'],
-        sunColor: 0xfff7e2, sunPos: [3.2, 13.5, 4.5], sunInt: 1.68,
-        hemiSky: 0xe0f2ff, hemiGnd: 0x8f693e, hemiInt: 0.95,
-        rimColor: 0x8bc4ff, rimInt: 0.38, archInt: 0.52,
-        brazierBase: 0.45, stars: false, exp: 1.08
+      emerald: {
+        label: 'Emerald Ion',
+        bg: 0x041214, fog: 0x062124, fogDensity: 0.0085,
+        skyStops: ['#020809', '#041418', '#0a2930', '#124040', '#06191e', '#020608'],
+        sunColor: 0xe6fff5, sunPos: [-9.0, 12.0, 6.0], sunInt: 1.52,
+        hemiSky: 0x80f0d8, hemiGnd: 0x1a3030, hemiInt: 0.84,
+        rimColor: 0x2effb0, rimInt: 0.66, archInt: 0.86,
+        brazierBase: 1.00, planetA: '#1d756f', planetB: '#85f0d4', ringCol: 0x62ffd0, exp: 1.12
       },
-      golden: {
-        label: 'Golden Hour',
-        bg: 0x9b92a2, fog: 0xdeb078, fogDensity: 0.024,
-        skyStops: ['#2c5182', '#6d7fa3', '#e0a978', '#f5c074', '#d9934c', '#8f5e34'],
-        sunColor: 0xffd28c, sunPos: [-8.5, 6.2, 3.8], sunInt: 1.62,
-        hemiSky: 0xffe4c2, hemiGnd: 0x7d4c2a, hemiInt: 0.85,
-        rimColor: 0x75a6e8, rimInt: 0.48, archInt: 0.88,
-        brazierBase: 0.95, stars: false, exp: 1.06
+      corona: {
+        label: 'Solar Corona',
+        bg: 0x110a08, fog: 0x241610, fogDensity: 0.0090,
+        skyStops: ['#070406', '#160b0a', '#2e1810', '#542c16', '#21100a', '#060304'],
+        sunColor: 0xffe0b2, sunPos: [-11.0, 8.5, 4.5], sunInt: 1.65,
+        hemiSky: 0xffd194, hemiGnd: 0x382018, hemiInt: 0.86,
+        rimColor: 0xffa638, rimInt: 0.68, archInt: 0.95,
+        brazierBase: 1.10, planetA: '#c26c38', planetB: '#ffd18c', ringCol: 0xffc870, exp: 1.10
       },
-      dusk: {
-        label: 'Amber Dusk',
-        bg: 0x4b4269, fog: 0x8c625e, fogDensity: 0.026,
-        skyStops: ['#1e264d', '#493f6e', '#a4656e', '#e8905e', '#99533a', '#4a2e2b'],
-        sunColor: 0xffaa63, sunPos: [-9.2, 4.0, -4.5], sunInt: 1.18,
-        hemiSky: 0x9ba6d9, hemiGnd: 0x5c3626, hemiInt: 0.72,
-        rimColor: 0x6ea0eb, rimInt: 0.55, archInt: 1.25,
-        brazierBase: 1.45, stars: true, exp: 1.10
+      amethyst: {
+        label: 'Violet Rift',
+        bg: 0x0c0618, fog: 0x1a0e33, fogDensity: 0.0085,
+        skyStops: ['#04020a', '#0e071f', '#211142', '#391d64', '#160a2c', '#040208'],
+        sunColor: 0xf2e6ff, sunPos: [8.5, 10.5, -5.0], sunInt: 1.48,
+        hemiSky: 0xc299ff, hemiGnd: 0x291a3d, hemiInt: 0.82,
+        rimColor: 0xe666ff, rimInt: 0.65, archInt: 0.92,
+        brazierBase: 1.05, planetA: '#643a9e', planetB: '#d9b0ff', ringCol: 0xd49eff, exp: 1.14
       },
-      twilight: {
-        label: 'Torchlit Twilight',
-        bg: 0x16223d, fog: 0x263252, fogDensity: 0.025,
-        skyStops: ['#091229', '#13244a', '#243c6b', '#47557a', '#30324a', '#161b29'],
-        sunColor: 0x9ec4ff, sunPos: [6.0, 10.0, -6.5], sunInt: 0.82,
-        hemiSky: 0x5d82c4, hemiGnd: 0x3b2a1c, hemiInt: 0.68,
-        rimColor: 0xffc67d, rimInt: 0.42, archInt: 1.65,
-        brazierBase: 2.0, stars: true, exp: 1.14
+      pulsar: {
+        label: 'Obsidian Pulsar',
+        bg: 0x03050d, fog: 0x090e20, fogDensity: 0.0080,
+        skyStops: ['#010205', '#040814', '#0c1630', '#18244a', '#080e22', '#010205'],
+        sunColor: 0xd6e8ff, sunPos: [6.0, 12.0, -7.0], sunInt: 1.42,
+        hemiSky: 0x7cb5ff, hemiGnd: 0x1f182e, hemiInt: 0.78,
+        rimColor: 0xff4fd8, rimInt: 0.72, archInt: 1.05,
+        brazierBase: 1.25, planetA: '#283d6e', planetB: '#7adfff', ringCol: 0xff6ee0, exp: 1.16
       }
     };
 
-    // Legend: G=Gold(1HP), A=Amethyst(2HP), T=Turquoise(1HP, high drop), O=Obsidian(3HP), B=Sun-Urn Bomb(1HP, 3x3 blast)
+    // Legend: G=Gold Solar Cell(1HP), A=Quantum Module(2HP), T=Cryo Relay(1HP), O=Carbon Hull(3HP), B=Plasma Core Bomb(1HP)
     const LEVELS = [
       {
-        name: 'Marble Courtyard',
-        tod: 'morning',
+        name: 'Sapphire Orbit',
+        tod: 'sapphire',
         speed: 3.45,
         grid: [
           'GGGGGGGGGGGGGG',
@@ -502,7 +514,8 @@
           'G.AA.GGGG.AA.G',
           'G.TT.G..G.TT.G',
           'GG...GGGG...GG',
-          'G..AA.BB.AA..G',
+          '..............',
+          '..............',
           'G.T..GGGG..T.G',
           'GG.G.TTTT.G.GG',
           'A..G..GG..G..A',
@@ -511,24 +524,25 @@
           'G.TT..GG..TT.G',
           '.G..G.BB.G..G.',
           '.GG.TTTTTT.GG.',
-          '..GA..GG..AG..',
-          '...G..TT..G...'
+          '..GA..GG..AG..'
         ],
         scarabs: [
-          { x: -0.85, z: 0.92, kind: 'royal' },
-          { x:  0.85, z: 1.24, kind: 'patrol' }
+          { x: -0.75, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  0.20, z: -1.17, stage: 'mid',   kind: 'patrol' },
+          { x:  0.85, z:  1.15, stage: 'front', kind: 'royal' }
         ]
       },
       {
-        name: 'Twin Galleries',
-        tod: 'noon',
+        name: 'Emerald Ion Ring',
+        tod: 'emerald',
         speed: 3.68,
         grid: [
           'AAAAGGTTGGAAAA',
           'G..GBBBBBBG..G',
           'G.AA.AAAA.AA.G',
           'T.GG.G..G.GG.T',
-          'A.TT.G..G.TT.A',
+          '..............',
+          '..............',
           'G.AA.GGGG.AA.G',
           'GG.B.TTTT.B.GG',
           'G..G.AAAA.G..G',
@@ -538,18 +552,18 @@
           'GG.G..GG..G.GG',
           '.G.T.AAAA.T.G.',
           '.T.G..BB..G.T.',
-          '..AA.GGGG.AA..',
-          '...T.G..G.T...'
+          '..AA.GGGG.AA..'
         ],
         scarabs: [
-          { x: -1.05, z: 0.85, kind: 'sentinel' },
-          { x:  0.00, z: 1.32, kind: 'patrol' },
-          { x:  1.05, z: 0.85, kind: 'sentinel' }
+          { x: -0.95, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  0.95, z: -2.42, stage: 'back',  kind: 'royal' },
+          { x:  0.00, z: -1.32, stage: 'mid',   kind: 'patrol' },
+          { x: -0.70, z:  1.18, stage: 'front', kind: 'patrol' }
         ]
       },
       {
-        name: 'Golden Colonnade',
-        tod: 'golden',
+        name: 'Solar Corona',
+        tod: 'corona',
         speed: 3.88,
         grid: [
           'OOGGBTTTTBGGOO',
@@ -557,8 +571,9 @@
           'A.O..O..O..O.A',
           'T.G.BBBBBB.G.T',
           'G.A..TTTT..A.G',
-          'O.G.AA..AA.G.O',
-          'G.T.GG..GG.T.G',
+          'O.G..AAAA..G.O',
+          '..............',
+          '..............',
           'G..O..BB..O..G',
           'A.GG.TTTT.GG.A',
           'G.AA.GGGG.AA.G',
@@ -566,49 +581,49 @@
           'O.GG.TTTT.GG.O',
           '.G.A..GG..A.G.',
           '.TT..AAAA..TT.',
-          '..O.G.BB.G.O..',
-          '..TT.GGGG.TT..'
+          '..O.G.BB.G.O..'
         ],
         scarabs: [
-          { x: -1.10, z: 0.82, kind: 'royal' },
-          { x: -0.35, z: 1.34, kind: 'patrol' },
-          { x:  0.35, z: 1.34, kind: 'patrol' },
-          { x:  1.10, z: 0.82, kind: 'sentinel' }
+          { x:  0.00, z: -2.44, stage: 'back',  kind: 'sentinel' },
+          { x: -0.90, z: -1.01, stage: 'mid',   kind: 'royal' },
+          { x:  0.90, z: -1.01, stage: 'mid',   kind: 'patrol' },
+          { x: -0.45, z:  1.12, stage: 'front', kind: 'patrol' },
+          { x:  0.65, z:  1.38, stage: 'front', kind: 'sentinel' }
         ]
       },
       {
-        name: 'The Steel Bastion',
-        tod: 'dusk',
+        name: 'Violet Rift',
+        tod: 'amethyst',
         speed: 4.06,
         grid: [
           'OOOAGBBBBGAOOO',
           'O..T.TTTT.T..O',
           'A.OO.GGGG.OO.A',
           'O.TT.AAAA.TT.O',
-          'O.G..O..O..G.O',
+          '..............',
+          '..............',
           'G.A.B.TT.B.A.G',
           'O.T.G.AA.G.T.O',
           'A.O.G.OO.G.O.A',
-          'O..G.BBBB.G..O',
-          'G.TT.AAAA.TT.G',
+          '..............',
+          '..............',
           'O.AA.GGGG.AA.O',
           'O..O.TTTT.O..O',
           '.OBT.G..G.TBO.',
           '..O..AAAA..O..',
-          '..GT.O..O.TG..',
-          '...O.TTTT.O...'
+          '..GT.O..O.TG..'
         ],
         scarabs: [
-          { x: -1.25, z: 0.80, kind: 'sentinel' },
-          { x: -0.55, z: 1.28, kind: 'royal' },
-          { x:  0.55, z: 1.28, kind: 'royal' },
-          { x:  1.25, z: 0.80, kind: 'sentinel' },
-          { x:  0.00, z: 1.02, kind: 'patrol' }
+          { x: -1.00, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  1.00, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  0.00, z: -1.32, stage: 'mid',   kind: 'patrol' },
+          { x: -0.60, z: -0.55, stage: 'mid',   kind: 'royal' },
+          { x:  0.70, z:  1.24, stage: 'front', kind: 'patrol' }
         ]
       },
       {
-        name: 'Inner Sanctum',
-        tod: 'twilight',
+        name: 'Obsidian Pulsar',
+        tod: 'pulsar',
         speed: 4.24,
         grid: [
           'OOOGBTTTTBGOOO',
@@ -616,25 +631,25 @@
           'G.OO.B..B.OO.G',
           'T.GG.TTTT.GG.T',
           'A.BB.OOOO.BB.A',
-          'O.AA.GGGG.AA.O',
+          '..............',
+          '..............',
           'G.TT.AAAA.TT.G',
           'O.G..BBBB..G.O',
           'G.AA.O..O.AA.G',
-          'T.GG.TTTT.GG.T',
-          'A..O.GGGG.O..A',
+          '..............',
+          '..............',
           'O.BT.AAAA.TB.O',
           '.GGT.O..O.TGG.',
           '.A..GBTTBG..A.',
-          '..O.GGGGGG.O..',
-          '..A.TT..TT.A..'
+          '..O.GGGGGG.O..'
         ],
         scarabs: [
-          { x: -1.30, z: 0.78, kind: 'sentinel' },
-          { x: -0.70, z: 1.38, kind: 'patrol' },
-          { x:  0.00, z: 0.86, kind: 'royal' },
-          { x:  0.70, z: 1.38, kind: 'patrol' },
-          { x:  1.30, z: 0.78, kind: 'sentinel' },
-          { x:  0.00, z: 1.56, kind: 'royal' }
+          { x: -0.85, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  0.85, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x: -0.85, z: -1.17, stage: 'mid',   kind: 'patrol' },
+          { x:  0.85, z: -1.17, stage: 'mid',   kind: 'royal' },
+          { x:  0.00, z: -0.39, stage: 'mid',   kind: 'patrol' },
+          { x:  0.00, z:  1.24, stage: 'front', kind: 'royal' }
         ]
       }
     ];
@@ -681,51 +696,45 @@
         this.ambGain.gain.value = 0.0;
         this.ambGain.connect(this.ctx.destination);
 
-        const sr = this.ctx.sampleRate;
-        const buf = this.ctx.createBuffer(1, sr * 3, sr);
-        const d = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < d.length; i++) {
-          const white = Math.random() * 2 - 1;
-          last = (last + 0.03 * white) / 1.03;
-          d[i] = last * 1.9;
-        }
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf; src.loop = true;
-
+        // Deep-space soft harmonic orbital drone
         const filt = this.ctx.createBiquadFilter();
-        filt.type = 'bandpass'; filt.frequency.value = 420; filt.Q.value = 0.85;
+        filt.type = 'lowpass'; filt.frequency.value = 260;
+        const padG = this.ctx.createGain(); padG.gain.value = 0.055;
+        filt.connect(padG); padG.connect(this.ambGain);
+
+        [55.0, 82.41, 110.25].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = i === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          osc.connect(filt); osc.start();
+        });
 
         const lfo = this.ctx.createOscillator();
         const lfoG = this.ctx.createGain();
-        lfo.frequency.value = 0.14; lfoG.gain.value = 175;
+        lfo.frequency.value = 0.09; lfoG.gain.value = 95;
         lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
 
-        const windG = this.ctx.createGain(); windG.gain.value = 0.11;
-        src.connect(filt); filt.connect(windG); windG.connect(this.ambGain); src.start();
-
+        // Subtle orbital sonar chime pulse during active gameplay
         if (!this.drumTimer) {
+          const notes = [220, 0, 261.63, 0, 329.63, 0, 196, 0];
           this.drumTimer = setInterval(() => {
             if (this.muted || !this.ambientEnabled || !this.ctx || this.ctx.state !== 'running') return;
             if (state.mode !== 'playing') return;
-            const pattern = [1, 0, 0, 0.5, 0, 0, 0.75, 0];
-            const hit = pattern[this.drumStep % pattern.length];
+            const n = notes[this.drumStep % notes.length];
             this.drumStep++;
-            if (hit > 0) {
+            if (n > 0) {
               const t = this.ctx.currentTime;
               const o = this.ctx.createOscillator();
               const g = this.ctx.createGain();
               o.type = 'sine';
-              const fBase = hit === 1 ? 74 : (hit > 0.6 ? 112 : 148);
-              o.frequency.setValueAtTime(fBase, t);
-              o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+              o.frequency.setValueAtTime(n, t);
               g.gain.setValueAtTime(0.0001, t);
-              g.gain.linearRampToValueAtTime(0.048 * hit, t + 0.006);
-              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+              g.gain.linearRampToValueAtTime(0.022, t + 0.04);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
               o.connect(g); g.connect(this.ambGain);
-              o.start(t); o.stop(t + 0.24);
+              o.start(t); o.stop(t + 0.75);
             }
-          }, 340);
+          }, 680);
         }
       }
       syncAmbientVolume() {
@@ -906,16 +915,13 @@
     function createEnvEquirect() {
       const c = makeCanvas(512, 256), ctx = c.getContext('2d');
       const g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0.0, '#22599a'); g.addColorStop(0.26, '#7dbbe6'); g.addColorStop(0.45, '#fff6e0');
-      g.addColorStop(0.50, '#ffffff'); g.addColorStop(0.55, '#d6b472'); g.addColorStop(0.72, '#695239'); g.addColorStop(1.0, '#1d2430');
+      g.addColorStop(0.0, '#0a1428'); g.addColorStop(0.32, '#1e3c6b'); g.addColorStop(0.48, '#a6dfff');
+      g.addColorStop(0.52, '#fff8e0'); g.addColorStop(0.68, '#4a3d28'); g.addColorStop(1.0, '#080c16');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
-      // Soft architectural studio specular bands so golden steel & polished marble glint sharply
-      ctx.fillStyle = 'rgba(255, 250, 232, 0.55)';
-      ctx.fillRect(0, 58, 512, 16);
-      ctx.fillStyle = 'rgba(255, 236, 188, 0.35)';
-      ctx.fillRect(0, 108, 512, 10);
-      const sg = ctx.createRadialGradient(340, 74, 4, 340, 74, 62);
-      sg.addColorStop(0, 'rgba(255,253,242,1)'); sg.addColorStop(0.28, 'rgba(255,238,185,0.72)'); sg.addColorStop(1, 'rgba(255,220,145,0)');
+      ctx.fillStyle = 'rgba(255, 252, 238, 0.65)'; ctx.fillRect(0, 62, 512, 14);
+      ctx.fillStyle = 'rgba(130, 230, 255, 0.42)'; ctx.fillRect(0, 114, 512, 10);
+      const sg = ctx.createRadialGradient(340, 74, 4, 340, 74, 66);
+      sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(0.3, 'rgba(195,238,255,0.75)'); sg.addColorStop(1, 'rgba(100,190,255,0)');
       ctx.fillStyle = sg; ctx.fillRect(0, 0, 512, 256);
       return finalizeTex(c, true);
     }
@@ -926,86 +932,68 @@
     skyTex.encoding = THREE.sRGBEncoding;
 
     function paintSkyDome(theme) {
-      const g = skyCtx.createLinearGradient(0, 0, 0, 256), st = theme.skyStops;
+      const W = 512, H = 256;
+      const g = skyCtx.createLinearGradient(0, 0, 0, H), st = theme.skyStops;
       g.addColorStop(0.0, st[0]); g.addColorStop(0.28, st[1]); g.addColorStop(0.46, st[2]);
       g.addColorStop(0.53, st[3]); g.addColorStop(0.65, st[4]); g.addColorStop(1.0, st[5]);
-      skyCtx.fillStyle = g; skyCtx.fillRect(0, 0, 512, 256);
+      skyCtx.fillStyle = g; skyCtx.fillRect(0, 0, W, H);
 
-      if (theme.stars) {
-        skyCtx.fillStyle = 'rgba(255, 248, 226, 0.78)';
-        for (let i = 0; i < 110; i++) {
-          const sx = (i * 73) % 512, sy = (i * 37) % 108, sr = (i % 5 === 0) ? 1.5 : 0.85;
-          skyCtx.beginPath(); skyCtx.arc(sx, sy, sr, 0, Math.PI * 2); skyCtx.fill();
-        }
-      } else {
-        skyCtx.fillStyle = 'rgba(255, 248, 232, 0.22)';
-        for (let i = 0; i < 14; i++) {
-          skyCtx.beginPath();
-          skyCtx.ellipse(((i * 67) % 512), 68 + ((i * 23) % 44), 30 + (i % 4) * 11, 5 + (i % 3) * 2.5, 0, 0, Math.PI * 2);
-          skyCtx.fill();
-        }
+      // Diagonal galactic starband
+      skyCtx.save();
+      skyCtx.translate(W * 0.5, H * 0.44); skyCtx.rotate(-0.34);
+      const bandG = skyCtx.createLinearGradient(0, -48, 0, 48);
+      bandG.addColorStop(0, 'rgba(0,0,0,0)');
+      bandG.addColorStop(0.38, 'rgba(120, 195, 255, 0.14)');
+      bandG.addColorStop(0.52, 'rgba(220, 200, 255, 0.18)');
+      bandG.addColorStop(0.66, 'rgba(90, 230, 220, 0.10)');
+      bandG.addColorStop(1, 'rgba(0,0,0,0)');
+      skyCtx.fillStyle = bandG; skyCtx.fillRect(-W, -48, W * 2, 96);
+      skyCtx.restore();
+
+      [[110, 82, 95, 'rgba(90, 165, 255, 0.14)'], [370, 118, 108, 'rgba(185, 105, 255, 0.12)'], [260, 62, 74, 'rgba(72, 232, 215, 0.11)']].forEach(([cx, cy, rad, col]) => {
+        const ng = skyCtx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+        ng.addColorStop(0, col); ng.addColorStop(1, 'rgba(0,0,0,0)');
+        skyCtx.fillStyle = ng; skyCtx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+      });
+
+      for (let i = 0; i < 420; i++) {
+        const sx = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * W;
+        const sy = (Math.sin(i * 78.233) * 24634.6345 % 1 + 1) % 1 * H;
+        const sr = (i % 19 === 0) ? 1.8 : ((i % 5 === 0) ? 1.15 : 0.7);
+        const alpha = 0.45 + ((i * 37) % 55) / 100;
+        skyCtx.fillStyle = i % 11 === 0 ? `rgba(145,230,255,${alpha})` : (i % 13 === 0 ? `rgba(255,224,168,${alpha})` : `rgba(255,255,255,${alpha})`);
+        skyCtx.beginPath(); skyCtx.arc(sx, sy, sr, 0, Math.PI * 2); skyCtx.fill();
       }
-
-      const sunY = theme.stars ? 64 : 92;
-      const sg = skyCtx.createRadialGradient(380, sunY, 5, 380, sunY, 82);
-      sg.addColorStop(0, theme.stars ? 'rgba(218,234,255,0.92)' : 'rgba(255,252,232,0.95)');
-      sg.addColorStop(0.22, theme.stars ? 'rgba(130,175,235,0.38)' : 'rgba(255,222,150,0.52)');
-      sg.addColorStop(1, 'rgba(255,210,120,0)');
-      skyCtx.fillStyle = sg; skyCtx.fillRect(0, 0, 512, 256);
       skyTex.needsUpdate = true;
     }
 
-    function createSandstoneTextures() {
-      const c = makeCanvas(512, 512), b = makeCanvas(512, 512);
-      const ctx = c.getContext('2d'), btx = b.getContext('2d');
-      ctx.fillStyle = '#dcb97c'; ctx.fillRect(0, 0, 512, 512);
-      btx.fillStyle = '#a8a8a8'; btx.fillRect(0, 0, 512, 512);
-      const rows = 4, rh = 512 / rows;
-      for (let r = 0; r < rows; r++) {
-        const y = r * rh, cols = 3, cw = 512 / cols, offset = (r % 2) * (cw * 0.5);
-        for (let k = -1; k <= cols; k++) {
-          const x = k * cw + offset, v = (Math.random() - 0.5) * 18;
-          ctx.fillStyle = `rgb(${224 + v}, ${186 + v * 0.85}, ${124 + v * 0.65})`;
-          ctx.fillRect(x + 3, y + 3, cw - 6, rh - 6);
-          ctx.strokeStyle = 'rgba(130, 94, 48, 0.52)'; ctx.lineWidth = 4; ctx.strokeRect(x + 2, y + 2, cw - 4, rh - 4);
-          ctx.strokeStyle = 'rgba(255, 240, 200, 0.25)'; ctx.lineWidth = 2; ctx.strokeRect(x + 7, y + 7, cw - 14, rh - 14);
-          btx.fillStyle = `rgb(${175 + v}, ${175 + v}, ${175 + v})`; btx.fillRect(x + 3, y + 3, cw - 6, rh - 6);
-          btx.strokeStyle = '#383838'; btx.lineWidth = 5; btx.strokeRect(x + 2, y + 2, cw - 4, rh - 4);
-        }
+    const planetCanvas = makeCanvas(512, 256), planetCtx = planetCanvas.getContext('2d');
+    const planetTex = new THREE.CanvasTexture(planetCanvas); planetTex.encoding = THREE.sRGBEncoding;
+
+    function paintPlanetTex(colA, colB) {
+      const g = planetCtx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, colA); g.addColorStop(0.18, colB); g.addColorStop(0.32, colA);
+      g.addColorStop(0.47, colB); g.addColorStop(0.62, colA); g.addColorStop(0.79, colB); g.addColorStop(1.0, colA);
+      planetCtx.fillStyle = g; planetCtx.fillRect(0, 0, 512, 256);
+      for (let i = 0; i < 24; i++) {
+        planetCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(10,16,32,0.16)';
+        planetCtx.fillRect(0, (i / 24) * 256, 512, 4 + (i % 5) * 2);
       }
-      for (let i = 0; i < 420; i++) {
-        const px = Math.random() * 512, py = Math.random() * 512, pr = 1 + Math.random() * 3.5;
-        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(132,96,46,0.12)' : 'rgba(255,244,210,0.12)';
-        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
-        btx.fillStyle = 'rgba(70,70,70,0.18)'; btx.beginPath(); btx.arc(px, py, pr, 0, Math.PI * 2); btx.fill();
-      }
-      addGrain(ctx, 512, 512, 16); addGrain(btx, 512, 512, 22);
-      return { map: finalizeTex(c, true, 1, 1), bumpMap: finalizeTex(b, false, 1, 1) };
+      planetTex.needsUpdate = true;
     }
 
-    function createCourtyardFloorTextures() {
-      const c = makeCanvas(512, 512), b = makeCanvas(512, 512);
-      const ctx = c.getContext('2d'), btx = b.getContext('2d');
-      ctx.fillStyle = '#cfab72'; ctx.fillRect(0, 0, 512, 512);
-      btx.fillStyle = '#909090'; btx.fillRect(0, 0, 512, 512);
-      const step = 128;
-      for (let y = 0; y < 512; y += step) {
-        for (let x = 0; x < 512; x += step) {
-          const v = (Math.random() - 0.5) * 18;
-          ctx.fillStyle = `rgb(${212 + v}, ${174 + v * 0.8}, ${118 + v * 0.6})`;
-          ctx.fillRect(x + 3, y + 3, step - 6, step - 6);
-          ctx.strokeStyle = 'rgba(122,86,44,0.45)'; ctx.lineWidth = 4; ctx.strokeRect(x + 2, y + 2, step - 4, step - 4);
-          btx.fillStyle = '#bcbcbc'; btx.fillRect(x + 3, y + 3, step - 6, step - 6);
-          btx.strokeStyle = '#333333'; btx.lineWidth = 5; btx.strokeRect(x + 2, y + 2, step - 4, step - 4);
-        }
+    function createMoonTex() {
+      const c = makeCanvas(256, 128), ctx = c.getContext('2d');
+      ctx.fillStyle = '#9aa4b5'; ctx.fillRect(0, 0, 256, 128);
+      for (let i = 0; i < 36; i++) {
+        const cx = (i * 53) % 256, cy = 14 + ((i * 37) % 100), r = 4 + (i % 7) * 2.2;
+        ctx.fillStyle = 'rgba(54, 62, 76, 0.42)';
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(215, 224, 238, 0.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx - 1, cy - 1, r, 0.4, 2.7); ctx.stroke();
       }
-      for (let i = 0; i < 45; i++) {
-        ctx.fillStyle = 'rgba(235, 204, 146, 0.14)'; ctx.beginPath();
-        ctx.ellipse(Math.random() * 512, Math.random() * 512, 30 + Math.random() * 60, 8 + Math.random() * 14, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      addGrain(ctx, 512, 512, 18); addGrain(btx, 512, 512, 20);
-      return { map: finalizeTex(c, true, 6, 6), bumpMap: finalizeTex(b, false, 6, 6) };
+      addGrain(ctx, 256, 128, 16);
+      return finalizeTex(c, true);
     }
 
     // Deterministic smooth 2D value noise + fBm for organic marble stone veining
@@ -1109,21 +1097,22 @@
       ctx.strokeStyle = 'rgba(160, 124, 48, 0.45)'; ctx.lineWidth = 3;
       ctx.strokeRect(42, 42, W - 84, H - 84);
 
-      const cx = W / 2, cy = H * 0.72;
-      [172, 142, 92].forEach((rad, i) => {
-        ctx.strokeStyle = i === 1 ? 'rgba(176, 138, 54, 0.55)' : 'rgba(105, 115, 126, 0.34)';
-        ctx.lineWidth = i === 0 ? 4 : 3;
-        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-      });
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        ctx.strokeStyle = i % 2 === 0 ? 'rgba(180, 142, 56, 0.45)' : 'rgba(110, 118, 128, 0.25)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * 96, cy + Math.sin(a) * 96);
-        ctx.lineTo(cx + Math.cos(a) * 140, cy + Math.sin(a) * 140);
-        ctx.stroke();
-      }
+      const cx = W / 2, cy = H * 0.74;
+      const drawHex = (hx, hy, rad, col, lw) => {
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
+          if (i === 0) ctx.moveTo(hx + Math.cos(a) * rad, hy + Math.sin(a) * rad);
+          else ctx.lineTo(hx + Math.cos(a) * rad, hy + Math.sin(a) * rad);
+        }
+        ctx.closePath(); ctx.stroke();
+      };
+      drawHex(cx, cy, 152, 'rgba(176, 138, 54, 0.44)', 4);
+      drawHex(cx, cy, 112, 'rgba(92, 132, 152, 0.34)', 3);
+      drawHex(cx, cy, 62, 'rgba(176, 138, 54, 0.38)', 2.5);
+      ctx.strokeStyle = 'rgba(100, 138, 158, 0.25)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, 60); ctx.lineTo(cx, H - 60); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(72, cy); ctx.lineTo(W - 72, cy); ctx.stroke();
 
       return {
         map: finalizeTex(c, true),
@@ -1226,173 +1215,131 @@
     function createBrickTextures() {
       const makeTop = (fn) => {
         const c = makeCanvas(256, 168), ctx = c.getContext('2d');
-        ctx.save();
-        ctx.translate(128, 84);
-        ctx.scale(1.0, 168 / 256);
-        ctx.translate(-128, -128);
-        fn(ctx, 256);
-        ctx.restore();
-        addGrain(ctx, 256, 168, 12);
-        return finalizeTex(c, true);
+        fn(ctx, 256, 168); addGrain(ctx, 256, 168, 10); return finalizeTex(c, true);
       };
       const makeSide = (baseHex, trimHex, fn) => {
         const c = makeCanvas(256, 128), ctx = c.getContext('2d');
         const g = ctx.createLinearGradient(0, 0, 0, 128);
-        g.addColorStop(0, trimHex); g.addColorStop(0.18, baseHex); g.addColorStop(0.84, baseHex); g.addColorStop(1, '#201815');
+        g.addColorStop(0, trimHex); g.addColorStop(0.22, baseHex); g.addColorStop(0.82, baseHex); g.addColorStop(1, '#121822');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 128);
-        if (fn) fn(ctx, 256, 128); addGrain(ctx, 256, 128, 10); return finalizeTex(c, true, 1, 1);
+        if (fn) fn(ctx, 256, 128); addGrain(ctx, 256, 128, 9); return finalizeTex(c, true, 1, 1);
       };
 
-      const goldTop = makeTop((ctx, S) => {
-        const g = ctx.createRadialGradient(S / 2, S / 2, 18, S / 2, S / 2, S * 0.68);
-        g.addColorStop(0, '#ffdf6b'); g.addColorStop(0.6, '#f0aa26'); g.addColorStop(1, '#c2740c');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-        ctx.strokeStyle = '#ffe99f'; ctx.lineWidth = 10; ctx.strokeRect(20, 20, S - 40, S - 40);
-        ctx.strokeStyle = 'rgba(138, 72, 6, 0.55)'; ctx.lineWidth = 5; ctx.strokeRect(32, 32, S - 64, S - 64);
-        drawStar(ctx, S / 2, S / 2, 8, 66, 32);
-        ctx.fillStyle = 'rgba(255, 241, 178, 0.65)'; ctx.fill();
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(166, 94, 8, 0.55)'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(S / 2, S / 2, 18, 0, Math.PI * 2); ctx.fillStyle = '#fff5c8'; ctx.fill();
+      // 'G' — Titanium-Gold Solar Cell (grid wafer + cyan corner LEDs)
+      const goldTop = makeTop((ctx, W, H) => {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#ffe48c'); g.addColorStop(0.5, '#d99e2c'); g.addColorStop(1, '#8c5e0e');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#fff0b3'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, W - 24, H - 24);
+        ctx.fillStyle = '#2d2410'; ctx.fillRect(28, 28, W - 56, H - 56);
+        ctx.strokeStyle = '#f2bc42'; ctx.lineWidth = 4;
+        for (let x = 58; x < W - 40; x += 38) { ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x, H - 28); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(28, H / 2); ctx.lineTo(W - 28, H / 2); ctx.stroke();
+        ctx.fillStyle = '#7dffea';
+        [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]].forEach(([dx, dy]) => ctx.fillRect(dx - 5, dy - 5, 10, 10));
       });
-      const goldSide = makeSide('#d98f16', '#ffd96a', (ctx, W, H) => {
-        ctx.fillStyle = 'rgba(255, 232, 148, 0.45)'; ctx.fillRect(0, 14, W, 8);
-        ctx.fillStyle = 'rgba(120, 62, 6, 0.35)'; ctx.fillRect(0, H - 22, W, 10);
-      });
-
-      const amethystTop = makeTop((ctx, S) => {
-        const g = ctx.createRadialGradient(S / 2, S / 2, 18, S / 2, S / 2, S * 0.68);
-        g.addColorStop(0, '#9662d9'); g.addColorStop(0.6, '#6234a3'); g.addColorStop(1, '#391b6b');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-        ctx.strokeStyle = '#efe7ff'; ctx.lineWidth = 10; ctx.strokeRect(22, 22, S - 44, S - 44);
-        ctx.beginPath(); ctx.arc(S / 2, S / 2, 68, 0, Math.PI * 2);
-        ctx.fillStyle = '#e7e2f2'; ctx.fill(); ctx.strokeStyle = '#4c2685'; ctx.lineWidth = 4; ctx.stroke();
-        const rg = ctx.createRadialGradient(S / 2 - 14, S / 2 - 14, 6, S / 2, S / 2, 54);
-        rg.addColorStop(0, '#ff8e8e'); rg.addColorStop(0.32, '#e3223b'); rg.addColorStop(1, '#7a061b');
-        ctx.beginPath(); ctx.arc(S / 2, S / 2, 52, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
-        ctx.beginPath(); ctx.ellipse(S / 2 - 16, S / 2 - 18, 12, 7, -0.6, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,235,235,0.72)'; ctx.fill();
-      });
-      const amethystSide = makeSide('#562a94', '#b488eb', (ctx, W, H) => {
-        ctx.fillStyle = '#e8e0ff';
-        for (let x = 0; x < W; x += 32) {
-          ctx.beginPath(); ctx.moveTo(x + 6, H); ctx.lineTo(x + 16, H - 28); ctx.lineTo(x + 26, H); ctx.closePath(); ctx.fill();
-        }
+      const goldSide = makeSide('#b8861e', '#ffe078', (ctx, W, H) => {
+        ctx.fillStyle = '#2a2210'; ctx.fillRect(18, 42, W - 36, 44);
+        ctx.fillStyle = '#ffda66'; ctx.fillRect(28, 56, W - 56, 16);
       });
 
-      const turqTop = makeTop((ctx, S) => {
-        const g = ctx.createRadialGradient(S / 2, S / 2, 16, S / 2, S / 2, S * 0.68);
-        g.addColorStop(0, '#5ef2df'); g.addColorStop(0.55, '#19a79d'); g.addColorStop(1, '#0c5c61');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-        ctx.strokeStyle = '#ffd978'; ctx.lineWidth = 9; ctx.strokeRect(20, 20, S - 40, S - 40);
-        ctx.save(); ctx.translate(S / 2, S / 2);
-        for (let i = 0; i < 6; i++) {
-          ctx.rotate(Math.PI / 3);
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(22, -28, 0, -68); ctx.quadraticCurveTo(-22, -28, 0, 0);
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 232, 152, 0.85)' : 'rgba(182, 255, 245, 0.85)';
-          ctx.fill(); ctx.strokeStyle = '#0f5c5c'; ctx.lineWidth = 2.5; ctx.stroke();
-        }
-        ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fillStyle = '#ffe588'; ctx.fill();
-        ctx.restore();
+      // 'A' — Sapphire-Violet Quantum Conduit (2 HP, faceted diamond prism)
+      const amethystTop = makeTop((ctx, W, H) => {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#4f62e6'); g.addColorStop(0.5, '#6e3bc4'); g.addColorStop(1, '#261852');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#8cbfff'; ctx.lineWidth = 6; ctx.strokeRect(14, 14, W - 28, H - 28);
+        ctx.fillStyle = '#181036'; ctx.fillRect(30, 30, W - 60, H - 60);
+        ctx.beginPath(); ctx.moveTo(W / 2, 34); ctx.lineTo(W - 44, H / 2); ctx.lineTo(W / 2, H - 34); ctx.lineTo(44, H / 2); ctx.closePath();
+        const pg = ctx.createLinearGradient(44, 34, W - 44, H - 34);
+        pg.addColorStop(0, '#70f2ff'); pg.addColorStop(0.5, '#b87aff'); pg.addColorStop(1, '#4c6aff');
+        ctx.fillStyle = pg; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#e8f0ff'; ctx.stroke();
       });
-      const turqSide = makeSide('#138580', '#70f5e3', (ctx, W) => {
-        ctx.fillStyle = 'rgba(255, 217, 120, 0.6)'; ctx.fillRect(0, 18, W, 8);
+      const amethystSide = makeSide('#442c94', '#8fbaff', (ctx, W, H) => {
+        ctx.fillStyle = '#6ce8ff'; ctx.fillRect(0, 56, W, 14);
+        ctx.fillStyle = '#1e163d'; for (let x = 24; x < W; x += 64) ctx.fillRect(x, 38, 22, 52);
       });
 
-      const obsTop = makeTop((ctx, S) => {
-        const g = ctx.createRadialGradient(S / 2, S / 2, 12, S / 2, S / 2, S * 0.68);
-        g.addColorStop(0, '#5a606c'); g.addColorStop(0.55, '#2b303a'); g.addColorStop(1, '#14171d');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-        ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 12; ctx.strokeRect(18, 18, S - 36, S - 36);
-        ctx.strokeStyle = '#b98229'; ctx.lineWidth = 12;
-        ctx.beginPath(); ctx.moveTo(32, 32); ctx.lineTo(S - 32, S - 32); ctx.moveTo(S - 32, 32); ctx.lineTo(32, S - 32); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(S / 2, S / 2 - 48); ctx.lineTo(S / 2 + 48, S / 2);
-        ctx.lineTo(S / 2, S / 2 + 48); ctx.lineTo(S / 2 - 48, S / 2); ctx.closePath();
-        ctx.fillStyle = '#333'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#ffd670'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(S / 2, S / 2, 20, 0, Math.PI * 2); ctx.fillStyle = '#ff9d2e'; ctx.fill();
+      // 'T' — Cryo-Teal Energy Relay (1 HP, triple chevrons)
+      const turqTop = makeTop((ctx, W, H) => {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#30d4e0'); g.addColorStop(0.55, '#0f8699'); g.addColorStop(1, '#083a4a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#a3fff5'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, W - 24, H - 24);
+        ctx.strokeStyle = '#e0ffff'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+        [-52, 0, 52].forEach((ox) => {
+          ctx.beginPath(); ctx.moveTo(W / 2 + ox - 24, 42); ctx.lineTo(W / 2 + ox + 12, H / 2); ctx.lineTo(W / 2 + ox - 24, H - 42); ctx.stroke();
+        });
       });
-      const obsSide = makeSide('#232730', '#dca33e', (ctx, W, H) => {
-        ctx.fillStyle = '#d9a441'; ctx.fillRect(0, 0, W, 16); ctx.fillRect(0, H - 16, W, 16);
-        for (let x = 22; x < W; x += 48) { ctx.beginPath(); ctx.arc(x, H / 2, 6, 0, Math.PI * 2); ctx.fill(); }
+      const turqSide = makeSide('#0d6d82', '#75f8ff', (ctx, W, H) => {
+        ctx.fillStyle = '#a8ffff'; for (let x = 22; x < W; x += 48) ctx.fillRect(x, 42, 26, 44);
       });
 
-      const bombTop = makeTop((ctx, S) => {
-        const g = ctx.createRadialGradient(S / 2, S / 2, 16, S / 2, S / 2, S * 0.72);
-        g.addColorStop(0, '#ff8e38'); g.addColorStop(0.5, '#b8351b'); g.addColorStop(1, '#5e160d');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-        ctx.strokeStyle = '#ffc966'; ctx.lineWidth = 10; ctx.strokeRect(20, 20, S - 40, S - 40);
-        ctx.strokeStyle = '#ffe588'; ctx.lineWidth = 5;
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.moveTo(S / 2 + Math.cos(a) * 34, S / 2 + Math.sin(a) * 34);
-          ctx.lineTo(S / 2 + Math.cos(a) * 92, S / 2 + Math.sin(a) * 92);
-          ctx.stroke();
-        }
-        ctx.beginPath(); ctx.arc(S / 2, S / 2, 54, 0, Math.PI * 2);
-        ctx.fillStyle = '#2d120a'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#ffb84d'; ctx.stroke();
-        drawStar(ctx, S / 2, S / 2, 12, 42, 22);
-        ctx.fillStyle = '#fff08a'; ctx.fill();
+      // 'O' — Carbon-Armor Bulkhead (3 HP, bolted steel ribs + amber diagnostic bar)
+      const obsTop = makeTop((ctx, W, H) => {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#4c5464'); g.addColorStop(0.5, '#2b313c'); g.addColorStop(1, '#141820');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#d4af4c'; ctx.lineWidth = 9; ctx.strokeRect(12, 12, W - 24, H - 24);
+        ctx.fillStyle = '#181c24'; ctx.fillRect(28, 34, W - 56, 30); ctx.fillRect(28, H - 64, W - 56, 30);
+        ctx.fillStyle = '#ffaa2b'; ctx.fillRect(62, H / 2 - 12, W - 124, 24);
+        ctx.strokeStyle = '#ffe294'; ctx.lineWidth = 3; ctx.strokeRect(62, H / 2 - 12, W - 124, 24);
+        ctx.fillStyle = '#e5c465';
+        [[26, 26], [W - 26, 26], [26, H - 26], [W - 26, H - 26]].forEach(([bx, by]) => { ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); });
       });
-      const bombSide = makeSide('#8f2713', '#ffb95e', (ctx, W, H) => {
-        ctx.fillStyle = '#ff9d3b';
-        for (let x = 16; x < W; x += 48) ctx.fillRect(x, 34, 24, H - 68);
-        ctx.strokeStyle = '#ffd978'; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(W, 22); ctx.moveTo(0, H - 22); ctx.lineTo(W, H - 22); ctx.stroke();
+      const obsSide = makeSide('#232934', '#d4af4c', (ctx, W, H) => {
+        ctx.fillStyle = '#d9a441'; ctx.fillRect(0, 0, W, 14); ctx.fillRect(0, H - 14, W, 14);
+        for (let x = 22; x < W; x += 48) { ctx.beginPath(); ctx.arc(x, H / 2, 7, 0, Math.PI * 2); ctx.fill(); }
+      });
+
+      // 'B' — Volatile Plasma Core (1 HP, glowing orange-white fusion canister)
+      const bombTop = makeTop((ctx, W, H) => {
+        ctx.fillStyle = '#241418'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#ff8b38'; ctx.lineWidth = 8; ctx.strokeRect(12, 12, W - 24, H - 24);
+        const fg = ctx.createLinearGradient(0, 38, 0, H - 38);
+        fg.addColorStop(0, '#ff4d1a'); fg.addColorStop(0.5, '#fff39c'); fg.addColorStop(1, '#ff4d1a');
+        ctx.fillStyle = fg; ctx.fillRect(34, 40, W - 68, H - 80);
+        ctx.fillStyle = '#282d38'; [72, 120, 168].forEach((rx) => ctx.fillRect(rx, 32, 14, H - 64));
+        ctx.strokeStyle = '#ffc966'; ctx.lineWidth = 3; ctx.strokeRect(34, 40, W - 68, H - 80);
+      });
+      const bombSide = makeSide('#301618', '#ff9b42', (ctx, W, H) => {
+        ctx.fillStyle = '#ffbc42'; ctx.fillRect(16, 40, W - 32, 48);
+        ctx.fillStyle = '#1f242e'; [64, 124, 184].forEach((rx) => ctx.fillRect(rx, 24, 14, 80));
       });
 
       const crackC = makeCanvas(256, 256), cx = crackC.getContext('2d');
       cx.clearRect(0, 0, 256, 256);
-      cx.strokeStyle = 'rgba(25, 12, 6, 0.82)'; cx.lineWidth = 6;
+      cx.strokeStyle = 'rgba(18, 22, 32, 0.86)'; cx.lineWidth = 6;
       const lines = [
-        [[128, 128], [92, 86], [48, 62], [18, 22]],
-        [[128, 128], [164, 96], [218, 72], [244, 42]],
-        [[128, 128], [156, 178], [192, 228]],
-        [[128, 128], [84, 168], [32, 214]],
-        [[128, 128], [124, 52], [136, 12]]
+        [[128, 128], [92, 86], [48, 62], [18, 22]], [[128, 128], [164, 96], [218, 72], [244, 42]],
+        [[128, 128], [156, 178], [192, 228]], [[128, 128], [84, 168], [32, 214]], [[128, 128], [124, 52], [136, 12]]
       ];
-      lines.forEach((pts) => {
-        cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]); cx.stroke();
-      });
-      cx.strokeStyle = 'rgba(255, 240, 200, 0.45)'; cx.lineWidth = 2;
-      lines.forEach((pts) => {
-        cx.beginPath(); cx.moveTo(pts[0][0] + 3, pts[0][1] + 2);
-        for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0] + 3, pts[i][1] + 2); cx.stroke();
-      });
+      lines.forEach((pts) => { cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]); cx.stroke(); });
+      cx.strokeStyle = 'rgba(140, 240, 255, 0.60)'; cx.lineWidth = 2;
+      lines.forEach((pts) => { cx.beginPath(); cx.moveTo(pts[0][0] + 3, pts[0][1] + 2); for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0] + 3, pts[i][1] + 2); cx.stroke(); });
 
       return {
-        G: { top: goldTop, side: goldSide, hp: 1, pts: 100, drop: 0.08, shard: 0xf4b62c },
-        A: { top: amethystTop, side: amethystSide, hp: 2, pts: 220, drop: 0.13, shard: 0x824ac9 },
-        T: { top: turqTop, side: turqSide, hp: 1, pts: 150, drop: 0.18, shard: 0x24c7b8 },
-        O: { top: obsTop, side: obsSide, hp: 3, pts: 360, drop: 0.15, shard: 0x3b414d },
-        B: { top: bombTop, side: bombSide, hp: 1, pts: 180, drop: 0.11, shard: 0xff6229 },
+        G: { top: goldTop, side: goldSide, hp: 1, pts: 100, drop: 0.018, shard: 0xf4b62c },
+        A: { top: amethystTop, side: amethystSide, hp: 2, pts: 220, drop: 0.025, shard: 0x7b6dff },
+        T: { top: turqTop, side: turqSide, hp: 1, pts: 150, drop: 0.045, shard: 0x24d6e8 },
+        O: { top: obsTop, side: obsSide, hp: 3, pts: 360, drop: 0.032, shard: 0x454e5e },
+        B: { top: bombTop, side: bombSide, hp: 1, pts: 180, drop: 0.022, shard: 0xff7b29 },
         crack: finalizeTex(crackC, true)
       };
     }
 
     function createBallTex() {
       const c = makeCanvas(512, 256), ctx = c.getContext('2d');
-      ctx.fillStyle = '#cf1e28'; ctx.fillRect(0, 0, 512, 256);
-      ctx.fillStyle = '#ffd14c'; ctx.fillRect(0, 0, 512, 54); ctx.fillRect(0, 202, 512, 54);
-      ctx.fillStyle = '#1896a8'; ctx.fillRect(0, 54, 512, 16); ctx.fillRect(0, 186, 512, 16);
-      ctx.fillStyle = '#ffe588'; ctx.fillRect(0, 70, 512, 6); ctx.fillRect(0, 180, 512, 6);
-      [128, 384].forEach((sx) => {
-        drawStar(ctx, sx, 128, 5, 42, 18); ctx.fillStyle = '#ffdf5e'; ctx.fill();
-        ctx.lineWidth = 4; ctx.strokeStyle = '#995206'; ctx.stroke();
-      });
-      [0, 256, 512].forEach((sx) => {
-        ctx.beginPath(); ctx.arc(sx, 128, 16, 0, Math.PI * 2); ctx.fillStyle = '#ffea94'; ctx.fill();
-      });
-      return finalizeTex(c, true);
-    }
-
-    function createBannerTex() {
-      const c = makeCanvas(128, 256), ctx = c.getContext('2d');
-      ctx.fillStyle = '#134678'; ctx.fillRect(0, 0, 128, 256);
-      ctx.fillStyle = '#e0a93e'; ctx.fillRect(8, 0, 10, 256); ctx.fillRect(110, 0, 10, 256); ctx.fillRect(0, 198, 128, 14);
-      drawStar(ctx, 64, 96, 8, 36, 17); ctx.fillStyle = '#f2c14f'; ctx.fill();
-      ctx.beginPath(); ctx.arc(64, 96, 10, 0, Math.PI * 2); ctx.fillStyle = '#c42e2e'; ctx.fill();
-      ctx.fillStyle = '#b5282e'; ctx.fillRect(24, 152, 80, 14);
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, '#d8e4f2'); g.addColorStop(0.28, '#283448');
+      g.addColorStop(0.45, '#121824'); g.addColorStop(0.55, '#121824');
+      g.addColorStop(0.72, '#283448'); g.addColorStop(1.0, '#d8e4f2');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+      ctx.fillStyle = '#48f5ff'; ctx.fillRect(0, 114, 512, 28);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 123, 512, 10);
+      ctx.fillStyle = '#e6c568'; ctx.fillRect(0, 58, 512, 8); ctx.fillRect(0, 190, 512, 8);
+      ctx.fillStyle = '#60f0ff';
+      for (let x = 0; x < 512; x += 128) ctx.fillRect(x, 66, 8, 124);
       return finalizeTex(c, true);
     }
 
@@ -1445,19 +1392,16 @@
     const archGlow = new THREE.PointLight(0xffb454, 0.65, 9);
     archGlow.position.set(0, 1.25, -2.55); scene.add(archGlow);
 
-    const texSand = createSandstoneTextures();
-    const texCourt = createCourtyardFloorTextures();
+    const texMoon = createMoonTex();
     const texMarble = createMarbleFloorTextures();
     const texDarkMarble = createDarkMarbleTextures();
     const texGoldenSteel = createGoldenSteelTextures();
     const brickTex = createBrickTextures();
     const texBall = createBallTex();
-    const texBanner = createBannerTex();
+    // Banner texture unused in orbital build
 
-    const matSandstone = new THREE.MeshStandardMaterial({
-      map: texSand.map, bumpMap: texSand.bumpMap, bumpScale: 0.025, roughness: 0.82, metalness: 0.04
-    });
-    const matSandstoneTrim = new THREE.MeshStandardMaterial({ color: 0xe8c888, roughness: 0.65, metalness: 0.1 });
+    const matSandstone = new THREE.MeshStandardMaterial({ color: 0x3b4456, roughness: 0.35, metalness: 0.82 });
+    const matSandstoneTrim = new THREE.MeshStandardMaterial({ color: 0x5c667a, roughness: 0.30, metalness: 0.86 });
     const matGoldenSteel = new THREE.MeshStandardMaterial({
       map: texGoldenSteel.map, bumpMap: texGoldenSteel.bumpMap, bumpScale: 0.015,
       roughnessMap: texGoldenSteel.roughnessMap, roughness: 0.28, metalness: 0.92
@@ -1482,131 +1426,96 @@
     scene.add(skyMesh);
 
     // =========================================================================
-    // WORLD: SUNLIT DESERT TEMPLE COURTYARD
+    // WORLD: DEEP-SPACE ORBITAL STATION SCENERY (Ringed Planet, Moon, Asteroids)
     // =========================================================================
-    const courtyardGroup = new THREE.Group();
+    const courtyardGroup = new THREE.Group(); // Automatically hidden in MR passthrough!
     scene.add(courtyardGroup);
 
-    const groundMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(46, 46),
-      new THREE.MeshStandardMaterial({ map: texCourt.map, bumpMap: texCourt.bumpMap, bumpScale: 0.03, roughness: 0.88, metalness: 0.02 })
-    );
-    groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.y = -0.36; groundMesh.receiveShadow = true;
-    courtyardGroup.add(groundMesh);
-
-    const duneMat = new THREE.MeshStandardMaterial({ color: 0xdfba79, roughness: 0.94, metalness: 0 });
-    for (let i = 0; i < 10; i++) {
-      const ang = (i / 10) * Math.PI * 2, dist = 19 + (i % 3) * 4;
-      const dune = new THREE.Mesh(new THREE.ConeGeometry(7.5 + (i % 2) * 2.5, 4.5 + (i % 3) * 1.4, 7), duneMat);
-      dune.scale.set(1.8, 0.55, 1.0); dune.position.set(Math.cos(ang) * dist, 0.5, Math.sin(ang) * dist - 4);
-      dune.rotation.y = ang + 0.5; courtyardGroup.add(dune);
-    }
-
-    function buildObelisk(x, z, h) {
-      const g = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 1.4), matSandstone); base.position.y = 0.3; g.add(base);
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.52, h, 4), matSandstone);
-      shaft.position.y = 0.6 + h / 2; shaft.rotation.y = Math.PI / 4; shaft.castShadow = true; g.add(shaft);
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.68, 4), matGold);
-      cap.position.y = 0.6 + h + 0.34; cap.rotation.y = Math.PI / 4; g.add(cap);
-      g.position.set(x, -0.36, z); return g;
-    }
-    courtyardGroup.add(buildObelisk(-5.2, -9.2, 6.2));
-    courtyardGroup.add(buildObelisk(5.2, -9.2, 6.2));
-
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 2.5, 0.8), matSandstone);
-    backWall.position.set(0, 0.88, -11.5); courtyardGroup.add(backWall);
-
-    const swayBanners = [];
-    function buildColumn(x, z, sideSign) {
-      const col = new THREE.Group();
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.42, 1.02), matSandstoneTrim);
-      plinth.position.y = 0.21; plinth.castShadow = true; plinth.receiveShadow = true; col.add(plinth);
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.41, 4.6, 16), matSandstone);
-      shaft.position.y = 2.72; shaft.castShadow = true; shaft.receiveShadow = true; col.add(shaft);
-      [1.1, 3.8, 4.55].forEach((by, idx) => {
-        const band = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.38 - idx * 0.01, 0.4 - idx * 0.01, 0.16, 16),
-          idx === 1 ? matGold : matTurquoise
-        );
-        band.position.y = by; col.add(band);
-      });
-      const capital = new THREE.Mesh(new THREE.LatheGeometry([
-        new THREE.Vector2(0.34, 0), new THREE.Vector2(0.45, 0.22),
-        new THREE.Vector2(0.68, 0.56), new THREE.Vector2(0.66, 0.72), new THREE.Vector2(0.01, 0.72)
-      ], 16), matSandstoneTrim);
-      capital.position.y = 4.92; capital.castShadow = true; col.add(capital);
-
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.64, 8), matGold);
-      bar.rotation.x = Math.PI / 2; bar.position.set(sideSign * 0.46, 3.55, 0); col.add(bar);
-
-      const bannerPivot = new THREE.Group();
-      bannerPivot.position.set(sideSign * 0.46, 3.54, 0);
-      bannerPivot.rotation.y = sideSign > 0 ? Math.PI / 2 : -Math.PI / 2;
-      col.add(bannerPivot);
-
-      const bannerGeo = new THREE.PlaneGeometry(0.54, 1.42, 1, 4);
-      bannerGeo.translate(0, -0.71, 0);
-      const banner = new THREE.Mesh(bannerGeo, new THREE.MeshStandardMaterial({
-        map: texBanner, roughness: 0.78, metalness: 0.05, side: THREE.DoubleSide
-      }));
-      banner.userData.phase = Math.random() * Math.PI * 2;
-      bannerPivot.add(banner); swayBanners.push(banner);
-
-      col.position.set(x, -0.36, z); return col;
-    }
-    [-2.5, 0.0, 2.5].forEach((z) => {
-      courtyardGroup.add(buildColumn(-3.75, z, 1));
-      courtyardGroup.add(buildColumn(3.75, z, -1));
-    });
-
-    function buildFalconGuardian(x, z, faceDir) {
-      const g = new THREE.Group();
-      const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.36, 1.38), matSandstone);
-      p1.position.y = 0.18; p1.castShadow = true; p1.receiveShadow = true; g.add(p1);
-      const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.32, 1.12), matTurquoise); p2.position.y = 0.52; g.add(p2);
-      const p3 = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.16, 1.04), matGold); p3.position.y = 0.76; g.add(p3);
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3b3532, roughness: 0.45, metalness: 0.32 });
-      const baseLeg = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.78), bodyMat);
-      baseLeg.position.set(0, 1.02, 0.06); baseLeg.castShadow = true; g.add(baseLeg);
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.31, 0.92, 10), bodyMat);
-      torso.position.set(0, 1.56, -0.06); torso.castShadow = true; g.add(torso);
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 8, 18), matGold);
-      collar.rotation.x = Math.PI / 2; collar.position.set(0, 1.94, -0.04); g.add(collar);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), bodyMat);
-      head.position.set(0, 2.22, -0.03); head.castShadow = true; g.add(head);
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 6), matGold);
-      beak.rotation.x = Math.PI * 0.56; beak.position.set(0, 2.18, 0.22); g.add(beak);
-      [-1, 1].forEach((s) => {
-        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.46, 0.24), matTurquoise);
-        flap.position.set(s * 0.22, 2.1, -0.04); flap.rotation.z = s * -0.18; g.add(flap);
-      });
-      [-0.08, 0.08].forEach((ex) => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), matLampAmber);
-        eye.position.set(ex, 2.26, 0.14); g.add(eye);
-      });
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 18), matGold);
-      disc.rotation.x = Math.PI / 2; disc.position.set(0, 2.58, -0.03); g.add(disc);
-      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), matLampAmber);
-      gem.position.set(0, 2.58, 0.0); g.add(gem);
-      g.position.set(x, -0.36, z); g.rotation.y = faceDir; return g;
-    }
-    courtyardGroup.add(buildFalconGuardian(-2.82, -1.25, Math.PI * 0.34));
-    courtyardGroup.add(buildFalconGuardian(2.82, -1.25, -Math.PI * 0.34));
-
-    const dustCount = 180;
+    const dustCount = 850;
     const dustPos = new Float32Array(dustCount * 3);
+    const dustCol = new Float32Array(dustCount * 3);
+    const starPalette = [
+      new THREE.Color(0xffffff), new THREE.Color(0x9ee6ff),
+      new THREE.Color(0xffe4ad), new THREE.Color(0xcfa8ff)
+    ];
     for (let i = 0; i < dustCount; i++) {
-      dustPos[i * 3] = (Math.random() - 0.5) * 10;
-      dustPos[i * 3 + 1] = 0.2 + Math.random() * 4.5;
-      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      const r = 18 + Math.random() * 28, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
+      dustPos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+      dustPos[i * 3 + 1] = r * Math.cos(phi);
+      dustPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta) - 3;
+      const c = starPalette[i % starPalette.length];
+      dustCol[i * 3] = c.r; dustCol[i * 3 + 1] = c.g; dustCol[i * 3 + 2] = c.b;
     }
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
     const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-      color: 0xffe4a0, size: 0.06, transparent: true, opacity: 0.45, depthWrite: false
+      size: 0.14, vertexColors: true, transparent: true, opacity: 0.92, depthWrite: false, fog: false
     }));
     courtyardGroup.add(dustPoints);
+
+    const planetGroup = new THREE.Group();
+    planetGroup.position.set(-11.5, 5.2, -23.0); planetGroup.rotation.z = 0.28;
+    const planetMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(5.2, 36, 28),
+      new THREE.MeshStandardMaterial({ map: planetTex, roughness: 0.85, metalness: 0.05, fog: false })
+    );
+    planetGroup.add(planetMesh);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x8be2ff, side: THREE.DoubleSide, transparent: true, opacity: 0.42, fog: false });
+    const planetRingOuter = new THREE.Mesh(new THREE.RingGeometry(6.8, 10.2, 64), ringMat);
+    planetRingOuter.rotation.x = Math.PI / 2 - 0.18; planetGroup.add(planetRingOuter);
+    const planetRingInner = new THREE.Mesh(
+      new THREE.RingGeometry(5.8, 6.5, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffe4a8, side: THREE.DoubleSide, transparent: true, opacity: 0.26, fog: false })
+    );
+    planetRingInner.rotation.x = Math.PI / 2 - 0.18; planetGroup.add(planetRingInner);
+    courtyardGroup.add(planetGroup);
+
+    const moonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(2.15, 24, 18),
+      new THREE.MeshStandardMaterial({ map: texMoon, roughness: 0.94, metalness: 0.04, fog: false })
+    );
+    moonMesh.position.set(13.5, 4.8, -19.0); courtyardGroup.add(moonMesh);
+
+    const asteroidBelt = new THREE.Group();
+    const asteroidMat = new THREE.MeshStandardMaterial({ color: 0x626b7a, roughness: 0.88, metalness: 0.18 });
+    const asteroidGeo = new THREE.DodecahedronGeometry(0.45, 0);
+    const asteroids = [];
+    for (let i = 0; i < 38; i++) {
+      const ang = (i / 38) * Math.PI * 2, dist = 10.5 + (i % 5) * 2.1;
+      const ast = new THREE.Mesh(asteroidGeo, asteroidMat);
+      const s = 0.55 + (i % 4) * 0.42;
+      ast.scale.set(s * 1.2, s * 0.8, s);
+      ast.position.set(Math.cos(ang) * dist, -1.8 + Math.sin(i * 1.9) * 3.8, Math.sin(ang) * dist - 2.5);
+      ast.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+      ast.userData = { rx: 0.12 + (i % 3) * 0.1, ry: 0.18 + (i % 4) * 0.08 };
+      asteroidBelt.add(ast); asteroids.push(ast);
+    }
+    courtyardGroup.add(asteroidBelt);
+
+    const swayBanners = [];
+    const orbitSatellites = [];
+    function buildRelayTower(x, y, z, sideSign) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 3.6, 8), matSteelDark));
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 20), matGold);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 0.65; g.add(collar);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), new THREE.MeshBasicMaterial({ color: 0x4ef5ff }));
+      beacon.position.y = 1.95; g.add(beacon);
+      const wingMat = new THREE.MeshStandardMaterial({ color: 0x163c6e, emissive: 0x0a294d, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.78 });
+      [-1, 1].forEach((ws) => {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.42, 0.04), wingMat);
+        panel.position.set(ws * 0.92, 0.65, 0); panel.rotation.x = 0.35; g.add(panel);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.45, 0.025), matGold);
+        frame.position.set(ws * 0.92, 0.65, -0.015); frame.rotation.x = 0.35; g.add(frame);
+      });
+      g.position.set(x, y, z); g.rotation.y = sideSign * 0.32;
+      g.userData = { baseY: y, phase: sideSign * 1.4, beacon };
+      return g;
+    }
+    const satL = buildRelayTower(-5.2, 0.9, -4.6, 1);
+    const satR = buildRelayTower( 5.2, 0.9, -4.6, -1);
+    courtyardGroup.add(satL, satR); orbitSatellites.push(satL, satR);
 
     // =========================================================================
     // ARENA GROUP (Self-Contained Table for Desktop, VR & MR Passthrough!)
@@ -1676,27 +1585,25 @@
       arenaGroup.add(trim);
     });
 
-    // Combo-Reactive Bronze Corner Fire Braziers
+    // Combo-Reactive Golden-Steel Corner Plasma Thruster Pylons
     const braziers = [];
     const brazierPositions = [
-      [-HALF_W - 0.19, -HALF_L - 0.16],
-      [ HALF_W + 0.19, -HALF_L - 0.16],
-      [-HALF_W - 0.19,  HALF_L + 0.06],
-      [ HALF_W + 0.19,  HALF_L + 0.06]
+      [-HALF_W - 0.19, -HALF_L - 0.16], [HALF_W + 0.19, -HALF_L - 0.16],
+      [-HALF_W - 0.19,  HALF_L + 0.06], [HALF_W + 0.19,  HALF_L + 0.06]
     ];
     brazierPositions.forEach(([bx, bz], bi) => {
       const g = new THREE.Group();
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.11, 0.16, 10), matBronze);
-      bowl.position.y = 0.08; bowl.castShadow = true; g.add(bowl);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.022, 6, 16), matGold);
-      rim.rotation.x = Math.PI / 2; rim.position.y = 0.16; g.add(rim);
-      const coals = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 10), new THREE.MeshBasicMaterial({ color: 0xff6e1f }));
-      coals.position.y = 0.145; g.add(coals);
-      const outerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.34, 8), new THREE.MeshBasicMaterial({ color: 0xff7b1c, transparent: true, opacity: 0.85 }));
-      outerFlame.position.y = 0.32; g.add(outerFlame);
-      const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.22, 8), new THREE.MeshBasicMaterial({ color: 0xffe478, transparent: true, opacity: 0.92 }));
-      innerFlame.position.y = 0.27; g.add(innerFlame);
-      const light = (bi < 2) ? new THREE.PointLight(0xff9933, 0.65, 5.5) : null;
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.18, 6), matSteelDark);
+      base.position.y = 0.09; base.castShadow = true; g.add(base);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.02, 8, 20), matGold);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.18; g.add(rim);
+      const emitter = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.03, 12), new THREE.MeshBasicMaterial({ color: 0x3ef0ff }));
+      emitter.position.y = 0.185; g.add(emitter);
+      const outerFlame = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.095, 0.36, 10), new THREE.MeshBasicMaterial({ color: 0x38d8ff, transparent: true, opacity: 0.72 }));
+      outerFlame.position.y = 0.36; g.add(outerFlame);
+      const innerFlame = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.045, 0.28, 8), new THREE.MeshBasicMaterial({ color: 0xe6ffff, transparent: true, opacity: 0.92 }));
+      innerFlame.position.y = 0.32; g.add(innerFlame);
+      const light = (bi < 2) ? new THREE.PointLight(0x48e8ff, 0.72, 5.5) : null;
       if (light) { light.position.y = 0.45; g.add(light); }
       g.position.set(bx, bi < 2 ? 0.72 : 0.38, bz);
       arenaGroup.add(g);
@@ -1716,16 +1623,14 @@
       fBulb.position.set(lx, 0.48, -HALF_L - 0.01); arenaGroup.add(fBulb);
     });
 
-    const lotusGroup = new THREE.Group();
-    lotusGroup.position.set(0, farWallH - 0.02, -HALF_L - 0.18);
-    [-0.45, -0.22, 0, 0.22, 0.45].forEach((rotZ, idx) => {
-      const petalH = idx === 2 ? 0.34 : (Math.abs(idx - 2) === 1 ? 0.28 : 0.22);
-      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.085, petalH, 6), idx % 2 === 0 ? matTurquoise : matGold);
-      petal.rotation.z = rotZ; petal.position.set(-Math.sin(rotZ) * 0.16, 0.11, 0); lotusGroup.add(petal);
-    });
-    const lotusCore = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), matGold);
-    lotusCore.position.set(0, 0.06, 0.04); lotusGroup.add(lotusCore);
-    arenaGroup.add(lotusGroup);
+    const gyroGroup = new THREE.Group();
+    gyroGroup.position.set(0, farWallH + 0.16, -HALF_L - 0.18);
+    const gyroOuter = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 8, 28), matGold);
+    const gyroInner = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.018, 8, 24), matSteelDark);
+    gyroInner.rotation.y = Math.PI / 2;
+    const gyroCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), new THREE.MeshBasicMaterial({ color: 0x4ef5ff }));
+    gyroGroup.add(gyroOuter, gyroInner, gyroCore);
+    arenaGroup.add(gyroGroup);
 
     const drainBar = new THREE.Mesh(
       new THREE.BoxGeometry(ARENA_W, 0.04, 0.09),
@@ -1759,7 +1664,7 @@
     }
     previewGroup.visible = false; arenaGroup.add(previewGroup);
 
-    // Floating 3D Temple Scoreboard Plaque
+    // Floating 3D Orbital Scoreboard Plaque
     const boardCanvas = makeCanvas(560, 178), boardCtx = boardCanvas.getContext('2d');
     const boardTex = new THREE.CanvasTexture(boardCanvas); boardTex.encoding = THREE.sRGBEncoding;
     const boardFrame = new THREE.Group();
@@ -1783,7 +1688,7 @@
       boardCtx.strokeStyle = '#e5b145'; boardCtx.lineWidth = 6; boardCtx.strokeRect(5, 5, 550, 168);
 
       boardCtx.fillStyle = '#62f0df'; boardCtx.font = 'bold 17px Segoe UI, sans-serif'; boardCtx.textAlign = 'center';
-      boardCtx.fillText(`CH ${state.levelNum}: ${lvl.name.toUpperCase()}  •  ${TOD_THEMES[lvl.tod].label.toUpperCase()}`, 280, 29);
+      boardCtx.fillText(`SEC ${state.levelNum}: ${lvl.name.toUpperCase()}`, 280, 29);
 
       boardCtx.font = '900 34px Segoe UI, sans-serif';
       boardCtx.fillStyle = '#ffe59c'; boardCtx.fillText(`${state.score.toLocaleString()}`, 102, 74);
@@ -1795,17 +1700,17 @@
 
       boardCtx.fillStyle = '#c8af76'; boardCtx.font = 'bold 12px Segoe UI, sans-serif';
       boardCtx.fillText('SCORE', 102, 92); boardCtx.fillText('BEST', 235, 92);
-      boardCtx.fillText('SCARABS', 356, 92); boardCtx.fillText('LIVES', 468, 92);
+      boardCtx.fillText('DRONES', 356, 92); boardCtx.fillText('LIVES', 468, 92);
 
       boardCtx.fillStyle = '#08172b'; boardCtx.fillRect(36, 106, 488, 18);
       boardCtx.strokeStyle = state.surge >= 100 ? '#fff099' : '#cfa042'; boardCtx.lineWidth = 2; boardCtx.strokeRect(36, 106, 488, 18);
       boardCtx.fillStyle = state.surge >= 100 ? '#ff9d2e' : '#1ea899';
       boardCtx.fillRect(38, 108, 484 * (state.surge / 100), 14);
       boardCtx.fillStyle = '#fff9df'; boardCtx.font = 'bold 12px Segoe UI, sans-serif';
-      boardCtx.fillText(state.surge >= 100 ? 'SOLAR SURGE READY — GRIP / A / X!' : `SOLAR SURGE ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
+      boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 14px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'SUNSTONE RELICS VR v3  •  MARBLE & GOLDEN STEEL'), 280, 152);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v4  •  ORBITAL EDITION'), 280, 152);
       boardTex.needsUpdate = true;
     }
 
@@ -1898,7 +1803,7 @@
     const modalTextPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.05), new THREE.MeshBasicMaterial({ map: modalTex }));
     modalTextPlane.position.set(0, 0.22, 0.038); vrModalGroup.add(modalTextPlane);
 
-    const vrModalPrimary = create3DButton('PLAY TEMPLE', 1.25, 0.30, () => handleModalPrimary(), { accent: '#7effea' });
+    const vrModalPrimary = create3DButton('LAUNCH SECTOR', 1.25, 0.30, () => handleModalPrimary(), { accent: '#7effea' });
     vrModalPrimary.mesh.position.set(-0.56, -0.44, 0.042); vrModalGroup.add(vrModalPrimary.mesh);
 
     const vrModalSecondary = create3DButton('RESTART', 0.96, 0.30, () => {
@@ -1908,7 +1813,7 @@
 
     const vrModalLvls = [];
     for (let i = 0; i < 5; i++) {
-      const lb = create3DButton(`CH ${i + 1}`, 0.42, 0.20, () => {
+      const lb = create3DButton(`S ${i + 1}`, 0.42, 0.20, () => {
         sfx.unlock(); loadLevel(i, false); state.mode = 'playing'; syncOverlays();
       });
       lb.mesh.position.set(-0.92 + i * 0.46, -0.14, 0.042);
@@ -2006,11 +1911,11 @@
       );
       base.castShadow = true; base.receiveShadow = true; g.add(base);
 
-      const frontMat = new THREE.MeshStandardMaterial({ color: 0xde3528, emissive: 0x3b0804, emissiveIntensity: 0.3, roughness: 0.25, metalness: 0.22 });
+      const frontMat = new THREE.MeshStandardMaterial({ color: 0x22d9f5, emissive: 0x0c4c66, emissiveIntensity: 0.55, roughness: 0.18, metalness: 0.45 });
       const frontBar = new THREE.Mesh(createRoundedBrickGeo(0.92, 0.075, 0.1, 0.042, 0.015), frontMat);
       frontBar.position.set(0, PADDLE_H * 0.65, -0.056); frontBar.castShadow = true; g.add(frontBar);
 
-      const backMat = new THREE.MeshStandardMaterial({ color: 0x1e6bd6, emissive: 0x062044, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.25 });
+      const backMat = new THREE.MeshStandardMaterial({ color: 0x18b88a, emissive: 0x05382a, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.55 });
       const backBar = new THREE.Mesh(createRoundedBrickGeo(0.92, 0.075, 0.1, 0.042, 0.015), backMat);
       backBar.position.set(0, PADDLE_H * 0.65, 0.056); backBar.castShadow = true; g.add(backBar);
 
@@ -2044,108 +1949,68 @@
       const root = new THREE.Group();
       const isSentinel = kind === 'sentinel';
       const isPatrol = kind === 'patrol';
+      const accentHex = isSentinel ? 0xff6b35 : (isPatrol ? 0x26f5a4 : 0x3ae8ff);
+      const hullHex   = isSentinel ? 0x3c2430 : (isPatrol ? 0x1b363a : 0x1e2c4a);
 
-      // Slim hover energy halo instead of a heavy ground plinth (true flying insect!)
-      const runeColor = isSentinel ? 0xff7b38 : (isPatrol ? 0x26f098 : 0x2ee6ff);
       const runeRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.22, 0.018, 6, 20),
-        new THREE.MeshBasicMaterial({ color: runeColor, transparent: true, opacity: 0.72 })
+        new THREE.TorusGeometry(0.28, 0.026, 6, 18),
+        new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.86 })
       );
-      runeRing.rotation.x = Math.PI / 2; runeRing.position.y = -0.06; root.add(runeRing);
+      runeRing.rotation.x = Math.PI / 2; runeRing.position.y = -0.05; root.add(runeRing);
 
-      const bodyGroup = new THREE.Group(); bodyGroup.position.y = 0.0; root.add(bodyGroup);
+      const bodyGroup = new THREE.Group(); root.add(bodyGroup);
+      const shellMat = new THREE.MeshPhysicalMaterial({ color: hullHex, roughness: 0.22, metalness: 0.86, clearcoat: 0.85, clearcoatRoughness: 0.14 });
+      const chassis = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 1), shellMat);
+      chassis.scale.set(1.08, 0.58, 1.25); chassis.castShadow = true; bodyGroup.add(chassis);
 
-      const coreMat = new THREE.MeshStandardMaterial({
-        color: isSentinel ? 0xff5a1f : (isPatrol ? 0x3bf08e : 0xffc638),
-        emissive: isSentinel ? 0xff4000 : (isPatrol ? 0x16a868 : 0xff8c1a),
-        emissiveIntensity: 0.85, roughness: 0.22, metalness: 0.35
-      });
-      const coreBody = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 10), coreMat);
-      coreBody.scale.set(0.95, 0.58, 1.15); bodyGroup.add(coreBody);
+      const gemMat = new THREE.MeshStandardMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 1.5, roughness: 0.15, metalness: 0.2 });
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.065, 0.08), gemMat);
+      visor.position.set(0, 0.02, 0.20); bodyGroup.add(visor);
 
-      const shellColor = isSentinel ? 0x993622 : (isPatrol ? 0x138068 : 0x1a4ca0);
-      const shellMat = new THREE.MeshPhysicalMaterial({
-        color: shellColor, roughness: 0.20, metalness: 0.52,
-        clearcoat: 0.90, clearcoatRoughness: 0.14, side: THREE.DoubleSide
-      });
+      const coreMat = new THREE.MeshStandardMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 1.1, roughness: 0.2 });
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), coreMat);
+      core.position.set(0, 0.04, 0); bodyGroup.add(core);
 
       const wingPivots = [], insectWings = [];
-      const wingMat = new THREE.MeshBasicMaterial({
-        color: isSentinel ? 0xffd578 : (isPatrol ? 0x7affcb : 0x7ee8ff),
-        transparent: true, opacity: 0.74, side: THREE.DoubleSide
-      });
+      const wingMat = new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
       [-1, 1].forEach((s) => {
         const elyPivot = new THREE.Group();
-        elyPivot.position.set(s * 0.014, 0.098, -0.02);
-        const phiStart = s > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
-        const halfShell = new THREE.Mesh(
-          new THREE.SphereGeometry(0.17, 14, 10, phiStart, Math.PI, 0, Math.PI * 0.56),
-          shellMat
-        );
-        halfShell.scale.set(1.06, 0.85, 1.32);
-        halfShell.position.set(0, -0.075, 0);
-        halfShell.castShadow = true;
-        elyPivot.add(halfShell);
-        bodyGroup.add(elyPivot);
+        elyPivot.position.set(s * 0.05, 0.09, -0.02);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.038, 0.34), matGold);
+        plate.position.set(s * 0.06, 0.0, 0); elyPivot.add(plate); bodyGroup.add(elyPivot);
         wingPivots.push({ pivot: elyPivot, side: s });
 
-        // Prominent sweeping translucent dragonfly-scarab flight wings (always visible & beating!)
-        const wingPivot = new THREE.Group();
-        wingPivot.position.set(s * 0.09, 0.075, -0.01);
-        const mw = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.14), wingMat);
-        mw.position.set(s * 0.17, 0, -0.02);
-        mw.rotation.x = -Math.PI / 2;
-        wingPivot.add(mw);
-        bodyGroup.add(wingPivot);
-        insectWings.push({ mesh: wingPivot, side: s });
-      });
-
-      const pronotum = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), matGold);
-      pronotum.scale.set(1.12, 0.65, 0.72); pronotum.position.set(0, 0.02, 0.16); bodyGroup.add(pronotum);
-
-      const gemMat = new THREE.MeshStandardMaterial({
-        color: isSentinel ? 0xff4c22 : 0xffaa2b, emissive: isSentinel ? 0xff3b0d : 0xff6e12,
-        emissiveIntensity: 1.0, roughness: 0.14, metalness: 0.25
-      });
-      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), gemMat);
-      gem.scale.set(1.0, 0.58, 1.2); gem.position.set(0, 0.128, 0.02); bodyGroup.add(gem);
-
-      [-1, 1].forEach((s) => {
-        const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 6, 12, Math.PI * 0.75), matGold);
-        jaw.rotation.x = Math.PI / 2; jaw.rotation.z = s > 0 ? -0.35 : Math.PI * 0.6;
-        jaw.position.set(s * 0.045, 0.02, 0.26); bodyGroup.add(jaw);
+        const wp = new THREE.Group(); wp.position.set(s * 0.16, 0.04, -0.02);
+        const blade = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.44, 3), wingMat);
+        blade.rotation.z = s * -Math.PI / 2; blade.scale.set(0.32, 1.0, 1.0);
+        blade.position.set(s * 0.22, 0, -0.02); wp.add(blade); bodyGroup.add(wp);
+        insectWings.push({ mesh: wp, side: s });
       });
 
       const legs = [];
-      [-0.12, 0.0, 0.11].forEach((lz, i) => {
-        [-1, 1].forEach((s) => {
-          const lp = new THREE.Group(); lp.position.set(s * 0.16, -0.02, lz);
-          const up = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.03), matGold);
-          up.position.set(s * 0.055, 0.0, 0); up.rotation.z = s * -0.25; lp.add(up);
-          const lo = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.024, 0.025), matSteelDark);
-          lo.position.set(s * 0.10, -0.05, 0); lo.rotation.z = s * -0.95; lp.add(lo);
-          lp.userData = { side: s, idx: i }; bodyGroup.add(lp); legs.push(lp);
-        });
+      [-1, 1].forEach((s) => {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.08, 0.20), matGold);
+        fin.position.set(s * 0.16, -0.04, -0.22); fin.rotation.y = s * 0.25;
+        fin.userData = { side: s, idx: 0 }; bodyGroup.add(fin); legs.push(fin);
       });
 
-      // 5 vibrant orbiting HP pips (scaled up slightly for instant readability at smaller insect size!)
+      // 5 oversized high-contrast orbiting rainbow HP pips (clear at 1/2 scale!)
       const pipColors = [0xff2e63, 0xff9f1c, 0xffd43b, 0x26f08a, 0x2be0ff];
       const pips = [], pipRing = new THREE.Group();
-      pipRing.position.y = 0.28;
+      pipRing.position.y = 0.36;
       for (let i = 0; i < hp; i++) {
         const a = (i / hp) * Math.PI * 2;
         const pip = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.052, 0),
+          new THREE.OctahedronGeometry(0.092, 0),
           new THREE.MeshBasicMaterial({ color: pipColors[i % pipColors.length] })
         );
-        pip.position.set(Math.cos(a) * 0.28, 0, Math.sin(a) * 0.28);
+        pip.position.set(Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38);
         pipRing.add(pip); pips.push(pip);
       }
       root.add(pipRing);
 
-      // Scale entire insect down cleanly (~40% smaller!)
       root.scale.setScalar(SCARAB_SCALE);
-      root.userData = { bodyGroup, shellMat, gemMat, coreMat, runeRing, legs, pipRing, pips, wingPivots, insectWings, flashTimer: 0, recoil: 0, flareAmount: 0.45 };
+      root.userData = { bodyGroup, shellMat, gemMat, coreMat, runeRing, legs, pipRing, pips, wingPivots, insectWings, flashTimer: 0, recoil: 0, flareAmount: 0.4 };
       return root;
     }
 
@@ -2277,8 +2142,18 @@
       fxGroup.add(m); trailDots.push({ mesh: m, mat, life: 0.22, maxLife: 0.22 });
     }
 
-    function maybeDropPowerup(x, z, chance, guaranteed) {
-      if (!guaranteed && Math.random() > chance) return;
+    function maybeDropPowerup(x, z, chance, isDrone) {
+      if (powerups.length >= POWERUP_MAX_FALLING) return;
+      if (state.powerupCooldown > 0) return;
+
+      let effChance = isDrone ? POWERUP_DRONE_DROP_CHANCE : chance;
+      const activeCount = Object.values(state.activeEffects).filter((v) => v > 0).length;
+      if (!isDrone && (state.activeEffects.LASER > 0 || activeCount >= 2)) {
+        effChance *= 0.42;
+      }
+      if (Math.random() > effChance) return;
+      state.powerupCooldown = isDrone ? POWERUP_DRONE_COOLDOWN : POWERUP_BRICK_COOLDOWN;
+
       const spec = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
       const group = new THREE.Group();
       const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, emissive: spec.color, emissiveIntensity: 0.5, roughness: 0.22, metalness: 0.55 });
@@ -2308,7 +2183,7 @@
       leftPaddleX: -0.78, targetLeftPaddleX: -0.78, leftPaddleVelX: 0,
       stunTimer: 0,
       activeEffects: { WIDE: 0, FIRE: 0, LASER: 0, SLOW: 0, MAGNET: 0 },
-      laserCooldown: 0, shake: 0, nonBrickHits: 0
+      laserCooldown: 0, powerupCooldown: 4.5, shake: 0, nonBrickHits: 0
     };
 
     const keys = {};
@@ -2321,8 +2196,10 @@
     }
 
     function applyTOD(todKey) {
-      const t = TOD_THEMES[todKey] || TOD_THEMES.noon;
+      const t = TOD_THEMES[todKey] || TOD_THEMES.sapphire;
       paintSkyDome(t);
+      paintPlanetTex(t.planetA, t.planetB);
+      ringMat.color.setHex(t.ringCol);
       if (state.xrMode !== 'mr') {
         scene.background = new THREE.Color(t.bg);
         scene.fog = new THREE.FogExp2(t.fog, t.fogDensity);
@@ -2331,7 +2208,7 @@
       hemi.color.setHex(t.hemiSky); hemi.groundColor.setHex(t.hemiGnd); hemi.intensity = t.hemiInt;
       sunLight.color.setHex(t.sunColor); sunLight.position.set(t.sunPos[0], t.sunPos[1], t.sunPos[2]); sunLight.intensity = t.sunInt;
       rimLight.color.setHex(t.rimColor); rimLight.intensity = t.rimInt;
-      archGlow.intensity = t.archInt;
+      archGlow.color.setHex(t.rimColor); archGlow.intensity = t.archInt;
       renderer.toneMappingExposure = t.exp;
     }
 
@@ -2376,7 +2253,7 @@
         state.activeEffects = { WIDE: 0, FIRE: 0, LASER: 0, SLOW: 0, MAGNET: 0 };
       }
       state.levelStartScore = state.score; state.levelTime = 0;
-      state.combo = 1; state.bestComboInRun = 1; state.stunTimer = 0; state.nonBrickHits = 0;
+      state.combo = 1; state.bestComboInRun = 1; state.stunTimer = 0; state.nonBrickHits = 0; state.powerupCooldown = 4.5;
       clearEntities();
 
       const lvl = LEVELS[state.levelIdx];
@@ -2409,19 +2286,17 @@
       }
 
       lvl.scarabs.forEach((sc, i) => {
-        const sx = sc.x, sz = sc.z;
-        const hp = SCARAB_MAX_HP; // Always exactly 5 hits to trigger multi-color explosion!
+        const sx = sc.x, sz = sc.z, stage = sc.stage || 'front';
+        const hp = SCARAB_MAX_HP; // Always exactly 5 hits -> multi-color explosion!
         const mesh = createScarabMesh(hp, sc.kind);
-        mesh.position.set(sx, 0.24, sz); scarabGroup.add(mesh);
+        mesh.position.set(sx, 0.22, sz); scarabGroup.add(mesh);
         const shadowDisc = new THREE.Mesh(insectShadowGeo, insectShadowMat);
         shadowDisc.position.set(sx, 0.008, sz); arenaGroup.add(shadowDisc);
         scarabs.push({
           mesh, shadowDisc, x: sx, z: sz, homeX: sx, homeZ: sz,
-          vx: 0, vz: 0, stagger: 0, r: SCARAB_R, hp, maxHp: hp,
-          kind: sc.kind || 'royal',
-          phase: i * 1.55,
-          fireTimer: sc.kind === 'sentinel' ? (5.2 + i * 1.8) : 999,
-          telegraphing: 0
+          stage, vx: 0, vz: 0, stagger: 0, r: SCARAB_R, hp, maxHp: hp,
+          kind: sc.kind || 'royal', phase: i * 1.55,
+          fireTimer: sc.kind === 'sentinel' ? (5.2 + i * 1.8) : 999, telegraphing: 0
         });
       });
 
@@ -2449,7 +2324,7 @@
         m.position.set(ox, 0.18, PADDLE_Z - len / 2); fxGroup.add(m);
         surgeBeams.push({ mesh: m, mat, life: 0.45, maxLife: 0.45 });
         spawnShockwave(ox, PADDLE_Z - 0.3, 0xffd24c, 3.8);
-        spawnPopup('SOLAR SURGE!', ox, 0.8, 0.5, '#ffe88a');
+        spawnPopup('HYPER BEAM!', ox, 0.8, 0.5, '#72f7ff');
 
         for (let i = bricks.length - 1; i >= 0; i--) { if (Math.abs(bricks[i].x - ox) <= 0.34) damageBrick(i, 3, true); }
         for (let i = scarabs.length - 1; i >= 0; i--) { if (Math.abs(scarabs[i].x - ox) <= 0.42) damageScarab(i, 1); }
@@ -2520,7 +2395,7 @@
       sfx.unlock(); const a = sfx.toggleAmbient();
       document.getElementById('btn-amb').textContent = a ? 'AMB: ON' : 'AMB: OFF';
       document.getElementById('btn-amb').classList.toggle('active', a);
-      document.getElementById('title-amb-btn').textContent = `AMBIENT AUDIO: ${a ? 'ON' : 'OFF'}`;
+      document.getElementById('title-amb-btn').textContent = `SPACE AUDIO: ${a ? 'ON' : 'OFF'}`;
       document.getElementById('title-amb-btn').classList.toggle('active', a);
       vrDock.amb.setLabel(a ? 'AMB: ON' : 'AMB: OFF', a);
     }
@@ -2546,7 +2421,7 @@
         const btn = document.createElement('button');
         btn.className = 'lvl-pill' + (i === state.levelIdx ? ' active' : '');
         const medal = st.medal ? ` • ${st.medal}` : '';
-        btn.innerHTML = `<span>CH ${i + 1}</span><span class="sub">${st.bestScore > 0 ? st.bestScore.toLocaleString() : TOD_THEMES[lvl.tod].label}${medal}</span>`;
+        btn.innerHTML = `<span>S${i + 1}</span><span class="sub">${st.bestScore > 0 ? st.bestScore.toLocaleString() : TOD_THEMES[lvl.tod].label}${medal}</span>`;
         btn.addEventListener('click', () => { sfx.uiClick(); state.levelIdx = i; state.levelNum = i + 1; loadLevel(i, false); });
         container.appendChild(btn);
       });
@@ -2565,8 +2440,8 @@
       elSurgeFill.style.width = `${state.surge}%`;
       elSurgeWrap.classList.toggle('surge-ready', ready);
       elSurgeBtn.classList.toggle('ready', ready);
-      elSurgeBtn.textContent = ready ? 'SURGE [E]!' : `SURGE ${Math.round(state.surge)}%`;
-      vrDock.surge.setLabel(ready ? 'SURGE!' : `SRG ${Math.round(state.surge)}%`, ready);
+      elSurgeBtn.textContent = ready ? 'BEAM [E]!' : `BEAM ${Math.round(state.surge)}%`;
+      vrDock.surge.setLabel(ready ? 'BEAM!' : `BM ${Math.round(state.surge)}%`, ready);
 
       let html = '';
       POWERUP_TYPES.forEach((p) => {
@@ -2593,20 +2468,20 @@
           vrModalGroup.visible = true;
           vrModalLvls.forEach((lb, i) => {
             lb.mesh.visible = (state.mode === 'title' || state.mode === 'paused');
-            lb.setLabel(`CH ${i + 1}`, i === state.levelIdx);
+            lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal('ZEE GAMING WORLD • WEBXR', 'SUNSTONE RELICS v3', `CH ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
-            vrModalPrimary.setLabel('PLAY TEMPLE', true); vrModalSecondary.mesh.visible = false;
+            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v4', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
-            paintVRModal('CHAMBER PAUSED', `LEVEL ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
+            paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
             vrModalPrimary.setLabel('RESUME', true); vrModalSecondary.setLabel('RESTART', false); vrModalSecondary.mesh.visible = true;
           } else if (state.mode === 'levelclear') {
             const st = getLevelStat(state.levelIdx);
             paintVRModal(`CLEARED • ${st.medal} MEDAL`, LEVELS[state.levelIdx].name.toUpperCase(), `SCORE ${state.score.toLocaleString()}  •  ${Math.round(state.levelTime)}s`);
-            vrModalPrimary.setLabel('NEXT CHAMBER', true); vrModalSecondary.setLabel('REPLAY CH', false); vrModalSecondary.mesh.visible = true;
+            vrModalPrimary.setLabel('NEXT SECTOR', true); vrModalSecondary.setLabel('REPLAY CH', false); vrModalSecondary.mesh.visible = true;
           } else if (state.mode === 'gameover') {
-            paintVRModal('TEMPLE SEALED', 'GAME OVER', `FINAL SCORE ${state.score.toLocaleString()}  •  CH ${state.levelNum}`);
+            paintVRModal('SIGNAL LOST', 'GAME OVER', `FINAL SCORE ${state.score.toLocaleString()}  •  SEC ${state.levelNum}`);
             vrModalPrimary.setLabel('PLAY AGAIN', true); vrModalSecondary.mesh.visible = false;
           }
         }
@@ -2620,7 +2495,7 @@
     function togglePause() {
       if (state.mode === 'playing') {
         state.mode = 'paused';
-        document.getElementById('pause-sub').textContent = `Level ${state.levelNum} — ${LEVELS[state.levelIdx].name} (${TOD_THEMES[LEVELS[state.levelIdx].tod].label})`;
+        document.getElementById('pause-sub').textContent = `Sector ${state.levelNum} — ${LEVELS[state.levelIdx].name}`;
       } else if (state.mode === 'paused') { state.mode = 'playing'; }
       vrDock.pause.setLabel(state.mode === 'paused' ? 'RESUME' : 'PAUSE', state.mode === 'paused');
       syncOverlays();
@@ -2649,7 +2524,7 @@
 
     document.getElementById('btn-amb').textContent = savedPrefs.ambient ? 'AMB: ON' : 'AMB: OFF';
     document.getElementById('btn-amb').classList.toggle('active', savedPrefs.ambient);
-    document.getElementById('title-amb-btn').textContent = `AMBIENT AUDIO: ${savedPrefs.ambient ? 'ON' : 'OFF'}`;
+    document.getElementById('title-amb-btn').textContent = `SPACE AUDIO: ${savedPrefs.ambient ? 'ON' : 'OFF'}`;
     document.getElementById('title-amb-btn').classList.toggle('active', savedPrefs.ambient);
     vrDock.amb.setLabel(savedPrefs.ambient ? 'AMB: ON' : 'AMB: OFF', savedPrefs.ambient);
 
@@ -2823,7 +2698,7 @@
       }
       for (let i = scarabs.length - 1; i >= 0; i--) {
         const sc = scarabs[i];
-        if (Math.hypot(sc.x - ux, sc.z - uz) <= 0.56) damageScarab(i, 1);
+        if (Math.hypot(sc.x - ux, sc.z - uz) <= 0.50) damageScarab(i, 1);
       }
     }
 
@@ -2895,7 +2770,7 @@
         safeSaveJSON(STATS_KEY, savedStats);
 
         state.mode = 'levelclear'; sfx.levelClear(); pulseHaptics(0.75, 180, 'both');
-        document.getElementById('clear-loop').textContent = state.loop > 1 ? `ASCENSION LOOP ${state.loop}` : 'CHAMBER CLEARED';
+        document.getElementById('clear-loop').textContent = state.loop > 1 ? `ORBITAL LOOP ${state.loop}` : 'SECTOR CLEARED';
         document.getElementById('clear-title').textContent = LEVELS[state.levelIdx].name.toUpperCase();
         const badge = document.getElementById('clear-medal');
         badge.textContent = `${medal} MEDAL • ${Math.round(state.levelTime)}s`;
@@ -3130,86 +3005,103 @@
       });
       if (effDirty) updateHUD();
       if (state.laserCooldown > 0) state.laserCooldown -= dt;
+      if (state.powerupCooldown > 0) state.powerupCooldown = Math.max(0, state.powerupCooldown - dt);
 
-      // Agile Flying Blocker Insects: actively intercept upward balls to guard the 16-row wall!
-      const maxXFlight = HALF_W - SCARAB_R - 0.08;
-      const incomingBalls = balls.filter((b) => !b.docked && b.vz < -0.2);
+      // Agile Half-Size Flying Cyber-Drones across BACK, MIDDLE & FRONT stages!
+      const maxXFlight = HALF_W - SCARAB_R - 0.10;
+      const incomingBalls = balls.filter((b) => !b.docked && b.vz < -0.15);
 
       scarabs.forEach((sc, si) => {
+        let zMin = SCARAB_Z_FRONT_MIN, zMax = SCARAB_Z_FRONT_MAX;
+        if (sc.stage === 'back') { zMin = SCARAB_Z_BACK_MIN; zMax = SCARAB_Z_BACK_MAX; }
+        else if (sc.stage === 'mid') { zMin = SCARAB_Z_MID_MIN; zMax = SCARAB_Z_MID_MAX; }
+
         if (sc.stagger > 0) {
           sc.stagger = Math.max(0, sc.stagger - dt);
         } else {
-          // Default graceful hovering figure-8 patrol sweep across open marble court
-          let targetX = Math.sin(elapsed * (0.72 + (si % 3) * 0.14) + sc.phase) * 1.45;
-          let targetZ = sc.homeZ + Math.sin(elapsed * 1.35 + sc.phase * 1.7) * 0.24;
+          const patrolAmp = sc.stage === 'back' ? 1.35 : 1.52;
+          let targetX = Math.sin(elapsed * (0.78 + (si % 3) * 0.16) + sc.phase) * patrolAmp;
+          let targetZ = sc.homeZ + Math.sin(elapsed * 1.45 + sc.phase * 1.7) * (sc.stage === 'back' ? 0.10 : 0.22);
 
-          // Pick the best upward-traveling ball approaching this insect's zone to intercept!
           let bestBall = null, bestScore = 999;
           for (const b of incomingBalls) {
-            if (b.z > sc.z - 0.10) {
+            if (b.z > sc.z - 0.08) {
               const tToZ = Math.max(0, (sc.z - b.z) / b.vz);
-              if (tToZ < 1.35) {
+              if (tToZ < 1.65) {
                 const predX = Math.max(-maxXFlight, Math.min(maxXFlight, b.x + b.vx * tToZ));
-                const dist = Math.abs(predX - sc.x) + tToZ * 0.45;
-                if (dist < bestScore) { bestScore = dist; bestBall = { predX, b, tToZ }; }
+                const dist = Math.abs(predX - sc.x) + tToZ * 0.42;
+                if (dist < bestScore) { bestScore = dist; bestBall = { predX, b }; }
               }
             }
           }
 
           if (bestBall) {
-            // Dart smoothly into the predicted flight line to block the ball from hitting blocks!
             targetX = bestBall.predX;
-            targetZ = Math.max(SCARAB_Z_MIN, Math.min(SCARAB_Z_MAX, sc.homeZ * 0.55 + Math.min(SCARAB_Z_MAX, bestBall.b.z - 0.25) * 0.45));
-          }
-
-          // Pairwise separation steering so flying insects don't bunch up
-          let sepX = 0, sepZ = 0;
-          for (let j = 0; j < scarabs.length; j++) {
-            if (j === si) continue;
-            const o = scarabs[j];
-            const dx = sc.x - o.x, dz = sc.z - o.z;
-            const d = Math.hypot(dx, dz);
-            if (d > 0.001 && d < 0.58) {
-              const push = (0.58 - d) * 2.2;
-              sepX += (dx / d) * push; sepZ += (dz / d) * push;
+            if (sc.stage === 'front') {
+              targetZ = Math.max(zMin, Math.min(zMax, sc.homeZ * 0.55 + Math.min(zMax, bestBall.b.z - 0.22) * 0.45));
             }
           }
 
-          const agileSpeed = bestBall ? (1.85 + Math.min(0.85, state.levelIdx * 0.14 + (state.loop - 1) * 0.18)) : 1.15;
-          const steerX = (targetX - sc.x) * 3.1 + sepX;
-          const steerZ = (targetZ - sc.z) * 2.4 + sepZ;
-          sc.vx += (steerX - sc.vx) * Math.min(1, dt * 6.5);
-          sc.vz += (steerZ - sc.vz) * Math.min(1, dt * 5.5);
+          let sepX = 0, sepZ = 0;
+          for (let j = 0; j < scarabs.length; j++) {
+            if (j === si) continue;
+            const o = scarabs[j], dx = sc.x - o.x, dz = sc.z - o.z, d = Math.hypot(dx, dz);
+            if (d > 0.001 && d < 0.44) { const push = (0.44 - d) * 2.5; sepX += (dx / d) * push; sepZ += (dz / d) * push; }
+          }
 
+          // Soft avoidance around intact blocks so mid/back drones glide through corridors smoothly
+          let avX = 0, avZ = 0, avoidR = sc.r + 0.06;
+          for (let i = 0; i < bricks.length; i++) {
+            const br = bricks[i];
+            const cx = Math.max(br.x - br.hw, Math.min(br.x + br.hw, sc.x));
+            const cz = Math.max(br.z - br.hd, Math.min(br.z + br.hd, sc.z));
+            const dx = sc.x - cx, dz = sc.z - cz, d = Math.hypot(dx, dz);
+            if (d < avoidR) {
+              const push = (avoidR - d) * 14.0;
+              if (d > 0.001) { avX += (dx / d) * push; avZ += (dz / d) * push; }
+              else { avZ += (sc.stage === 'back' ? -1 : 1) * 5.0; }
+            }
+          }
+
+          const agileSpeed = bestBall ? (1.95 + Math.min(0.85, state.levelIdx * 0.14 + (state.loop - 1) * 0.18)) : 1.25;
+          sc.vx += (((targetX - sc.x) * 3.4 + sepX + avX) - sc.vx) * Math.min(1, dt * 7.0);
+          sc.vz += (((targetZ - sc.z) * 2.8 + sepZ + avZ) - sc.vz) * Math.min(1, dt * 6.0);
           const sp = Math.hypot(sc.vx, sc.vz);
           if (sp > agileSpeed) { sc.vx = (sc.vx / sp) * agileSpeed; sc.vz = (sc.vz / sp) * agileSpeed; }
         }
 
-        sc.x += sc.vx * dt;
-        sc.z += sc.vz * dt;
+        sc.x += sc.vx * dt; sc.z += sc.vz * dt;
 
-        // Keep strictly inside open marble flying zone (never inside bricks or paddle!)
+        // Hard push-out from intact blocks so drones never clip bricks
+        for (let i = 0; i < bricks.length; i++) {
+          const br = bricks[i];
+          const cx = Math.max(br.x - br.hw, Math.min(br.x + br.hw, sc.x));
+          const cz = Math.max(br.z - br.hd, Math.min(br.z + br.hd, sc.z));
+          const dx = sc.x - cx, dz = sc.z - cz, d = Math.hypot(dx, dz);
+          if (d < sc.r + 0.015) {
+            if (d > 0.001) { const push = sc.r + 0.015 - d; sc.x += (dx / d) * push; sc.z += (dz / d) * push; }
+            else { sc.z = (sc.stage === 'back') ? (br.z - br.hd - sc.r - 0.02) : (br.z + br.hd + sc.r + 0.02); }
+          }
+        }
+
         if (sc.x < -maxXFlight) { sc.x = -maxXFlight; sc.vx = Math.abs(sc.vx) * 0.4; }
         if (sc.x >  maxXFlight) { sc.x =  maxXFlight; sc.vx = -Math.abs(sc.vx) * 0.4; }
-        if (sc.z < SCARAB_Z_MIN) { sc.z = SCARAB_Z_MIN; sc.vz = Math.abs(sc.vz) * 0.4; }
-        if (sc.z > SCARAB_Z_MAX) { sc.z = SCARAB_Z_MAX; sc.vz = -Math.abs(sc.vz) * 0.4; }
+        if (sc.z < zMin) { sc.z = zMin; sc.vz = Math.abs(sc.vz) * 0.4; }
+        if (sc.z > zMax) { sc.z = zMax; sc.vz = -Math.abs(sc.vz) * 0.4; }
 
-        sc.mesh.position.x = sc.x;
-        sc.mesh.position.z = sc.z;
-        // Bank subtly into turns & lean forward slightly when intercepting!
-        sc.mesh.rotation.z = Math.max(-0.42, Math.min(0.42, -sc.vx * 0.20));
-        sc.mesh.rotation.x = Math.max(-0.18, Math.min(0.18, sc.vz * 0.10));
+        sc.mesh.position.x = sc.x; sc.mesh.position.z = sc.z;
+        sc.mesh.rotation.z = Math.max(-0.46, Math.min(0.46, -sc.vx * 0.22));
+        sc.mesh.rotation.x = Math.max(-0.20, Math.min(0.20, sc.vz * 0.12));
         if (sc.shadowDisc) sc.shadowDisc.position.set(sc.x, 0.008, sc.z);
 
-        // Sentinel insects still telegraph & launch slow hazard orbs periodically
         if (sc.kind === 'sentinel') {
           sc.fireTimer -= dt;
           if (sc.fireTimer <= 1.1 && sc.fireTimer > 0) sc.telegraphing = 1 - sc.fireTimer / 1.1;
           else if (sc.fireTimer <= 0) {
-            sc.fireTimer = Math.max(4.8, 7.2 - state.loop * 0.45); sc.telegraphing = 0;
+            sc.fireTimer = Math.max(5.0, 7.6 - state.loop * 0.45); sc.telegraphing = 0;
             const om = new THREE.Mesh(hazardOrbGeo, hazardOrbMat);
-            om.position.set(sc.x, 0.22, sc.z + 0.18); fxGroup.add(om);
-            enemyOrbs.push({ mesh: om, x: sc.x, z: sc.z + 0.18, vz: 1.68 });
+            om.position.set(sc.x, 0.22, sc.z + 0.14); fxGroup.add(om);
+            enemyOrbs.push({ mesh: om, x: sc.x, z: sc.z + 0.14, vz: 1.65 });
             sfx.orbFire(sc.x, sc.z);
           } else sc.telegraphing = 0;
         }
@@ -3322,7 +3214,7 @@
         sfx.loseLife(); pulseHaptics(0.85, 220, 'both');
         if (state.lives <= 0) {
           state.mode = 'gameover';
-          document.getElementById('gameover-stats').textContent = `Final Score: ${state.score.toLocaleString()}  •  Reached Level ${state.levelNum}`;
+          document.getElementById('gameover-stats').textContent = `Final Score: ${state.score.toLocaleString()}  •  Reached Sector ${state.levelNum}`;
           syncOverlays();
         } else { spawnDockedBall('main'); updateHUD(); }
       }
@@ -3391,11 +3283,19 @@
         if (br.light) br.light.intensity = todBase * comboBoost + f * 0.25;
       });
 
-      const dAttr = dustPoints.geometry.attributes.position;
-      for (let i = 0; i < dustCount; i++) {
-        let y = dAttr.getY(i) + dt * 0.08; if (y > 4.7) y = 0.2; dAttr.setY(i, y);
-      }
-      dAttr.needsUpdate = true;
+      planetMesh.rotation.y += dt * 0.025;
+      planetRingOuter.rotation.z += dt * 0.015;
+      moonMesh.rotation.y += dt * 0.018;
+      asteroidBelt.rotation.y += dt * 0.022;
+      asteroids.forEach((a) => { a.rotation.x += a.userData.rx * dt; a.rotation.y += a.userData.ry * dt; });
+      orbitSatellites.forEach((sat) => {
+        sat.position.y = sat.userData.baseY + Math.sin(elapsed * 0.9 + sat.userData.phase) * 0.18;
+        sat.userData.beacon.scale.setScalar(0.85 + Math.sin(elapsed * 3.5 + sat.userData.phase) * 0.22);
+      });
+      gyroOuter.rotation.y += dt * 1.1;
+      gyroInner.rotation.x += dt * 1.7;
+      gyroCore.rotation.y -= dt * 2.2;
+      dustPoints.rotation.y += dt * 0.004;
 
       const fewLeft = bricks.length > 0 && bricks.length <= 2;
       bricks.forEach((br, idx) => {
