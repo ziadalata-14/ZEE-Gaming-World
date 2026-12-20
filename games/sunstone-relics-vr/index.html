@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v5.4 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v5.7 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -92,6 +92,17 @@
       border-color: #fff0a8; color: #fff;
       box-shadow: 0 0 12px rgba(255, 194, 70, 0.65);
     }
+    .bgm-ctrl {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(12, 29, 52, 0.78);
+      border: 1px solid rgba(226, 178, 78, 0.42);
+      border-radius: 8px; padding: 4px 8px;
+      font-size: 10.5px; font-weight: 700; color: #ffe8a8;
+    }
+    .bgm-ctrl input[type="range"] {
+      width: 68px; height: 5px; accent-color: #3ef2e0; cursor: pointer;
+    }
+    .bgm-ctrl span { min-width: 28px; text-align: right; color: #7effea; font-variant-numeric: tabular-nums; }
 
     /* Power-up active pills */
     #powerup-bar {
@@ -293,7 +304,11 @@
     <div class="hud-group">
       <button class="hud-btn" id="btn-surge" title="Fire Hyper Beam (E / Right-Click)">BEAM</button>
       <button class="hud-btn" id="btn-dual" title="Toggle Dual-Hand Split Paddles">DUAL: OFF</button>
-      <button class="hud-btn" id="btn-amb" title="Toggle Space Ambient Pad & Pulse">AMB: ON</button>
+      <button class="hud-btn" id="btn-amb" title="Toggle Space Soundtrack (B)">BGM: ON</button>
+      <div class="bgm-ctrl" title="Space Soundtrack Volume ( [ / ] )">
+        <input type="range" id="bgm-slider" min="0" max="100" step="5" value="65" aria-label="Background Music Volume" />
+        <span id="bgm-val">65%</span>
+      </div>
       <button class="hud-btn" id="btn-mute" title="Toggle Sound (M)">SFX: ON</button>
       <button class="hud-btn" id="btn-pause" title="Pause (P)">PAUSE</button>
       <button class="hud-btn" id="btn-reset" title="Restart Level (R)">RESET</button>
@@ -301,7 +316,7 @@
   </div>
 
   <div id="powerup-bar"></div>
-  <div id="hint-bar">Mouse / A-D: Glide &nbsp;&bull;&nbsp; Click / Space: Launch &amp; Laser &nbsp;&bull;&nbsp; E / Right-Click: Hyper Beam &nbsp;&bull;&nbsp; P: Pause &nbsp;&bull;&nbsp; 1-5: Sectors</div>
+  <div id="hint-bar">Mouse / A-D: Glide &nbsp;&bull;&nbsp; Click / Space: Launch &amp; Laser &nbsp;&bull;&nbsp; E: Hyper Beam &nbsp;&bull;&nbsp; B / [ ]: Music &nbsp;&bull;&nbsp; P: Pause &nbsp;&bull;&nbsp; 1-5: Sectors</div>
 
   <div id="xr-btns">
     <button class="xr-btn" id="mr-btn" disabled>CHECKING MR...</button>
@@ -312,7 +327,7 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v5.4</h1>
+      <h1>ASTRA CORE VR v5.7</h1>
       <p>
         Stand on the Orbital Starbridge overlooking luminous deep-space nebulae and five planets.
         Shatter 16 rows of energy cells for prismatic power-up bursts, detonate Plasma Cores,
@@ -321,7 +336,12 @@
       <div class="level-pills" id="level-select"></div>
       <div class="toggle-row">
         <button class="hud-btn" id="title-dual-btn">DUAL-HAND PADDLES: OFF</button>
-        <button class="hud-btn active" id="title-amb-btn">SPACE AUDIO: ON</button>
+        <button class="hud-btn active" id="title-amb-btn">SPACE MUSIC: ON</button>
+        <div class="bgm-ctrl" title="Background Music Volume">
+          <span>VOL</span>
+          <input type="range" id="title-bgm-slider" min="0" max="100" step="5" value="65" aria-label="Title Background Music Volume" />
+          <span id="title-bgm-val">65%</span>
+        </div>
       </div>
       <button class="primary-btn" id="btn-play">LAUNCH SECTOR</button>
       <div class="ctrl-grid">
@@ -438,7 +458,7 @@
     }
 
     const savedStats = safeLoadJSON(STATS_KEY, { levels: {} });
-    const savedPrefs = safeLoadJSON(PREFS_KEY, { vrHeight: 1.12, vrTilt: 0.24, vrDist: -2.16, ambient: true });
+    const savedPrefs = safeLoadJSON(PREFS_KEY, { vrHeight: 1.12, vrTilt: 0.24, vrDist: -2.16, ambient: true, musicVol: 0.65 });
 
     function getLevelStat(idx) {
       if (!savedStats.levels[idx]) {
@@ -676,6 +696,8 @@
         this.ctx = null;
         this.muted = false;
         this.ambientEnabled = !!savedPrefs.ambient;
+        this.musicVol = (typeof savedPrefs.musicVol === 'number' && !isNaN(savedPrefs.musicVol))
+          ? Math.max(0, Math.min(1, savedPrefs.musicVol)) : 0.65;
         this.lastPlayed = {};
         this.penta = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
         this.ambGain = null;
@@ -700,51 +722,119 @@
         this.ambGain.gain.value = 0.0;
         this.ambGain.connect(this.ctx.destination);
 
-        // Deep-space soft harmonic orbital drone
-        const filt = this.ctx.createBiquadFilter();
-        filt.type = 'lowpass'; filt.frequency.value = 260;
-        const padG = this.ctx.createGain(); padG.gain.value = 0.055;
-        filt.connect(padG); padG.connect(this.ambGain);
+        // Layer 1: Lush Mid-Range Detuned Sci-Fi Synth Pad (projects cleanly on Quest 3 & desktop speakers!)
+        const padFilt = this.ctx.createBiquadFilter();
+        padFilt.type = 'lowpass'; padFilt.frequency.value = 680; padFilt.Q.value = 1.6;
+        const padG = this.ctx.createGain(); padG.gain.value = 0.095;
+        padFilt.connect(padG); padG.connect(this.ambGain);
 
-        [55.0, 82.41, 110.25].forEach((freq, i) => {
+        [
+          { f: 110.0,  type: 'triangle', det: 0 },
+          { f: 220.0,  type: 'sawtooth', det: -5 },
+          { f: 220.0,  type: 'sawtooth', det:  5 },
+          { f: 329.63, type: 'triangle', det: -3 },
+          { f: 440.0,  type: 'sine',     det:  4 }
+        ].forEach((v) => {
           const osc = this.ctx.createOscillator();
-          osc.type = i === 0 ? 'sine' : 'triangle';
-          osc.frequency.value = freq;
-          osc.connect(filt); osc.start();
+          osc.type = v.type;
+          osc.frequency.value = v.f;
+          osc.detune.value = v.det;
+          const vg = this.ctx.createGain();
+          vg.gain.value = v.type === 'sawtooth' ? 0.19 : 0.28;
+          osc.connect(vg); vg.connect(padFilt);
+          osc.start();
         });
 
         const lfo = this.ctx.createOscillator();
         const lfoG = this.ctx.createGain();
-        lfo.frequency.value = 0.09; lfoG.gain.value = 95;
-        lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
+        lfo.frequency.value = 0.11; lfoG.gain.value = 340;
+        lfo.connect(lfoG); lfoG.connect(padFilt.frequency); lfo.start();
 
-        // Subtle orbital sonar chime pulse during active gameplay
+        // Layer 2: Noticeable Rhythmic Cosmic Synth Arpeggio + Driving Synth Bass Sequencer (113 BPM)
         if (!this.drumTimer) {
-          const notes = [220, 0, 261.63, 0, 329.63, 0, 196, 0];
+          // 4-bar minor space progression: Am -> Fmaj7 -> C -> G (8 eighth-notes per bar = 32 steps)
+          const chords = [
+            { bass: 110.00, arp: [220.00, 329.63, 440.00, 523.25, 440.00, 329.63, 392.00, 329.63] },
+            { bass:  87.31, arp: [174.61, 261.63, 349.23, 440.00, 523.25, 440.00, 349.23, 261.63] },
+            { bass: 130.81, arp: [261.63, 329.63, 392.00, 523.25, 659.25, 523.25, 392.00, 329.63] },
+            { bass:  98.00, arp: [196.00, 293.66, 392.00, 493.88, 587.33, 493.88, 392.00, 293.66] }
+          ];
           this.drumTimer = setInterval(() => {
-            if (this.muted || !this.ambientEnabled || !this.ctx || this.ctx.state !== 'running') return;
-            if (state.mode !== 'playing') return;
-            const n = notes[this.drumStep % notes.length];
-            this.drumStep++;
-            if (n > 0) {
-              const t = this.ctx.currentTime;
-              const o = this.ctx.createOscillator();
-              const g = this.ctx.createGain();
-              o.type = 'sine';
-              o.frequency.setValueAtTime(n, t);
-              g.gain.setValueAtTime(0.0001, t);
-              g.gain.linearRampToValueAtTime(0.022, t + 0.04);
-              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
-              o.connect(g); g.connect(this.ambGain);
-              o.start(t); o.stop(t + 0.75);
+            if (this.muted || !this.ambientEnabled || this.musicVol <= 0.001 || !this.ctx || this.ctx.state !== 'running') return;
+            const t = this.ctx.currentTime;
+            const step = this.drumStep++;
+            const bar = Math.floor(step / 8) % chords.length;
+            const beat = step % 8;
+            const ch = chords[bar];
+            const isPlaying = state.mode === 'playing';
+            const dyn = isPlaying ? 1.0 : 0.48; // Gentle menu vibe, energetic during gameplay!
+
+            // 1. Plucky Space Synth Bass (on beats 0, 3, 4, 6 — includes 2x harmonic so small VR speakers hear it clearly!)
+            if (beat === 0 || beat === 3 || beat === 4 || beat === 6) {
+              const bo = this.ctx.createOscillator();
+              const bo2 = this.ctx.createOscillator();
+              const bf = this.ctx.createBiquadFilter();
+              const bg = this.ctx.createGain();
+              bo.type = 'sawtooth'; bo.frequency.setValueAtTime(ch.bass, t);
+              bo2.type = 'triangle'; bo2.frequency.setValueAtTime(ch.bass * 2, t);
+              bf.type = 'lowpass'; bf.frequency.setValueAtTime(760, t); bf.frequency.exponentialRampToValueAtTime(220, t + 0.24);
+              bg.gain.setValueAtTime(0.0001, t);
+              bg.gain.linearRampToValueAtTime(0.115 * dyn, t + 0.012);
+              bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+              bo.connect(bf); bo2.connect(bf); bf.connect(bg); bg.connect(this.ambGain);
+              bo.start(t); bo2.start(t); bo.stop(t + 0.30); bo2.stop(t + 0.30);
             }
-          }, 680);
+
+            // 2. Crystalline Stereo Space Arpeggio Note
+            const arpFreq = ch.arp[beat];
+            const ao = this.ctx.createOscillator();
+            const ag = this.ctx.createGain();
+            ao.type = 'triangle';
+            ao.frequency.setValueAtTime(arpFreq, t);
+            ag.gain.setValueAtTime(0.0001, t);
+            ag.gain.linearRampToValueAtTime(0.072 * dyn, t + 0.014);
+            ag.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+            ao.connect(ag);
+            if (this.ctx.createStereoPanner) {
+              const pan = this.ctx.createStereoPanner();
+              pan.pan.value = (beat % 2 === 0 ? -0.34 : 0.34);
+              ag.connect(pan); pan.connect(this.ambGain);
+            } else {
+              ag.connect(this.ambGain);
+            }
+            ao.start(t); ao.stop(t + 0.39);
+
+            // 3. Soft Off-Beat Cosmic Hi-Hat Shimmer (only while actively playing)
+            if (isPlaying && (beat % 2 === 1)) {
+              const len = Math.max(1, Math.floor(this.ctx.sampleRate * 0.032));
+              const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+              const data = buf.getChannelData(0);
+              for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+              const src = this.ctx.createBufferSource(); src.buffer = buf;
+              const hf = this.ctx.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 5800;
+              const hg = this.ctx.createGain();
+              hg.gain.setValueAtTime(0.022, t);
+              hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+              src.connect(hf); hf.connect(hg); hg.connect(this.ambGain);
+              src.start(t);
+            }
+          }, 265);
         }
       }
       syncAmbientVolume() {
         if (!this.ambGain || !this.ctx) return;
-        const target = (!this.muted && this.ambientEnabled) ? 1.0 : 0.0;
-        this.ambGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.18);
+        const target = (!this.muted && this.ambientEnabled) ? (this.musicVol * 1.15) : 0.0;
+        this.ambGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
+      }
+      setMusicVolume(v) {
+        this.musicVol = Math.max(0, Math.min(1, v));
+        if (this.musicVol > 0 && !this.ambientEnabled) this.ambientEnabled = true;
+        else if (this.musicVol <= 0.001) this.ambientEnabled = false;
+        savedPrefs.musicVol = this.musicVol;
+        savedPrefs.ambient = this.ambientEnabled;
+        safeSaveJSON(PREFS_KEY, savedPrefs);
+        this.syncAmbientVolume();
+        return this.musicVol;
       }
       toggleMute() {
         this.muted = !this.muted;
@@ -753,6 +843,10 @@
       }
       toggleAmbient() {
         this.ambientEnabled = !this.ambientEnabled;
+        if (this.ambientEnabled && this.musicVol <= 0.05) {
+          this.musicVol = 0.65;
+          savedPrefs.musicVol = this.musicVol;
+        }
         savedPrefs.ambient = this.ambientEnabled;
         safeSaveJSON(PREFS_KEY, savedPrefs);
         this.syncAmbientVolume();
@@ -808,28 +902,100 @@
         src.connect(filt); filt.connect(g); this.route(g, xPos, zPos);
         src.start(t);
       }
+      metalPing(baseFreq, vol, decay, xPos, zPos, ratios) {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime;
+        const rList = ratios || [1.0, 1.47, 2.09, 2.86];
+        for (let i = 0; i < rList.length; i++) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const d = decay * (1.0 - i * 0.16);
+          const v = (vol / (1 + i * 0.65));
+          osc.type = i === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(baseFreq * rList[i], t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(v, t + 0.0025);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.035, d));
+          osc.connect(g); this.route(g, xPos, zPos);
+          osc.start(t); osc.stop(t + Math.max(0.045, d + 0.02));
+        }
+      }
       paddle(xPos) {
         if (!this.canPlay('pad', 32)) return;
-        this.tone(195, 0.09, 'triangle', 0.16, 120, xPos, PADDLE_Z);
-        this.tone(420, 0.04, 'sine', 0.07, 290, xPos, PADDLE_Z);
+        // Solid steel ball striking brushed-chrome paddle: deep punch + crisp metallic ping
+        this.tone(185, 0.095, 'triangle', 0.17, 112, xPos, PADDLE_Z);
+        this.metalPing(1380 * (0.97 + Math.random() * 0.06), 0.055, 0.085, xPos, PADDLE_Z, [1.0, 1.58, 2.42]);
+        this.noiseBurst(0.022, 3400, 0.075, xPos, PADDLE_Z);
+      }
+      paddleSteelClank(xPos, impactMag) {
+        if (!this.canPlay('pclank', 65)) return;
+        // Realistic heavy steel-on-steel clank when Dual Paddles bump into each other!
+        const intensity = Math.max(0.45, Math.min(1.25, (impactMag || 0.02) * 32));
+        const jitter = 0.96 + Math.random() * 0.08;
+        // 1. Tight steel body thud
+        this.tone(310 * jitter, 0.05, 'triangle', 0.14 * intensity, 155, xPos, PADDLE_Z);
+        // 2. Sharp metallic edge-strike transient crack
+        this.noiseBurst(0.024, 4300, 0.15 * intensity, xPos, PADDLE_Z);
+        // 3. Inharmonic hardened-steel cylinder modal ring (authentic steel-on-steel clink!)
+        this.metalPing(1160 * jitter, 0.11 * intensity, 0.24, xPos, PADDLE_Z, [1.0, 1.47, 2.09, 2.86, 3.74]);
       }
       magnetCatch(xPos) { this.tone(360, 0.09, 'sine', 0.11, 560, xPos, PADDLE_Z); }
       wall(xPos, zPos) {
         if (!this.canPlay('wall', 28)) return;
-        this.tone(245, 0.055, 'sine', 0.09, 175, xPos, zPos);
+        // Steel ball off golden-steel arena rail
+        this.tone(240, 0.055, 'triangle', 0.09, 168, xPos, zPos);
+        this.metalPing(1480 * (0.96 + Math.random() * 0.08), 0.036, 0.065, xPos, zPos, [1.0, 1.53]);
+        this.noiseBurst(0.016, 3600, 0.045, xPos, zPos);
       }
-      brickChip(combo, xPos, zPos) {
-        if (!this.canPlay('chip', 26)) return;
+      brickChip(combo, xPos, zPos, brickType) {
+        if (!this.canPlay('chip', 24)) return;
         const f = this.penta[Math.min(this.penta.length - 1, Math.max(0, combo % this.penta.length))];
-        this.tone(f * 0.9, 0.08, 'triangle', 0.13, f * 0.72, xPos, zPos);
-        this.noiseBurst(0.045, 1900, 0.06, xPos, zPos);
+        const j = 0.97 + Math.random() * 0.06;
+        // Tactile steel-ball contact strike transient
+        this.noiseBurst(0.024, 3800, 0.095, xPos, zPos);
+        if (brickType === 'O') {
+          // Carbon-Armor Bulkhead: heavy steel-on-armor clang + low thud
+          this.tone(172 * j, 0.075, 'triangle', 0.16, 98, xPos, zPos);
+          this.metalPing(920 * j, 0.095, 0.17, xPos, zPos, [1.0, 1.52, 2.28, 3.15]);
+        } else if (brickType === 'A') {
+          // Quantum Conduit: crisp crystalline glass-metal ping
+          this.tone(f * 1.15, 0.09, 'triangle', 0.13, f * 1.05, xPos, zPos);
+          this.metalPing(f * 2.4 * j, 0.07, 0.14, xPos, zPos, [1.0, 1.62, 2.48]);
+        } else {
+          this.tone(f * 0.95, 0.085, 'triangle', 0.14, f * 0.78, xPos, zPos);
+          this.metalPing(1280 * j, 0.055, 0.09, xPos, zPos, [1.0, 1.56]);
+        }
       }
-      brickBreak(combo, xPos, zPos) {
-        if (!this.canPlay('brk', 26)) return;
+      brickBreak(combo, xPos, zPos, brickType) {
+        if (!this.canPlay('brk', 24)) return;
         const f = this.penta[Math.min(this.penta.length - 1, Math.max(0, combo % this.penta.length))];
-        this.tone(f, 0.15, 'triangle', 0.16, f * 1.12, xPos, zPos);
-        this.tone(f * 1.5, 0.11, 'sine', 0.08, f * 2.0, xPos, zPos);
-        this.noiseBurst(0.09, 2400, 0.09, xPos, zPos);
+        const comboPitch = 1 + Math.min(0.45, (combo - 1) * 0.04);
+        const j = 0.97 + Math.random() * 0.06;
+        // Crisp steel strike click + punchy body impact
+        this.noiseBurst(0.022, 4100, 0.10, xPos, zPos);
+        this.tone(165, 0.065, 'sine', 0.14, 78, xPos, zPos);
+
+        if (brickType === 'O') {
+          // Armor Bulkhead shatter: deep metallic crunch + resonant steel bell ring
+          this.metalPing(780 * j, 0.11, 0.24, xPos, zPos, [1.0, 1.54, 2.31, 3.22]);
+          this.tone(f * 0.85, 0.18, 'triangle', 0.15, f * 1.05, xPos, zPos);
+          this.noiseBurst(0.13, 1850, 0.14, xPos, zPos);
+        } else if (brickType === 'A') {
+          // Quantum Conduit shatter: shimmering crystal burst
+          this.tone(f * comboPitch, 0.17, 'triangle', 0.15, f * comboPitch * 1.15, xPos, zPos);
+          this.metalPing(f * 1.85 * comboPitch, 0.085, 0.21, xPos, zPos, [1.0, 1.50, 2.25, 3.01]);
+          this.noiseBurst(0.11, 3600, 0.12, xPos, zPos);
+        } else if (brickType === 'T') {
+          // Cryo Relay shatter: bright icy bell clink + crisp glass sparkle
+          this.tone(f * 1.15 * comboPitch, 0.16, 'triangle', 0.15, f * 1.32 * comboPitch, xPos, zPos);
+          this.metalPing(f * 2.1 * comboPitch, 0.08, 0.19, xPos, zPos, [1.0, 1.49, 2.18]);
+          this.noiseBurst(0.10, 4400, 0.11, xPos, zPos);
+        } else {
+          // Gold Solar Cell / Standard shatter: bright brass-alloy chime + crisp snap
+          this.tone(f * comboPitch, 0.16, 'triangle', 0.16, f * 1.14 * comboPitch, xPos, zPos);
+          this.metalPing(f * 1.5 * comboPitch * j, 0.075, 0.16, xPos, zPos, [1.0, 1.50, 2.02]);
+          this.noiseBurst(0.095, 2700, 0.11, xPos, zPos);
+        }
       }
       urnBoom(xPos, zPos) {
         if (!this.canPlay('urn', 45)) return;
@@ -891,6 +1057,42 @@
         });
       }
       launch(xPos) { this.tone(280, 0.13, 'triangle', 0.14, 620, xPos, PADDLE_Z); }
+      shipFlyIn() {
+        // Smooth Doppler ion-engine descent hum as the Dropship sweeps in
+        this.tone(265, 0.85, 'sawtooth', 0.048, 138, -0.6, 0.8);
+        this.tone(132, 0.90, 'triangle', 0.075, 76, -0.4, 0.8);
+        this.noiseBurst(0.55, 620, 0.055, -0.5, 0.8);
+      }
+      shipDropLatch(xPos) {
+        // Pneumatic steel cargo claw release + shimmering cyan tractor-beam drop
+        this.noiseBurst(0.032, 3600, 0.09, xPos, PADDLE_Z);
+        this.metalPing(1280, 0.07, 0.11, xPos, PADDLE_Z, [1.0, 1.54, 2.22]);
+        this.tone(780, 0.24, 'sine', 0.085, 360, xPos, PADDLE_Z);
+      }
+      shipDepart(xPos) {
+        // Afterburner flare + rising ion thrust sweep as the Dropship climbs out into space
+        this.tone(145, 0.72, 'sawtooth', 0.065, 420, xPos + 0.8, 0.4);
+        this.tone(290, 0.65, 'triangle', 0.055, 740, xPos + 1.0, 0.0);
+        this.noiseBurst(0.60, 1150, 0.08, xPos + 0.8, 0.2);
+      }
+      countdownTick(stepNum) {
+        // Punchy sci-fi synth bass pulse + rising crystalline metallic bell for 3, 2, 1!
+        const pitchMap = { 3: 392.00, 2: 440.00, 1: 523.25 };
+        const f = pitchMap[stepNum] || 440.0;
+        this.tone(f * 0.5, 0.24, 'triangle', 0.17, f * 0.48, 0, 0.2);
+        this.tone(f, 0.26, 'sine', 0.15, f * 1.01, 0, 0.2);
+        this.metalPing(f * 2.0, 0.065, 0.20, 0, 0.2, [1.0, 1.50, 2.02]);
+        this.noiseBurst(0.025, 3200, 0.06, 0, 0.2);
+      }
+      countdownGo() {
+        // Triumphant wide sci-fi launch chord + sparkling metallic shimmer for GO!
+        [523.25, 659.25, 783.99, 1046.50].forEach((n, i) => {
+          setTimeout(() => this.tone(n, 0.46, 'triangle', 0.14, n * 1.02, (i - 1.5) * 0.45, 0.1), i * 28);
+        });
+        this.tone(261.63, 0.44, 'sawtooth', 0.09, 523.25, 0, 0.1);
+        this.metalPing(1046.5, 0.085, 0.34, 0, 0.1, [1.0, 1.50, 2.00, 2.50]);
+        this.noiseBurst(0.14, 4200, 0.09, 0, 0.1);
+      }
       uiClick() { this.tone(580, 0.055, 'sine', 0.08, 760); }
     }
     const sfx = new SoundEngine();
@@ -1857,17 +2059,84 @@
     }
 
     function createBallTex() {
-      const c = makeCanvas(512, 256), ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0.0, '#d8e4f2'); g.addColorStop(0.28, '#283448');
-      g.addColorStop(0.45, '#121824'); g.addColorStop(0.55, '#121824');
-      g.addColorStop(0.72, '#283448'); g.addColorStop(1.0, '#d8e4f2');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
-      ctx.fillStyle = '#48f5ff'; ctx.fillRect(0, 114, 512, 28);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 123, 512, 10);
-      ctx.fillStyle = '#e6c568'; ctx.fillRect(0, 58, 512, 8); ctx.fillRect(0, 190, 512, 8);
-      ctx.fillStyle = '#60f0ff';
-      for (let x = 0; x < 512; x += 128) ctx.fillRect(x, 66, 8, 124);
+      // Precision Machined Brushed-Steel Ball Bearing PBR Maps (albedo + micro-scratch bump + roughness)
+      const W = 512, H = 256;
+      const c = makeCanvas(W, H), b = makeCanvas(W, H), r = makeCanvas(W, H);
+      const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+
+      // Rich brushed stainless-steel tonal band so rolling motion & reflections read sharply
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0.00, '#dde5ef');
+      g.addColorStop(0.22, '#c5d0de');
+      g.addColorStop(0.46, '#eef4fb');
+      g.addColorStop(0.54, '#b8c4d4');
+      g.addColorStop(0.78, '#cfd9e6');
+      g.addColorStop(1.00, '#dde5ef');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      btx.fillStyle = '#909090'; btx.fillRect(0, 0, W, H);
+      rtx.fillStyle = '#2c2c2c'; rtx.fillRect(0, 0, W, H);
+
+      // Fine lathe-turned concentric steel brushing lines
+      for (let y = 0; y < H; y++) {
+        const s = (hash2D(y, 4.3) - 0.5) * 26;
+        ctx.fillStyle = s > 0 ? `rgba(255,255,255,${s / 135})` : `rgba(48,58,72,${-s / 135})`;
+        ctx.fillRect(0, y, W, 1);
+        const bv = Math.round(144 + s * 1.1);
+        btx.fillStyle = `rgb(${bv},${bv},${bv})`; btx.fillRect(0, y, W, 1);
+        const rv = Math.round(42 - s * 0.7);
+        rtx.fillStyle = `rgb(${rv},${rv},${rv})`; rtx.fillRect(0, y, W, 1);
+      }
+
+      // Subtle hairline polish scratches across the steel bearing surface
+      for (let i = 0; i < 65; i++) {
+        const sx = hash2D(i, 1.1) * W, sy = hash2D(i, 2.7) * H;
+        const len = 18 + hash2D(i, 5.3) * 44;
+        const ang = (hash2D(i, 8.9) - 0.5) * 0.75;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(55,66,82,0.15)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len); ctx.stroke();
+        btx.strokeStyle = 'rgba(72,72,72,0.35)'; btx.lineWidth = 1;
+        btx.beginPath(); btx.moveTo(sx, sy); btx.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len); btx.stroke();
+      }
+
+      // Very subtle machined dark-steel equatorial seam & 4 precision balance dimples so spin reads vividly!
+      ctx.fillStyle = 'rgba(42, 50, 62, 0.55)'; ctx.fillRect(0, 125, W, 6);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)'; ctx.fillRect(0, 123, W, 2);
+      btx.fillStyle = '#2a2a2a'; btx.fillRect(0, 125, W, 6);
+      rtx.fillStyle = '#9a9a9a'; rtx.fillRect(0, 125, W, 6);
+
+      for (let x = 64; x < W; x += 128) {
+        ctx.beginPath(); ctx.arc(x, 128, 7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(46, 54, 66, 0.62)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x - 1, 127, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(235, 244, 255, 0.55)'; ctx.fill();
+        btx.beginPath(); btx.arc(x, 128, 7, 0, Math.PI * 2);
+        btx.fillStyle = '#303030'; btx.fill();
+      }
+
+      return {
+        map: finalizeTex(c, true),
+        bumpMap: finalizeTex(b, false),
+        roughnessMap: finalizeTex(r, false)
+      };
+    }
+
+    function createRedHazardBallTex() {
+      // Unmistakable vivid Crimson-Red Danger Ball texture (descending penalty orb -> dodge or lose points!)
+      const W = 256, H = 128, c = makeCanvas(W, H), ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0.00, '#ff3040');
+      g.addColorStop(0.28, '#e60019');
+      g.addColorStop(0.50, '#ff1f33');
+      g.addColorStop(0.72, '#b80014');
+      g.addColorStop(1.00, '#78000e');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // Subtle dark crimson danger band + glowing scarlet core equator so tumble reads clearly
+      ctx.fillStyle = 'rgba(55, 0, 8, 0.52)'; ctx.fillRect(0, 52, W, 24);
+      ctx.fillStyle = '#ff6b72'; ctx.fillRect(0, 61, W, 6);
+      for (let x = 0; x < W; x += 64) {
+        ctx.fillStyle = '#ff9aa0'; ctx.fillRect(x + 24, 56, 10, 16);
+      }
       return finalizeTex(c, true);
     }
 
@@ -1927,6 +2196,7 @@
     const texGoldenSteel = createGoldenSteelTextures();
     const brickTex = createBrickTextures();
     const texBall = createBallTex();
+    const texRedHazard = createRedHazardBallTex();
     // Banner texture unused in orbital build
 
     const matSandstone = new THREE.MeshStandardMaterial({ color: 0x3b4456, roughness: 0.35, metalness: 0.82 });
@@ -2360,7 +2630,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 14px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.4  •  SMOOTH EDITION'), 280, 152);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.7  •  3D COUNTDOWN'), 280, 152);
       boardTex.needsUpdate = true;
     }
 
@@ -2411,16 +2681,21 @@
       leftPanel.position.set(-HALF_W - 0.85, 0.72, 0.85); leftPanel.rotation.y = 0.28;
       leftPanel.add(new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.56, 0.05), matBronze));
       [
-        { key: 'pause', txt: 'PAUSE', fn: () => togglePause() },
-        { key: 'reset', txt: 'RESET', fn: () => { loadLevel(state.levelIdx, false); state.mode = 'playing'; syncOverlays(); } },
-        { key: 'dual', txt: 'DUAL: OFF', fn: () => toggleDualMode() },
-        { key: 'amb', txt: 'AMB: ON', fn: () => toggleAmbientUI() },
-        { key: 'sfx', txt: 'SFX: ON', fn: () => toggleMuteUI() }
-      ].forEach((b, i) => {
-        const bo = create3DButton(b.txt, 0.78, 0.24, b.fn);
-        bo.mesh.position.set(0, 0.56 - i * 0.28, 0.032);
+        { key: 'pause', txt: 'PAUSE', fn: () => togglePause(), y: 0.60 },
+        { key: 'reset', txt: 'RESET', fn: () => { loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); }, y: 0.36 },
+        { key: 'dual',  txt: 'DUAL: OFF', fn: () => toggleDualMode(), y: 0.12 },
+        { key: 'amb',   txt: 'BGM: 65%', fn: () => toggleAmbientUI(), y: -0.12, accent: '#7effea' },
+        { key: 'sfx',   txt: 'SFX: ON', fn: () => toggleMuteUI(), y: -0.60 }
+      ].forEach((b) => {
+        const bo = create3DButton(b.txt, 0.78, 0.205, b.fn, { accent: b.accent });
+        bo.mesh.position.set(0, b.y, 0.032);
         leftPanel.add(bo.mesh); dockMap[b.key] = bo;
       });
+      // Side-by-side in-VR Music Volume - / + buttons directly below BGM toggle!
+      const bVolDn = create3DButton('VOL -', 0.37, 0.205, () => stepMusicVolumeUI(-0.15), { accent: '#7effea' });
+      bVolDn.mesh.position.set(-0.205, -0.36, 0.032); leftPanel.add(bVolDn.mesh); dockMap.volDn = bVolDn;
+      const bVolUp = create3DButton('VOL +', 0.37, 0.205, () => stepMusicVolumeUI(0.15), { accent: '#7effea' });
+      bVolUp.mesh.position.set( 0.205, -0.36, 0.032); leftPanel.add(bVolUp.mesh); dockMap.volUp = bVolUp;
       vrDockGroup.add(leftPanel);
 
       const rightPanel = new THREE.Group();
@@ -2457,14 +2732,14 @@
     vrModalPrimary.mesh.position.set(-0.56, -0.44, 0.042); vrModalGroup.add(vrModalPrimary.mesh);
 
     const vrModalSecondary = create3DButton('RESTART', 0.96, 0.30, () => {
-      sfx.unlock(); loadLevel(state.levelIdx, false); state.mode = 'playing'; syncOverlays();
+      sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays();
     });
     vrModalSecondary.mesh.position.set(0.64, -0.44, 0.042); vrModalGroup.add(vrModalSecondary.mesh);
 
     const vrModalLvls = [];
     for (let i = 0; i < 5; i++) {
       const lb = create3DButton(`S ${i + 1}`, 0.42, 0.20, () => {
-        sfx.unlock(); loadLevel(i, false); state.mode = 'playing'; syncOverlays();
+        sfx.unlock(); loadLevel(i, false, true); state.mode = 'playing'; syncOverlays();
       });
       lb.mesh.position.set(-0.92 + i * 0.46, -0.14, 0.042);
       vrModalGroup.add(lb.mesh); vrModalLvls.push(lb);
@@ -2484,10 +2759,10 @@
 
     function handleModalPrimary() {
       sfx.unlock();
-      if (state.mode === 'title') { loadLevel(state.levelIdx, false); state.mode = 'playing'; }
+      if (state.mode === 'title') { loadLevel(state.levelIdx, false, true); state.mode = 'playing'; }
       else if (state.mode === 'paused') { state.mode = 'playing'; }
       else if (state.mode === 'levelclear') { nextChamber(); return; }
-      else if (state.mode === 'gameover') { loadLevel(0, false); state.mode = 'playing'; }
+      else if (state.mode === 'gameover') { loadLevel(0, false, true); state.mode = 'playing'; }
       syncOverlays();
     }
 
@@ -2782,6 +3057,594 @@
     const paddleLeft = createPaddleMesh(); paddleLeft.position.set(-0.7, 0.01, PADDLE_Z); paddleLeft.visible = false; arenaGroup.add(paddleLeft);
 
     // =========================================================================
+    // ORBITAL CARGO DROPSHIP (Cinematic Ball-Drop Intro Sequence!)
+    // =========================================================================
+    function createDeliveryShipMesh() {
+      const root = new THREE.Group();
+
+      const hullMat = new THREE.MeshPhysicalMaterial({
+        color: 0x263142, roughness: 0.26, metalness: 0.88, clearcoat: 0.75, clearcoatRoughness: 0.16
+      });
+      const silverMat = new THREE.MeshPhysicalMaterial({
+        map: texPaddleChrome, color: 0xeaf2fc, roughness: 0.18, metalness: 0.92, clearcoat: 0.95
+      });
+      const canopyMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0b2c4d, emissive: 0x083459, emissiveIntensity: 0.45,
+        roughness: 0.08, metalness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.04
+      });
+      const thrustMat = new THREE.MeshBasicMaterial({
+        color: 0x52f7ff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0x3ef2ff, transparent: true, opacity: 0.0, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+
+      // Sleek forward-facing fuselage (+Z is front of ship; we'll orient along flight direction!)
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.62), hullMat);
+      body.castShadow = true; root.add(body);
+
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 4), silverMat);
+      nose.rotation.x = Math.PI / 2; nose.rotation.y = Math.PI / 4;
+      nose.scale.set(1.15, 1.0, 0.52); nose.position.set(0, -0.01, 0.46);
+      nose.castShadow = true; root.add(nose);
+
+      // Polished chrome spine dorsal ridge
+      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.46), silverMat);
+      spine.position.set(0, 0.075, -0.04); root.add(spine);
+
+      // Glossy cockpit canopy
+      const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 10), canopyMat);
+      canopy.scale.set(0.95, 0.56, 1.55); canopy.position.set(0, 0.075, 0.16);
+      root.add(canopy);
+
+      // Swept gull-wings + golden leading-edge trim + navigation beacons
+      const navLights = [];
+      [-1, 1].forEach((s) => {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.032, 0.26), hullMat);
+        wing.position.set(s * 0.34, 0.01, -0.04);
+        wing.rotation.y = -s * 0.26; wing.rotation.z = -s * 0.12;
+        wing.castShadow = true; root.add(wing);
+
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.018, 0.045), matGold);
+        trim.position.set(s * 0.35, 0.015, 0.07);
+        trim.rotation.y = -s * 0.26; trim.rotation.z = -s * 0.12;
+        root.add(trim);
+
+        const wTip = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.11, 0.18), silverMat);
+        wTip.position.set(s * 0.56, -0.01, -0.10); wTip.rotation.z = s * 0.22;
+        root.add(wTip);
+
+        const nav = new THREE.Mesh(
+          new THREE.SphereGeometry(0.022, 8, 8),
+          new THREE.MeshBasicMaterial({ color: s < 0 ? 0xff384c : 0x36ff98 })
+        );
+        nav.position.set(s * 0.57, 0.045, -0.04); root.add(nav);
+        navLights.push(nav);
+      });
+
+      // Twin rear ion thruster housings & animated afterburner plumes
+      const plumes = [];
+      [-0.11, 0.11].forEach((tx) => {
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.060, 0.18, 12), matSteelDark);
+        pod.rotation.x = Math.PI / 2; pod.position.set(tx, 0.005, -0.34); root.add(pod);
+
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.009, 8, 16), matGold);
+        ring.position.set(tx, 0.005, -0.43); root.add(ring);
+
+        const plume = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.34, 10), thrustMat);
+        plume.rotation.x = -Math.PI / 2;
+        plume.position.set(tx, 0.005, -0.60);
+        root.add(plume);
+        plumes.push(plume);
+      });
+
+      // Underbelly hinged magnetic cargo grapple claws (cradle & release the steel ball!)
+      const clawPivots = [];
+      [-1, 1].forEach((s) => {
+        const piv = new THREE.Group();
+        piv.position.set(s * 0.095, -0.065, 0.04);
+        const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.11, 0.045), matGold);
+        upperArm.position.set(s * 0.015, -0.05, 0); piv.add(upperArm);
+        const hook = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.024, 0.045), silverMat);
+        hook.position.set(-s * 0.012, -0.105, 0); piv.add(hook);
+        root.add(piv);
+        clawPivots.push({ pivot: piv, side: s });
+      });
+
+      // Downward cyan tractor-beam cone during hover & drop release
+      const tractorBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.24, 0.78, 16, 1, true), beamMat);
+      tractorBeam.position.set(0, -0.46, 0.04);
+      root.add(tractorBeam);
+
+      root.visible = false;
+      root.userData = { plumes, thrustMat, clawPivots, tractorBeam, beamMat, navLights };
+      return root;
+    }
+
+    const deliveryShip = createDeliveryShipMesh();
+    arenaGroup.add(deliveryShip);
+
+    const delivery = {
+      active: false,
+      phase: 'idle', // 'approach' | 'drop' | 'depart'
+      t: 0,
+      owner: 'main',
+      ball: null,
+      ballY: 0,
+      ballVy: 0,
+      bounced: false,
+      clawOpen: 0,
+      shipPos: new THREE.Vector3(),
+      prevPos: new THREE.Vector3(),
+      departStart: new THREE.Vector3()
+    };
+
+    function resetDeliveryShip() {
+      delivery.active = false;
+      delivery.phase = 'idle';
+      delivery.t = 0;
+      delivery.ball = null;
+      delivery.bounced = false;
+      delivery.clawOpen = 0;
+      deliveryShip.visible = false;
+      deliveryShip.userData.beamMat.opacity = 0;
+    }
+
+    function startBallDelivery(owner) {
+      balls.forEach((b) => { arenaGroup.remove(b.mesh); arenaGroup.remove(b.shadowDisc); });
+      balls = [];
+      const side = (owner === 'left' && state.dualMode) ? 'left' : 'main';
+      const px = side === 'left' ? state.leftPaddleX : state.paddleX;
+      const dropZ = PADDLE_Z - PADDLE_D / 2 - BALL_R - 0.015;
+      const b = createBall(true, px, dropZ, 0, 0, side, 0);
+      b.delivering = true;
+
+      delivery.active = true;
+      delivery.phase = 'approach';
+      delivery.t = 0;
+      delivery.owner = side;
+      delivery.ball = b;
+      delivery.bounced = false;
+      delivery.clawOpen = 0;
+      delivery.shipPos.set(-3.6, 2.35, -2.15);
+      delivery.prevPos.copy(delivery.shipPos);
+      delivery.ballY = delivery.shipPos.y - 0.145;
+      delivery.ballVy = 0;
+
+      deliveryShip.position.copy(delivery.shipPos);
+      deliveryShip.rotation.set(0, 0.85, 0);
+      deliveryShip.visible = true;
+      b.mesh.position.set(delivery.shipPos.x, delivery.ballY, delivery.shipPos.z);
+      b.shadowDisc.position.set(delivery.shipPos.x, 0.006, delivery.shipPos.z);
+
+      sfx.shipFlyIn();
+    }
+
+    function updateBallDelivery(dt) {
+      if (!delivery.active) return;
+      const u = deliveryShip.userData;
+      const px = (delivery.owner === 'left' && state.dualMode) ? state.leftPaddleX : state.paddleX;
+      const dropZ = PADDLE_Z - PADDLE_D / 2 - BALL_R - 0.015;
+      const hoverY = 0.86;
+      const restY = BALL_R + 0.015;
+
+      delivery.prevPos.copy(delivery.shipPos);
+
+      if (delivery.phase === 'approach') {
+        const dur = 1.15;
+        delivery.t += dt;
+        const p = Math.min(1, delivery.t / dur);
+        // Smooth cubic ease-out deceleration onto hover position over the player's paddle
+        const e = 1 - Math.pow(1 - p, 3);
+        const arc = Math.sin(p * Math.PI) * 0.34;
+
+        delivery.shipPos.set(
+          -3.6 + (px - (-3.6)) * e,
+          2.35 + (hoverY - 2.35) * e + arc * 0.25,
+          -2.15 + (dropZ - (-2.15)) * e + arc * 0.35
+        );
+
+        // Natural banking & nose alignment along velocity, smoothly leveling into hover!
+        const vx = (delivery.shipPos.x - delivery.prevPos.x) / Math.max(0.001, dt);
+        const vy = (delivery.shipPos.y - delivery.prevPos.y) / Math.max(0.001, dt);
+        const vz = (delivery.shipPos.z - delivery.prevPos.z) / Math.max(0.001, dt);
+        const levelBlend = 1 - Math.pow(p, 2.4);
+        const targetYaw = Math.atan2(vx, vz) * levelBlend;
+        const targetRoll = Math.max(-0.55, Math.min(0.55, -vx * 0.14)) * levelBlend;
+        const targetPitch = Math.max(-0.32, Math.min(0.32, -vy * 0.12)) * levelBlend;
+
+        deliveryShip.rotation.y += (targetYaw - deliveryShip.rotation.y) * Math.min(1, dt * 10);
+        deliveryShip.rotation.z += (targetRoll - deliveryShip.rotation.z) * Math.min(1, dt * 10);
+        deliveryShip.rotation.x += (targetPitch - deliveryShip.rotation.x) * Math.min(1, dt * 10);
+
+        u.beamMat.opacity = Math.max(0, (p - 0.45) / 0.55) * 0.32;
+        u.plumes.forEach((pl) => {
+          const fl = 0.85 + Math.sin(elapsed * 32) * 0.18;
+          pl.scale.set(1, (1.35 - p * 0.55) * fl, 1);
+        });
+
+        if (delivery.ball) {
+          delivery.ball.x = delivery.shipPos.x;
+          delivery.ball.z = delivery.shipPos.z + 0.04;
+          delivery.ballY = delivery.shipPos.y - 0.145;
+          delivery.ball.mesh.position.set(delivery.ball.x, delivery.ballY, delivery.ball.z);
+          delivery.ball.shadowDisc.position.set(delivery.ball.x, 0.006, delivery.ball.z);
+          const sh = Math.max(0.42, 1.0 - (delivery.ballY - restY) * 0.32);
+          delivery.ball.shadowDisc.scale.setScalar(sh);
+        }
+
+        if (p >= 1) {
+          delivery.phase = 'drop';
+          delivery.t = 0;
+          delivery.ballVy = -0.35;
+          sfx.shipDropLatch(px);
+        }
+      } else if (delivery.phase === 'drop') {
+        delivery.t += dt;
+        // Hover smoothly above the moving paddle while claws open & ball drops
+        delivery.shipPos.x += (px - delivery.shipPos.x) * Math.min(1, dt * 14);
+        delivery.shipPos.y = hoverY + Math.sin(elapsed * 7.5) * 0.015;
+        delivery.shipPos.z = dropZ - 0.04;
+
+        deliveryShip.rotation.x *= 0.86;
+        deliveryShip.rotation.y *= 0.86;
+        deliveryShip.rotation.z = Math.max(-0.22, Math.min(0.22, -(px - delivery.shipPos.x) * 1.4));
+
+        // Hinge cargo claws open smoothly & flash tractor beam
+        delivery.clawOpen = Math.min(1, delivery.clawOpen + dt * 7.5);
+        u.beamMat.opacity = Math.max(0, 0.55 - delivery.t * 1.35);
+        u.plumes.forEach((pl) => {
+          pl.scale.set(1, 0.78 + Math.sin(elapsed * 28) * 0.15, 1);
+        });
+
+        const b = delivery.ball;
+        if (b && b.delivering) {
+          delivery.ballVy -= 10.8 * dt;
+          delivery.ballY += delivery.ballVy * dt;
+          b.x = px;
+          b.z = dropZ;
+          b.mesh.rotation.x += dt * 4.2;
+
+          if (delivery.ballY <= restY) {
+            delivery.ballY = restY;
+            if (!delivery.bounced) {
+              // First crisp steel touch on the chrome paddle with a natural tiny bounce!
+              delivery.bounced = true;
+              delivery.ballVy = 0.78;
+              (delivery.owner === 'left' ? paddleLeft : paddleMain).userData.bouncePulse = 0.65;
+              sfx.paddle(b.x);
+              spawnShockwave(b.x, dropZ, 0x52f7ff, 1.45);
+              pulseHaptics(0.28, 32, delivery.owner === 'left' ? 'left' : (state.dualMode ? 'right' : 'both'));
+            } else {
+              // Settled cleanly onto paddle — immediately launchable while dropship blasts off!
+              b.delivering = false;
+              b.docked = true;
+              b.dockOffsetX = 0;
+              b.shadowDisc.scale.setScalar(1);
+              delivery.ball = null;
+              delivery.phase = 'depart';
+              delivery.t = 0;
+              delivery.departStart.copy(delivery.shipPos);
+              sfx.shipDepart(px);
+            }
+          }
+          b.mesh.position.set(b.x, delivery.ballY, b.z);
+          b.shadowDisc.position.set(b.x, 0.006, b.z);
+          b.shadowDisc.scale.setScalar(Math.max(0.48, 1.0 - (delivery.ballY - restY) * 0.42));
+        } else {
+          delivery.phase = 'depart';
+          delivery.t = 0;
+          delivery.departStart.copy(delivery.shipPos);
+        }
+      } else if (delivery.phase === 'depart') {
+        const dur = 1.25;
+        delivery.t += dt;
+        const p = Math.min(1, delivery.t / dur);
+        // Smooth cubic ease-in afterburner climb-out into deep space!
+        const e = p * p * p;
+
+        delivery.shipPos.set(
+          delivery.departStart.x + (5.8 - delivery.departStart.x) * e,
+          delivery.departStart.y + (4.6 - delivery.departStart.y) * Math.pow(p, 2.2),
+          delivery.departStart.z + (-5.6 - delivery.departStart.z) * Math.pow(p, 2.4)
+        );
+
+        // Retract claws, pitch nose-up, bank gracefully right & flare twin afterburners!
+        delivery.clawOpen = Math.max(0, delivery.clawOpen - dt * 3.2);
+        u.beamMat.opacity = 0;
+
+        const targetYaw = 2.25; // Facing up-right toward deep space exit
+        const targetPitch = -0.34;
+        const targetRoll = -0.52;
+        deliveryShip.rotation.y += (targetYaw - deliveryShip.rotation.y) * Math.min(1, dt * 4.5);
+        deliveryShip.rotation.x += (targetPitch - deliveryShip.rotation.x) * Math.min(1, dt * 5.0);
+        deliveryShip.rotation.z += (targetRoll - deliveryShip.rotation.z) * Math.min(1, dt * 5.0);
+
+        u.plumes.forEach((pl) => {
+          const flare = (1.6 + p * 1.45) * (0.9 + Math.sin(elapsed * 42) * 0.18);
+          pl.scale.set(1.15, flare, 1.15);
+        });
+
+        if (p >= 1) {
+          delivery.active = false;
+          delivery.phase = 'idle';
+          deliveryShip.visible = false;
+        }
+      }
+
+      // Apply hinged claw rotation & sync ship world position
+      u.clawPivots.forEach(({ pivot, side }) => {
+        pivot.rotation.z = side * (0.12 + delivery.clawOpen * 0.72);
+      });
+      deliveryShip.position.copy(delivery.shipPos);
+    }
+
+
+
+    // =========================================================================
+    // 3D EXTRUDED BEVELED METALLIC START COUNTDOWN ("3", "2", "1", "GO!")
+    // =========================================================================
+    function buildPolyShape(outerPts, holeList) {
+      const sh = new THREE.Shape();
+      sh.moveTo(outerPts[0][0], outerPts[0][1]);
+      for (let i = 1; i < outerPts.length; i++) sh.lineTo(outerPts[i][0], outerPts[i][1]);
+      sh.closePath();
+      if (holeList && holeList.length) {
+        holeList.forEach((hPts) => {
+          const path = new THREE.Path();
+          path.moveTo(hPts[0][0], hPts[0][1]);
+          for (let i = 1; i < hPts.length; i++) path.lineTo(hPts[i][0], hPts[i][1]);
+          path.closePath();
+          sh.holes.push(path);
+        });
+      }
+      return sh;
+    }
+
+    function createExtrudedGlyph(polyDefs, faceMat, sideMat, scaleXY) {
+      const grp = new THREE.Group();
+      const extrudeOpts = {
+        depth: 0.16,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize: 0.024,
+        bevelThickness: 0.026
+      };
+      polyDefs.forEach(({ outer, holes }) => {
+        const shape = buildPolyShape(outer, holes);
+        const geo = new THREE.ExtrudeGeometry(shape, extrudeOpts);
+        geo.translate(0, 0, -extrudeOpts.depth * 0.5);
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, [faceMat, sideMat]);
+        mesh.castShadow = true;
+        grp.add(mesh);
+      });
+      if (scaleXY) grp.scale.set(scaleXY, scaleXY, scaleXY);
+      return grp;
+    }
+
+    const CD_GLYPHS = {
+      '3': [{
+        outer: [
+          [-0.26,  0.50], [-0.34,  0.42], [-0.34,  0.30], [ 0.14,  0.30], [ 0.14,  0.09],
+          [-0.14,  0.09], [-0.18,  0.05], [-0.18, -0.05], [-0.14, -0.09], [ 0.14, -0.09],
+          [ 0.14, -0.30], [-0.34, -0.30], [-0.34, -0.42], [-0.26, -0.50], [ 0.24, -0.50],
+          [ 0.34, -0.39], [ 0.34, -0.10], [ 0.24,  0.00], [ 0.34,  0.10], [ 0.34,  0.39], [ 0.24,  0.50]
+        ]
+      }],
+      '2': [{
+        outer: [
+          [-0.24,  0.50], [-0.34,  0.40], [-0.34,  0.26], [-0.16,  0.26], [-0.16,  0.31],
+          [ 0.14,  0.31], [ 0.14,  0.11], [-0.24, -0.16], [-0.34, -0.26], [-0.34, -0.50],
+          [ 0.34, -0.50], [ 0.34, -0.31], [-0.10, -0.31], [ 0.26, -0.04], [ 0.34,  0.06],
+          [ 0.34,  0.39], [ 0.24,  0.50]
+        ]
+      }],
+      '1': [{
+        outer: [
+          [-0.04,  0.50], [-0.24,  0.34], [-0.24,  0.18], [-0.09,  0.26], [-0.09, -0.31],
+          [-0.26, -0.31], [-0.26, -0.50], [ 0.26, -0.50], [ 0.26, -0.31], [ 0.11, -0.31], [ 0.11,  0.50]
+        ]
+      }],
+      'G': [{
+        outer: [
+          [-0.22,  0.50], [-0.34,  0.38], [-0.34, -0.38], [-0.22, -0.50], [ 0.24, -0.50],
+          [ 0.34, -0.39], [ 0.34,  0.08], [ 0.00,  0.08], [ 0.00, -0.10], [ 0.15, -0.10],
+          [ 0.15, -0.31], [-0.15, -0.31], [-0.15,  0.31], [ 0.15,  0.31], [ 0.15,  0.23],
+          [ 0.34,  0.23], [ 0.34,  0.39], [ 0.24,  0.50]
+        ]
+      }],
+      'O': [{
+        outer: [
+          [-0.22,  0.50], [-0.34,  0.38], [-0.34, -0.38], [-0.22, -0.50],
+          [ 0.22, -0.50], [ 0.34, -0.38], [ 0.34,  0.38], [ 0.22,  0.50]
+        ],
+        holes: [[
+          [-0.11,  0.31], [ 0.11,  0.31], [ 0.16,  0.25], [ 0.16, -0.25],
+          [ 0.11, -0.31], [-0.11, -0.31], [-0.16, -0.25], [-0.16,  0.25]
+        ]]
+      }],
+      '!': [
+        { outer: [[-0.11,  0.50], [-0.08, -0.14], [ 0.08, -0.14], [ 0.11,  0.50]] },
+        { outer: [[-0.08, -0.28], [-0.10, -0.32], [-0.10, -0.46], [-0.06, -0.50], [ 0.06, -0.50], [ 0.10, -0.46], [ 0.10, -0.32], [ 0.08, -0.28]] }
+      ]
+    };
+
+    const countdownGroup = new THREE.Group();
+    countdownGroup.position.set(0, 1.24, 0.18);
+    countdownGroup.visible = false;
+    arenaGroup.add(countdownGroup);
+
+    // Polished chrome / golden-steel shared bevel side materials for rich 3D depth
+    const cdChromeSideMat = new THREE.MeshPhysicalMaterial({
+      map: texPaddleChrome, color: 0xf0f6ff, metalness: 0.95, roughness: 0.14,
+      clearcoat: 1.0, clearcoatRoughness: 0.06
+    });
+    const cdGoldSideMat = new THREE.MeshPhysicalMaterial({
+      map: texGoldenSteel.map, color: 0xffe082, metalness: 0.94, roughness: 0.16,
+      clearcoat: 1.0, clearcoatRoughness: 0.06
+    });
+
+    // Dual counter-rotating 3D holographic halo rings behind each floating 3D digit
+    const cdOuterRingMat = new THREE.MeshBasicMaterial({ color: 0xff425a, transparent: true, opacity: 0.80, blending: THREE.AdditiveBlending, depthWrite: false });
+    const cdInnerRingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+    const cdOuterRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.020, 10, 48), cdOuterRingMat);
+    const cdInnerRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.012, 8, 36), cdInnerRingMat);
+    cdOuterRing.position.z = -0.12;
+    cdInnerRing.position.z = -0.12;
+    countdownGroup.add(cdOuterRing, cdInnerRing);
+
+    const CD_STEPS = [
+      { key: '3',  num: 3, color: 0xff425a, emissive: 0xd91834, ringCol: 0xff5a6e, dur: 0.78, side: cdChromeSideMat },
+      { key: '2',  num: 2, color: 0xffc436, emissive: 0xd98408, ringCol: 0xffd25a, dur: 0.78, side: cdGoldSideMat   },
+      { key: '1',  num: 1, color: 0x34eeff, emissive: 0x0a98d6, ringCol: 0x5ef5ff, dur: 0.78, side: cdChromeSideMat },
+      { key: 'GO', num: 0, color: 0x2effa8, emissive: 0x0cc97a, ringCol: 0x4effc2, dur: 0.85, side: cdGoldSideMat   }
+    ];
+
+    const countdownNodes = CD_STEPS.map((spec) => {
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        color: spec.color,
+        emissive: spec.emissive,
+        emissiveIntensity: 0.65,
+        metalness: 0.68,
+        roughness: 0.14,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        transparent: true,
+        opacity: 1.0
+      });
+      const container = new THREE.Group();
+      if (spec.key === 'GO') {
+        const gMesh = createExtrudedGlyph(CD_GLYPHS['G'], faceMat, spec.side, 0.78);
+        gMesh.position.x = -0.45;
+        const oMesh = createExtrudedGlyph(CD_GLYPHS['O'], faceMat, spec.side, 0.78);
+        oMesh.position.x = 0.16;
+        const bMesh = createExtrudedGlyph(CD_GLYPHS['!'], faceMat, spec.side, 0.78);
+        bMesh.position.x = 0.59;
+        container.add(gMesh, oMesh, bMesh);
+      } else {
+        const dMesh = createExtrudedGlyph(CD_GLYPHS[spec.key], faceMat, spec.side, 0.96);
+        container.add(dMesh);
+      }
+      container.visible = false;
+      countdownGroup.add(container);
+      return { spec, group: container, faceMat };
+    });
+
+    const countdown = {
+      active: false,
+      stepIdx: -1,
+      stepTimer: 0
+    };
+
+    function isCountdownBlocking() {
+      // Blocks ball launch & enemy sentinel fire during 3, 2, 1 — unlocks immediately on GO! (stepIdx === 3)
+      return countdown.active && countdown.stepIdx >= 0 && countdown.stepIdx < 3;
+    }
+
+    function resetCountdown() {
+      countdown.active = false;
+      countdown.stepIdx = -1;
+      countdown.stepTimer = 0;
+      countdownGroup.visible = false;
+      countdownNodes.forEach((n) => { n.group.visible = false; n.faceMat.opacity = 1.0; });
+    }
+
+    function enterCountdownStep(idx) {
+      countdown.stepIdx = idx;
+      countdown.stepTimer = 0;
+      countdownNodes.forEach((n, i) => {
+        n.group.visible = (i === idx);
+        n.faceMat.opacity = 1.0;
+      });
+      const node = countdownNodes[idx];
+      const sp = node.spec;
+      cdOuterRingMat.color.setHex(sp.ringCol);
+      cdOuterRing.scale.setScalar(1.0);
+      cdInnerRing.scale.setScalar(1.0);
+
+      if (sp.key === 'GO') {
+        sfx.countdownGo();
+        pulseHaptics(0.62, 110, 'both');
+        spawnShockwave(0, 0.18, 0x2effa8, 4.6);
+        spawnShards(0, 1.05, 0.18, 0x2effa8, 12);
+        spawnShards(0, 1.05, 0.18, 0xffd43b, 8);
+        triggerFlashBurst(0, 1.25, 0.25, 0x2effa8, 3.0, 0.42);
+      } else {
+        sfx.countdownTick(sp.num);
+        pulseHaptics(0.26, 32, 'both');
+        spawnShockwave(0, 0.18, sp.ringCol, 2.6);
+        triggerFlashBurst(0, 1.25, 0.25, sp.ringCol, 1.8, 0.26);
+      }
+    }
+
+    function startCountdown() {
+      countdown.active = true;
+      countdownGroup.visible = true;
+      enterCountdownStep(0);
+    }
+
+    function updateCountdown(dt) {
+      if (!countdown.active) return;
+      const node = countdownNodes[countdown.stepIdx];
+      if (!node) { resetCountdown(); return; }
+
+      countdown.stepTimer += dt;
+      const dur = node.spec.dur;
+      const p = Math.min(1, countdown.stepTimer / dur);
+      const isGo = node.spec.key === 'GO';
+
+      // Elastic 3D punch-in + smooth exit scale
+      let sc = 1.0;
+      if (p < 0.24) {
+        const u = p / 0.24;
+        // Back-ease overshoot so the 3D digit snaps heroically toward the player!
+        const c1 = 1.85, c3 = c1 + 1;
+        sc = 0.25 + 0.85 * (1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2));
+      } else if (p < 0.78) {
+        sc = 1.05 - ((p - 0.24) / 0.54) * 0.08;
+      } else {
+        const e = (p - 0.78) / 0.22;
+        sc = isGo ? (0.97 + e * 0.55) : (0.97 * (1 - e * 0.35));
+      }
+
+      // Heroic 3D sweep rotation so the thick beveled chrome/gold sides gleam in stereo 3D!
+      const yaw = isGo
+        ? Math.sin(p * Math.PI * 1.5) * 0.18
+        : (-0.42 + p * 0.62);
+      const tiltX = renderer.xr.isPresenting ? -0.14 : -0.46; // Tilted cleanly toward Desktop camera OR VR eyes!
+      const bobY = Math.sin(p * Math.PI) * 0.08;
+
+      countdownGroup.position.set(0, 1.22 + bobY, 0.18);
+      node.group.scale.setScalar(Math.max(0.01, sc));
+      node.group.rotation.set(tiltX, yaw, 0);
+
+      // Spin dual holographic framing rings smoothly behind the 3D numeral
+      cdOuterRing.rotation.set(tiltX, elapsed * 1.8, elapsed * 2.4);
+      cdInnerRing.rotation.set(tiltX + 0.45, -elapsed * 2.5, -elapsed * 1.6);
+      const ringScale = isGo ? (1.05 + p * 0.95) : (0.85 + Math.sin(p * Math.PI) * 0.28);
+      cdOuterRing.scale.setScalar(ringScale);
+      cdInnerRing.scale.setScalar(ringScale * 0.88);
+
+      // Crisp fade-out only during final 22% of step
+      const fade = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1.0;
+      node.faceMat.opacity = fade;
+      node.faceMat.emissiveIntensity = (isGo ? 0.95 : 0.65) + (1 - Math.min(1, p * 4)) * 0.95;
+      cdOuterRingMat.opacity = fade * (isGo ? 0.88 : 0.72);
+      cdInnerRingMat.opacity = fade * 0.50;
+
+      if (p >= 1) {
+        if (countdown.stepIdx + 1 < countdownNodes.length) {
+          enterCountdownStep(countdown.stepIdx + 1);
+        } else {
+          resetCountdown();
+        }
+      }
+    }
+
+    // =========================================================================
     // ARTICULATED SCARAB GUARDIAN (Royal / Patrol / Sentinel + Verified Wing-Flare!)
     // =========================================================================
     function createScarabMesh(hp, kind) {
@@ -2856,8 +3719,13 @@
     // =========================================================================
     // SHARED PARTICLE / PROJECTILE ASSETS
     // =========================================================================
-    const ballGeo = new THREE.SphereGeometry(BALL_R, 22, 18);
-    const ballMatNormal = new THREE.MeshStandardMaterial({ map: texBall, roughness: 0.2, metalness: 0.42 });
+    const ballGeo = new THREE.SphereGeometry(BALL_R, 28, 22);
+    const ballMatNormal = new THREE.MeshPhysicalMaterial({
+      map: texBall.map, bumpMap: texBall.bumpMap, bumpScale: 0.0045,
+      roughnessMap: texBall.roughnessMap,
+      color: 0xeef4fc, metalness: 0.96, roughness: 0.14,
+      clearcoat: 0.95, clearcoatRoughness: 0.06, envMapIntensity: 1.45
+    });
     const ballShadowGeo = new THREE.CircleGeometry(BALL_R * 1.18, 16); ballShadowGeo.rotateX(-Math.PI / 2);
     const ballShadowMat = new THREE.MeshBasicMaterial({ color: 0x101826, transparent: true, opacity: 0.46, depthWrite: false });
     const insectShadowGeo = new THREE.CircleGeometry(SCARAB_R * 0.95, 16); insectShadowGeo.rotateX(-Math.PI / 2);
@@ -2876,8 +3744,11 @@
     const laserGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.28, 8); laserGeo.rotateX(Math.PI / 2);
     const laserMat = new THREE.MeshBasicMaterial({ color: 0x62f7ff });
     const capGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.1, 6); capGeo.rotateX(Math.PI / 2);
-    const hazardOrbGeo = new THREE.SphereGeometry(0.095, 14, 12);
-    const hazardOrbMat = new THREE.MeshStandardMaterial({ color: 0xff6229, emissive: 0xff3b0d, emissiveIntensity: 1.2, roughness: 0.2 });
+    const hazardOrbGeo = new THREE.SphereGeometry(0.100, 22, 18);
+    const hazardOrbMat = new THREE.MeshPhysicalMaterial({
+      map: texRedHazard, color: 0xff1224, emissive: 0xd90018, emissiveIntensity: 1.20,
+      roughness: 0.14, metalness: 0.32, clearcoat: 1.0, clearcoatRoughness: 0.08
+    });
 
     let bricks = [], scarabs = [], balls = [], shards = [], rings = [];
     let trailDots = [], lasers = [], powerups = [], popups = [], enemyOrbs = [];
@@ -2926,7 +3797,7 @@
     const TRAIL_POOL_MAX = 48;
     const trailPool = [];
     for (let i = 0; i < TRAIL_POOL_MAX; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: 0x5beaff, transparent: true, opacity: 0.0, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({ color: 0xdce9fa, transparent: true, opacity: 0.0, depthWrite: false });
       const m = new THREE.Mesh(trailGeo, mat);
       m.visible = false;
       fxGroup.add(m);
@@ -3200,7 +4071,7 @@
       ringPool.forEach((r) => { r.life = 0; r.mesh.visible = false; });
       surgeBeams.forEach((sb) => { fxGroup.remove(sb.mesh); sb.mat.dispose(); }); surgeBeams = [];
       flashPool.forEach((f) => { f.life = 0; f.light.intensity = 0; });
-      pendingExplosions = []; pendingRings = []; beaconMesh.visible = false;
+      pendingExplosions = []; pendingRings = []; beaconMesh.visible = false; resetDeliveryShip(); resetCountdown();
     }
 
     function createBall(docked, x, z, vx, vz, dockedPaddle, dockOffsetX) {
@@ -3222,7 +4093,7 @@
       createBall(true, px, PADDLE_Z - PADDLE_D / 2 - BALL_R - 0.015, 0, 0, side, 0);
     }
 
-    function loadLevel(idx, keepScore) {
+    function loadLevel(idx, keepScore, withDropship) {
       state.levelIdx = idx % LEVELS.length;
       if (!keepScore) {
         state.score = 0; state.lives = 3; state.levelNum = state.levelIdx + 1;
@@ -3279,7 +4150,12 @@
 
       state.paddleX = state.dualMode ? 0.72 : 0; state.targetPaddleX = state.paddleX;
       state.leftPaddleX = -0.72; state.targetLeftPaddleX = -0.72;
-      spawnDockedBall('main');
+      if (withDropship) {
+        startBallDelivery('main');
+        startCountdown();
+      } else {
+        spawnDockedBall('main');
+      }
       renderLevelSelectPills();
       updateHUD();
       updateScoreboard3D();
@@ -3314,10 +4190,13 @@
 
     function launchOrFire(hand) {
       sfx.unlock(); if (state.mode !== 'playing') return;
+      // Hold ball launch until the 3-2-1 countdown hits GO! and the dropship sets the ball on your paddle
+      if (isCountdownBlocking()) return;
+      if (delivery.active && (delivery.phase === 'approach' || delivery.phase === 'drop')) return;
       const baseSpeed = LEVELS[state.levelIdx].speed + (state.loop - 1) * 0.42;
       let launched = false;
       balls.forEach((b) => {
-        if (b.docked) {
+        if (b.docked && !b.delivering) {
           b.docked = false;
           const aimNorm = Math.max(-0.85, Math.min(0.85, b.dockOffsetX / (currentPaddleWidth() / 2)));
           const angle = Math.abs(aimNorm) > 0.08 ? aimNorm * 0.72 : (Math.random() - 0.5) * 0.42;
@@ -3374,13 +4253,44 @@
       vrDock.sfx.setLabel(m ? 'SFX: OFF' : 'SFX: ON', m);
     }
 
+    function syncMusicControlsUI() {
+      const on = sfx.ambientEnabled && sfx.musicVol > 0.001;
+      const pct = Math.round(sfx.musicVol * 100);
+      const btnHud = document.getElementById('btn-amb');
+      const btnTitle = document.getElementById('title-amb-btn');
+      const slHud = document.getElementById('bgm-slider');
+      const slTitle = document.getElementById('title-bgm-slider');
+      const valHud = document.getElementById('bgm-val');
+      const valTitle = document.getElementById('title-bgm-val');
+
+      btnHud.textContent = on ? 'BGM: ON' : 'BGM: OFF';
+      btnHud.classList.toggle('active', on);
+      btnTitle.textContent = `SPACE MUSIC: ${on ? 'ON' : 'OFF'}`;
+      btnTitle.classList.toggle('active', on);
+      slHud.value = pct; slTitle.value = pct;
+      valHud.textContent = on ? `${pct}%` : 'OFF';
+      valTitle.textContent = on ? `${pct}%` : 'OFF';
+      vrDock.amb.setLabel(on ? `BGM: ${pct}%` : 'BGM: OFF', on);
+    }
+
     function toggleAmbientUI() {
-      sfx.unlock(); const a = sfx.toggleAmbient();
-      document.getElementById('btn-amb').textContent = a ? 'AMB: ON' : 'AMB: OFF';
-      document.getElementById('btn-amb').classList.toggle('active', a);
-      document.getElementById('title-amb-btn').textContent = `SPACE AUDIO: ${a ? 'ON' : 'OFF'}`;
-      document.getElementById('title-amb-btn').classList.toggle('active', a);
-      vrDock.amb.setLabel(a ? 'AMB: ON' : 'AMB: OFF', a);
+      sfx.unlock();
+      sfx.toggleAmbient();
+      syncMusicControlsUI();
+    }
+
+    function setMusicVolumeUI(val01) {
+      sfx.unlock();
+      sfx.setMusicVolume(val01);
+      syncMusicControlsUI();
+    }
+
+    function stepMusicVolumeUI(delta) {
+      sfx.unlock();
+      sfx.uiClick();
+      const base = sfx.ambientEnabled ? sfx.musicVol : 0;
+      sfx.setMusicVolume(Math.round((base + delta) * 20) / 20);
+      syncMusicControlsUI();
     }
 
     // =========================================================================
@@ -3454,7 +4364,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.4', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.7', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -3488,10 +4398,10 @@
       sfx.unlock(); state.levelNum += 1;
       const nextIdx = (state.levelIdx + 1) % LEVELS.length;
       if (nextIdx === 0) state.loop += 1;
-      loadLevel(nextIdx, true); state.mode = 'playing'; syncOverlays();
+      loadLevel(nextIdx, true, true); state.mode = 'playing'; syncOverlays();
     }
 
-    document.getElementById('btn-play').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false); state.mode = 'playing'; syncOverlays(); });
+    document.getElementById('btn-play').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); });
     document.getElementById('title-dual-btn').addEventListener('click', () => { sfx.unlock(); toggleDualMode(); });
     document.getElementById('title-amb-btn').addEventListener('click', () => toggleAmbientUI());
     document.getElementById('btn-dual').addEventListener('click', () => { sfx.unlock(); toggleDualMode(); });
@@ -3500,16 +4410,14 @@
     document.getElementById('btn-surge').addEventListener('click', () => fireSolarSurge());
     document.getElementById('btn-pause').addEventListener('click', () => togglePause());
     document.getElementById('btn-resume').addEventListener('click', () => togglePause());
-    document.getElementById('btn-reset').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false); state.mode = 'playing'; syncOverlays(); });
-    document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false); state.mode = 'playing'; syncOverlays(); });
+    document.getElementById('btn-reset').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); });
+    document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); });
     document.getElementById('btn-next').addEventListener('click', () => nextChamber());
-    document.getElementById('btn-replay').addEventListener('click', () => { sfx.unlock(); loadLevel(0, false); state.mode = 'playing'; syncOverlays(); });
+    document.getElementById('btn-replay').addEventListener('click', () => { sfx.unlock(); loadLevel(0, false, true); state.mode = 'playing'; syncOverlays(); });
 
-    document.getElementById('btn-amb').textContent = savedPrefs.ambient ? 'AMB: ON' : 'AMB: OFF';
-    document.getElementById('btn-amb').classList.toggle('active', savedPrefs.ambient);
-    document.getElementById('title-amb-btn').textContent = `SPACE AUDIO: ${savedPrefs.ambient ? 'ON' : 'OFF'}`;
-    document.getElementById('title-amb-btn').classList.toggle('active', savedPrefs.ambient);
-    vrDock.amb.setLabel(savedPrefs.ambient ? 'AMB: ON' : 'AMB: OFF', savedPrefs.ambient);
+    document.getElementById('bgm-slider').addEventListener('input', (e) => setMusicVolumeUI(parseInt(e.target.value, 10) / 100));
+    document.getElementById('title-bgm-slider').addEventListener('input', (e) => setMusicVolumeUI(parseInt(e.target.value, 10) / 100));
+    syncMusicControlsUI();
 
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
@@ -3518,8 +4426,11 @@
       else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') fireSolarSurge();
       else if (e.code === 'KeyP') togglePause();
       else if (e.code === 'KeyM') toggleMuteUI();
-      else if (e.code === 'KeyR') { sfx.unlock(); loadLevel(state.levelIdx, false); state.mode = 'playing'; syncOverlays(); }
-      else if (e.key >= '1' && e.key <= '5') { sfx.unlock(); loadLevel(parseInt(e.key, 10) - 1, false); state.mode = 'playing'; syncOverlays(); }
+      else if (e.code === 'KeyB') toggleAmbientUI();
+      else if (e.code === 'BracketLeft') stepMusicVolumeUI(-0.10);
+      else if (e.code === 'BracketRight') stepMusicVolumeUI(0.10);
+      else if (e.code === 'KeyR') { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); }
+      else if (e.key >= '1' && e.key <= '5') { sfx.unlock(); loadLevel(parseInt(e.key, 10) - 1, false, true); state.mode = 'playing'; syncOverlays(); }
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -3705,7 +4616,7 @@
           spawnPowerupBrickExplosion(br.x, BRICK_H * 0.65, br.z, droppedSpec.color);
           spawnPopup(`${droppedSpec.label}! +${gain}`, br.x, 0.64, br.z, '#ff9ef6');
         } else {
-          sfx.brickBreak(state.combo, br.x, br.z);
+          sfx.brickBreak(state.combo, br.x, br.z, br.type);
           pulseHaptics(0.45, 52, br.x < 0 ? 'left' : 'right');
           spawnShards(br.x, BRICK_H * 0.6, br.z, br.shard, 10);
           spawnShockwave(br.x, br.z, isBlast ? 0xff7b29 : br.shard, 2.7);
@@ -3716,7 +4627,7 @@
         brickGroup.remove(br.mesh); br.topMat.dispose(); br.sideMat.dispose(); bricks.splice(idx, 1);
         if (wasUrn) queueUrnExplosion(ux, uz);
       } else {
-        addSurge(6); sfx.brickChip(state.combo, br.x, br.z); pulseHaptics(0.28, 32, br.x < 0 ? 'left' : 'right');
+        addSurge(6); sfx.brickChip(state.combo, br.x, br.z, br.type); pulseHaptics(0.28, 32, br.x < 0 ? 'left' : 'right');
         spawnShards(br.x, BRICK_H * 0.6, br.z, br.shard, 4);
         br.crack.visible = true; br.topMat.emissive.setHex(0xffffff); br.topMat.emissiveIntensity = 0.55;
       }
@@ -3975,10 +4886,12 @@
             state.targetLeftPaddleX = nextLx;
           }
 
-          // Subtle clink + light VR haptic tap on fresh bumper-to-bumper contact
+          // Authentic steel-on-steel clank + spark flash + VR haptic tap on bumper-to-bumper contact!
           if (!state.paddlesTouching && totalIn > 0.004) {
-            sfx.wall((nextLx + nextPx) * 0.5, PADDLE_Z);
-            pulseHaptics(0.22, 24, 'both');
+            const cx = (nextLx + nextPx) * 0.5;
+            sfx.paddleSteelClank(cx, totalIn);
+            spawnShockwave(cx, PADDLE_Z, 0xe8f4ff, 1.15);
+            pulseHaptics(0.32, 30, 'both');
           }
           state.paddlesTouching = true;
         } else {
@@ -4033,7 +4946,7 @@
     }
 
     function updateBouncePreview() {
-      const docked = balls.find((b) => b.docked);
+      const docked = (!isCountdownBlocking()) ? balls.find((b) => b.docked && !b.delivering) : null;
       if (!docked || state.mode !== 'playing') { previewGroup.visible = false; return; }
       previewGroup.visible = true;
       const aimNorm = Math.max(-0.85, Math.min(0.85, docked.dockOffsetX / (currentPaddleWidth() / 2)));
@@ -4051,7 +4964,7 @@
     }
 
     function stepPhysics(dt) {
-      state.levelTime += dt;
+      if (!isCountdownBlocking()) state.levelTime += dt;
       if (state.stunTimer > 0) state.stunTimer = Math.max(0, state.stunTimer - dt);
 
       for (let ei = pendingExplosions.length - 1; ei >= 0; ei--) {
@@ -4160,7 +5073,7 @@
         sc.mesh.rotation.x = Math.max(-0.20, Math.min(0.20, sc.vz * 0.12));
         if (sc.shadowDisc) sc.shadowDisc.position.set(sc.x, 0.008, sc.z);
 
-        if (sc.kind === 'sentinel') {
+        if (sc.kind === 'sentinel' && !isCountdownBlocking()) {
           sc.fireTimer -= dt;
           if (sc.fireTimer <= 1.1 && sc.fireTimer > 0) sc.telegraphing = 1 - sc.fireTimer / 1.1;
           else if (sc.fireTimer <= 0) {
@@ -4178,6 +5091,7 @@
 
       for (let bi = balls.length - 1; bi >= 0; bi--) {
         const b = balls[bi];
+        if (b.delivering) continue;
         if (b.docked) {
           const ownerX = (state.dualMode && b.dockedPaddle === 'left') ? state.leftPaddleX : state.paddleX;
           b.x = Math.max(-HALF_W + BALL_R, Math.min(HALF_W - BALL_R, ownerX + b.dockOffsetX));
@@ -4282,16 +5196,21 @@
         } else { spawnDockedBall('main'); updateHUD(); }
       }
 
+      hazardOrbMat.emissiveIntensity = 1.05 + Math.sin(elapsed * 11) * 0.35;
       for (let oi = enemyOrbs.length - 1; oi >= 0; oi--) {
         const o = enemyOrbs[oi]; o.z += o.vz * dt;
-        o.mesh.position.set(o.x, 0.22 + Math.sin(elapsed * 10 + oi) * 0.035, o.z);
+        o.mesh.position.set(o.x, 0.20 + Math.sin(elapsed * 10 + oi) * 0.032, o.z);
+        o.mesh.rotation.x += dt * 5.2;
+        o.mesh.rotation.z += dt * 3.0;
         const hitM = Math.abs(o.z - PADDLE_Z) <= 0.20 && Math.abs(o.x - state.paddleX) <= pw / 2 + 0.08;
         const hitL = state.dualMode && Math.abs(o.z - PADDLE_Z) <= 0.20 && Math.abs(o.x - state.leftPaddleX) <= pw / 2 + 0.08;
         if (hitM || hitL) {
           const hx = hitL ? state.leftPaddleX : state.paddleX, hand = hitL ? 'left' : (state.dualMode ? 'right' : 'both');
           state.score = Math.max(0, state.score - 150);
           state.combo = 1; state.stunTimer = 0.85; state.shake = Math.max(state.shake, 0.11);
-          spawnPopup('SLOWED! -150', hx, 0.55, PADDLE_Z - 0.1, '#ff7b6e');
+          spawnShockwave(hx, PADDLE_Z - 0.08, 0xff1a2b, 2.6);
+          spawnShards(hx, 0.16, PADDLE_Z - 0.08, 0xe60019, 8);
+          spawnPopup('RED HIT! -150', hx, 0.55, PADDLE_Z - 0.1, '#ff4d5a');
           sfx.orbHit(hx); pulseHaptics(0.65, 110, hand);
           fxGroup.remove(o.mesh); enemyOrbs.splice(oi, 1); updateHUD();
         } else if (o.z > DRAIN_Z) { fxGroup.remove(o.mesh); enemyOrbs.splice(oi, 1); }
@@ -4499,7 +5418,11 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now; elapsed += dt;
       updateInput(dt);
-      if (state.mode === 'playing') stepPhysics(dt);
+      if (state.mode === 'playing') {
+        updateCountdown(dt);
+        updateBallDelivery(dt);
+        stepPhysics(dt);
+      }
       updateAmbientAndFX(dt);
       renderer.render(scene, camera);
     }
