@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v5.1 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v5.2 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -312,7 +312,7 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v5.1</h1>
+      <h1>ASTRA CORE VR v5.2</h1>
       <p>
         Stand on the Orbital Starbridge overlooking luminous deep-space nebulae and five planets.
         Shatter 16 rows of energy cells for prismatic power-up bursts, detonate Plasma Cores,
@@ -2328,7 +2328,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 14px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.1  •  DEEP SPACE'), 280, 152);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v5.2  •  DEEP SPACE'), 280, 152);
       boardTex.needsUpdate = true;
     }
 
@@ -2519,41 +2519,230 @@
     arenaGroup.add(brickGroup, scarabGroup, fxGroup);
 
     // =========================================================================
-    // PADDLE BUILDER (with Built-In Solar Surge Bar + Squash Spring)
+    // RICH METALLIC CAPSULE PADDLE (Brushed Chrome + Cyan Core + Anodized Red Caps)
     // =========================================================================
+    const PADDLE_R = 0.102;
+    const PADDLE_CAP_SPAN = 0.144; // Exact length of each collar + rounded crimson cap
+
+    function createPaddleChromeTex() {
+      const W = 512, H = 256, c = makeCanvas(W, H), ctx = c.getContext('2d');
+      // Rich metallic chrome specular cylinder band (bright platinum highlight -> brushed silver -> deep steel underside)
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0.00, '#c8d0db');
+      g.addColorStop(0.18, '#f6f9ff');
+      g.addColorStop(0.32, '#ffffff');
+      g.addColorStop(0.50, '#bfc8d4');
+      g.addColorStop(0.72, '#5c6676');
+      g.addColorStop(0.88, '#2b313c');
+      g.addColorStop(1.00, '#8d97a6');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // Ultra-fine brushed metal streaks
+      for (let y = 0; y < H; y++) {
+        const v = (hash2D(y, 3.1) - 0.5) * 18;
+        ctx.fillStyle = v > 0 ? `rgba(255,255,255,${v / 140})` : `rgba(20,26,38,${-v / 140})`;
+        ctx.fillRect(0, y, W, 1);
+      }
+      // Subtle machined bevel shadow at left & right edges of barrel
+      const lg = ctx.createLinearGradient(0, 0, 26, 0);
+      lg.addColorStop(0, 'rgba(18,22,30,0.45)'); lg.addColorStop(1, 'rgba(18,22,30,0)');
+      ctx.fillStyle = lg; ctx.fillRect(0, 0, 26, H);
+      const rg = ctx.createLinearGradient(W - 26, 0, W, 0);
+      rg.addColorStop(0, 'rgba(18,22,30,0)'); rg.addColorStop(1, 'rgba(18,22,30,0.45)');
+      ctx.fillStyle = rg; ctx.fillRect(W - 26, 0, 26, H);
+      return finalizeTex(c, true);
+    }
+
+    function createPaddleCrimsonTex() {
+      const W = 256, H = 256, c = makeCanvas(W, H), ctx = c.getContext('2d');
+      // Glossy anodized crimson-ruby metallic gradient with subtle violet-plum underside reflection
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0.00, '#c91e30');
+      g.addColorStop(0.18, '#ff4d52');
+      g.addColorStop(0.32, '#ff7875');
+      g.addColorStop(0.52, '#d62238');
+      g.addColorStop(0.76, '#6e102c');
+      g.addColorStop(0.90, '#4f163b');
+      g.addColorStop(1.00, '#961e3e');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y++) {
+        const v = (hash2D(y, 7.9) - 0.5) * 14;
+        ctx.fillStyle = v > 0 ? `rgba(255,220,220,${v / 150})` : `rgba(40,4,18,${-v / 150})`;
+        ctx.fillRect(0, y, W, 1);
+      }
+      return finalizeTex(c, true);
+    }
+
+    function createPaddleBloomTex() {
+      const W = 256, H = 64, c = makeCanvas(W, H), ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+      const rg = ctx.createRadialGradient(W / 2, H / 2, 2, W / 2, H / 2, W * 0.48);
+      rg.addColorStop(0.00, 'rgba(235, 255, 255, 0.98)');
+      rg.addColorStop(0.24, 'rgba(72, 245, 255, 0.72)');
+      rg.addColorStop(0.58, 'rgba(24, 210, 235, 0.24)');
+      rg.addColorStop(1.00, 'rgba(0, 180, 220, 0.0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      return finalizeTex(c, true);
+    }
+
+    // Smoothly beveled cylindrical end-cap geometry (Lathe rotated along +X)
+    function createPaddleCapGeo() {
+      const R = PADDLE_R;
+      const pts = [
+        new THREE.Vector2(0.001, 0.026),
+        new THREE.Vector2(R * 0.92, 0.026),
+        new THREE.Vector2(R * 1.02, 0.038),
+        new THREE.Vector2(R * 1.02, 0.112),
+        new THREE.Vector2(R * 0.96, 0.126),
+        new THREE.Vector2(R * 0.78, 0.138),
+        new THREE.Vector2(R * 0.44, 0.143),
+        new THREE.Vector2(0.001, 0.144)
+      ];
+      const geo = new THREE.LatheGeometry(pts, 28);
+      geo.rotateZ(-Math.PI / 2); // Lathe Y axis -> +X outward cap!
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const texPaddleChrome  = createPaddleChromeTex();
+    const texPaddleCrimson = createPaddleCrimsonTex();
+    const texPaddleBloom   = createPaddleBloomTex();
+    const paddleCapGeo     = createPaddleCapGeo();
+
+    // Shared cylindrical barrel geometry (unit length along X, scaled cleanly without distorting caps!)
+    const paddleBarrelGeo = new THREE.CylinderGeometry(PADDLE_R, PADDLE_R, 1.0, 32, 1, false);
+    paddleBarrelGeo.rotateZ(Math.PI / 2);
+
+    const paddleCollarGeo = new THREE.CylinderGeometry(PADDLE_R * 0.91, PADDLE_R * 0.91, 0.032, 24);
+    paddleCollarGeo.rotateZ(Math.PI / 2);
+
+    const paddleLipRingGeo = new THREE.TorusGeometry(PADDLE_R * 0.99, 0.008, 8, 28);
+    paddleLipRingGeo.rotateY(Math.PI / 2);
+
+    const paddleShadowGeo = new THREE.PlaneGeometry(1.0, PADDLE_D * 1.45);
+    paddleShadowGeo.rotateX(-Math.PI / 2);
+
     function createPaddleMesh() {
       const g = new THREE.Group();
-      const base = new THREE.Mesh(
-        createRoundedBrickGeo(1.0, PADDLE_H * 0.72, PADDLE_D, 0.09, 0.018),
-        matGoldenSteel
-      );
-      base.castShadow = true; base.receiveShadow = true; g.add(base);
 
-      const frontMat = new THREE.MeshStandardMaterial({ color: 0x22d9f5, emissive: 0x0c4c66, emissiveIntensity: 0.55, roughness: 0.18, metalness: 0.45 });
-      const frontBar = new THREE.Mesh(createRoundedBrickGeo(0.92, 0.075, 0.1, 0.042, 0.015), frontMat);
-      frontBar.position.set(0, PADDLE_H * 0.65, -0.056); frontBar.castShadow = true; g.add(frontBar);
-
-      const backMat = new THREE.MeshStandardMaterial({ color: 0x18b88a, emissive: 0x05382a, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.55 });
-      const backBar = new THREE.Mesh(createRoundedBrickGeo(0.92, 0.075, 0.1, 0.042, 0.015), backMat);
-      backBar.position.set(0, PADDLE_H * 0.65, 0.056); backBar.castShadow = true; g.add(backBar);
-
-      const surgeMat = new THREE.MeshBasicMaterial({ color: 0x4ef0e0 });
-      const surgeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.024, 0.028), surgeMat);
-      surgeStrip.position.set(0, PADDLE_H + 0.022, 0); surgeStrip.scale.x = 0.01;
-      g.add(surgeStrip);
-
-      const cannons = [];
-      [-0.4, 0.4].forEach((cx) => {
-        const cg = new THREE.Group();
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.036, 0.2, 10), matGold);
-        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, -0.06); cg.add(barrel);
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), new THREE.MeshBasicMaterial({ color: 0x5be8ff }));
-        tip.position.set(0, 0.02, -0.16); cg.add(tip);
-        cg.position.set(cx, PADDLE_H * 0.92, -0.04); cg.visible = false;
-        g.add(cg); cannons.push(cg);
+      // Materials (per-paddle emissive so bounce/stun flash works independently in Dual Mode!)
+      const chromeMat = new THREE.MeshPhysicalMaterial({
+        map: texPaddleChrome, color: 0xf4f8ff,
+        metalness: 0.92, roughness: 0.17,
+        clearcoat: 1.0, clearcoatRoughness: 0.07
+      });
+      const crimsonMat = new THREE.MeshPhysicalMaterial({
+        map: texPaddleCrimson, color: 0xff3b47, emissive: 0x3b0510, emissiveIntensity: 0.25,
+        metalness: 0.58, roughness: 0.20,
+        clearcoat: 1.0, clearcoatRoughness: 0.06
+      });
+      const collarMat = new THREE.MeshStandardMaterial({
+        color: 0x202630, metalness: 0.90, roughness: 0.28
+      });
+      const slotMat = new THREE.MeshStandardMaterial({
+        color: 0x0b1a2e, metalness: 0.72, roughness: 0.34
+      });
+      const frontMat = new THREE.MeshStandardMaterial({
+        color: 0x38f2ff, emissive: 0x1ee8ff, emissiveIntensity: 1.15,
+        roughness: 0.15, metalness: 0.15
+      });
+      const surgeMat = new THREE.MeshBasicMaterial({ color: 0xc8ffff });
+      const bloomMat = new THREE.MeshBasicMaterial({
+        map: texPaddleBloom, color: 0x52f7ff, transparent: true, opacity: 0.92,
+        blending: THREE.AdditiveBlending, depthWrite: false
       });
 
-      g.userData = { cannons, frontMat, backMat, surgeStrip, surgeMat, bouncePulse: 0 };
+      // Vertical center of horizontal capsule cylinder
+      const cy = PADDLE_R;
+
+      // Soft contact shadow directly on the marble floor beneath the capsule
+      const shadowMesh = new THREE.Mesh(
+        paddleShadowGeo,
+        new THREE.MeshBasicMaterial({ color: 0x08101c, transparent: true, opacity: 0.36, depthWrite: false })
+      );
+      shadowMesh.position.set(0, 0.004, 0.01);
+      g.add(shadowMesh);
+
+      // 1. Central Scalable Chrome Barrel + Recessed Cyan Plasma Slot
+      const centerGroup = new THREE.Group();
+      centerGroup.position.y = cy;
+      g.add(centerGroup);
+
+      const barrel = new THREE.Mesh(paddleBarrelGeo, chromeMat);
+      barrel.castShadow = true; barrel.receiveShadow = true;
+      centerGroup.add(barrel);
+
+      // Recessed dark-navy metallic channel & glowing cyan plasma tube angled toward viewer (56° above +Z)
+      const slotAngle = 56 * Math.PI / 180;
+      const slotGroup = new THREE.Group();
+      slotGroup.position.set(0, Math.sin(slotAngle) * (PADDLE_R * 0.96), Math.cos(slotAngle) * (PADDLE_R * 0.96));
+      slotGroup.rotation.x = -(Math.PI / 2 - slotAngle);
+      centerGroup.add(slotGroup);
+
+      const slotHousing = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.016, 0.046), slotMat);
+      slotGroup.add(slotHousing);
+
+      const energyTube = new THREE.Mesh(new THREE.BoxGeometry(0.89, 0.014, 0.022), frontMat);
+      energyTube.position.y = 0.005;
+      slotGroup.add(energyTube);
+
+      // Hyper Beam / Surge bright inner filament growing along the cyan tube!
+      const surgeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.016, 0.011), surgeMat);
+      surgeStrip.position.y = 0.008;
+      surgeStrip.scale.x = 0.01;
+      slotGroup.add(surgeStrip);
+
+      // Central luminous cyan bloom hotspot (signature glow from reference!)
+      const bloomPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.12), bloomMat);
+      bloomPlane.rotation.x = -Math.PI / 2;
+      bloomPlane.position.y = 0.016;
+      slotGroup.add(bloomPlane);
+
+      // Subtle glossy top rim highlight bar so it also gleams brightly from pure overhead angles
+      const topSlot = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.008, 0.012), frontMat);
+      topSlot.position.set(0, PADDLE_R * 0.99, -0.006);
+      centerGroup.add(topSlot);
+
+      // 2. Left & Right Unstretched Gunmetal Collar Joints + Anodized Crimson Rounded End Caps
+      const endCaps = [];
+      const cannons = [];
+      [-1, 1].forEach((side) => {
+        const capGroup = new THREE.Group();
+        capGroup.position.set(side * 0.286, cy, 0);
+        if (side < 0) capGroup.scale.x = -1; // Mirror cleanly for left cap!
+
+        const collar = new THREE.Mesh(paddleCollarGeo, collarMat);
+        collar.position.x = 0.014;
+        collar.castShadow = true;
+        capGroup.add(collar);
+
+        const lipRing = new THREE.Mesh(paddleLipRingGeo, chromeMat);
+        lipRing.position.x = 0.001;
+        capGroup.add(lipRing);
+
+        const capMesh = new THREE.Mesh(paddleCapGeo, crimsonMat);
+        capMesh.castShadow = true; capMesh.receiveShadow = true;
+        capGroup.add(capMesh);
+
+        g.add(capGroup);
+        endCaps.push({ group: capGroup, side });
+
+        // Twin shoulder laser cannons mounted neatly atop the collar joints (visible when LASER active!)
+        const cg = new THREE.Group();
+        const barrelL = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.19, 10), matGold);
+        barrelL.rotation.x = Math.PI / 2; barrelL.position.set(0, 0.02, -0.06); cg.add(barrelL);
+        const tipL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), new THREE.MeshBasicMaterial({ color: 0x5be8ff }));
+        tipL.position.set(0, 0.02, -0.155); cg.add(tipL);
+        cg.position.set(side * 0.30, cy + PADDLE_R * 0.96, -0.03);
+        cg.visible = false;
+        g.add(cg);
+        cannons.push({ group: cg, side });
+      });
+
+      g.userData = {
+        centerGroup, shadowMesh, endCaps, cannons,
+        frontMat, crimsonMat, surgeStrip, surgeMat, bloomMat, bloomPlane,
+        bouncePulse: 0
+      };
       return g;
     }
 
@@ -3143,7 +3332,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.1', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal('ZEE GAMING WORLD • ORBITAL', 'ASTRA CORE VR v5.2', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -3633,18 +3822,38 @@
       state.leftPaddleVelX = state.leftPaddleVelX * 0.65 + rawLv * 0.35;
 
       const surgeReady = state.surge >= 100;
-      const sColor = surgeReady ? (Math.sin(elapsed * 14) > 0 ? 0xffe46b : 0xff8c2b) : 0x3ef2e0;
+      const sColor = surgeReady ? (Math.sin(elapsed * 14) > 0 ? 0xffe878 : 0x52f7ff) : 0xd6ffff;
       const sRatio = Math.max(0.01, state.surge / 100);
+      const bodyLen = Math.max(0.18, pw - PADDLE_CAP_SPAN * 2);
 
       [{ obj: paddleMain, x: state.paddleX, vis: true }, { obj: paddleLeft, x: state.leftPaddleX, vis: state.dualMode }].forEach(({ obj, x, vis }) => {
+        const u = obj.userData;
         obj.visible = vis; obj.position.x = x;
-        const bp = obj.userData.bouncePulse;
-        obj.scale.set(pw, 1 - bp * 0.24, 1 + bp * 0.16);
-        obj.userData.bouncePulse = Math.max(0, bp - dt * 5.2);
-        obj.userData.frontMat.emissiveIntensity = 0.28 + bp * 1.1 + (state.stunTimer > 0 ? 0.6 : 0);
-        obj.userData.surgeStrip.scale.x = sRatio;
-        obj.userData.surgeMat.color.setHex(sColor);
-        obj.userData.cannons.forEach((c) => { c.visible = state.activeEffects.LASER > 0; c.scale.set(1 / pw, 1, 1); });
+        const bp = u.bouncePulse;
+        // Squash-and-stretch on Y/Z only so red rounded end-caps NEVER distort horizontally!
+        obj.scale.set(1, 1 - bp * 0.20, 1 + bp * 0.15);
+        u.bouncePulse = Math.max(0, bp - dt * 5.2);
+
+        // Scale central chrome cylinder & floor shadow to exact dynamic width
+        u.centerGroup.scale.x = bodyLen;
+        u.shadowMesh.scale.x = pw * 1.06;
+        // Slide unstretched crimson end-caps & collars flush to barrel ends
+        u.endCaps.forEach(({ group, side }) => { group.position.x = side * (bodyLen * 0.5); });
+        // Slide laser cannons cleanly onto the collar joints
+        u.cannons.forEach(({ group, side }) => {
+          group.visible = state.activeEffects.LASER > 0;
+          group.position.x = side * (bodyLen * 0.5 + 0.018);
+        });
+
+        // Rich cyan plasma glow pulse + bounce flash + Hyper Beam bloom
+        const breath = 0.88 + Math.sin(elapsed * 4.5) * 0.12;
+        u.frontMat.emissiveIntensity = 1.05 * breath + bp * 1.6;
+        u.crimsonMat.emissiveIntensity = 0.24 + bp * 0.55 + (state.stunTimer > 0 ? 0.85 : 0);
+        u.surgeStrip.scale.x = sRatio;
+        u.surgeMat.color.setHex(sColor);
+        u.bloomMat.color.setHex(surgeReady ? 0xffe678 : 0x52f7ff);
+        u.bloomMat.opacity = Math.min(1.0, 0.78 * breath + bp * 0.45 + (surgeReady ? 0.22 : 0));
+        u.bloomPlane.scale.set(0.95 + bp * 0.45 + (surgeReady ? 0.25 : 0), 1.0 + bp * 0.35, 1);
       });
     }
 
