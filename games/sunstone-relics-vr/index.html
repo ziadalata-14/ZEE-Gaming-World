@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Sunstone Relics VR v2 — ZEE GAMING WORLD</title>
+  <title>Sunstone Relics VR v3 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -273,7 +273,7 @@
         <span class="stat-val" id="hud-level">1</span>
       </div>
       <div class="stat">
-        <span class="stat-label">Scarabs</span>
+        <span class="stat-label">Insects</span>
         <span class="stat-val" id="hud-scarabs">0</span>
       </div>
       <div class="stat">
@@ -312,10 +312,10 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; WEBXR VR &amp; MR</div>
-      <h1>SUNSTONE RELICS VR v2</h1>
+      <h1>SUNSTONE RELICS VR v3</h1>
       <p>
-        Break carved solar blocks, chain-detonate explosive Sun-Urns, and defeat patrolling,
-        orb-casting &amp; wing-flaring Scarab Guardians across 5 sunlit-to-twilight temple chambers.
+        Battle across a polished marble &amp; golden-steel court packed with 16 rows of jewel blocks,
+        explosive Sun-Urns, and agile 5-hit flying Scarabs that intercept shots and erupt in multi-color explosions.
       </p>
       <div class="level-pills" id="level-select"></div>
       <div class="toggle-row">
@@ -391,19 +391,26 @@
     const PADDLE_D = 0.24;
     const BASE_PADDLE_W = 0.86;
     const DUAL_PADDLE_W = 0.56;
-    const BALL_R = 0.105;
+    const BALL_R = 0.090;
     const DRAIN_Z = HALF_L + 0.34;
 
-    const GRID_COLS = 10;
-    const CELL_W = 0.36;
-    const CELL_D = 0.31;
-    const BRICK_W = 0.335;
-    const BRICK_D = 0.285;
-    const BRICK_H = 0.19;
+    const GRID_COLS = 14;
+    const GRID_ROWS = 16;
+    const CELL_W = 0.252;
+    const CELL_D = 0.165;
+    const BRICK_W = 0.230;
+    const BRICK_D = 0.148;
+    const BRICK_H = 0.145;
     const GRID_ORIGIN_X = -((GRID_COLS - 1) * CELL_W) / 2;
-    const GRID_ORIGIN_Z = -2.14;
+    const GRID_ORIGIN_Z = -2.26;
 
-    const STATS_KEY = 'sunstone_relics_vr_v2_stats';
+    const SCARAB_SCALE = 0.60;
+    const SCARAB_R = 0.18;
+    const SCARAB_MAX_HP = 5;
+    const SCARAB_Z_MIN = 0.56;
+    const SCARAB_Z_MAX = 1.68;
+
+    const STATS_KEY = 'sunstone_relics_vr_v3_stats';
     const PREFS_KEY = 'sunstone_relics_vr_v2_prefs';
 
     function safeLoadJSON(key, fallback) {
@@ -429,8 +436,8 @@
     }
 
     function computeMedal(timeSec, scoreGain) {
-      if (timeSec <= 58 || scoreGain >= 14000) return 'GOLD';
-      if (timeSec <= 95 || scoreGain >= 8500) return 'SILVER';
+      if (timeSec <= 90 || scoreGain >= 28000) return 'GOLD';
+      if (timeSec <= 145 || scoreGain >= 16000) return 'SILVER';
       return 'BRONZE';
     }
     const MEDAL_RANK = { '': 0, BRONZE: 1, SILVER: 2, GOLD: 3 };
@@ -486,108 +493,148 @@
     // Legend: G=Gold(1HP), A=Amethyst(2HP), T=Turquoise(1HP, high drop), O=Obsidian(3HP), B=Sun-Urn Bomb(1HP, 3x3 blast)
     const LEVELS = [
       {
-        name: 'Solar Courtyard',
+        name: 'Marble Courtyard',
         tod: 'morning',
-        speed: 3.35,
+        speed: 3.45,
         grid: [
-          'GGGGGGGGGG',
-          'GATBTTBTAG',
-          'G..G..G..G',
-          'G........G',
-          'G...TT...G',
-          'A..G..G..A',
-          '.GT....TG.',
-          '..........'
+          'GGGGGGGGGGGGGG',
+          'GGATBTTTTBTAGG',
+          'G.AA.GGGG.AA.G',
+          'G.TT.G..G.TT.G',
+          'GG...GGGG...GG',
+          'G..AA.BB.AA..G',
+          'G.T..GGGG..T.G',
+          'GG.G.TTTT.G.GG',
+          'A..G..GG..G..A',
+          'G.BG.TTTT.GB.G',
+          'G..G.AAAA.G..G',
+          'G.TT..GG..TT.G',
+          '.G..G.BB.G..G.',
+          '.GG.TTTTTT.GG.',
+          '..GA..GG..AG..',
+          '...G..TT..G...'
         ],
         scarabs: [
-          { col: 2.0, row: 3.5, hp: 3, kind: 'royal', patrol: 0.0 },
-          { col: 7.0, row: 3.5, hp: 3, kind: 'royal', patrol: 0.0 }
+          { x: -0.85, z: 0.92, kind: 'royal' },
+          { x:  0.85, z: 1.24, kind: 'patrol' }
         ]
       },
       {
-        name: 'Twin Sanctums',
+        name: 'Twin Galleries',
         tod: 'noon',
-        speed: 3.60,
+        speed: 3.68,
         grid: [
-          'AAGGTTGGAA',
-          'G..GBBG..G',
-          'G..AAAA..G',
-          'T..G..G..T',
-          'A..G..G..A',
-          'G........G',
-          'GG..B...GG',
-          '.T.A..A.T.'
+          'AAAAGGTTGGAAAA',
+          'G..GBBBBBBG..G',
+          'G.AA.AAAA.AA.G',
+          'T.GG.G..G.GG.T',
+          'A.TT.G..G.TT.A',
+          'G.AA.GGGG.AA.G',
+          'GG.B.TTTT.B.GG',
+          'G..G.AAAA.G..G',
+          'G.GG..BB..GG.G',
+          'T.AA.GGGG.AA.T',
+          'A..G.TTTT.G..A',
+          'GG.G..GG..G.GG',
+          '.G.T.AAAA.T.G.',
+          '.T.G..BB..G.T.',
+          '..AA.GGGG.AA..',
+          '...T.G..G.T...'
         ],
         scarabs: [
-          { col: 1.5, row: 2.6, hp: 3, kind: 'sentinel', patrol: 0.0 },
-          { col: 7.5, row: 2.6, hp: 3, kind: 'sentinel', patrol: 0.0 },
-          { col: 4.5, row: 8.6, hp: 4, kind: 'patrol', patrol: 2.3 }
+          { x: -1.05, z: 0.85, kind: 'sentinel' },
+          { x:  0.00, z: 1.32, kind: 'patrol' },
+          { x:  1.05, z: 0.85, kind: 'sentinel' }
         ]
       },
       {
-        name: 'Scarab Colonnade',
+        name: 'Golden Colonnade',
         tod: 'golden',
-        speed: 3.82,
+        speed: 3.88,
         grid: [
-          'OGGBTTBGGO',
-          'G..A..A..G',
-          'A..O..O..A',
-          'T........T',
-          'G........G',
-          '..A.BB.A..',
-          'O..G..G..O',
-          'TTG....GTT'
+          'OOGGBTTTTBGGOO',
+          'G..AAA..AAA..G',
+          'A.O..O..O..O.A',
+          'T.G.BBBBBB.G.T',
+          'G.A..TTTT..A.G',
+          'O.G.AA..AA.G.O',
+          'G.T.GG..GG.T.G',
+          'G..O..BB..O..G',
+          'A.GG.TTTT.GG.A',
+          'G.AA.GGGG.AA.G',
+          'T..B..OO..B..T',
+          'O.GG.TTTT.GG.O',
+          '.G.A..GG..A.G.',
+          '.TT..AAAA..TT.',
+          '..O.G.BB.G.O..',
+          '..TT.GGGG.TT..'
         ],
         scarabs: [
-          { col: 1.5, row: 3.5, hp: 3, kind: 'royal', patrol: 0.0 },
-          { col: 4.5, row: 1.5, hp: 4, kind: 'sentinel', patrol: 0.0 },
-          { col: 7.5, row: 3.5, hp: 3, kind: 'royal', patrol: 0.0 },
-          { col: 4.5, row: 3.5, hp: 4, kind: 'patrol', patrol: 1.15 }
+          { x: -1.10, z: 0.82, kind: 'royal' },
+          { x: -0.35, z: 1.34, kind: 'patrol' },
+          { x:  0.35, z: 1.34, kind: 'patrol' },
+          { x:  1.10, z: 0.82, kind: 'sentinel' }
         ]
       },
       {
-        name: 'The Obsidian Gate',
+        name: 'The Steel Bastion',
         tod: 'dusk',
-        speed: 4.02,
+        speed: 4.06,
         grid: [
-          'OOAGBBGAOO',
-          'O..T..T..O',
-          'A..G..G..A',
-          'O..A..A..O',
-          'O..O..O..O',
-          'G..A..A..G',
-          'OBTG..GTBO',
-          '..O.TT.O..'
+          'OOOAGBBBBGAOOO',
+          'O..T.TTTT.T..O',
+          'A.OO.GGGG.OO.A',
+          'O.TT.AAAA.TT.O',
+          'O.G..O..O..G.O',
+          'G.A.B.TT.B.A.G',
+          'O.T.G.AA.G.T.O',
+          'A.O.G.OO.G.O.A',
+          'O..G.BBBB.G..O',
+          'G.TT.AAAA.TT.G',
+          'O.AA.GGGG.AA.O',
+          'O..O.TTTT.O..O',
+          '.OBT.G..G.TBO.',
+          '..O..AAAA..O..',
+          '..GT.O..O.TG..',
+          '...O.TTTT.O...'
         ],
         scarabs: [
-          { col: 1.5, row: 1.8, hp: 4, kind: 'sentinel', patrol: 0.0 },
-          { col: 7.5, row: 1.8, hp: 4, kind: 'sentinel', patrol: 0.0 },
-          { col: 1.5, row: 3.9, hp: 4, kind: 'royal', patrol: 0.0 },
-          { col: 7.5, row: 3.9, hp: 4, kind: 'royal', patrol: 0.0 },
-          { col: 4.5, row: 8.9, hp: 4, kind: 'patrol', patrol: 2.8 }
+          { x: -1.25, z: 0.80, kind: 'sentinel' },
+          { x: -0.55, z: 1.28, kind: 'royal' },
+          { x:  0.55, z: 1.28, kind: 'royal' },
+          { x:  1.25, z: 0.80, kind: 'sentinel' },
+          { x:  0.00, z: 1.02, kind: 'patrol' }
         ]
       },
       {
-        name: 'Inner Horizon',
+        name: 'Inner Sanctum',
         tod: 'twilight',
-        speed: 4.22,
+        speed: 4.24,
         grid: [
-          'OOGBTTBGOO',
-          'O...AA...O',
-          'G..O..O..G',
-          'T..G..G..T',
-          'A...BB...A',
-          'O..A..A..O',
-          'GGT....TGG',
-          'A..GGGG..A'
+          'OOOGBTTTTBGOOO',
+          'OA..AAAAAA..AO',
+          'G.OO.B..B.OO.G',
+          'T.GG.TTTT.GG.T',
+          'A.BB.OOOO.BB.A',
+          'O.AA.GGGG.AA.O',
+          'G.TT.AAAA.TT.G',
+          'O.G..BBBB..G.O',
+          'G.AA.O..O.AA.G',
+          'T.GG.TTTT.GG.T',
+          'A..O.GGGG.O..A',
+          'O.BT.AAAA.TB.O',
+          '.GGT.O..O.TGG.',
+          '.A..GBTTBG..A.',
+          '..O.GGGGGG.O..',
+          '..A.TT..TT.A..'
         ],
         scarabs: [
-          { col: 1.5, row: 1.9, hp: 4, kind: 'sentinel', patrol: 0.0 },
-          { col: 4.5, row: 2.5, hp: 5, kind: 'royal', patrol: 0.0 },
-          { col: 7.5, row: 1.9, hp: 4, kind: 'sentinel', patrol: 0.0 },
-          { col: 1.5, row: 4.4, hp: 4, kind: 'royal', patrol: 0.0 },
-          { col: 7.5, row: 4.4, hp: 4, kind: 'royal', patrol: 0.0 },
-          { col: 4.5, row: 8.9, hp: 4, kind: 'patrol', patrol: 2.9 }
+          { x: -1.30, z: 0.78, kind: 'sentinel' },
+          { x: -0.70, z: 1.38, kind: 'patrol' },
+          { x:  0.00, z: 0.86, kind: 'royal' },
+          { x:  0.70, z: 1.38, kind: 'patrol' },
+          { x:  1.30, z: 0.78, kind: 'sentinel' },
+          { x:  0.00, z: 1.56, kind: 'royal' }
         ]
       }
     ];
@@ -786,11 +833,14 @@
         this.noiseBurst(0.07, 900 + progress * 700, 0.08, xPos, zPos);
       }
       scarabBreak(xPos, zPos) {
-        [261.63, 329.63, 392.0, 523.25, 659.25].forEach((n, i) => {
-          setTimeout(() => this.tone(n, 0.28, 'triangle', 0.13, n * 1.03, xPos, zPos), i * 55);
+        // Big celebratory rainbow burst chord + sparkling chime arpeggio
+        [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          setTimeout(() => this.tone(n, 0.34, 'triangle', 0.125, n * 1.04, xPos, zPos), i * 42);
         });
-        this.tone(98, 0.55, 'sine', 0.22, 62, xPos, zPos);
-        this.noiseBurst(0.22, 1600, 0.13, xPos, zPos);
+        this.tone(112, 0.45, 'sawtooth', 0.13, 38, xPos, zPos);
+        this.tone(86, 0.62, 'sine', 0.24, 42, xPos, zPos);
+        this.noiseBurst(0.32, 1850, 0.16, xPos, zPos);
+        setTimeout(() => this.noiseBurst(0.22, 3200, 0.10, xPos, zPos), 90);
       }
       orbFire(xPos, zPos) { this.tone(320, 0.22, 'sawtooth', 0.07, 150, xPos, zPos); }
       orbHit(xPos) {
@@ -856,11 +906,16 @@
     function createEnvEquirect() {
       const c = makeCanvas(512, 256), ctx = c.getContext('2d');
       const g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0.0, '#1e5799'); g.addColorStop(0.32, '#5ca8de'); g.addColorStop(0.49, '#f7dfb1');
-      g.addColorStop(0.54, '#e2b56e'); g.addColorStop(0.75, '#7e5c37'); g.addColorStop(1.0, '#1a2f4a');
+      g.addColorStop(0.0, '#22599a'); g.addColorStop(0.26, '#7dbbe6'); g.addColorStop(0.45, '#fff6e0');
+      g.addColorStop(0.50, '#ffffff'); g.addColorStop(0.55, '#d6b472'); g.addColorStop(0.72, '#695239'); g.addColorStop(1.0, '#1d2430');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
-      const sg = ctx.createRadialGradient(340, 74, 4, 340, 74, 58);
-      sg.addColorStop(0, 'rgba(255,250,225,1)'); sg.addColorStop(0.25, 'rgba(255,232,175,0.65)'); sg.addColorStop(1, 'rgba(255,220,145,0)');
+      // Soft architectural studio specular bands so golden steel & polished marble glint sharply
+      ctx.fillStyle = 'rgba(255, 250, 232, 0.55)';
+      ctx.fillRect(0, 58, 512, 16);
+      ctx.fillStyle = 'rgba(255, 236, 188, 0.35)';
+      ctx.fillRect(0, 108, 512, 10);
+      const sg = ctx.createRadialGradient(340, 74, 4, 340, 74, 62);
+      sg.addColorStop(0, 'rgba(255,253,242,1)'); sg.addColorStop(0.28, 'rgba(255,238,185,0.72)'); sg.addColorStop(1, 'rgba(255,220,145,0)');
       ctx.fillStyle = sg; ctx.fillRect(0, 0, 512, 256);
       return finalizeTex(c, true);
     }
@@ -953,61 +1008,209 @@
       return { map: finalizeTex(c, true, 6, 6), bumpMap: finalizeTex(b, false, 6, 6) };
     }
 
-    function createLapisFloorTextures() {
+    // Deterministic smooth 2D value noise + fBm for organic marble stone veining
+    function hash2D(x, y) {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+    function valueNoise(x, y) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+      const a = hash2D(ix, iy), b = hash2D(ix + 1, iy);
+      const c = hash2D(ix, iy + 1), d = hash2D(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+    function fbmNoise(x, y, octaves) {
+      let val = 0, amp = 0.5, freq = 1.0;
+      for (let i = 0; i < (octaves || 4); i++) {
+        val += amp * valueNoise(x * freq, y * freq);
+        freq *= 2.02; amp *= 0.5;
+      }
+      return val;
+    }
+
+    function createMarbleFloorTextures() {
       const W = 768, H = 1024;
-      const c = makeCanvas(W, H), b = makeCanvas(W, H);
-      const ctx = c.getContext('2d'), btx = b.getContext('2d');
-      const bg = ctx.createRadialGradient(W / 2, H * 0.62, 40, W / 2, H * 0.5, H * 0.65);
-      bg.addColorStop(0, '#184b7a'); bg.addColorStop(0.55, '#12385f'); bg.addColorStop(1, '#0b2542');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      btx.fillStyle = '#a0a0a0'; btx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(8, 22, 42, 0.45)'; ctx.lineWidth = 3;
-      btx.strokeStyle = '#404040'; btx.lineWidth = 4;
-      for (let y = 0; y < H; y += 128) {
+      const c = makeCanvas(W, H), b = makeCanvas(W, H), r = makeCanvas(W, H);
+      const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+
+      const cImg = ctx.createImageData(W, H), cd = cImg.data;
+      const bImg = btx.createImageData(W, H), bd = bImg.data;
+      const rImg = rtx.createImageData(W, H), rd = rImg.data;
+
+      // Polished Carrara / Calacatta Pearl-Dove Marble with charcoal & subtle antique-gold veins
+      for (let y = 0; y < H; y++) {
+        const ny = y / H;
+        for (let x = 0; x < W; x++) {
+          const nx = x / W;
+          // Slab offset so each marble tile has a distinct natural vein orientation
+          const tileX = Math.floor(nx * 4);
+          const tileY = Math.floor(ny * 6);
+          const seed = tileX * 13.7 + tileY * 7.3;
+
+          const n = fbmNoise(nx * 5.2 + seed, ny * 6.8 + seed * 0.7, 4);
+          const n2 = fbmNoise(nx * 11.5 - seed * 0.4, ny * 12.0 + seed * 0.5, 3);
+          const veinField = Math.sin((nx * 5.6 + ny * 4.4 + n * 3.8 + n2 * 0.9) * Math.PI);
+          const mainVein = Math.pow(Math.max(0, 1 - Math.abs(veinField)), 8.5);
+          const softCloud = Math.pow(Math.max(0, 1 - Math.abs(veinField)), 2.2) * 0.24;
+          const goldField = Math.sin((nx * 3.8 - ny * 6.1 + n * 4.6) * Math.PI);
+          const goldVein = Math.pow(Math.max(0, 1 - Math.abs(goldField)), 20.0);
+
+          // Rich pearl-dove marble tone (prevents blowing out bright bricks/ball!)
+          const toneVar = (n - 0.5) * 20;
+          let R = 214 + toneVar - mainVein * 96 - softCloud * 34;
+          let G = 217 + toneVar - mainVein * 90 - softCloud * 30;
+          let B = 222 + toneVar - mainVein * 82 - softCloud * 24;
+
+          // Subtle antique champagne-gold mineral vein threads
+          R = R * (1 - goldVein * 0.7) + 206 * (goldVein * 0.7);
+          G = G * (1 - goldVein * 0.7) + 172 * (goldVein * 0.7);
+          B = B * (1 - goldVein * 0.7) + 98  * (goldVein * 0.7);
+
+          const idx = (y * W + x) * 4;
+          cd[idx] = Math.min(255, Math.max(0, R));
+          cd[idx + 1] = Math.min(255, Math.max(0, G));
+          cd[idx + 2] = Math.min(255, Math.max(0, B));
+          cd[idx + 3] = 255;
+
+          const bump = Math.round(188 - mainVein * 40 - goldVein * 18);
+          bd[idx] = bd[idx + 1] = bd[idx + 2] = bump; bd[idx + 3] = 255;
+
+          // Glossy polished face (low roughness ~38..70) slightly rougher inside deep veins
+          const rough = Math.round(40 + mainVein * 36 + n2 * 18);
+          rd[idx] = rd[idx + 1] = rd[idx + 2] = rough; rd[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(cImg, 0, 0);
+      btx.putImageData(bImg, 0, 0);
+      rtx.putImageData(rImg, 0, 0);
+
+      // Subtle architectural marble slab grout lines (4x6)
+      ctx.strokeStyle = 'rgba(110, 114, 120, 0.36)'; ctx.lineWidth = 3;
+      btx.strokeStyle = '#484848'; btx.lineWidth = 5;
+      rtx.strokeStyle = '#c8c8c8'; rtx.lineWidth = 5;
+      for (let i = 1; i < 6; i++) {
+        const y = Math.round(i * H / 6);
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
         btx.beginPath(); btx.moveTo(0, y); btx.lineTo(W, y); btx.stroke();
+        rtx.beginPath(); rtx.moveTo(0, y); rtx.lineTo(W, y); rtx.stroke();
       }
-      for (let x = 0; x < W; x += 128) {
+      for (let i = 1; i < 4; i++) {
+        const x = Math.round(i * W / 4);
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
         btx.beginPath(); btx.moveTo(x, 0); btx.lineTo(x, H); btx.stroke();
+        rtx.beginPath(); rtx.moveTo(x, 0); rtx.lineTo(x, H); rtx.stroke();
       }
-      const drawFrieze = (xPos) => {
-        ctx.fillStyle = 'rgba(8, 26, 48, 0.55)'; ctx.fillRect(xPos, 0, 56, H);
-        ctx.strokeStyle = 'rgba(54, 134, 186, 0.42)'; ctx.lineWidth = 2; ctx.strokeRect(xPos + 6, 0, 44, H);
-        btx.strokeStyle = '#303030'; btx.lineWidth = 5; btx.strokeRect(xPos + 6, 0, 44, H);
-        for (let y = 32; y < H; y += 64) {
-          ctx.strokeStyle = 'rgba(92, 184, 214, 0.34)';
-          ctx.beginPath(); ctx.moveTo(xPos + 28, y - 14); ctx.lineTo(xPos + 42, y);
-          ctx.lineTo(xPos + 28, y + 14); ctx.lineTo(xPos + 14, y); ctx.closePath(); ctx.stroke();
-          btx.strokeStyle = '#2c2c2c'; btx.lineWidth = 3; btx.stroke();
-        }
+
+      // Delicate brushed-gold marquetry perimeter border & subtle royal compass medallion
+      ctx.strokeStyle = 'rgba(182, 142, 56, 0.62)'; ctx.lineWidth = 8;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = 'rgba(160, 124, 48, 0.45)'; ctx.lineWidth = 3;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      const cx = W / 2, cy = H * 0.72;
+      [172, 142, 92].forEach((rad, i) => {
+        ctx.strokeStyle = i === 1 ? 'rgba(176, 138, 54, 0.55)' : 'rgba(105, 115, 126, 0.34)';
+        ctx.lineWidth = i === 0 ? 4 : 3;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+      });
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(180, 142, 56, 0.45)' : 'rgba(110, 118, 128, 0.25)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * 96, cy + Math.sin(a) * 96);
+        ctx.lineTo(cx + Math.cos(a) * 140, cy + Math.sin(a) * 140);
+        ctx.stroke();
+      }
+
+      return {
+        map: finalizeTex(c, true),
+        bumpMap: finalizeTex(b, false),
+        roughnessMap: finalizeTex(r, false)
       };
-      drawFrieze(28); drawFrieze(W - 84);
-      const cx = W / 2, cy = H * 0.68;
-      [210, 178, 128, 92].forEach((rad, i) => {
-        ctx.strokeStyle = i % 2 === 0 ? 'rgba(88, 168, 214, 0.34)' : 'rgba(220, 176, 82, 0.25)';
-        ctx.lineWidth = i === 0 ? 5 : 3; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-        btx.strokeStyle = '#343434'; btx.lineWidth = i === 0 ? 6 : 4; btx.beginPath(); btx.arc(cx, cy, rad, 0, Math.PI * 2); btx.stroke();
-      });
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2, r1 = i % 2 === 0 ? 96 : 108, r2 = i % 2 === 0 ? 174 : 152;
-        ctx.strokeStyle = i % 2 === 0 ? 'rgba(110, 190, 226, 0.32)' : 'rgba(218, 172, 76, 0.22)';
-        ctx.lineWidth = i % 2 === 0 ? 4 : 2.5;
-        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke();
-        btx.strokeStyle = '#383838'; btx.lineWidth = 4; btx.stroke();
-      }
-      [-1, 1].forEach((dir) => {
-        for (let f = 0; f < 6; f++) {
-          const yOff = -28 + f * 11, xLen = 250 - f * 18;
-          ctx.strokeStyle = 'rgba(72, 162, 208, 0.34)'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(cx + dir * 92, cy + yOff * 0.5);
-          ctx.quadraticCurveTo(cx + dir * (92 + xLen * 0.55), cy + yOff - 12, cx + dir * (92 + xLen), cy + yOff + 8);
-          ctx.stroke(); btx.strokeStyle = '#363636'; btx.lineWidth = 4; btx.stroke();
+    }
+
+    function createDarkMarbleTextures() {
+      const S = 256;
+      const c = makeCanvas(S, S), ctx = c.getContext('2d');
+      const img = ctx.createImageData(S, S), d = img.data;
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          const n = fbmNoise(x / S * 5.0 + 3.1, y / S * 5.0 + 1.4, 3);
+          const v = Math.pow(Math.max(0, 1 - Math.abs(Math.sin((x / S * 4.5 + y / S * 3.2 + n * 4.0) * Math.PI))), 12.0);
+          const idx = (y * S + x) * 4;
+          d[idx] = Math.min(255, 34 + n * 18 + v * 155);
+          d[idx + 1] = Math.min(255, 37 + n * 18 + v * 134);
+          d[idx + 2] = Math.min(255, 44 + n * 20 + v * 86);
+          d[idx + 3] = 255;
         }
-      });
-      addGrain(ctx, W, H, 12); addGrain(btx, W, H, 14);
-      return { map: finalizeTex(c, true), bumpMap: finalizeTex(b, false) };
+      }
+      ctx.putImageData(img, 0, 0);
+      return finalizeTex(c, true, 2, 1);
+    }
+
+    function createGoldenSteelTextures() {
+      const W = 512, H = 512;
+      const c = makeCanvas(W, H), b = makeCanvas(W, H), r = makeCanvas(W, H);
+      const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+
+      // Rich brushed PVD golden-steel gradient base (champagne gold meets machined steel)
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0.0, '#edd27a');
+      g.addColorStop(0.28, '#d4ad4d');
+      g.addColorStop(0.56, '#e6c568');
+      g.addColorStop(0.84, '#b88d34');
+      g.addColorStop(1.0, '#dfc066');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      btx.fillStyle = '#909090'; btx.fillRect(0, 0, W, H);
+      rtx.fillStyle = '#484848'; rtx.fillRect(0, 0, W, H);
+
+      // Directional brushed metallic streaks (signature steel sheen!)
+      for (let y = 0; y < H; y++) {
+        const s = (hash2D(y, 1.7) - 0.5) * 28;
+        ctx.fillStyle = s > 0 ? `rgba(255, 246, 206, ${s / 135})` : `rgba(88, 66, 22, ${-s / 135})`;
+        ctx.fillRect(0, y, W, 1);
+        const bv = Math.round(144 + s * 1.4);
+        btx.fillStyle = `rgb(${bv},${bv},${bv})`; btx.fillRect(0, y, W, 1);
+        const rv = Math.round(62 - s * 0.9);
+        rtx.fillStyle = `rgb(${rv},${rv},${rv})`; rtx.fillRect(0, y, W, 1);
+      }
+
+      // Machined steel panel seam lines & dark-gunmetal hex rivets
+      for (let x = 0; x < W; x += 128) {
+        ctx.strokeStyle = 'rgba(72, 54, 18, 0.58)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 242, 192, 0.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x + 2.5, 0); ctx.lineTo(x + 2.5, H); ctx.stroke();
+        btx.strokeStyle = '#303030'; btx.lineWidth = 4;
+        btx.beginPath(); btx.moveTo(x, 0); btx.lineTo(x, H); btx.stroke();
+        rtx.strokeStyle = '#9a9a9a'; rtx.lineWidth = 4;
+        rtx.beginPath(); rtx.moveTo(x, 0); rtx.lineTo(x, H); rtx.stroke();
+
+        // Twin machined rivets per panel edge
+        [64, H - 64].forEach((ry) => {
+          [x + 18, x + 110].forEach((rx) => {
+            ctx.beginPath(); ctx.arc(rx, ry, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#5c4b25'; ctx.fill();
+            ctx.beginPath(); ctx.arc(rx - 1, ry - 1, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#f5dd88'; ctx.fill();
+            btx.beginPath(); btx.arc(rx, ry, 6, 0, Math.PI * 2);
+            btx.fillStyle = '#e0e0e0'; btx.fill();
+          });
+        });
+      }
+
+      // Subtle bevel edge highlight top/bottom
+      ctx.fillStyle = 'rgba(255, 248, 212, 0.38)'; ctx.fillRect(0, 0, W, 8);
+      ctx.fillStyle = 'rgba(66, 48, 12, 0.42)'; ctx.fillRect(0, H - 8, W, 8);
+
+      return {
+        map: finalizeTex(c, true, 1, 1),
+        bumpMap: finalizeTex(b, false, 1, 1),
+        roughnessMap: finalizeTex(r, false, 1, 1)
+      };
     }
 
     function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
@@ -1022,8 +1225,15 @@
 
     function createBrickTextures() {
       const makeTop = (fn) => {
-        const c = makeCanvas(256, 256), ctx = c.getContext('2d');
-        fn(ctx, 256); addGrain(ctx, 256, 256, 12); return finalizeTex(c, true);
+        const c = makeCanvas(256, 168), ctx = c.getContext('2d');
+        ctx.save();
+        ctx.translate(128, 84);
+        ctx.scale(1.0, 168 / 256);
+        ctx.translate(-128, -128);
+        fn(ctx, 256);
+        ctx.restore();
+        addGrain(ctx, 256, 168, 12);
+        return finalizeTex(c, true);
       };
       const makeSide = (baseHex, trimHex, fn) => {
         const c = makeCanvas(256, 128), ctx = c.getContext('2d');
@@ -1151,11 +1361,11 @@
       });
 
       return {
-        G: { top: goldTop, side: goldSide, hp: 1, pts: 100, drop: 0.14, shard: 0xf4b62c },
-        A: { top: amethystTop, side: amethystSide, hp: 2, pts: 220, drop: 0.22, shard: 0x824ac9 },
-        T: { top: turqTop, side: turqSide, hp: 1, pts: 150, drop: 0.34, shard: 0x24c7b8 },
-        O: { top: obsTop, side: obsSide, hp: 3, pts: 360, drop: 0.26, shard: 0x3b414d },
-        B: { top: bombTop, side: bombSide, hp: 1, pts: 180, drop: 0.18, shard: 0xff6229 },
+        G: { top: goldTop, side: goldSide, hp: 1, pts: 100, drop: 0.08, shard: 0xf4b62c },
+        A: { top: amethystTop, side: amethystSide, hp: 2, pts: 220, drop: 0.13, shard: 0x824ac9 },
+        T: { top: turqTop, side: turqSide, hp: 1, pts: 150, drop: 0.18, shard: 0x24c7b8 },
+        O: { top: obsTop, side: obsSide, hp: 3, pts: 360, drop: 0.15, shard: 0x3b414d },
+        B: { top: bombTop, side: bombSide, hp: 1, pts: 180, drop: 0.11, shard: 0xff6229 },
         crack: finalizeTex(crackC, true)
       };
     }
@@ -1237,7 +1447,9 @@
 
     const texSand = createSandstoneTextures();
     const texCourt = createCourtyardFloorTextures();
-    const texLapis = createLapisFloorTextures();
+    const texMarble = createMarbleFloorTextures();
+    const texDarkMarble = createDarkMarbleTextures();
+    const texGoldenSteel = createGoldenSteelTextures();
     const brickTex = createBrickTextures();
     const texBall = createBallTex();
     const texBanner = createBannerTex();
@@ -1246,8 +1458,18 @@
       map: texSand.map, bumpMap: texSand.bumpMap, bumpScale: 0.025, roughness: 0.82, metalness: 0.04
     });
     const matSandstoneTrim = new THREE.MeshStandardMaterial({ color: 0xe8c888, roughness: 0.65, metalness: 0.1 });
-    const matGold = new THREE.MeshStandardMaterial({ color: 0xe5b243, roughness: 0.28, metalness: 0.86 });
-    const matBronze = new THREE.MeshStandardMaterial({ color: 0x996d28, roughness: 0.36, metalness: 0.78 });
+    const matGoldenSteel = new THREE.MeshStandardMaterial({
+      map: texGoldenSteel.map, bumpMap: texGoldenSteel.bumpMap, bumpScale: 0.015,
+      roughnessMap: texGoldenSteel.roughnessMap, roughness: 0.28, metalness: 0.92
+    });
+    const matSteelDark = new THREE.MeshStandardMaterial({
+      color: 0x3d434c, roughness: 0.28, metalness: 0.90
+    });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xecd074, roughness: 0.22, metalness: 0.92 });
+    const matBronze = new THREE.MeshStandardMaterial({
+      map: texGoldenSteel.map, bumpMap: texGoldenSteel.bumpMap, bumpScale: 0.01,
+      color: 0xc9a84f, roughness: 0.30, metalness: 0.88
+    });
     const matTurquoise = new THREE.MeshStandardMaterial({ color: 0x1e9b9b, roughness: 0.26, metalness: 0.22 });
     const matLampAmber = new THREE.MeshStandardMaterial({
       color: 0xffe4a0, emissive: 0xffb338, emissiveIntensity: 1.5, roughness: 0.2, metalness: 0.1
@@ -1392,52 +1614,63 @@
     const arenaGroup = new THREE.Group();
     scene.add(arenaGroup);
 
+    // Polished Carrara / Calacatta Marble Stone Court Base
+    const floorMat = new THREE.MeshPhysicalMaterial({
+      map: texMarble.map, bumpMap: texMarble.bumpMap, bumpScale: 0.012,
+      roughnessMap: texMarble.roughnessMap, roughness: 0.22, metalness: 0.06,
+      clearcoat: 0.85, clearcoatRoughness: 0.12
+    });
     const floorMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(ARENA_W + 0.1, 0.24, ARENA_L + 0.16),
-      new THREE.MeshStandardMaterial({ map: texLapis.map, bumpMap: texLapis.bumpMap, bumpScale: 0.018, roughness: 0.46, metalness: 0.14 })
+      new THREE.BoxGeometry(ARENA_W + 0.1, 0.24, ARENA_L + 0.16), floorMat
     );
     floorMesh.position.set(0, -0.12, 0); floorMesh.receiveShadow = true; arenaGroup.add(floorMesh);
 
-    const skirtMesh = new THREE.Mesh(new THREE.BoxGeometry(ARENA_W + 0.72, 0.36, ARENA_L + 0.62), matSandstone);
+    // Dark Nero-Marquina Veined Marble Pedestal Skirt
+    const skirtMat = new THREE.MeshStandardMaterial({
+      map: texDarkMarble, roughness: 0.30, metalness: 0.14
+    });
+    const skirtMesh = new THREE.Mesh(new THREE.BoxGeometry(ARENA_W + 0.72, 0.36, ARENA_L + 0.62), skirtMat);
     skirtMesh.position.set(0, -0.26, -0.05); skirtMesh.receiveShadow = true; arenaGroup.add(skirtMesh);
 
-    const wallH = 0.52, wallT = 0.34;
+    // Machined Brushed Golden-Steel Metal Side Edges + Dark Steel Inlays
+    const wallH = 0.50, wallT = 0.32;
     [-1, 1].forEach((s) => {
-      const wMesh = new THREE.Mesh(new THREE.BoxGeometry(wallT, wallH, ARENA_L + 0.45), matSandstone);
+      const wMesh = new THREE.Mesh(new THREE.BoxGeometry(wallT, wallH, ARENA_L + 0.44), matGoldenSteel);
       wMesh.position.set(s * (HALF_W + wallT / 2), wallH / 2 - 0.14, -0.02);
       wMesh.castShadow = true; wMesh.receiveShadow = true; arenaGroup.add(wMesh);
 
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.055, ARENA_L + 0.45), matTurquoise);
-      cap.position.set(s * (HALF_W + wallT * 0.46), wallH - 0.12, -0.02); arenaGroup.add(cap);
+      // Machined dark gunmetal-steel top inlay strip
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.048, ARENA_L + 0.44), matSteelDark);
+      cap.position.set(s * (HALF_W + wallT * 0.50), wallH - 0.125, -0.02); arenaGroup.add(cap);
 
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, ARENA_L + 0.06), matGold);
-      lip.position.set(s * (HALF_W + 0.015), 0.03, 0); arenaGroup.add(lip);
+      // Polished inner golden-steel bumper rail + warm fiber light trim
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.07, ARENA_L + 0.06), matGold);
+      lip.position.set(s * (HALF_W + 0.015), 0.035, 0); arenaGroup.add(lip);
 
       [-1.9, -0.65, 0.65, 1.9].forEach((lz) => {
-        const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.035, 12), matGold);
-        sconce.rotation.z = Math.PI / 2; sconce.position.set(s * (HALF_W + 0.005), 0.21, lz); arenaGroup.add(sconce);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), matLampAmber);
+        const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 16), matSteelDark);
+        sconce.rotation.z = Math.PI / 2; sconce.position.set(s * (HALF_W + 0.004), 0.21, lz); arenaGroup.add(sconce);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.012, 8, 16), matGold);
+        ring.rotation.y = Math.PI / 2; ring.position.set(s * (HALF_W - 0.008), 0.21, lz); arenaGroup.add(ring);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), matLampAmber);
         bulb.position.set(s * (HALF_W - 0.01), 0.21, lz); arenaGroup.add(bulb);
       });
     });
 
-    // Sculpted 45° Sandstone Inner Corner Fillets — exact face aligned with physics plane!
+    // Sculpted 45° Golden-Steel Inner Corner Deflectors (exact match to physics plane!)
     const filletLen = CORNER_CHAMFER * Math.SQRT2 + 0.18;
     const filletThick = 0.24;
     const shiftOut = (filletThick / 2) * Math.SQRT1_2;
     [-1, 1].forEach((s) => {
-      // Midpoint of inner collision plane: (s*(HALF_W - C/2), -HALF_L + C/2)
-      // Outward normal: (s*0.707, -0.707) -> shift center outward by filletThick/2
       const cx = s * (HALF_W - CORNER_CHAMFER / 2 + shiftOut);
       const cz = -HALF_L + CORNER_CHAMFER / 2 - shiftOut;
-      const wedge = new THREE.Mesh(new THREE.BoxGeometry(filletLen, 0.40, filletThick), matSandstoneTrim);
+      const wedge = new THREE.Mesh(new THREE.BoxGeometry(filletLen, 0.40, filletThick), matGoldenSteel);
       wedge.position.set(cx, 0.12, cz);
-      // Local +Z faces inward along (-s*0.707, +0.707) -> rotation.y = -s * PI/4
       wedge.rotation.y = -s * Math.PI / 4;
       wedge.castShadow = true; wedge.receiveShadow = true;
       arenaGroup.add(wedge);
 
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(filletLen, 0.045, filletThick + 0.02), matGold);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(filletLen, 0.048, filletThick + 0.02), matSteelDark);
       trim.position.set(cx, 0.33, cz);
       trim.rotation.y = -s * Math.PI / 4;
       arenaGroup.add(trim);
@@ -1470,12 +1703,12 @@
       braziers.push({ outerFlame, innerFlame, light, phase: bi * 1.7 });
     });
 
-    const farWallH = 0.88;
-    const farWall = new THREE.Mesh(new THREE.BoxGeometry(ARENA_W + wallT * 2, farWallH, 0.42), matSandstone);
+    const farWallH = 0.86;
+    const farWall = new THREE.Mesh(new THREE.BoxGeometry(ARENA_W + wallT * 2, farWallH, 0.42), matGoldenSteel);
     farWall.position.set(0, farWallH / 2 - 0.14, -HALF_L - 0.21);
     farWall.castShadow = true; farWall.receiveShadow = true; arenaGroup.add(farWall);
 
-    const farTrim = new THREE.Mesh(new THREE.BoxGeometry(ARENA_W + 0.12, 0.08, 0.44), matTurquoise);
+    const farTrim = new THREE.Mesh(new THREE.BoxGeometry(ARENA_W + wallT * 1.4, 0.075, 0.44), matSteelDark);
     farTrim.position.set(0, farWallH - 0.15, -HALF_L - 0.21); arenaGroup.add(farTrim);
 
     [-1.4, -0.5, 0.5, 1.4].forEach((lx) => {
@@ -1495,8 +1728,8 @@
     arenaGroup.add(lotusGroup);
 
     const drainBar = new THREE.Mesh(
-      new THREE.BoxGeometry(ARENA_W, 0.035, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0xb23b30, roughness: 0.5, metalness: 0.3, emissive: 0x3b0b08, emissiveIntensity: 0.4 })
+      new THREE.BoxGeometry(ARENA_W, 0.04, 0.09),
+      new THREE.MeshStandardMaterial({ color: 0xa63128, roughness: 0.28, metalness: 0.72, emissive: 0x3b0b08, emissiveIntensity: 0.35 })
     );
     drainBar.position.set(0, 0.018, HALF_L - 0.01); arenaGroup.add(drainBar);
 
@@ -1572,7 +1805,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'SOLAR SURGE READY — GRIP / A / X!' : `SOLAR SURGE ${surgePct}%  •  COMBO x${state.combo}`, 280, 119);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 14px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'SUNSTONE RELICS VR v2  •  ZEE GAMING WORLD'), 280, 152);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'TRIGGER: LAUNCH / FIRE  •  B/Y: DUAL MODE' : 'SUNSTONE RELICS VR v3  •  MARBLE & GOLDEN STEEL'), 280, 152);
       boardTex.needsUpdate = true;
     }
 
@@ -1746,13 +1979,13 @@
       return geo;
     }
 
-    const brickGeo = createRoundedBrickGeo(BRICK_W, BRICK_H, BRICK_D, 0.042, 0.022);
+    const brickGeo = createRoundedBrickGeo(BRICK_W, BRICK_H, BRICK_D, 0.028, 0.015);
     const crackPlaneGeo = new THREE.PlaneGeometry(BRICK_W * 0.86, BRICK_D * 0.86);
     crackPlaneGeo.rotateX(-Math.PI / 2);
     const crackMat = new THREE.MeshBasicMaterial({ map: brickTex.crack, transparent: true, opacity: 0.92, depthWrite: false });
 
     const beaconMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.08, 0),
+      new THREE.OctahedronGeometry(0.068, 0),
       new THREE.MeshBasicMaterial({ color: 0xffe478, transparent: true, opacity: 0.92 })
     );
     beaconMesh.visible = false; arenaGroup.add(beaconMesh);
@@ -1769,7 +2002,7 @@
       const g = new THREE.Group();
       const base = new THREE.Mesh(
         createRoundedBrickGeo(1.0, PADDLE_H * 0.72, PADDLE_D, 0.09, 0.018),
-        new THREE.MeshStandardMaterial({ color: 0xdfb97a, roughness: 0.56, metalness: 0.12 })
+        matGoldenSteel
       );
       base.castShadow = true; base.receiveShadow = true; g.add(base);
 
@@ -1812,33 +2045,34 @@
       const isSentinel = kind === 'sentinel';
       const isPatrol = kind === 'patrol';
 
-      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.09, 8), isSentinel ? matBronze : matGold);
-      plinth.position.y = 0.045; plinth.castShadow = true; plinth.receiveShadow = true; root.add(plinth);
+      // Slim hover energy halo instead of a heavy ground plinth (true flying insect!)
+      const runeColor = isSentinel ? 0xff7b38 : (isPatrol ? 0x26f098 : 0x2ee6ff);
+      const runeRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.22, 0.018, 6, 20),
+        new THREE.MeshBasicMaterial({ color: runeColor, transparent: true, opacity: 0.72 })
+      );
+      runeRing.rotation.x = Math.PI / 2; runeRing.position.y = -0.06; root.add(runeRing);
 
-      const runeColor = isSentinel ? 0xff7b38 : (isPatrol ? 0x62f5a8 : 0x45f0df);
-      const runeRing = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.018, 6, 20), new THREE.MeshBasicMaterial({ color: runeColor }));
-      runeRing.rotation.x = Math.PI / 2; runeRing.position.y = 0.095; root.add(runeRing);
-
-      const bodyGroup = new THREE.Group(); bodyGroup.position.y = 0.16; root.add(bodyGroup);
+      const bodyGroup = new THREE.Group(); bodyGroup.position.y = 0.0; root.add(bodyGroup);
 
       const coreMat = new THREE.MeshStandardMaterial({
-        color: isSentinel ? 0xff5a1f : 0xffb338, emissive: isSentinel ? 0xff4000 : 0xff8c1a,
-        emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.3
+        color: isSentinel ? 0xff5a1f : (isPatrol ? 0x3bf08e : 0xffc638),
+        emissive: isSentinel ? 0xff4000 : (isPatrol ? 0x16a868 : 0xff8c1a),
+        emissiveIntensity: 0.85, roughness: 0.22, metalness: 0.35
       });
       const coreBody = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 10), coreMat);
       coreBody.scale.set(0.95, 0.58, 1.15); bodyGroup.add(coreBody);
 
-      // Split Left (-X) & Right (+X) elytra using exact SphereGeometry phi ranges!
-      // x = -r*cos(phi)*sin(theta) -> phi in [PI/2, 3PI/2] is +X (right), [-PI/2, PI/2] is -X (left)
-      const shellColor = isSentinel ? 0x7b3b24 : (isPatrol ? 0x1a7e5c : 0x167887);
+      const shellColor = isSentinel ? 0x993622 : (isPatrol ? 0x138068 : 0x1a4ca0);
       const shellMat = new THREE.MeshPhysicalMaterial({
-        color: shellColor, roughness: 0.22, metalness: 0.45,
-        clearcoat: 0.85, clearcoatRoughness: 0.18, side: THREE.DoubleSide
+        color: shellColor, roughness: 0.20, metalness: 0.52,
+        clearcoat: 0.90, clearcoatRoughness: 0.14, side: THREE.DoubleSide
       });
 
       const wingPivots = [], insectWings = [];
       const wingMat = new THREE.MeshBasicMaterial({
-        color: isSentinel ? 0xffcf7a : 0x9efcf0, transparent: true, opacity: 0.62, side: THREE.DoubleSide
+        color: isSentinel ? 0xffd578 : (isPatrol ? 0x7affcb : 0x7ee8ff),
+        transparent: true, opacity: 0.74, side: THREE.DoubleSide
       });
       [-1, 1].forEach((s) => {
         const elyPivot = new THREE.Group();
@@ -1855,20 +2089,25 @@
         bodyGroup.add(elyPivot);
         wingPivots.push({ pivot: elyPivot, side: s });
 
-        const mw = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.11), wingMat);
-        mw.position.set(s * 0.16, 0.08, -0.03);
-        mw.rotation.x = -Math.PI / 2; mw.visible = false;
-        bodyGroup.add(mw); insectWings.push({ mesh: mw, side: s });
+        // Prominent sweeping translucent dragonfly-scarab flight wings (always visible & beating!)
+        const wingPivot = new THREE.Group();
+        wingPivot.position.set(s * 0.09, 0.075, -0.01);
+        const mw = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.14), wingMat);
+        mw.position.set(s * 0.17, 0, -0.02);
+        mw.rotation.x = -Math.PI / 2;
+        wingPivot.add(mw);
+        bodyGroup.add(wingPivot);
+        insectWings.push({ mesh: wingPivot, side: s });
       });
 
       const pronotum = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), matGold);
       pronotum.scale.set(1.12, 0.65, 0.72); pronotum.position.set(0, 0.02, 0.16); bodyGroup.add(pronotum);
 
       const gemMat = new THREE.MeshStandardMaterial({
-        color: isSentinel ? 0xff5a22 : 0xff842b, emissive: isSentinel ? 0xff3b0d : 0xff5a12,
-        emissiveIntensity: 0.9, roughness: 0.15, metalness: 0.25
+        color: isSentinel ? 0xff4c22 : 0xffaa2b, emissive: isSentinel ? 0xff3b0d : 0xff6e12,
+        emissiveIntensity: 1.0, roughness: 0.14, metalness: 0.25
       });
-      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.064, 12, 10), gemMat);
+      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), gemMat);
       gem.scale.set(1.0, 0.58, 1.2); gem.position.set(0, 0.128, 0.02); bodyGroup.add(gem);
 
       [-1, 1].forEach((s) => {
@@ -1880,29 +2119,33 @@
       const legs = [];
       [-0.12, 0.0, 0.11].forEach((lz, i) => {
         [-1, 1].forEach((s) => {
-          const lp = new THREE.Group(); lp.position.set(s * 0.16, -0.01, lz);
+          const lp = new THREE.Group(); lp.position.set(s * 0.16, -0.02, lz);
           const up = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.03), matGold);
-          up.position.set(s * 0.055, 0.015, 0); up.rotation.z = s * 0.3; lp.add(up);
-          const lo = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.024, 0.025), matBronze);
-          lo.position.set(s * 0.11, -0.035, 0); lo.rotation.z = s * -0.82; lp.add(lo);
+          up.position.set(s * 0.055, 0.0, 0); up.rotation.z = s * -0.25; lp.add(up);
+          const lo = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.024, 0.025), matSteelDark);
+          lo.position.set(s * 0.10, -0.05, 0); lo.rotation.z = s * -0.95; lp.add(lo);
           lp.userData = { side: s, idx: i }; bodyGroup.add(lp); legs.push(lp);
         });
       });
 
+      // 5 vibrant orbiting HP pips (scaled up slightly for instant readability at smaller insect size!)
+      const pipColors = [0xff2e63, 0xff9f1c, 0xffd43b, 0x26f08a, 0x2be0ff];
       const pips = [], pipRing = new THREE.Group();
-      pipRing.position.y = 0.40;
+      pipRing.position.y = 0.28;
       for (let i = 0; i < hp; i++) {
         const a = (i / hp) * Math.PI * 2;
         const pip = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.036, 0),
-          new THREE.MeshBasicMaterial({ color: isSentinel ? 0xff4c2e : (isPatrol ? 0x5effa8 : 0xff704a) })
+          new THREE.OctahedronGeometry(0.052, 0),
+          new THREE.MeshBasicMaterial({ color: pipColors[i % pipColors.length] })
         );
-        pip.position.set(Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25);
+        pip.position.set(Math.cos(a) * 0.28, 0, Math.sin(a) * 0.28);
         pipRing.add(pip); pips.push(pip);
       }
       root.add(pipRing);
 
-      root.userData = { bodyGroup, shellMat, gemMat, coreMat, runeRing, legs, pipRing, pips, wingPivots, insectWings, flashTimer: 0, recoil: 0, flareAmount: 0 };
+      // Scale entire insect down cleanly (~40% smaller!)
+      root.scale.setScalar(SCARAB_SCALE);
+      root.userData = { bodyGroup, shellMat, gemMat, coreMat, runeRing, legs, pipRing, pips, wingPivots, insectWings, flashTimer: 0, recoil: 0, flareAmount: 0.45 };
       return root;
     }
 
@@ -1913,7 +2156,11 @@
     const ballMatNormal = new THREE.MeshStandardMaterial({ map: texBall, roughness: 0.2, metalness: 0.42 });
     const ballMatFire = new THREE.MeshStandardMaterial({ color: 0xffaa2b, emissive: 0xff4c0d, emissiveIntensity: 1.5, roughness: 0.18, metalness: 0.2 });
     const ballShadowGeo = new THREE.CircleGeometry(BALL_R * 1.18, 16); ballShadowGeo.rotateX(-Math.PI / 2);
-    const ballShadowMat = new THREE.MeshBasicMaterial({ color: 0x051121, transparent: true, opacity: 0.42, depthWrite: false });
+    const ballShadowMat = new THREE.MeshBasicMaterial({ color: 0x101826, transparent: true, opacity: 0.46, depthWrite: false });
+    const insectShadowGeo = new THREE.CircleGeometry(SCARAB_R * 0.95, 16); insectShadowGeo.rotateX(-Math.PI / 2);
+    const insectShadowMat = new THREE.MeshBasicMaterial({ color: 0x141c28, transparent: true, opacity: 0.34, depthWrite: false });
+    const sparkOrbGeo = new THREE.SphereGeometry(0.044, 8, 8);
+    const RAINBOW_COLORS = [0xff2e63, 0xffd43b, 0x26f08a, 0x2be0ff, 0xa855ff, 0xff7a18, 0xff4fd8, 0xfff5b8];
 
     const shardGeo = new THREE.BoxGeometry(0.068, 0.052, 0.068);
     const shardMatCache = {};
@@ -1931,7 +2178,7 @@
 
     let bricks = [], scarabs = [], balls = [], shards = [], rings = [];
     let trailDots = [], lasers = [], powerups = [], popups = [], enemyOrbs = [];
-    let pendingExplosions = [], surgeBeams = [];
+    let pendingExplosions = [], surgeBeams = [], flashBursts = [];
 
     function spawnPopup(text, x, y, z, color) {
       const c = makeCanvas(280, 64), ctx = c.getContext('2d');
@@ -1954,14 +2201,74 @@
       const mat = getShardMat(color);
       for (let i = 0; i < count; i++) {
         const m = new THREE.Mesh(shardGeo, mat);
-        m.position.set(x + (Math.random() - 0.5) * 0.16, y, z + (Math.random() - 0.5) * 0.14);
-        m.scale.setScalar(0.55 + Math.random() * 0.85); fxGroup.add(m);
+        m.position.set(x + (Math.random() - 0.5) * 0.14, y, z + (Math.random() - 0.5) * 0.12);
+        m.scale.setScalar(0.5 + Math.random() * 0.75); fxGroup.add(m);
         shards.push({
           mesh: m, vx: (Math.random() - 0.5) * 3.0, vy: 1.5 + Math.random() * 2.6, vz: (Math.random() - 0.5) * 3.0,
           rx: (Math.random() - 0.5) * 12, ry: (Math.random() - 0.5) * 12, rz: (Math.random() - 0.5) * 12,
           life: 0.55 + Math.random() * 0.4
         });
       }
+    }
+
+    const glowShardMatCache = {};
+    function getGlowShardMat(color) {
+      if (!glowShardMatCache[color]) {
+        glowShardMatCache[color] = new THREE.MeshStandardMaterial({
+          color, emissive: color, emissiveIntensity: 0.9, roughness: 0.2, metalness: 0.4
+        });
+      }
+      return glowShardMatCache[color];
+    }
+
+    function spawnMultiColorExplosion(x, y, z) {
+      // 42 vibrant multi-colored tumbling jewel shards radiating in full 3D sphere
+      for (let i = 0; i < 42; i++) {
+        const col = RAINBOW_COLORS[i % RAINBOW_COLORS.length];
+        const m = new THREE.Mesh(shardGeo, getGlowShardMat(col));
+        m.position.set(x, y, z);
+        const theta = Math.random() * Math.PI * 2;
+        const speed = 1.6 + Math.random() * 3.6;
+        m.scale.setScalar(0.55 + Math.random() * 0.85);
+        fxGroup.add(m);
+        shards.push({
+          mesh: m,
+          vx: Math.cos(theta) * speed,
+          vy: 1.2 + Math.random() * 3.8,
+          vz: Math.sin(theta) * speed,
+          rx: (Math.random() - 0.5) * 16,
+          ry: (Math.random() - 0.5) * 16,
+          rz: (Math.random() - 0.5) * 16,
+          life: 0.72 + Math.random() * 0.58
+        });
+      }
+      // 16 glowing neon spark orbs rising & fanning out across the marble floor
+      for (let i = 0; i < 16; i++) {
+        const col = RAINBOW_COLORS[(i * 3) % RAINBOW_COLORS.length];
+        const m = new THREE.Mesh(sparkOrbGeo, getGlowShardMat(col));
+        m.position.set(x, y, z);
+        const ang = (i / 16) * Math.PI * 2;
+        const spd = 2.0 + Math.random() * 2.2;
+        fxGroup.add(m);
+        shards.push({
+          mesh: m,
+          vx: Math.cos(ang) * spd,
+          vy: 2.2 + Math.random() * 2.6,
+          vz: Math.sin(ang) * spd,
+          rx: 0, ry: 0, rz: 0,
+          life: 0.52 + Math.random() * 0.35
+        });
+      }
+      // 3 staggered concentric rainbow shockwave rings gleaming across the marble!
+      spawnShockwave(x, z, 0x2be0ff, 5.4);
+      setTimeout(() => { if (fxGroup) spawnShockwave(x, z, 0xffd43b, 4.4); }, 65);
+      setTimeout(() => { if (fxGroup) spawnShockwave(x, z, 0xff4fd8, 6.2); }, 130);
+
+      // Brief dynamic multi-color flash light reflecting off polished marble & golden steel
+      const fl = new THREE.PointLight(0x2be0ff, 3.2, 6.5);
+      fl.position.set(x, y + 0.35, z);
+      arenaGroup.add(fl);
+      flashBursts.push({ light: fl, life: 0.48, maxLife: 0.48 });
     }
 
     function spawnTrailDot(x, y, z, isFire) {
@@ -2030,13 +2337,14 @@
 
     function clearEntities() {
       bricks.forEach((b) => { b.topMat.dispose(); b.sideMat.dispose(); brickGroup.remove(b.mesh); }); bricks = [];
-      scarabs.forEach((s) => scarabGroup.remove(s.mesh)); scarabs = [];
+      scarabs.forEach((s) => { scarabGroup.remove(s.mesh); if (s.shadowDisc) arenaGroup.remove(s.shadowDisc); }); scarabs = [];
       balls.forEach((b) => { arenaGroup.remove(b.mesh); arenaGroup.remove(b.shadowDisc); }); balls = [];
       lasers.forEach((l) => fxGroup.remove(l.mesh)); lasers = [];
       enemyOrbs.forEach((o) => fxGroup.remove(o.mesh)); enemyOrbs = [];
       powerups.forEach((p) => { fxGroup.remove(p.mesh); p.lTex.dispose(); p.bodyMat.dispose(); }); powerups = [];
       trailDots.forEach((t) => { fxGroup.remove(t.mesh); t.mat.dispose(); }); trailDots = [];
       surgeBeams.forEach((sb) => { fxGroup.remove(sb.mesh); sb.mat.dispose(); }); surgeBeams = [];
+      flashBursts.forEach((f) => arenaGroup.remove(f.light)); flashBursts = [];
       pendingExplosions = []; beaconMesh.visible = false;
     }
 
@@ -2101,15 +2409,19 @@
       }
 
       lvl.scarabs.forEach((sc, i) => {
-        const sx = GRID_ORIGIN_X + sc.col * CELL_W, sz = GRID_ORIGIN_Z + sc.row * CELL_D;
-        const hp = sc.hp + Math.min(2, state.loop - 1);
+        const sx = sc.x, sz = sc.z;
+        const hp = SCARAB_MAX_HP; // Always exactly 5 hits to trigger multi-color explosion!
         const mesh = createScarabMesh(hp, sc.kind);
-        mesh.position.set(sx, 0, sz); scarabGroup.add(mesh);
+        mesh.position.set(sx, 0.24, sz); scarabGroup.add(mesh);
+        const shadowDisc = new THREE.Mesh(insectShadowGeo, insectShadowMat);
+        shadowDisc.position.set(sx, 0.008, sz); arenaGroup.add(shadowDisc);
         scarabs.push({
-          mesh, x: sx, z: sz, homeX: sx, r: 0.27, hp, maxHp: hp,
-          kind: sc.kind || 'royal', patrolRange: (sc.patrol || 0) * CELL_W,
-          patrolSpeed: 0.95 + state.loop * 0.12, phase: i * 1.4,
-          fireTimer: sc.kind === 'sentinel' ? (4.5 + i * 1.8) : 999, telegraphing: 0
+          mesh, shadowDisc, x: sx, z: sz, homeX: sx, homeZ: sz,
+          vx: 0, vz: 0, stagger: 0, r: SCARAB_R, hp, maxHp: hp,
+          kind: sc.kind || 'royal',
+          phase: i * 1.55,
+          fireTimer: sc.kind === 'sentinel' ? (5.2 + i * 1.8) : 999,
+          telegraphing: 0
         });
       });
 
@@ -2140,7 +2452,7 @@
         spawnPopup('SOLAR SURGE!', ox, 0.8, 0.5, '#ffe88a');
 
         for (let i = bricks.length - 1; i >= 0; i--) { if (Math.abs(bricks[i].x - ox) <= 0.34) damageBrick(i, 3, true); }
-        for (let i = scarabs.length - 1; i >= 0; i--) { if (Math.abs(scarabs[i].x - ox) <= 0.48) damageScarab(i, 2); }
+        for (let i = scarabs.length - 1; i >= 0; i--) { if (Math.abs(scarabs[i].x - ox) <= 0.42) damageScarab(i, 1); }
         for (let i = enemyOrbs.length - 1; i >= 0; i--) {
           if (Math.abs(enemyOrbs[i].x - ox) <= 0.55) { fxGroup.remove(enemyOrbs[i].mesh); enemyOrbs.splice(i, 1); }
         }
@@ -2284,7 +2596,7 @@
             lb.setLabel(`CH ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal('ZEE GAMING WORLD • WEBXR', 'SUNSTONE RELICS v2', `CH ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal('ZEE GAMING WORLD • WEBXR', 'SUNSTONE RELICS v3', `CH ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('PLAY TEMPLE', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('CHAMBER PAUSED', `LEVEL ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -2504,14 +2816,14 @@
       spawnShockwave(ux, uz, 0xff6e24, 5.2); spawnShards(ux, 0.22, uz, 0xff7b29, 14);
       spawnPopup('BOOM!', ux, 0.78, uz, '#ffd86b');
 
-      const rx = CELL_W * 1.48, rz = CELL_D * 1.48;
+      const rx = CELL_W * 1.62, rz = CELL_D * 2.15;
       for (let i = bricks.length - 1; i >= 0; i--) {
         const b = bricks[i];
         if (Math.abs(b.x - ux) <= rx && Math.abs(b.z - uz) <= rz) damageBrick(i, b.type === 'B' ? 1 : 2, true);
       }
       for (let i = scarabs.length - 1; i >= 0; i--) {
         const sc = scarabs[i];
-        if (Math.hypot(sc.x - ux, sc.z - uz) <= 0.68) damageScarab(i, 2);
+        if (Math.hypot(sc.x - ux, sc.z - uz) <= 0.56) damageScarab(i, 1);
       }
     }
 
@@ -2523,7 +2835,7 @@
         const gain = br.pts * state.combo;
         state.score += gain; state.combo = Math.min(12, state.combo + 1);
         state.bestComboInRun = Math.max(state.bestComboInRun, state.combo);
-        addSurge(9 + state.combo * 1.4);
+        addSurge(5 + state.combo * 0.65);
         sfx.brickBreak(state.combo, br.x, br.z); pulseHaptics(0.45, 52, br.x < 0 ? 'left' : 'right');
         spawnShards(br.x, BRICK_H * 0.6, br.z, br.shard, 10);
         spawnShockwave(br.x, br.z, isFire ? 0xff7b29 : br.shard, 2.7);
@@ -2547,21 +2859,24 @@
       sc.mesh.userData.pips.forEach((pip, pi) => { pip.visible = pi < sc.hp; });
 
       if (sc.hp <= 0) {
-        const gain = 500 * state.combo;
+        const gain = 600 * state.combo;
         state.score += gain; state.combo = Math.min(12, state.combo + 2);
         state.bestComboInRun = Math.max(state.bestComboInRun, state.combo);
-        addSurge(28); state.shake = Math.max(state.shake, 0.15);
-        sfx.scarabBreak(sc.x, sc.z); pulseHaptics(0.85, 130, 'both');
-        spawnShards(sc.x, 0.25, sc.z, 0x1aa1a1, 14); spawnShards(sc.x, 0.3, sc.z, 0xffc83b, 10);
-        spawnShockwave(sc.x, sc.z, 0xffbf38, 4.6); spawnPopup(`SCARAB! +${gain}`, sc.x, 0.85, sc.z, '#5effd2');
+        addSurge(24); state.shake = Math.max(state.shake, 0.22);
+        sfx.scarabBreak(sc.x, sc.z); pulseHaptics(0.92, 165, 'both');
+        spawnMultiColorExplosion(sc.x, sc.mesh.position.y + 0.05, sc.z);
+        spawnPopup(`BOOM! +${gain}`, sc.x, 0.72, sc.z, '#ff8ef0');
         maybeDropPowerup(sc.x, sc.z, 1.0, true);
-        scarabGroup.remove(sc.mesh); scarabs.splice(idx, 1);
+        scarabGroup.remove(sc.mesh);
+        if (sc.shadowDisc) arenaGroup.remove(sc.shadowDisc);
+        scarabs.splice(idx, 1);
       } else {
-        addSurge(12); sfx.scarabHit(sc.hp, sc.maxHp, sc.x, sc.z);
-        pulseHaptics(0.55, 68, sc.x < 0 ? 'left' : 'right');
-        spawnShards(sc.x, 0.26, sc.z, 0xffb338, 6); spawnShockwave(sc.x, sc.z, 0xff8030, 2.5);
-        const label = (sc.hp <= (sc.maxHp >= 4 ? 2 : 1)) ? `WING FLARE! ${sc.hp} HP` : `${sc.hp} HP`;
-        spawnPopup(label, sc.x, 0.68, sc.z, '#ffb870');
+        addSurge(10); sfx.scarabHit(sc.hp, sc.maxHp, sc.x, sc.z);
+        pulseHaptics(0.52, 62, sc.x < 0 ? 'left' : 'right');
+        const hitCol = RAINBOW_COLORS[(sc.hp) % RAINBOW_COLORS.length];
+        spawnShards(sc.x, sc.mesh.position.y + 0.05, sc.z, hitCol, 6);
+        spawnShockwave(sc.x, sc.z, hitCol, 2.1);
+        spawnPopup(`${sc.hp} LEFT`, sc.x, 0.56, sc.z, '#ffe48a');
       }
       updateHUD();
     }
@@ -2816,19 +3131,85 @@
       if (effDirty) updateHUD();
       if (state.laserCooldown > 0) state.laserCooldown -= dt;
 
-      scarabs.forEach((sc) => {
-        if (sc.patrolRange > 0) {
-          sc.x = sc.homeX + Math.sin(elapsed * sc.patrolSpeed + sc.phase) * sc.patrolRange;
-          sc.mesh.position.x = sc.x;
+      // Agile Flying Blocker Insects: actively intercept upward balls to guard the 16-row wall!
+      const maxXFlight = HALF_W - SCARAB_R - 0.08;
+      const incomingBalls = balls.filter((b) => !b.docked && b.vz < -0.2);
+
+      scarabs.forEach((sc, si) => {
+        if (sc.stagger > 0) {
+          sc.stagger = Math.max(0, sc.stagger - dt);
+        } else {
+          // Default graceful hovering figure-8 patrol sweep across open marble court
+          let targetX = Math.sin(elapsed * (0.72 + (si % 3) * 0.14) + sc.phase) * 1.45;
+          let targetZ = sc.homeZ + Math.sin(elapsed * 1.35 + sc.phase * 1.7) * 0.24;
+
+          // Pick the best upward-traveling ball approaching this insect's zone to intercept!
+          let bestBall = null, bestScore = 999;
+          for (const b of incomingBalls) {
+            if (b.z > sc.z - 0.10) {
+              const tToZ = Math.max(0, (sc.z - b.z) / b.vz);
+              if (tToZ < 1.35) {
+                const predX = Math.max(-maxXFlight, Math.min(maxXFlight, b.x + b.vx * tToZ));
+                const dist = Math.abs(predX - sc.x) + tToZ * 0.45;
+                if (dist < bestScore) { bestScore = dist; bestBall = { predX, b, tToZ }; }
+              }
+            }
+          }
+
+          if (bestBall) {
+            // Dart smoothly into the predicted flight line to block the ball from hitting blocks!
+            targetX = bestBall.predX;
+            targetZ = Math.max(SCARAB_Z_MIN, Math.min(SCARAB_Z_MAX, sc.homeZ * 0.55 + Math.min(SCARAB_Z_MAX, bestBall.b.z - 0.25) * 0.45));
+          }
+
+          // Pairwise separation steering so flying insects don't bunch up
+          let sepX = 0, sepZ = 0;
+          for (let j = 0; j < scarabs.length; j++) {
+            if (j === si) continue;
+            const o = scarabs[j];
+            const dx = sc.x - o.x, dz = sc.z - o.z;
+            const d = Math.hypot(dx, dz);
+            if (d > 0.001 && d < 0.58) {
+              const push = (0.58 - d) * 2.2;
+              sepX += (dx / d) * push; sepZ += (dz / d) * push;
+            }
+          }
+
+          const agileSpeed = bestBall ? (1.85 + Math.min(0.85, state.levelIdx * 0.14 + (state.loop - 1) * 0.18)) : 1.15;
+          const steerX = (targetX - sc.x) * 3.1 + sepX;
+          const steerZ = (targetZ - sc.z) * 2.4 + sepZ;
+          sc.vx += (steerX - sc.vx) * Math.min(1, dt * 6.5);
+          sc.vz += (steerZ - sc.vz) * Math.min(1, dt * 5.5);
+
+          const sp = Math.hypot(sc.vx, sc.vz);
+          if (sp > agileSpeed) { sc.vx = (sc.vx / sp) * agileSpeed; sc.vz = (sc.vz / sp) * agileSpeed; }
         }
+
+        sc.x += sc.vx * dt;
+        sc.z += sc.vz * dt;
+
+        // Keep strictly inside open marble flying zone (never inside bricks or paddle!)
+        if (sc.x < -maxXFlight) { sc.x = -maxXFlight; sc.vx = Math.abs(sc.vx) * 0.4; }
+        if (sc.x >  maxXFlight) { sc.x =  maxXFlight; sc.vx = -Math.abs(sc.vx) * 0.4; }
+        if (sc.z < SCARAB_Z_MIN) { sc.z = SCARAB_Z_MIN; sc.vz = Math.abs(sc.vz) * 0.4; }
+        if (sc.z > SCARAB_Z_MAX) { sc.z = SCARAB_Z_MAX; sc.vz = -Math.abs(sc.vz) * 0.4; }
+
+        sc.mesh.position.x = sc.x;
+        sc.mesh.position.z = sc.z;
+        // Bank subtly into turns & lean forward slightly when intercepting!
+        sc.mesh.rotation.z = Math.max(-0.42, Math.min(0.42, -sc.vx * 0.20));
+        sc.mesh.rotation.x = Math.max(-0.18, Math.min(0.18, sc.vz * 0.10));
+        if (sc.shadowDisc) sc.shadowDisc.position.set(sc.x, 0.008, sc.z);
+
+        // Sentinel insects still telegraph & launch slow hazard orbs periodically
         if (sc.kind === 'sentinel') {
           sc.fireTimer -= dt;
           if (sc.fireTimer <= 1.1 && sc.fireTimer > 0) sc.telegraphing = 1 - sc.fireTimer / 1.1;
           else if (sc.fireTimer <= 0) {
-            sc.fireTimer = Math.max(4.2, 6.8 - state.loop * 0.45); sc.telegraphing = 0;
+            sc.fireTimer = Math.max(4.8, 7.2 - state.loop * 0.45); sc.telegraphing = 0;
             const om = new THREE.Mesh(hazardOrbGeo, hazardOrbMat);
-            om.position.set(sc.x, 0.22, sc.z + 0.26); fxGroup.add(om);
-            enemyOrbs.push({ mesh: om, x: sc.x, z: sc.z + 0.26, vz: 1.72 });
+            om.position.set(sc.x, 0.22, sc.z + 0.18); fxGroup.add(om);
+            enemyOrbs.push({ mesh: om, x: sc.x, z: sc.z + 0.18, vz: 1.68 });
             sfx.orbFire(sc.x, sc.z);
           } else sc.telegraphing = 0;
         }
@@ -2908,7 +3289,9 @@
               const dist = Math.max(0.001, Math.hypot(dx, dz)), nx = dx / dist, nz = dz / dist;
               b.x = sc.x + nx * (minR + 0.006); b.z = sc.z + nz * (minR + 0.006);
               const dot = b.vx * nx + b.vz * nz; if (dot < 0) { b.vx -= 2 * dot * nx; b.vz -= 2 * dot * nz; }
-              damageScarab(i, isFire ? 2 : 1); break;
+              // Small nudge so blocking insects visibly recoil from ball impact!
+              sc.vx -= nx * 1.8; sc.vz -= nz * 0.9; sc.stagger = 0.24;
+              damageScarab(i, 1); break;
             }
           }
         }
@@ -2974,7 +3357,7 @@
         if (!hit) {
           for (let i = scarabs.length - 1; i >= 0; i--) {
             const sc = scarabs[i];
-            if (Math.hypot(l.x - sc.x, l.z - sc.z) <= sc.r + 0.06) { damageScarab(i, 1); hit = true; break; }
+            if (Math.hypot(l.x - sc.x, l.z - sc.z) <= sc.r + 0.05) { damageScarab(i, 1); hit = true; break; }
           }
         }
         if (hit || l.z < -HALF_L) { fxGroup.remove(l.mesh); lasers.splice(li, 1); }
@@ -3031,41 +3414,55 @@
         beaconMesh.rotation.y += dt * 3.0;
       } else { beaconMesh.visible = false; }
 
-      // Scarab Wing-Flare hinges upward cleanly (+side * +angle)!
+      // Flying Blocker Insects: Hovering bob, continuous fast wingbeat, carapace flare & HP glow
       scarabs.forEach((sc) => {
         const u = sc.mesh.userData;
-        const speedMul = sc.patrolRange > 0 ? 1.8 : 1.0;
-        u.bodyGroup.position.y = 0.16 + Math.sin(elapsed * 2.8 + sc.phase) * 0.018 + u.recoil;
+        const speedMag = Math.hypot(sc.vx, sc.vz);
+        const hoverY = 0.24 + Math.sin(elapsed * 3.8 + sc.phase) * 0.048 + u.recoil;
+        sc.mesh.position.y = hoverY;
         u.recoil *= 0.84;
-        u.pipRing.rotation.y += dt * 1.5;
-        u.runeRing.scale.setScalar(0.96 + Math.sin(elapsed * 3.5 + sc.phase) * 0.05 + sc.telegraphing * 0.24);
+        if (sc.shadowDisc) {
+          const shScale = 1.0 - (hoverY - 0.24) * 1.4;
+          sc.shadowDisc.scale.setScalar(Math.max(0.7, Math.min(1.25, shScale)));
+        }
+        u.pipRing.rotation.y += dt * (1.8 + (5 - sc.hp) * 0.45);
+        u.runeRing.scale.setScalar(0.95 + Math.sin(elapsed * 4.5 + sc.phase) * 0.06 + sc.telegraphing * 0.26);
         u.legs.forEach((leg) => {
-          leg.rotation.y = leg.userData.side * Math.sin(elapsed * 7.5 * speedMul + sc.phase + leg.userData.idx * 1.1) * (0.09 * speedMul);
+          leg.rotation.y = leg.userData.side * Math.sin(elapsed * 8.5 + sc.phase + leg.userData.idx * 1.1) * 0.08;
         });
 
-        const flareTarget = sc.hp <= (sc.maxHp >= 4 ? 2 : 1) ? 1 : 0;
-        u.flareAmount += (flareTarget - u.flareAmount) * Math.min(1, dt * 6);
+        // Carapace opens slightly in flight and flares wide at low HP (1-2 hits left!)
+        const flareTarget = sc.hp <= 2 ? 1.0 : (0.52 + Math.min(0.25, speedMag * 0.12));
+        u.flareAmount += (flareTarget - u.flareAmount) * Math.min(1, dt * 7);
         u.wingPivots.forEach(({ pivot, side }) => {
           pivot.rotation.z = side * 0.56 * u.flareAmount;
-          pivot.position.x = side * (0.014 + 0.085 * u.flareAmount);
+          pivot.position.x = side * (0.014 + 0.08 * u.flareAmount);
         });
+        const beatFreq = 32 + (5 - sc.hp) * 5 + speedMag * 4;
         u.insectWings.forEach(({ mesh, side }) => {
-          mesh.visible = u.flareAmount > 0.2;
-          if (mesh.visible) {
-            mesh.rotation.y = side * (0.25 + Math.sin(elapsed * 28 + sc.phase) * 0.18);
-            mesh.position.x = side * (0.16 + 0.08 * u.flareAmount);
-          }
+          mesh.rotation.z = side * (0.12 + Math.sin(elapsed * beatFreq + sc.phase) * 0.36);
         });
 
         if (u.flashTimer > 0) {
           u.flashTimer = Math.max(0, u.flashTimer - dt);
-          u.shellMat.emissive.setHex(0xffe082); u.shellMat.emissiveIntensity = u.flashTimer * 5.0; u.gemMat.emissiveIntensity = 2.8;
+          u.shellMat.emissive.setHex(0xffffff); u.shellMat.emissiveIntensity = u.flashTimer * 5.2; u.gemMat.emissiveIntensity = 3.0;
         } else if (sc.telegraphing > 0) {
           u.shellMat.emissive.setHex(0xff5a12); u.shellMat.emissiveIntensity = sc.telegraphing * 1.4; u.gemMat.emissiveIntensity = 1.2 + sc.telegraphing * 2.4;
         } else {
-          u.shellMat.emissiveIntensity = 0; u.gemMat.emissiveIntensity = 0.8 + Math.sin(elapsed * 4 + sc.phase) * 0.25;
+          u.shellMat.emissiveIntensity = 0; u.gemMat.emissiveIntensity = 0.85 + Math.sin(elapsed * 5 + sc.phase) * 0.25;
         }
       });
+
+      // Multi-color explosion flash lights cycling hues smoothly over marble floor
+      for (let i = flashBursts.length - 1; i >= 0; i--) {
+        const fb = flashBursts[i];
+        fb.life -= dt;
+        const p = Math.max(0, fb.life / fb.maxLife);
+        fb.light.intensity = p * 3.8;
+        const colIdx = Math.floor((1 - p) * RAINBOW_COLORS.length) % RAINBOW_COLORS.length;
+        fb.light.color.setHex(RAINBOW_COLORS[colIdx]);
+        if (fb.life <= 0) { arenaGroup.remove(fb.light); flashBursts.splice(i, 1); }
+      }
 
       for (let i = surgeBeams.length - 1; i >= 0; i--) {
         const sb = surgeBeams[i]; sb.life -= dt;
