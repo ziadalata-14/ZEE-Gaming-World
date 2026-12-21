@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Free the Captives VR — ZEE GAMES WORLD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #061018;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #e8f6ff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, rgba(16, 46, 68, 0.86), rgba(4, 10, 18, 0.96));
+      z-index: 20;
+      transition: opacity 0.4s ease;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .panel {
+      width: min(560px, 92vw);
+      padding: 28px 30px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(14, 34, 52, 0.92), rgba(7, 16, 28, 0.96));
+      border: 1.5px solid rgba(90, 210, 255, 0.42);
+      box-shadow: 0 0 50px rgba(38, 175, 255, 0.22), inset 0 0 24px rgba(255, 198, 86, 0.08);
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #ffcf6e;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 40px);
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #6be2ff, #ffffff 48%, #ffd166);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 24px rgba(107, 226, 255, 0.25);
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #b4d8ea;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .option-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(110, 200, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .option-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #8bc6e2;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .seg-group {
+      display: flex;
+      gap: 6px;
+    }
+    .seg-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(120, 210, 255, 0.25);
+      background: rgba(10, 25, 40, 0.7);
+      color: #b8ddf0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(60, 195, 255, 0.35), rgba(255, 195, 75, 0.35));
+      border-color: #7ee3ff;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(90, 210, 255, 0.3);
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .action-btn {
+      flex: 1 1 200px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-vr {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #ffffff;
+      box-shadow: 0 6px 24px rgba(0, 162, 255, 0.45);
+    }
+    .btn-desktop {
+      background: linear-gradient(135deg, #f6b73c, #e57a1f);
+      color: #151008;
+      box-shadow: 0 6px 24px rgba(246, 183, 60, 0.35);
+    }
+    .vr-status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #8ac9e6;
+      min-height: 18px;
+    }
+    .tips {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(120, 210, 255, 0.16);
+      font-size: 12px;
+      color: #9bbbd0;
+      line-height: 1.55;
+    }
+    .tips strong { color: #ffe094; }
+
+    #desktop-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(8, 22, 36, 0.78);
+      border: 1px solid rgba(100, 210, 255, 0.32);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+      font-size: 12px;
+      color: #cdeeff;
+    }
+    #desktop-bar.visible { display: flex; }
+    .mini-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(120, 220, 255, 0.38);
+      background: rgba(20, 56, 84, 0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: rgba(40, 110, 160, 0.85); }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div class="panel">
+      <div class="brand">ZEE GAMES WORLD PRESENTS</div>
+      <h1>FREE THE CAPTIVES</h1>
+      <p class="subtitle">
+        Shatter enchanted crystals and iron cages with dual energy paddles to release the trapped spirits back to the sky.
+      </p>
+
+      <div class="controls-grid">
+        <div class="option-box">
+          <span class="option-label">Play Posture</span>
+          <div class="seg-group" id="posture-group">
+            <button class="seg-btn active" data-val="standing">Standing</button>
+            <button class="seg-btn" data-val="sitting">Sitting</button>
+          </div>
+        </div>
+        <div class="option-box">
+          <span class="option-label">Difficulty</span>
+          <div class="seg-group" id="diff-group">
+            <button class="seg-btn" data-val="easy">Easy</button>
+            <button class="seg-btn active" data-val="normal">Normal</button>
+            <button class="seg-btn" data-val="hard">Hard</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-enter-vr" class="action-btn btn-vr" disabled>Checking VR...</button>
+        <button id="btn-desktop" class="action-btn btn-desktop">Play on Desktop</button>
+      </div>
+      <div id="vr-status" class="vr-status">Detecting WebXR headset support...</div>
+
+      <div class="tips">
+        <strong>VR Controls:</strong> Swing left (cyan) &amp; right (gold) paddles to strike the orb. Press either <strong>Trigger</strong> to launch the ball or click floating buttons. Press <strong>Grip</strong> to toggle audio.<br />
+        <strong>Desktop Controls:</strong> Move mouse to guide paddles • <strong>Click / Space</strong> to launch • <strong>R</strong> to restart • <strong>M</strong> to mute.
+      </div>
+    </div>
+  </div>
+
+  <div id="desktop-bar">
+    <span id="desktop-hint">Click or press Space to launch orb</span>
+    <button class="mini-btn" id="btn-audio-toggle">Audio: ON</button>
+    <button class="mini-btn" id="btn-menu-open">Menu</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // CONFIG & STATE
+    // =========================================================================
+    const DIFFICULTIES = {
+      easy:   { baseSpeed: 4.9, maxSpeed: 8.6,  paddleScale: 1.18, aimAssist: 0.24, lives: 5 },
+      normal: { baseSpeed: 6.0, maxSpeed: 10.6, paddleScale: 1.00, aimAssist: 0.16, lives: 4 },
+      hard:   { baseSpeed: 7.3, maxSpeed: 12.6, paddleScale: 0.88, aimAssist: 0.09, lives: 3 }
+    };
+
+    const ARENA = {
+      halfW: 2.55,
+      minY: 0.30,
+      maxY: 3.15,
+      frontZ: 0.72,   // miss plane behind player hands
+      backZ: -7.10,   // back bounce wall behind grid
+      wallZ: -5.35    // front layer of destructible grid
+    };
+
+    const state = {
+      mode: 'menu',         // 'menu' | 'playing' | 'levelclear' | 'gameover' | 'victory'
+      isVR: false,
+      posture: 'standing',
+      difficulty: 'normal',
+      levelIndex: 0,
+      score: 0,
+      multiplier: 1,
+      combo: 0,
+      ballsLeft: 4,
+      rescued: 0,
+      totalCaptives: 0,
+      audioEnabled: true,
+      wideTimer: 0,
+      shieldTimer: 0,
+      multiFlashTimer: 0,
+      countdown: 0,
+      screenShake: 0,
+      elapsed: 0
+    };
+
+    // =========================================================================
+    // PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.ambienceGain = null;
+        this.initialized = false;
+      }
+
+      init() {
+        if (this.initialized) {
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.initialized = true;
+        this.startAmbience();
+      }
+
+      setEnabled(enabled) {
+        state.audioEnabled = enabled;
+        if (this.ambienceGain && this.ctx) {
+          this.ambienceGain.gain.setTargetAtTime(enabled ? 0.055 : 0.0, this.ctx.currentTime, 0.15);
+        }
+      }
+
+      startAmbience() {
+        if (!this.ctx) return;
+        // Soft cavern waterfall noise + mystical harmonic drone
+        const bufferSize = this.ctx.sampleRate * 2;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 340;
+        filter.Q.value = 0.7;
+
+        this.ambienceGain = this.ctx.createGain();
+        this.ambienceGain.gain.value = state.audioEnabled ? 0.055 : 0.0;
+
+        noise.connect(filter);
+        filter.connect(this.ambienceGain);
+        this.ambienceGain.connect(this.ctx.destination);
+        noise.start();
+      }
+
+      playTone(freq, duration, type = 'sine', vol = 0.16, freqEnd = null, delay = 0) {
+        if (!state.audioEnabled || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (freqEnd !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      paddleHit(speedRatio = 0.5) {
+        const base = 220 + speedRatio * 140;
+        this.playTone(base, 0.16, 'triangle', 0.22, base * 1.6);
+        this.playTone(base * 2.5, 0.09, 'sine', 0.10, base * 3.2);
+      }
+
+      wallBounce() {
+        this.playTone(170, 0.08, 'sine', 0.09, 120);
+      }
+
+      crystalBreak(combo = 1) {
+        const pitch = Math.min(2.0, 1 + (combo - 1) * 0.07);
+        this.playTone(540 * pitch, 0.18, 'triangle', 0.18, 920 * pitch);
+        this.playTone(1080 * pitch, 0.22, 'sine', 0.12, 1620 * pitch, 0.02);
+      }
+
+      stoneHit(broken) {
+        this.playTone(broken ? 120 : 165, broken ? 0.22 : 0.11, 'sawtooth', 0.14, 58);
+        if (broken) this.playTone(95, 0.26, 'square', 0.09, 45, 0.03);
+      }
+
+      cageRescue() {
+        // Metallic shatter + ascending spirit arpeggio
+        this.playTone(320, 0.15, 'square', 0.10, 140);
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 0.30, 'sine', 0.13, n * 1.03, idx * 0.055);
+        });
+      }
+
+      powerUp() {
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((n, i) => this.playTone(n, 0.22, 'triangle', 0.14, n * 1.04, i * 0.05));
+      }
+
+      ballLost() {
+        this.playTone(260, 0.35, 'sawtooth', 0.14, 95);
+        this.playTone(185, 0.42, 'sine', 0.12, 72, 0.08);
+      }
+
+      levelClear() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1174.66, 1567.98];
+        notes.forEach((n, i) => this.playTone(n, 0.42, 'triangle', 0.16, n, i * 0.08));
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // RENDERER, SCENE, CAMERA & RIG
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.xr.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06131c);
+    scene.fog = new THREE.FogExp2(0x091c28, 0.042);
+
+    // Player rig lets us adjust Sitting vs Standing height cleanly in VR & Desktop
+    const playerRig = new THREE.Group();
+    scene.add(playerRig);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.05, 60);
+    camera.position.set(0, 1.58, 0.25);
+    playerRig.add(camera);
+
+    function applyPostureOffset() {
+      if (state.isVR) {
+        // Seated users are roughly 0.38m lower; lift rig so cavern wall & paddles align comfortably
+        playerRig.position.set(0, state.posture === 'sitting' ? 0.38 : 0.0, 0);
+      } else {
+        playerRig.position.set(0, 0, 0);
+        camera.position.set(0, state.posture === 'sitting' ? 1.48 : 1.62, 0.55);
+        camera.lookAt(0, 1.58, -5.2);
+      }
+    }
+
+    // =========================================================================
+    // PROCEDURAL TEXTURES
+    // =========================================================================
+    function createEnergyShieldTexture(primaryHex, secondaryHex) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 512, 256);
+
+      // Soft energy gradient
+      const grad = ctx.createLinearGradient(0, 0, 512, 256);
+      grad.addColorStop(0, 'rgba(255,255,255,0.12)');
+      grad.addColorStop(0.5, primaryHex);
+      grad.addColorStop(1, 'rgba(255,255,255,0.12)');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = 0.26;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Fine holographic hex/grid mesh
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = secondaryHex;
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x <= 512; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+      }
+      for (let y = 0; y <= 256; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+      }
+
+      // Glowing border rims
+      ctx.globalAlpha = 0.95;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, 502, 246);
+
+      // Lightning arc
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(16, 128);
+      for (let x = 40; x < 496; x += 28) {
+        ctx.lineTo(x, 128 + (Math.random() - 0.5) * 78);
+      }
+      ctx.lineTo(496, 128);
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createStoneTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#3f494f';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 900; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const r = 1 + Math.random() * 4;
+        const v = 50 + Math.floor(Math.random() * 48);
+        ctx.fillStyle = `rgb(${v},${v + 8},${v + 12})`;
+        ctx.fillRect(x, y, r, r);
+      }
+      // Moss patches
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = `rgba(54, 118, 72, ${0.18 + Math.random() * 0.28})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Carved rune border
+      ctx.strokeStyle = 'rgba(20, 28, 32, 0.7)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, 236, 236);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createWaterfallTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 128, 0);
+      g.addColorStop(0, 'rgba(65,180,220,0.0)');
+      g.addColorStop(0.25, 'rgba(120,225,255,0.55)');
+      g.addColorStop(0.5, 'rgba(220,250,255,0.85)');
+      g.addColorStop(0.75, 'rgba(120,225,255,0.55)');
+      g.addColorStop(1, 'rgba(65,180,220,0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 256);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      for (let i = 0; i < 55; i++) {
+        const x = 18 + Math.random() * 92;
+        const y = Math.random() * 256;
+        ctx.fillRect(x, y, 2 + Math.random() * 3, 18 + Math.random() * 35);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const stoneTex = createStoneTexture();
+    const waterfallTex = createWaterfallTexture();
+
+    // =========================================================================
+    // CAVERN RUIN ENVIRONMENT & LIGHTING
+    // =========================================================================
+    const ambientLight = new THREE.HemisphereLight(0x8edbff, 0x172b30, 0.95);
+    scene.add(ambientLight);
+
+    // Sunbeam directional light pouring from cavern skylight
+    const sunLight = new THREE.DirectionalLight(0xd8f3ff, 1.9);
+    sunLight.position.set(1.5, 9.5, -2.5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    scene.add(sunLight);
+
+    // Warm cavern crystal fill light
+    const warmFill = new THREE.PointLight(0xffb454, 1.8, 14);
+    warmFill.position.set(0, 2.0, -4.0);
+    scene.add(warmFill);
+
+    const cavernGroup = new THREE.Group();
+    scene.add(cavernGroup);
+
+    const rockMat = new THREE.MeshStandardMaterial({
+      map: stoneTex,
+      color: 0x3b535e,
+      roughness: 0.92,
+      metalness: 0.08
+    });
+
+    const ruinMat = new THREE.MeshStandardMaterial({
+      map: stoneTex,
+      color: 0x566c72,
+      roughness: 0.85,
+      metalness: 0.1
+    });
+
+    const mossMat = new THREE.MeshStandardMaterial({
+      color: 0x2f6b47,
+      roughness: 0.95
+    });
+
+    // Player standing stone platform with golden rim
+    const platformGeo = new THREE.CylinderGeometry(1.35, 1.55, 0.24, 24);
+    const platformMesh = new THREE.Mesh(platformGeo, ruinMat);
+    platformMesh.position.set(0, -0.12, 0.05);
+    platformMesh.receiveShadow = true;
+    cavernGroup.add(platformMesh);
+
+    const platformRim = new THREE.Mesh(
+      new THREE.TorusGeometry(1.34, 0.025, 12, 48),
+      new THREE.MeshStandardMaterial({ color: 0xdca94e, metalness: 0.78, roughness: 0.28, emissive: 0x3d2608 })
+    );
+    platformRim.rotation.x = Math.PI / 2;
+    platformRim.position.set(0, 0.005, 0.05);
+    cavernGroup.add(platformRim);
+
+    // Cavern dark water / misty floor below platform
+    const waterMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 34),
+      new THREE.MeshStandardMaterial({
+        color: 0x0b2c3a,
+        roughness: 0.18,
+        metalness: 0.65,
+        emissive: 0x051822
+      })
+    );
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.y = -0.35;
+    cavernGroup.add(waterMesh);
+
+    // Helper: build stone ruin arch
+    function createRuinArch(x, y, z, scale = 1, rotY = 0) {
+      const g = new THREE.Group();
+      const colGeo = new THREE.BoxGeometry(0.52, 3.6, 0.52);
+      const leftCol = new THREE.Mesh(colGeo, ruinMat);
+      leftCol.position.set(-1.35, 1.8, 0);
+      const rightCol = new THREE.Mesh(colGeo, ruinMat);
+      rightCol.position.set(1.35, 1.8, 0);
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.48, 0.62), ruinMat);
+      topBeam.position.set(0, 3.72, 0);
+      const archCurve = new THREE.Mesh(
+        new THREE.TorusGeometry(1.15, 0.22, 8, 16, Math.PI),
+        ruinMat
+      );
+      archCurve.position.set(0, 2.55, 0);
+      const mossCap = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 0.56), mossMat);
+      mossCap.position.set(0, 4.02, 0);
+
+      g.add(leftCol, rightCol, topBeam, archCurve, mossCap);
+      g.position.set(x, y, z);
+      g.scale.setScalar(scale);
+      g.rotation.y = rotY;
+      return g;
+    }
+
+    // Ruins framing the arena
+    cavernGroup.add(createRuinArch(-4.4, -0.35, -4.6, 0.92, 0.36));
+    cavernGroup.add(createRuinArch(4.4, -0.35, -4.6, 0.92, -0.36));
+    cavernGroup.add(createRuinArch(-2.2, 2.2, -9.2, 1.05, 0.12));
+    cavernGroup.add(createRuinArch(2.2, 2.2, -9.2, 1.05, -0.12));
+
+    // Surrounding rocky cavern boulders & cliff walls
+    const rockGeo = new THREE.DodecahedronGeometry(1.4, 1);
+    const rockPlacements = [
+      [-6.5, 1.2, -3.5, 2.1], [-6.8, 3.6, -6.2, 2.6], [-5.2, 5.4, -8.5, 2.8],
+      [ 6.5, 1.2, -3.5, 2.1], [ 6.8, 3.6, -6.2, 2.6], [ 5.2, 5.4, -8.5, 2.8],
+      [-2.8, 6.2, -5.5, 2.2], [ 2.8, 6.2, -5.5, 2.2], [ 0.0, 7.0, -9.8, 3.2],
+      [-5.5, 0.4, -8.8, 2.3], [ 5.5, 0.4, -8.8, 2.3], [ 0.0, 0.3, -11.4, 3.8]
+    ];
+    rockPlacements.forEach(([x, y, z, s], idx) => {
+      const m = new THREE.Mesh(rockGeo, rockMat);
+      m.position.set(x, y, z);
+      m.scale.set(s * 1.1, s * 0.85, s);
+      m.rotation.set(idx * 0.6, idx * 1.1, idx * 0.4);
+      cavernGroup.add(m);
+    });
+
+    // Dual animated waterfalls in background
+    const waterfallMat = new THREE.MeshBasicMaterial({
+      map: waterfallTex,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const leftFall = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 7.2), waterfallMat);
+    leftFall.position.set(-4.6, 3.0, -7.8);
+    leftFall.rotation.y = 0.32;
+    const rightFall = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 7.2), waterfallMat);
+    rightFall.position.set(4.6, 3.0, -7.8);
+    rightFall.rotation.y = -0.32;
+    cavernGroup.add(leftFall, rightFall);
+
+    // Volumetric sunlit cavern shaft descending from skylight
+    const rayGeo = new THREE.ConeGeometry(3.2, 10.5, 24, 1, true);
+    const rayMat = new THREE.MeshBasicMaterial({
+      color: 0x9ceeff,
+      transparent: true,
+      opacity: 0.075,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const sunShaft = new THREE.Mesh(rayGeo, rayMat);
+    sunShaft.position.set(0.2, 4.8, -5.4);
+    sunShaft.rotation.z = -0.1;
+    cavernGroup.add(sunShaft);
+
+    // Subtle glowing arena boundary guide rails so players read depth effortlessly
+    const arenaGuideMat = new THREE.LineBasicMaterial({
+      color: 0x3ec8ff,
+      transparent: true,
+      opacity: 0.16
+    });
+    const guidePoints = [
+      new THREE.Vector3(-ARENA.halfW, ARENA.minY, ARENA.frontZ),
+      new THREE.Vector3(-ARENA.halfW, ARENA.minY, ARENA.backZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.minY, ARENA.frontZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.minY, ARENA.backZ),
+      new THREE.Vector3(-ARENA.halfW, ARENA.maxY, ARENA.frontZ),
+      new THREE.Vector3(-ARENA.halfW, ARENA.maxY, ARENA.backZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.maxY, ARENA.frontZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.maxY, ARENA.backZ),
+      // Back frame
+      new THREE.Vector3(-ARENA.halfW, ARENA.minY, ARENA.backZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.minY, ARENA.backZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.minY, ARENA.backZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.maxY, ARENA.backZ),
+      new THREE.Vector3( ARENA.halfW, ARENA.maxY, ARENA.backZ),
+      new THREE.Vector3(-ARENA.halfW, ARENA.maxY, ARENA.backZ),
+      new THREE.Vector3(-ARENA.halfW, ARENA.maxY, ARENA.backZ),
+      new THREE.Vector3(-ARENA.halfW, ARENA.minY, ARENA.backZ)
+    ];
+    const arenaGuide = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(guidePoints),
+      arenaGuideMat
+    );
+    scene.add(arenaGuide);
+
+    // Back-wall power-up safety shield behind player
+    const backShieldMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(ARENA.halfW * 2, ARENA.maxY - ARENA.minY),
+      new THREE.MeshBasicMaterial({
+        color: 0x32e0ff,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    backShieldMesh.position.set(0, (ARENA.minY + ARENA.maxY) * 0.5, ARENA.frontZ - 0.08);
+    backShieldMesh.visible = false;
+    scene.add(backShieldMesh);
+
+    // Floating cave dust motes
+    const moteCount = 110;
+    const moteGeo = new THREE.BufferGeometry();
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 9.5;
+      motePos[i * 3 + 1] = 0.4 + Math.random() * 4.8;
+      motePos[i * 3 + 2] = -0.5 - Math.random() * 8.5;
+    }
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(
+      moteGeo,
+      new THREE.PointsMaterial({
+        color: 0x9cf0ff,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.55,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(motes);
+
+    // =========================================================================
+    // WORLD-SPACE ANGLED 3D HUD PANELS (LEFT & RIGHT)
+    // =========================================================================
+    function createHudPanel(width, height, pos, rotY) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+      mesh.position.copy(pos);
+      mesh.rotation.y = rotY;
+      scene.add(mesh);
+      return { canvas, ctx, tex, mesh };
+    }
+
+    const leftHud = createHudPanel(1.52, 0.84, new THREE.Vector3(-2.45, 2.75, -3.55), 0.34);
+    const rightHud = createHudPanel(1.52, 0.84, new THREE.Vector3(2.45, 2.75, -3.55), -0.34);
+
+    function drawHudFrame(ctx, w, h, accent) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(7, 22, 34, 0.74)';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      const r = 24;
+      ctx.beginPath();
+      ctx.moveTo(r, 4); ctx.lineTo(w - r, 4); ctx.quadraticCurveTo(w - 4, 4, w - 4, r);
+      ctx.lineTo(w - 4, h - r); ctx.quadraticCurveTo(w - 4, h - 4, w - r, h - 4);
+      ctx.lineTo(r, h - 4); ctx.quadraticCurveTo(4, h - 4, 4, h - r);
+      ctx.lineTo(4, r); ctx.quadraticCurveTo(4, 4, r, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Subtle inner sheen
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, 'rgba(130, 230, 255, 0.14)');
+      g.addColorStop(1, 'rgba(130, 230, 255, 0.0)');
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+
+    function updateHUD() {
+      // Left panel: Mission, Rescued, Balls, Level
+      const lc = leftHud.ctx;
+      drawHudFrame(lc, 512, 280, 'rgba(95, 215, 255, 0.85)');
+      lc.fillStyle = '#8ee4ff';
+      lc.font = '700 22px Segoe UI, sans-serif';
+      lc.fillText(`MISSION • LEVEL ${state.levelIndex + 1}`, 28, 48);
+
+      lc.fillStyle = '#ffd46b';
+      lc.font = '900 36px Segoe UI, sans-serif';
+      lc.fillText('FREE THE CAPTIVES', 28, 98);
+
+      lc.fillStyle = '#e8f7ff';
+      lc.font = '700 30px Segoe UI, sans-serif';
+      lc.fillText(`RESCUED:  ${state.rescued} / ${state.totalCaptives}`, 28, 158);
+      lc.fillText(`BALLS:      ${state.ballsLeft}`, 28, 206);
+
+      lc.fillStyle = 'rgba(160, 220, 245, 0.8)';
+      lc.font = '600 18px Segoe UI, sans-serif';
+      lc.fillText('ZEE GAMES WORLD • VR', 28, 252);
+      leftHud.tex.needsUpdate = true;
+
+      // Right panel: Multiplier, Score, Power-Up Slots
+      const rc = rightHud.ctx;
+      drawHudFrame(rc, 512, 280, 'rgba(255, 204, 102, 0.85)');
+      rc.fillStyle = '#9cdfff';
+      rc.font = '700 22px Segoe UI, sans-serif';
+      rc.fillText('MULTIPLIER', 30, 48);
+      rc.fillText('SCORE', 260, 48);
+
+      rc.fillStyle = '#6cf0ff';
+      rc.font = '900 50px Segoe UI, sans-serif';
+      rc.fillText(`x${state.multiplier}`, 30, 108);
+
+      rc.fillStyle = '#ffffff';
+      rc.font = '900 44px Segoe UI, sans-serif';
+      rc.fillText(state.score.toLocaleString(), 220, 106);
+
+      // Power-up boxes
+      const slots = [
+        { label: 'MULTI',  active: state.multiFlashTimer > 0, pct: state.multiFlashTimer / 4, color: '#ff8a4c' },
+        { label: 'WIDE',   active: state.wideTimer > 0,       pct: state.wideTimer / 14,      color: '#ffd166' },
+        { label: 'SHIELD', active: state.shieldTimer > 0,     pct: state.shieldTimer / 16,    color: '#4de8ff' }
+      ];
+      slots.forEach((slot, i) => {
+        const bx = 30 + i * 156;
+        const by = 148;
+        rc.fillStyle = slot.active ? 'rgba(40, 130, 175, 0.52)' : 'rgba(15, 36, 52, 0.72)';
+        rc.strokeStyle = slot.active ? slot.color : 'rgba(120, 190, 220, 0.35)';
+        rc.lineWidth = slot.active ? 3.5 : 2;
+        rc.fillRect(bx, by, 140, 96);
+        rc.strokeRect(bx, by, 140, 96);
+
+        rc.fillStyle = slot.active ? '#ffffff' : '#7ba6bc';
+        rc.font = '800 22px Segoe UI, sans-serif';
+        rc.textAlign = 'center';
+        rc.fillText(slot.label, bx + 70, by + 44);
+
+        rc.font = '600 17px Segoe UI, sans-serif';
+        rc.fillStyle = slot.active ? slot.color : '#587b8e';
+        rc.fillText(slot.active ? 'ACTIVE' : 'READY', bx + 70, by + 72);
+
+        if (slot.active) {
+          rc.fillStyle = slot.color;
+          rc.fillRect(bx + 8, by + 84, 124 * Math.min(1, slot.pct), 6);
+        }
+        rc.textAlign = 'left';
+      });
+      rightHud.tex.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // FLOATING 3D STATUS / END-OF-ROUND PANEL (VR INTERACTIVE)
+    // =========================================================================
+    const worldModal = new THREE.Group();
+    worldModal.position.set(0, 1.65, -2.25);
+    worldModal.visible = false;
+    scene.add(worldModal);
+
+    const modalCanvas = document.createElement('canvas');
+    modalCanvas.width = 640;
+    modalCanvas.height = 360;
+    const modalCtx = modalCanvas.getContext('2d');
+    const modalTex = new THREE.CanvasTexture(modalCanvas);
+    modalTex.colorSpace = THREE.SRGBColorSpace;
+
+    const modalBg = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.85, 1.04),
+      new THREE.MeshBasicMaterial({ map: modalTex, transparent: true })
+    );
+    worldModal.add(modalBg);
+
+    const modalActionBtn = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.76, 0.22),
+      new THREE.MeshBasicMaterial({ color: 0x00c8ff, transparent: true, opacity: 0.01 })
+    );
+    modalActionBtn.position.set(0, -0.28, 0.02);
+    modalActionBtn.userData.isModalAction = true;
+    worldModal.add(modalActionBtn);
+
+    function showWorldModal(title, line1, line2, buttonText) {
+      drawHudFrame(modalCtx, 640, 360, '#6ce6ff');
+      modalCtx.textAlign = 'center';
+      modalCtx.fillStyle = '#ffd56a';
+      modalCtx.font = '900 44px Segoe UI, sans-serif';
+      modalCtx.fillText(title, 320, 88);
+
+      modalCtx.fillStyle = '#ffffff';
+      modalCtx.font = '700 28px Segoe UI, sans-serif';
+      modalCtx.fillText(line1, 320, 152);
+      modalCtx.fillStyle = '#a7e2ff';
+      modalCtx.font = '600 23px Segoe UI, sans-serif';
+      modalCtx.fillText(line2, 320, 196);
+
+      // Button graphic
+      modalCtx.fillStyle = '#00a8ff';
+      modalCtx.fillRect(190, 238, 260, 68);
+      modalCtx.strokeStyle = '#ffffff';
+      modalCtx.lineWidth = 3;
+      modalCtx.strokeRect(190, 238, 260, 68);
+      modalCtx.fillStyle = '#ffffff';
+      modalCtx.font = '800 25px Segoe UI, sans-serif';
+      modalCtx.fillText(buttonText, 320, 281);
+
+      modalCtx.textAlign = 'left';
+      modalTex.needsUpdate = true;
+      worldModal.visible = true;
+    }
+
+    // =========================================================================
+    // DUAL ENERGY PADDLES (LEFT CYAN & RIGHT GOLD)
+    // =========================================================================
+    const cyanTex = createEnergyShieldTexture('#39d5ff', '#9bf0ff');
+    const goldTex = createEnergyShieldTexture('#ffba42', '#ffe596');
+
+    function buildEnergyPaddle(side) {
+      const isLeft = side === 'left';
+      const primary = isLeft ? 0x35d4ff : 0xffb838;
+      const tex = isLeft ? cyanTex : goldTex;
+
+      const root = new THREE.Group();
+
+      // Curved holographic paddle shield matching the concept art
+      const shieldGroup = new THREE.Group();
+      // Tilt slightly forward so holding controller naturally points the face at the cavern wall
+      shieldGroup.position.set(0, 0.04, -0.14);
+      shieldGroup.rotation.x = -0.28;
+      root.add(shieldGroup);
+
+      // Curved arc cylinder segment (facing -Z toward the blocks)
+      const arcGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.24, 24, 1, true, -0.58, 1.16);
+      const shieldMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        color: primary,
+        transparent: true,
+        opacity: 0.78,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const arcMesh = new THREE.Mesh(arcGeo, shieldMat);
+      arcMesh.rotation.z = Math.PI / 2;
+      arcMesh.rotation.y = Math.PI;
+      arcMesh.position.z = 0.36;
+      shieldGroup.add(arcMesh);
+
+      // Glowing frame rim bars
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: primary,
+        emissive: primary,
+        emissiveIntensity: 1.4,
+        roughness: 0.2,
+        metalness: 0.6
+      });
+      const rimTop = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.025), frameMat);
+      rimTop.position.set(0, 0.12, -0.02);
+      const rimBot = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.025), frameMat);
+      rimBot.position.set(0, -0.12, -0.02);
+      shieldGroup.add(rimTop, rimBot);
+
+      // Core energy emitter & grip handle
+      const coreMesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.055, 1),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      coreMesh.position.set(0, -0.02, 0.04);
+      shieldGroup.add(coreMesh);
+
+      const handleMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.028, 0.16, 12),
+        new THREE.MeshStandardMaterial({ color: 0x1b232c, roughness: 0.6, metalness: 0.5 })
+      );
+      handleMesh.rotation.x = Math.PI * 0.35;
+      handleMesh.position.set(0, -0.06, 0.04);
+      root.add(handleMesh);
+
+      // Local light for dramatic glow on nearby balls
+      const glowLight = new THREE.PointLight(primary, 0.9, 1.8);
+      glowLight.position.set(0, 0, -0.08);
+      shieldGroup.add(glowLight);
+
+      return {
+        side,
+        root,
+        shieldGroup,
+        shieldMat,
+        baseHalfW: 0.26,
+        baseHalfH: 0.145,
+        halfD: 0.085,
+        worldPos: new THREE.Vector3(),
+        prevPos: new THREE.Vector3(),
+        velocity: new THREE.Vector3(),
+        worldQuat: new THREE.Quaternion(),
+        invQuat: new THREE.Quaternion(),
+        normal: new THREE.Vector3(0, 0, -1),
+        hitFlash: 0,
+        gamepad: null
+      };
+    }
+
+    const leftPaddle = buildEnergyPaddle('left');
+    const rightPaddle = buildEnergyPaddle('right');
+    const paddles = [leftPaddle, rightPaddle];
+
+    // Desktop default placement (attached to playerRig when not in VR)
+    leftPaddle.root.position.set(-0.42, 1.32, -0.35);
+    rightPaddle.root.position.set(0.42, 1.32, -0.35);
+    playerRig.add(leftPaddle.root);
+    playerRig.add(rightPaddle.root);
+
+    // =========================================================================
+    // WEBXR CONTROLLERS & POINTER LASER FOR MODAL BUTTON
+    // =========================================================================
+    const controllers = [];
+    const laserMat = new THREE.LineBasicMaterial({ color: 0x7ceeff, transparent: true, opacity: 0.7 });
+
+    function setupVRController(index) {
+      const ctrl = renderer.xr.getController(index);
+      playerRig.add(ctrl);
+
+      // Pointer ray shown only when modal is open
+      const rayGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0, -3.5)
+      ]);
+      const rayLine = new THREE.Line(rayGeo, laserMat);
+      rayLine.visible = false;
+      ctrl.add(rayLine);
+      ctrl.userData.rayLine = rayLine;
+      ctrl.userData.handedness = index === 0 ? 'left' : 'right';
+
+      ctrl.addEventListener('connected', (event) => {
+        const handedness = event.data && event.data.handedness ? event.data.handedness : (index === 0 ? 'left' : 'right');
+        ctrl.userData.handedness = handedness;
+        const targetPaddle = handedness === 'left' ? leftPaddle : rightPaddle;
+        ctrl.add(targetPaddle.root);
+        targetPaddle.root.position.set(0, 0, 0);
+        targetPaddle.root.rotation.set(0, 0, 0);
+        targetPaddle.gamepad = event.data ? event.data.gamepad : null;
+      });
+
+      ctrl.addEventListener('disconnected', () => {
+        const targetPaddle = ctrl.userData.handedness === 'left' ? leftPaddle : rightPaddle;
+        targetPaddle.gamepad = null;
+      });
+
+      ctrl.addEventListener('selectstart', () => {
+        sfx.init();
+        if (worldModal.visible) {
+          handleModalContinue();
+          return;
+        }
+        launchReadyBalls(ctrl);
+      });
+
+      ctrl.addEventListener('squeezestart', () => {
+        sfx.setEnabled(!state.audioEnabled);
+      });
+
+      controllers.push(ctrl);
+    }
+
+    setupVRController(0);
+    setupVRController(1);
+
+    function triggerHaptics(paddle, intensity = 0.75, duration = 60) {
+      try {
+        const gp = paddle.gamepad;
+        if (gp && gp.hapticActuators && gp.hapticActuators.length > 0) {
+          gp.hapticActuators[0].pulse(intensity, duration);
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // OBJECT POOLS: SHATTER SHARDS, IMPACT RINGS & RESCUED SPIRITS
+    // =========================================================================
+    const SHARD_POOL_SIZE = 140;
+    const shards = [];
+    const shardGeo = new THREE.OctahedronGeometry(0.065, 0);
+
+    for (let i = 0; i < SHARD_POOL_SIZE; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0x000000,
+        roughness: 0.25,
+        metalness: 0.3,
+        transparent: true,
+        opacity: 1
+      });
+      const mesh = new THREE.Mesh(shardGeo, mat);
+      mesh.visible = false;
+      scene.add(mesh);
+      shards.push({
+        mesh,
+        active: false,
+        vel: new THREE.Vector3(),
+        rotVel: new THREE.Vector3(),
+        life: 0,
+        maxLife: 1
+      });
+    }
+
+    function spawnBurst(pos, colorHex, count = 12, emissiveScale = 0.65) {
+      let spawned = 0;
+      for (let i = 0; i < shards.length && spawned < count; i++) {
+        const s = shards[i];
+        if (s.active) continue;
+        s.active = true;
+        s.life = 0;
+        s.maxLife = 0.55 + Math.random() * 0.55;
+        s.mesh.visible = true;
+        s.mesh.position.copy(pos);
+        s.mesh.scale.setScalar(0.65 + Math.random() * 0.9);
+        s.mesh.material.color.setHex(colorHex);
+        s.mesh.material.emissive.setHex(colorHex);
+        s.mesh.material.emissiveIntensity = emissiveScale;
+        s.mesh.material.opacity = 1;
+        s.vel.set(
+          (Math.random() - 0.5) * 4.4,
+          (Math.random() - 0.15) * 4.2,
+          (Math.random() - 0.5) * 4.4
+        );
+        s.rotVel.set(Math.random() * 10, Math.random() * 10, Math.random() * 10);
+        spawned++;
+      }
+    }
+
+    // Impact ripple rings on arena walls
+    const rings = [];
+    const ringGeo = new THREE.RingGeometry(0.08, 0.13, 24);
+    for (let i = 0; i < 16; i++) {
+      const m = new THREE.Mesh(
+        ringGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0x6ce8ff,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      m.visible = false;
+      scene.add(m);
+      rings.push({ mesh: m, active: false, life: 0 });
+    }
+
+    function spawnWallRipple(pos, normal, colorHex = 0x6ce8ff) {
+      const r = rings.find(item => !item.active);
+      if (!r) return;
+      r.active = true;
+      r.life = 0;
+      r.mesh.visible = true;
+      r.mesh.position.copy(pos).addScaledVector(normal, 0.015);
+      r.mesh.lookAt(pos.clone().add(normal));
+      r.mesh.scale.setScalar(0.5);
+      r.mesh.material.color.setHex(colorHex);
+      r.mesh.material.opacity = 0.85;
+    }
+
+    // Rescued winged spirits flying gracefully out of the cavern
+    const freedSpirits = [];
+    function createCaptiveCreature(colorHex) {
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 1.35,
+        roughness: 0.2
+      });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), bodyMat);
+      body.scale.set(1, 1.15, 0.95);
+      g.add(body);
+
+      // Cute ears / horns
+      const earGeo = new THREE.ConeGeometry(0.025, 0.065, 6);
+      const earL = new THREE.Mesh(earGeo, bodyMat);
+      earL.position.set(-0.045, 0.095, 0);
+      earL.rotation.z = 0.35;
+      const earR = new THREE.Mesh(earGeo, bodyMat);
+      earR.position.set(0.045, 0.095, 0);
+      earR.rotation.z = -0.35;
+      g.add(earL, earR);
+
+      // Glowing eyes
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), eyeMat);
+      eyeL.position.set(-0.032, 0.02, 0.072);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), eyeMat);
+      eyeR.position.set(0.032, 0.02, 0.072);
+      g.add(eyeL, eyeR);
+
+      // Translucent wings
+      const wingMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.8,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending
+      });
+      const wingGeo = new THREE.PlaneGeometry(0.14, 0.10);
+      const wingL = new THREE.Mesh(wingGeo, wingMat);
+      wingL.position.set(-0.10, 0.02, -0.02);
+      const wingR = new THREE.Mesh(wingGeo, wingMat);
+      wingR.position.set(0.10, 0.02, -0.02);
+      g.add(wingL, wingR);
+
+      g.userData = { wingL, wingR, colorHex };
+      return g;
+    }
+
+    function releaseSpirit(creature, worldPos) {
+      scene.add(creature);
+      creature.position.copy(worldPos);
+      freedSpirits.push({
+        mesh: creature,
+        startPos: worldPos.clone(),
+        age: 0,
+        swirlDir: Math.random() < 0.5 ? 1 : -1,
+        swirlRadius: 0.45 + Math.random() * 0.65,
+        sparkTimer: 0
+      });
+    }
+
+    // =========================================================================
+    // DESTRUCTIBLE WALL LEVELS & BLOCK CREATION
+    // =========================================================================
+    // Legend: '.' empty, 'A' amber crystal (1hp), 'V' violet crystal (2hp),
+    //         'S' stone block (3hp), 'C' captive cage (1hp)
+    const LEVELS = [
+      {
+        name: 'The Sunken Arch',
+        rows: [
+          'A C V A V C A',
+          'V A C S C A V',
+          'C V A C A V C',
+          'S A V C V A S',
+          'A C S A S C A'
+        ]
+      },
+      {
+        name: 'Twin Pillars',
+        rows: [
+          'C V S C S V C',
+          'V C A V A C V',
+          'A S C A C S A',
+          'C A V S V A C',
+          'V C S C S C V',
+          'S A C V C A S'
+        ]
+      },
+      {
+        name: 'The Crystal Sanctum',
+        rows: [
+          'S C V C V C S',
+          'C V S A S V C',
+          'V C A C A C V',
+          'C S V C V S C',
+          'A C S V S C A',
+          'V S C A C S V'
+        ]
+      }
+    ];
+
+    const blocks = [];
+    const blockGroup = new THREE.Group();
+    scene.add(blockGroup);
+
+    const BLOCK_SIZE = 0.46;
+    const BLOCK_GAP = 0.06;
+    const CAPTIVE_COLORS = [0xffd15c, 0x56ebff, 0xe879ff, 0x7effa8];
+
+    function buildCageMesh(colorHex) {
+      const g = new THREE.Group();
+      const barMat = new THREE.MeshStandardMaterial({
+        color: 0x3b444c,
+        metalness: 0.85,
+        roughness: 0.35
+      });
+      const half = BLOCK_SIZE * 0.47;
+
+      // Top & bottom iron frames
+      const frameGeo = new THREE.BoxGeometry(BLOCK_SIZE * 0.96, 0.045, BLOCK_SIZE * 0.96);
+      const topFrame = new THREE.Mesh(frameGeo, barMat);
+      topFrame.position.y = half;
+      const botFrame = new THREE.Mesh(frameGeo, barMat);
+      botFrame.position.y = -half;
+      g.add(topFrame, botFrame);
+
+      // Corner & side vertical bars
+      const barGeo = new THREE.CylinderGeometry(0.015, 0.015, BLOCK_SIZE * 0.94, 6);
+      const offsets = [-half, 0, half];
+      offsets.forEach(ox => {
+        offsets.forEach(oz => {
+          if (ox === 0 && oz === 0) return;
+          const b = new THREE.Mesh(barGeo, barMat);
+          b.position.set(ox, 0, oz);
+          g.add(b);
+        });
+      });
+
+      const creature = createCaptiveCreature(colorHex);
+      g.add(creature);
+      g.userData.creature = creature;
+      return g;
+    }
+
+    function clearBlocks() {
+      while (blockGroup.children.length > 0) {
+        blockGroup.remove(blockGroup.children[0]);
+      }
+      blocks.length = 0;
+    }
+
+    function buildLevel(levelIdx) {
+      clearBlocks();
+      clearPowerUps();
+      state.levelIndex = levelIdx % LEVELS.length;
+      const layout = LEVELS[state.levelIndex];
+      const rows = layout.rows;
+      const numRows = rows.length;
+      const step = BLOCK_SIZE + BLOCK_GAP;
+
+      state.rescued = 0;
+      state.totalCaptives = 0;
+
+      const boxGeo = new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+
+      rows.forEach((rowStr, rIdx) => {
+        const tokens = rowStr.trim().split(/\s+/);
+        const numCols = tokens.length;
+        const startX = -((numCols - 1) * step) * 0.5;
+        const y = 2.68 - rIdx * step;
+
+        tokens.forEach((ch, cIdx) => {
+          if (ch === '.') return;
+          const x = startX + cIdx * step;
+          // Slight subtle z-stagger for depth richness
+          const z = ARENA.wallZ + ((rIdx + cIdx) % 2 === 0 ? 0.0 : -0.14);
+
+          let mesh, hp, colorHex, kind;
+          if (ch === 'A') {
+            kind = 'amber'; hp = 1; colorHex = 0xffa638;
+            const mat = new THREE.MeshStandardMaterial({
+              color: 0xffb347,
+              emissive: 0xd96b00,
+              emissiveIntensity: 0.72,
+              roughness: 0.14,
+              metalness: 0.15,
+              transparent: true,
+              opacity: 0.88
+            });
+            mesh = new THREE.Mesh(boxGeo, mat);
+          } else if (ch === 'V') {
+            kind = 'violet'; hp = 2; colorHex = 0xd66bff;
+            const mat = new THREE.MeshStandardMaterial({
+              color: 0xd875ff,
+              emissive: 0x7c1fa8,
+              emissiveIntensity: 0.78,
+              roughness: 0.16,
+              metalness: 0.2,
+              transparent: true,
+              opacity: 0.90
+            });
+            mesh = new THREE.Mesh(boxGeo, mat);
+          } else if (ch === 'S') {
+            kind = 'stone'; hp = 3; colorHex = 0x788a94;
+            const mat = new THREE.MeshStandardMaterial({
+              map: stoneTex,
+              color: 0x6b7c85,
+              roughness: 0.9,
+              metalness: 0.12
+            });
+            mesh = new THREE.Mesh(boxGeo, mat);
+          } else if (ch === 'C') {
+            kind = 'cage'; hp = 1;
+            colorHex = CAPTIVE_COLORS[(rIdx * 5 + cIdx) % CAPTIVE_COLORS.length];
+            mesh = buildCageMesh(colorHex);
+            state.totalCaptives++;
+          } else {
+            return;
+          }
+
+          mesh.position.set(x, y, z);
+          blockGroup.add(mesh);
+
+          blocks.push({
+            mesh,
+            kind,
+            hp,
+            maxHp: hp,
+            colorHex,
+            halfSize: BLOCK_SIZE * 0.5,
+            alive: true,
+            bobOffset: Math.random() * Math.PI * 2,
+            hitFlash: 0
+          });
+        });
+      });
+
+      updateHUD();
+    }
+
+    // =========================================================================
+    // POWER-UPS (MULTI-BALL, WIDE PADDLES, BACK-WALL SHIELD)
+    // =========================================================================
+    const powerUps = [];
+    const POWERUP_TYPES = [
+      { id: 'multi',  color: 0xff7b38 },
+      { id: 'wide',   color: 0xffd15c },
+      { id: 'shield', color: 0x3ce6ff }
+    ];
+
+    function clearPowerUps() {
+      powerUps.forEach(p => scene.remove(p.mesh));
+      powerUps.length = 0;
+    }
+
+    function maybeSpawnPowerUp(pos) {
+      if (Math.random() > 0.22) return;
+      const spec = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.11, 0),
+        new THREE.MeshStandardMaterial({
+          color: spec.color,
+          emissive: spec.color,
+          emissiveIntensity: 1.5,
+          roughness: 0.15
+        })
+      );
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.15, 0.015, 8, 20),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+      );
+      g.add(core, halo);
+      g.position.copy(pos);
+      scene.add(g);
+      powerUps.push({ mesh: g, type: spec.id, color: spec.color, speed: 2.3 });
+    }
+
+    function activatePowerUp(type) {
+      sfx.powerUp();
+      if (type === 'multi') {
+        state.multiFlashTimer = 4.0;
+        const activeBalls = balls.filter(b => b.launched);
+        const source = activeBalls[0];
+        if (source) {
+          for (let i = 0; i < 2; i++) {
+            if (balls.length >= 6) break;
+            const nb = createBall(true);
+            nb.mesh.position.copy(source.mesh.position);
+            const angle = (i === 0 ? 0.22 : -0.22);
+            nb.vel.copy(source.vel).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+          }
+        }
+      } else if (type === 'wide') {
+        state.wideTimer = 14.0;
+      } else if (type === 'shield') {
+        state.shieldTimer = 16.0;
+      }
+      updateHUD();
+    }
+
+    // =========================================================================
+    // ENERGY ORBS (BALLS) & TRAIL
+    // =========================================================================
+    const balls = [];
+    const BALL_RADIUS = 0.095;
+    const ballGeo = new THREE.SphereGeometry(BALL_RADIUS, 20, 20);
+    const ballHaloGeo = new THREE.SphereGeometry(BALL_RADIUS * 1.55, 14, 14);
+
+    function clearBalls() {
+      balls.forEach(b => {
+        scene.remove(b.mesh);
+        scene.remove(b.trailLine);
+      });
+      balls.length = 0;
+    }
+
+    function createBall(launched = false) {
+      const group = new THREE.Group();
+      const core = new THREE.Mesh(
+        ballGeo,
+        new THREE.MeshBasicMaterial({ color: 0xfff8dc })
+      );
+      const halo = new THREE.Mesh(
+        ballHaloGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0xffb84d,
+          transparent: true,
+          opacity: 0.42,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      const light = new THREE.PointLight(0xffcb66, 1.35, 3.8);
+      group.add(core, halo, light);
+      scene.add(group);
+
+      // Trail ribbon line
+      const trailLen = 14;
+      const trailPositions = new Float32Array(trailLen * 3);
+      const trailGeo = new THREE.BufferGeometry();
+      trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+      const trailLine = new THREE.Line(
+        trailGeo,
+        new THREE.LineBasicMaterial({
+          color: 0xffc864,
+          transparent: true,
+          opacity: 0.65,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      scene.add(trailLine);
+
+      const b = {
+        mesh: group,
+        halo,
+        light,
+        trailLine,
+        trailPts: Array.from({ length: trailLen }, () => new THREE.Vector3(0, 1.45, -0.8)),
+        vel: new THREE.Vector3(),
+        launched,
+        paddleCooldown: 0
+      };
+      balls.push(b);
+      return b;
+    }
+
+    function spawnReadyBall() {
+      const b = createBall(false);
+      b.mesh.position.set(0, 1.42, -0.85);
+      b.trailPts.forEach(p => p.copy(b.mesh.position));
+    }
+
+    function launchReadyBalls(fromController = null) {
+      const diff = DIFFICULTIES[state.difficulty];
+      let didLaunch = false;
+      balls.forEach(b => {
+        if (!b.launched) {
+          b.launched = true;
+          const dir = new THREE.Vector3(0, 0.08, -1).normalize();
+          if (fromController) {
+            const q = new THREE.Quaternion();
+            fromController.getWorldQuaternion(q);
+            dir.set(0, 0.05, -1).applyQuaternion(q).normalize();
+            if (dir.z > -0.35) dir.set(dir.x * 0.4, 0.12, -1).normalize();
+          }
+          b.vel.copy(dir).multiplyScalar(diff.baseSpeed);
+          didLaunch = true;
+        }
+      });
+      if (didLaunch) {
+        sfx.paddleHit(0.7);
+        document.getElementById('desktop-hint').textContent = 'Smash every cage to free the captives!';
+      }
+    }
+
+    // =========================================================================
+    // PHYSICS: CONTINUOUS COLLISION DETECTION & AIM-ASSIST
+    // =========================================================================
+    const tmpVec = new THREE.Vector3();
+    const localBall = new THREE.Vector3();
+    const clampedPt = new THREE.Vector3();
+    const worldNormal = new THREE.Vector3();
+
+    function applySoftAimAssist(ballPos, vel) {
+      // Only assist shots traveling toward the destructible wall
+      if (vel.z >= -0.5) return;
+      const diff = DIFFICULTIES[state.difficulty];
+      const speed = vel.length();
+      const dir = vel.clone().normalize();
+
+      let bestTarget = null;
+      let bestScore = -1;
+
+      for (let i = 0; i < blocks.length; i++) {
+        const blk = blocks[i];
+        if (!blk.alive) continue;
+        tmpVec.copy(blk.mesh.position).sub(ballPos).normalize();
+        const dot = dir.dot(tmpVec);
+        // Prefer blocks within ~22 degrees, giving slight priority to cages
+        if (dot > 0.925) {
+          const priority = dot + (blk.kind === 'cage' ? 0.03 : 0);
+          if (priority > bestScore) {
+            bestScore = priority;
+            bestTarget = blk.mesh.position;
+          }
+        }
+      }
+
+      if (bestTarget) {
+        tmpVec.copy(bestTarget).sub(ballPos).normalize();
+        dir.lerp(tmpVec, diff.aimAssist).normalize();
+        vel.copy(dir).multiplyScalar(speed);
+      }
+    }
+
+    function updatePaddleTransforms(dt) {
+      const diff = DIFFICULTIES[state.difficulty];
+      const wideMult = state.wideTimer > 0 ? 1.42 : 1.0;
+      const sx = diff.paddleScale * wideMult;
+
+      paddles.forEach(p => {
+        p.shieldGroup.scale.set(sx, diff.paddleScale, 1);
+        p.prevPos.copy(p.worldPos);
+        p.shieldGroup.getWorldPosition(p.worldPos);
+        p.shieldGroup.getWorldQuaternion(p.worldQuat);
+        p.invQuat.copy(p.worldQuat).invert();
+        p.normal.set(0, 0, -1).applyQuaternion(p.worldQuat).normalize();
+
+        if (dt > 0.0001) {
+          p.velocity.copy(p.worldPos).sub(p.prevPos).divideScalar(dt);
+          if (p.velocity.length() > 12) p.velocity.setLength(12);
+        }
+
+        if (p.hitFlash > 0) {
+          p.hitFlash = Math.max(0, p.hitFlash - dt * 4.5);
+          p.shieldMat.opacity = 0.78 + p.hitFlash * 0.22;
+        }
+      });
+    }
+
+    function collideBallWithPaddles(ball) {
+      if (ball.paddleCooldown > 0) return;
+      const diff = DIFFICULTIES[state.difficulty];
+      const wideMult = state.wideTimer > 0 ? 1.42 : 1.0;
+
+      for (let i = 0; i < paddles.length; i++) {
+        const p = paddles[i];
+        const halfW = p.baseHalfW * diff.paddleScale * wideMult;
+        const halfH = p.baseHalfH * diff.paddleScale;
+        const halfD = p.halfD;
+
+        // Transform ball into paddle shield local space
+        localBall.copy(ball.mesh.position).sub(p.worldPos).applyQuaternion(p.invQuat);
+        clampedPt.set(
+          THREE.MathUtils.clamp(localBall.x, -halfW, halfW),
+          THREE.MathUtils.clamp(localBall.y, -halfH, halfH),
+          THREE.MathUtils.clamp(localBall.z, -halfD, halfD)
+        );
+
+        const distSq = localBall.distanceToSquared(clampedPt);
+        if (distSq <= BALL_RADIUS * BALL_RADIUS) {
+          // Ensure ball always launches cleanly forward toward the cavern wall
+          const swingSpeed = p.velocity.length();
+          const targetSpeed = THREE.MathUtils.clamp(
+            Math.max(ball.vel.length(), diff.baseSpeed) + swingSpeed * 0.42,
+            diff.baseSpeed,
+            diff.maxSpeed
+          );
+
+          // Blend reflection with paddle orientation & hit offset for intuitive aiming
+          const reflectDir = p.normal.clone();
+          if (reflectDir.z > -0.25) reflectDir.z = -0.85;
+          reflectDir.x += (localBall.x / halfW) * 0.38 + p.velocity.x * 0.08;
+          reflectDir.y += (localBall.y / halfH) * 0.34 + p.velocity.y * 0.08 + 0.06;
+          reflectDir.z = -Math.abs(reflectDir.z) - 0.35;
+          reflectDir.normalize();
+
+          ball.vel.copy(reflectDir).multiplyScalar(targetSpeed);
+          applySoftAimAssist(ball.mesh.position, ball.vel);
+
+          // Push ball slightly in front of paddle to prevent double hits
+          ball.mesh.position.addScaledVector(reflectDir, BALL_RADIUS + 0.04);
+          ball.paddleCooldown = 0.14;
+
+          // Match orb glow tint to striking paddle
+          const tint = p.side === 'left' ? 0x5be4ff : 0xffc65c;
+          ball.halo.material.color.setHex(tint);
+          ball.light.color.setHex(tint);
+          ball.trailLine.material.color.setHex(tint);
+
+          p.hitFlash = 1.0;
+          triggerHaptics(p, Math.min(1, 0.55 + swingSpeed * 0.09), 65);
+          sfx.paddleHit(Math.min(1, swingSpeed / 5));
+          spawnBurst(ball.mesh.position, tint, 7, 1.0);
+          return;
+        }
+      }
+    }
+
+    function collideBallWithBlocks(ball) {
+      for (let i = 0; i < blocks.length; i++) {
+        const blk = blocks[i];
+        if (!blk.alive) continue;
+
+        const bp = blk.mesh.position;
+        const hs = blk.halfSize;
+
+        clampedPt.set(
+          THREE.MathUtils.clamp(ball.mesh.position.x, bp.x - hs, bp.x + hs),
+          THREE.MathUtils.clamp(ball.mesh.position.y, bp.y - hs, bp.y + hs),
+          THREE.MathUtils.clamp(ball.mesh.position.z, bp.z - hs, bp.z + hs)
+        );
+
+        const diffVec = tmpVec.copy(ball.mesh.position).sub(clampedPt);
+        const distSq = diffVec.lengthSq();
+        if (distSq <= BALL_RADIUS * BALL_RADIUS) {
+          // Determine primary collision axis
+          const dx = Math.abs(ball.mesh.position.x - bp.x);
+          const dy = Math.abs(ball.mesh.position.y - bp.y);
+          const dz = Math.abs(ball.mesh.position.z - bp.z);
+
+          if (dz >= dx && dz >= dy) {
+            ball.vel.z = ball.mesh.position.z >= bp.z ? Math.abs(ball.vel.z) : -Math.abs(ball.vel.z);
+          } else if (dx >= dy) {
+            ball.vel.x = ball.mesh.position.x >= bp.x ? Math.abs(ball.vel.x) : -Math.abs(ball.vel.x);
+          } else {
+            ball.vel.y = ball.mesh.position.y >= bp.y ? Math.abs(ball.vel.y) : -Math.abs(ball.vel.y);
+          }
+
+          // Guarantee ball never gets trapped moving purely parallel to wall
+          if (Math.abs(ball.vel.z) < 1.8) {
+            ball.vel.z = ball.vel.z >= 0 ? 2.1 : -2.1;
+          }
+
+          damageBlock(blk);
+          return;
+        }
+      }
+    }
+
+    function damageBlock(blk) {
+      blk.hp--;
+      blk.hitFlash = 1.0;
+
+      if (blk.hp > 0) {
+        // Damaged but not shattered yet
+        if (blk.kind === 'stone') {
+          sfx.stoneHit(false);
+          blk.mesh.material.color.multiplyScalar(0.84);
+        } else {
+          sfx.crystalBreak(state.combo);
+          blk.mesh.material.emissiveIntensity = 1.35;
+        }
+        spawnBurst(blk.mesh.position, blk.colorHex, 6, 0.5);
+        return;
+      }
+
+      // Block shattered!
+      blk.alive = false;
+      blockGroup.remove(blk.mesh);
+
+      state.combo++;
+      state.multiplier = Math.min(10, 1 + Math.floor(state.combo / 3));
+
+      if (blk.kind === 'cage') {
+        state.rescued++;
+        state.score += 500 * state.multiplier;
+        sfx.cageRescue();
+        spawnBurst(blk.mesh.position, 0x7a8894, 10, 0.2);
+        spawnBurst(blk.mesh.position, blk.colorHex, 14, 1.2);
+
+        const creature = blk.mesh.userData.creature;
+        if (creature) {
+          const worldPos = blk.mesh.position.clone();
+          releaseSpirit(creature, worldPos);
+        }
+      } else if (blk.kind === 'stone') {
+        state.score += 200 * state.multiplier;
+        sfx.stoneHit(true);
+        spawnBurst(blk.mesh.position, 0x6e7f88, 12, 0.15);
+      } else {
+        state.score += (blk.kind === 'violet' ? 150 : 100) * state.multiplier;
+        sfx.crystalBreak(state.combo);
+        spawnBurst(blk.mesh.position, blk.colorHex, 13, 0.95);
+      }
+
+      maybeSpawnPowerUp(blk.mesh.position);
+      updateHUD();
+      checkLevelWin();
+    }
+
+    function checkLevelWin() {
+      if (state.rescued >= state.totalCaptives && state.totalCaptives > 0 && state.mode === 'playing') {
+        sfx.levelClear();
+        clearBalls();
+        clearPowerUps();
+        const isLast = state.levelIndex >= LEVELS.length - 1;
+        state.mode = isLast ? 'victory' : 'levelclear';
+        showWorldModal(
+          isLast ? 'ALL SPIRITS FREED!' : `LEVEL ${state.levelIndex + 1} CLEARED!`,
+          `Score: ${state.score.toLocaleString()}   •   Rescued: ${state.rescued}/${state.totalCaptives}`,
+          isLast ? 'You conquered every sanctum in the cavern!' : `Next: ${LEVELS[state.levelIndex + 1].name}`,
+          isLast ? 'PLAY AGAIN' : 'NEXT LEVEL'
+        );
+      }
+    }
+
+    function stepBalls(dt) {
+      const subSteps = 4;
+      const subDt = dt / subSteps;
+
+      for (let bIdx = balls.length - 1; bIdx >= 0; bIdx--) {
+        const b = balls[bIdx];
+        if (!b.launched) {
+          // Hover invitingly in front of player
+          const baseH = state.posture === 'sitting' ? 1.32 : 1.46;
+          b.mesh.position.set(
+            Math.sin(state.elapsed * 2.2) * 0.12,
+            baseH + Math.sin(state.elapsed * 3.4) * 0.05,
+            -0.95
+          );
+          b.trailPts.forEach(p => p.copy(b.mesh.position));
+          continue;
+        }
+
+        if (b.paddleCooldown > 0) b.paddleCooldown -= dt;
+
+        let lost = false;
+        for (let s = 0; s < subSteps; s++) {
+          b.mesh.position.addScaledVector(b.vel, subDt);
+
+          // Arena wall bounces
+          if (b.mesh.position.x < -ARENA.halfW + BALL_RADIUS) {
+            b.mesh.position.x = -ARENA.halfW + BALL_RADIUS;
+            b.vel.x = Math.abs(b.vel.x);
+            sfx.wallBounce();
+            spawnWallRipple(b.mesh.position, new THREE.Vector3(1, 0, 0));
+          } else if (b.mesh.position.x > ARENA.halfW - BALL_RADIUS) {
+            b.mesh.position.x = ARENA.halfW - BALL_RADIUS;
+            b.vel.x = -Math.abs(b.vel.x);
+            sfx.wallBounce();
+            spawnWallRipple(b.mesh.position, new THREE.Vector3(-1, 0, 0));
+          }
+
+          if (b.mesh.position.y < ARENA.minY + BALL_RADIUS) {
+            b.mesh.position.y = ARENA.minY + BALL_RADIUS;
+            b.vel.y = Math.abs(b.vel.y);
+            sfx.wallBounce();
+            spawnWallRipple(b.mesh.position, new THREE.Vector3(0, 1, 0));
+          } else if (b.mesh.position.y > ARENA.maxY - BALL_RADIUS) {
+            b.mesh.position.y = ARENA.maxY - BALL_RADIUS;
+            b.vel.y = -Math.abs(b.vel.y);
+            sfx.wallBounce();
+            spawnWallRipple(b.mesh.position, new THREE.Vector3(0, -1, 0));
+          }
+
+          if (b.mesh.position.z < ARENA.backZ + BALL_RADIUS) {
+            b.mesh.position.z = ARENA.backZ + BALL_RADIUS;
+            b.vel.z = Math.abs(b.vel.z);
+            sfx.wallBounce();
+            spawnWallRipple(b.mesh.position, new THREE.Vector3(0, 0, 1), 0xffcf6e);
+          }
+
+          collideBallWithPaddles(b);
+          collideBallWithBlocks(b);
+
+          // Passed behind player
+          if (b.mesh.position.z > ARENA.frontZ) {
+            if (state.shieldTimer > 0) {
+              b.mesh.position.z = ARENA.frontZ - BALL_RADIUS;
+              b.vel.z = -Math.abs(b.vel.z);
+              sfx.paddleHit(0.5);
+              spawnWallRipple(b.mesh.position, new THREE.Vector3(0, 0, -1), 0x45e8ff);
+            } else {
+              lost = true;
+              break;
+            }
+          }
+        }
+
+        if (lost) {
+          scene.remove(b.mesh);
+          scene.remove(b.trailLine);
+          balls.splice(bIdx, 1);
+
+          if (balls.length === 0 && state.mode === 'playing') {
+            state.combo = 0;
+            state.multiplier = 1;
+            state.ballsLeft--;
+            sfx.ballLost();
+            updateHUD();
+
+            if (state.ballsLeft <= 0) {
+              state.mode = 'gameover';
+              showWorldModal(
+                'OUT OF ORBS',
+                `Final Score: ${state.score.toLocaleString()}`,
+                `Captives Freed: ${state.rescued} / ${state.totalCaptives}`,
+                'TRY AGAIN'
+              );
+            } else {
+              spawnReadyBall();
+            }
+          }
+          continue;
+        }
+
+        // Update luminous trail
+        for (let k = b.trailPts.length - 1; k > 0; k--) {
+          b.trailPts[k].copy(b.trailPts[k - 1]);
+        }
+        b.trailPts[0].copy(b.mesh.position);
+        const posAttr = b.trailLine.geometry.attributes.position;
+        for (let k = 0; k < b.trailPts.length; k++) {
+          posAttr.setXYZ(k, b.trailPts[k].x, b.trailPts[k].y, b.trailPts[k].z);
+        }
+        posAttr.needsUpdate = true;
+      }
+    }
+
+    // =========================================================================
+    // DESKTOP MOUSE CONTROL
+    // =========================================================================
+    const mouseNorm = new THREE.Vector2(0, 0);
+    window.addEventListener('pointermove', (e) => {
+      if (state.isVR) return;
+      mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (state.isVR || state.mode === 'menu') return;
+      if (e.target.closest('#desktop-bar')) return;
+      sfx.init();
+      if (worldModal.visible) {
+        handleModalContinue();
+      } else {
+        launchReadyBalls(null);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (state.mode === 'menu') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        sfx.init();
+        if (worldModal.visible) handleModalContinue();
+        else launchReadyBalls(null);
+      } else if (e.code === 'KeyR') {
+        startNewRun(0);
+      } else if (e.code === 'KeyM') {
+        toggleAudioUI();
+      }
+    });
+
+    function updateDesktopPaddles(dt) {
+      if (state.isVR) return;
+      const targetX = THREE.MathUtils.clamp(mouseNorm.x * 1.95, -ARENA.halfW + 0.45, ARENA.halfW - 0.45);
+      const targetY = THREE.MathUtils.clamp(1.48 + mouseNorm.y * 1.05, ARENA.minY + 0.25, ARENA.maxY - 0.35);
+
+      const lerpFactor = 1 - Math.exp(-16 * dt);
+      leftPaddle.root.position.x = THREE.MathUtils.lerp(leftPaddle.root.position.x, targetX - 0.30, lerpFactor);
+      leftPaddle.root.position.y = THREE.MathUtils.lerp(leftPaddle.root.position.y, targetY, lerpFactor);
+      leftPaddle.root.position.z = -0.35;
+      leftPaddle.root.rotation.set(mouseNorm.y * 0.14, -mouseNorm.x * 0.22 + 0.08, 0.08);
+
+      rightPaddle.root.position.x = THREE.MathUtils.lerp(rightPaddle.root.position.x, targetX + 0.30, lerpFactor);
+      rightPaddle.root.position.y = THREE.MathUtils.lerp(rightPaddle.root.position.y, targetY, lerpFactor);
+      rightPaddle.root.position.z = -0.35;
+      rightPaddle.root.rotation.set(mouseNorm.y * 0.14, -mouseNorm.x * 0.22 - 0.08, -0.08);
+    }
+
+    // =========================================================================
+    // GAME LIFECYCLE & UI HOOKS
+    // =========================================================================
+    function startNewRun(levelIdx = 0) {
+      const diff = DIFFICULTIES[state.difficulty];
+      if (levelIdx === 0) {
+        state.score = 0;
+        state.ballsLeft = diff.lives;
+      } else {
+        state.ballsLeft = Math.min(diff.lives + 1, state.ballsLeft + 1);
+      }
+      state.combo = 0;
+      state.multiplier = 1;
+      state.wideTimer = 0;
+      state.shieldTimer = 0;
+      state.multiFlashTimer = 0;
+      state.mode = 'playing';
+      worldModal.visible = false;
+
+      clearBalls();
+      buildLevel(levelIdx);
+      spawnReadyBall();
+      updateHUD();
+    }
+
+    function handleModalContinue() {
+      if (state.mode === 'levelclear') {
+        startNewRun(state.levelIndex + 1);
+      } else if (state.mode === 'gameover' || state.mode === 'victory') {
+        startNewRun(0);
+      }
+    }
+
+    // Menu segmented toggles
+    function wireSegGroup(groupId, onChange) {
+      const el = document.getElementById(groupId);
+      el.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          el.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(btn.dataset.val);
+        });
+      });
+    }
+
+    wireSegGroup('posture-group', (val) => {
+      state.posture = val;
+      applyPostureOffset();
+    });
+
+    wireSegGroup('diff-group', (val) => {
+      state.difficulty = val;
+    });
+
+    const overlayEl = document.getElementById('overlay');
+    const desktopBar = document.getElementById('desktop-bar');
+    const vrBtn = document.getElementById('btn-enter-vr');
+    const vrStatusEl = document.getElementById('vr-status');
+
+    function toggleAudioUI() {
+      sfx.setEnabled(!state.audioEnabled);
+      document.getElementById('btn-audio-toggle').textContent = `Audio: ${state.audioEnabled ? 'ON' : 'OFF'}`;
+    }
+    document.getElementById('btn-audio-toggle').addEventListener('click', toggleAudioUI);
+    document.getElementById('btn-menu-open').addEventListener('click', () => {
+      overlayEl.classList.remove('hidden');
+      desktopBar.classList.remove('visible');
+    });
+
+    document.getElementById('btn-desktop').addEventListener('click', () => {
+      sfx.init();
+      state.isVR = false;
+      overlayEl.classList.add('hidden');
+      desktopBar.classList.add('visible');
+      applyPostureOffset();
+      startNewRun(0);
+    });
+
+    // Check WebXR VR support
+    async function checkVRSupport() {
+      if (!('xr' in navigator)) {
+        vrBtn.textContent = 'VR Not Available Here';
+        vrBtn.disabled = true;
+        vrStatusEl.textContent = 'Open this HTTPS page in Meta Quest Browser to launch VR, or click Play on Desktop.';
+        return;
+      }
+      try {
+        const supported = await navigator.xr.isSessionSupported('immersive-vr');
+        if (supported) {
+          vrBtn.textContent = 'Enter VR';
+          vrBtn.disabled = false;
+          vrStatusEl.textContent = 'WebXR VR headset ready! Click Enter VR to play with dual controllers.';
+        } else {
+          vrBtn.textContent = 'VR Headset Not Detected';
+          vrBtn.disabled = true;
+          vrStatusEl.textContent = 'No VR headset detected on this browser. You can still play right now on Desktop.';
+        }
+      } catch (err) {
+        vrBtn.textContent = 'VR Unavailable';
+        vrBtn.disabled = true;
+        vrStatusEl.textContent = 'WebXR requires HTTPS (like GitHub Pages) or localhost.';
+      }
+    }
+    checkVRSupport();
+
+    vrBtn.addEventListener('click', async () => {
+      sfx.init();
+      try {
+        const session = await navigator.xr.requestSession('immersive-vr', {
+          optionalFeatures: ['local-floor', 'bounded-floor']
+        });
+        session.addEventListener('end', () => {
+          state.isVR = false;
+          // Return paddles to playerRig for desktop fallback
+          playerRig.add(leftPaddle.root, rightPaddle.root);
+          overlayEl.classList.remove('hidden');
+          applyPostureOffset();
+        });
+        renderer.xr.setReferenceSpaceType('local-floor');
+        await renderer.xr.setSession(session);
+        state.isVR = true;
+        overlayEl.classList.add('hidden');
+        desktopBar.classList.remove('visible');
+        applyPostureOffset();
+        startNewRun(0);
+      } catch (err) {
+        vrStatusEl.textContent = `Could not start VR session: ${err.message}`;
+      }
+    });
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      state.elapsed += dt;
+
+      // Animate waterfalls & cave motes
+      waterfallTex.offset.y += dt * 0.85;
+      motes.rotation.y = Math.sin(state.elapsed * 0.15) * 0.08;
+
+      // Show controller laser pointer when modal is visible in VR
+      controllers.forEach(ctrl => {
+        if (ctrl.userData.rayLine) {
+          ctrl.userData.rayLine.visible = state.isVR && worldModal.visible;
+        }
+      });
+
+      // Animate trapped creatures inside cages
+      for (let i = 0; i < blocks.length; i++) {
+        const blk = blocks[i];
+        if (!blk.alive) continue;
+        if (blk.kind === 'cage' && blk.mesh.userData.creature) {
+          const c = blk.mesh.userData.creature;
+          c.position.y = Math.sin(state.elapsed * 4.5 + blk.bobOffset) * 0.032;
+          c.rotation.y = Math.sin(state.elapsed * 1.8 + blk.bobOffset) * 0.45;
+          const flap = Math.sin(state.elapsed * 18 + blk.bobOffset) * 0.65;
+          c.userData.wingL.rotation.y = flap;
+          c.userData.wingR.rotation.y = -flap;
+        }
+      }
+
+      // Animate freed spirits spiraling upward into the sunlit shaft
+      for (let i = freedSpirits.length - 1; i >= 0; i--) {
+        const sp = freedSpirits[i];
+        sp.age += dt;
+        const t = sp.age;
+        const angle = t * 3.8 * sp.swirlDir;
+        sp.mesh.position.x = sp.startPos.x * Math.max(0, 1 - t * 0.25) + Math.cos(angle) * sp.swirlRadius * Math.min(1, t * 1.3);
+        sp.mesh.position.y = sp.startPos.y + t * 2.15 + Math.sin(t * 6) * 0.12;
+        sp.mesh.position.z = sp.startPos.z + Math.sin(angle) * sp.swirlRadius * 0.65;
+        sp.mesh.rotation.y = -angle;
+
+        const flap = Math.sin(t * 28) * 0.85;
+        sp.mesh.userData.wingL.rotation.y = flap;
+        sp.mesh.userData.wingR.rotation.y = -flap;
+
+        sp.sparkTimer += dt;
+        if (sp.sparkTimer > 0.09) {
+          sp.sparkTimer = 0;
+          spawnBurst(sp.mesh.position, sp.mesh.userData.colorHex, 2, 1.3);
+        }
+
+        if (t > 4.2) {
+          scene.remove(sp.mesh);
+          freedSpirits.splice(i, 1);
+        }
+      }
+
+      // Update shatter shards pool
+      for (let i = 0; i < shards.length; i++) {
+        const s = shards[i];
+        if (!s.active) continue;
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          s.active = false;
+          s.mesh.visible = false;
+          continue;
+        }
+        s.vel.y -= 7.8 * dt;
+        s.mesh.position.addScaledVector(s.vel, dt);
+        s.mesh.rotation.x += s.rotVel.x * dt;
+        s.mesh.rotation.y += s.rotVel.y * dt;
+        const remain = 1 - s.life / s.maxLife;
+        s.mesh.material.opacity = remain;
+        s.mesh.scale.setScalar(Math.max(0.05, remain));
+      }
+
+      // Update wall bounce ripple rings
+      for (let i = 0; i < rings.length; i++) {
+        const r = rings[i];
+        if (!r.active) continue;
+        r.life += dt;
+        if (r.life > 0.35) {
+          r.active = false;
+          r.mesh.visible = false;
+          continue;
+        }
+        const p = r.life / 0.35;
+        r.mesh.scale.setScalar(0.6 + p * 2.2);
+        r.mesh.material.opacity = (1 - p) * 0.85;
+      }
+
+      // Update power-up timers & falling capsules
+      let hudDirty = false;
+      if (state.wideTimer > 0) {
+        state.wideTimer = Math.max(0, state.wideTimer - dt);
+        hudDirty = true;
+      }
+      if (state.shieldTimer > 0) {
+        state.shieldTimer = Math.max(0, state.shieldTimer - dt);
+        backShieldMesh.visible = true;
+        backShieldMesh.material.opacity = 0.14 + Math.sin(state.elapsed * 8) * 0.05;
+        hudDirty = true;
+      } else {
+        backShieldMesh.visible = false;
+      }
+      if (state.multiFlashTimer > 0) {
+        state.multiFlashTimer = Math.max(0, state.multiFlashTimer - dt);
+        hudDirty = true;
+      }
+      if (hudDirty && Math.floor(state.elapsed * 5) !== Math.floor((state.elapsed - dt) * 5)) {
+        updateHUD();
+      }
+
+      for (let i = powerUps.length - 1; i >= 0; i--) {
+        const pu = powerUps[i];
+        pu.mesh.position.z += pu.speed * dt;
+        pu.mesh.rotation.y += dt * 2.8;
+        pu.mesh.rotation.x += dt * 1.4;
+
+        // Check paddle catch
+        let caught = false;
+        for (const p of paddles) {
+          if (pu.mesh.position.distanceTo(p.worldPos) < 0.44) {
+            caught = true;
+            triggerHaptics(p, 0.9, 90);
+            break;
+          }
+        }
+        if (caught) {
+          spawnBurst(pu.mesh.position, pu.color, 12, 1.3);
+          activatePowerUp(pu.type);
+          scene.remove(pu.mesh);
+          powerUps.splice(i, 1);
+        } else if (pu.mesh.position.z > ARENA.frontZ + 0.4) {
+          scene.remove(pu.mesh);
+          powerUps.splice(i, 1);
+        }
+      }
+
+      // Gameplay updates
+      if (state.mode === 'playing') {
+        updateDesktopPaddles(dt);
+        updatePaddleTransforms(dt);
+        stepBalls(dt);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Build initial preview cavern wall behind the menu overlay
+    applyPostureOffset();
+    buildLevel(0);
+    renderer.setAnimationLoop(animate);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
