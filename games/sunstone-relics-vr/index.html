@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v6.2 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v6.3 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -258,6 +258,41 @@
       cursor: pointer; transition: 0.12s;
     }
     .secondary-btn:hover { background: rgba(54, 90, 134, 0.9); border-color: #ffe08a; }
+    .launch-label {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: #82f5e6; font-weight: 800; margin-bottom: 7px;
+    }
+    .launch-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .launch-btn {
+      padding: 12px 8px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 900; letter-spacing: 0.9px;
+      cursor: pointer; transition: all 0.14s ease; color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .launch-btn span.sub { font-size: 9.5px; font-weight: 600; opacity: 0.88; letter-spacing: 0.4px; }
+    .launch-btn.vr {
+      background: linear-gradient(180deg, #e0a32c, #a16412);
+      border: 2px solid #ffea9c;
+      box-shadow: 0 6px 20px rgba(210, 145, 30, 0.40);
+    }
+    .launch-btn.mr {
+      background: linear-gradient(180deg, #1ea899, #0e6662);
+      border: 2px solid #8affea;
+      box-shadow: 0 6px 20px rgba(18, 145, 135, 0.40);
+    }
+    .launch-btn.screen {
+      background: linear-gradient(180deg, #2d5f99, #193b66);
+      border: 2px solid #96caff;
+      box-shadow: 0 6px 20px rgba(32, 95, 165, 0.38);
+    }
+    .launch-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); }
+    .launch-btn:disabled {
+      background: rgba(24, 38, 60, 0.72); border-color: rgba(180, 160, 120, 0.30);
+      color: rgba(220, 208, 180, 0.55); box-shadow: none; cursor: not-allowed;
+    }
     .ctrl-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px;
       text-align: left; margin-top: 11px;
@@ -360,7 +395,7 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v6.2</h1>
+      <h1>ASTRA CORE VR v6.3</h1>
       <p>
         Choose Easy, Moderate, or Hard across 6 organized deep-space sectors.
         Thread shots through unbreakable titanium gaps into circular &amp; spiral brick vaults,
@@ -375,7 +410,7 @@
         <div class="posture-switch" role="group" aria-label="Difficulty">
           <button class="hud-btn" id="diff-easy-btn" title="4 Lives, Wider Paddle, Slower Ball, No Portals/Shifting">EASY</button>
           <button class="hud-btn active" id="diff-mod-btn" title="3 Lives, Balanced Speed, Portals &amp; Shifting in Advanced Sectors">MODERATE</button>
-          <button class="hud-btn" id="diff-hard-btn" title="2 Lives, Fast Ball, Active Portals &amp; Shifting, +35% Score">HARD</button>
+          <button class="hud-btn" id="diff-hard-btn" title="2 Lives, Fast Ball, Heavy Unbreakable Titanium Fortresses, Active Portals &amp; Shifting, +35% Score">HARD</button>
         </div>
       </div>
       <div class="level-pills" id="level-select"></div>
@@ -394,7 +429,21 @@
           <span id="title-bgm-val">65%</span>
         </div>
       </div>
-      <button class="primary-btn" id="btn-play">LAUNCH SECTOR</button>
+      <div class="launch-label" id="launch-mode-note">CHOOSE MODE TO START &bull; CAMPAIGN</div>
+      <div class="launch-grid">
+        <button class="launch-btn vr" id="title-vr-btn" disabled>
+          <span>CHECKING VR...</span>
+          <span class="sub">Quest 3 Space</span>
+        </button>
+        <button class="launch-btn mr" id="title-mr-btn" disabled>
+          <span>CHECKING MR...</span>
+          <span class="sub">Passthrough Room</span>
+        </button>
+        <button class="launch-btn screen" id="title-screen-btn">
+          <span>PLAY ON SCREEN</span>
+          <span class="sub">Desktop / Browser</span>
+        </button>
+      </div>
       <div class="ctrl-grid">
         <div><b>Desktop:</b> Mouse or A/D / Arrows to glide</div>
         <div><b>Launch / Laser:</b> Left Click or Space</div>
@@ -2950,7 +2999,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, W / 2, 217);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 24px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v6.2  •  6 SECTORS • EASY/MOD/HARD'), W / 2, 276);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v6.3  •  6 SECTORS • HARD FORTRESS'), W / 2, 276);
       boardTex.needsUpdate = true;
     }
 
@@ -4695,6 +4744,26 @@
       createBall(true, px, PADDLE_Z - PADDLE_D / 2 - BALL_R - 0.015, 0, 0, side, 0);
     }
 
+    function filterAndPrioritizeBricks(raw) {
+      // Prioritize unbreakable Titanium 'U' fortress walls first so baffles never get dropped!
+      const ordered = raw.filter((b) => b.ch === 'U').concat(raw.filter((b) => b.ch !== 'U'));
+      const kept = [];
+      for (const b of ordered) {
+        if (Math.abs(b.x) + BRICK_W / 2 > HALF_W - 0.07) continue;
+        if (b.z - BRICK_D / 2 < -HALF_L + 0.44 || b.z + BRICK_D / 2 > 0.62) continue;
+        if ((b.x + HALF_W) + (b.z + HALF_L) - CORNER_CHAMFER < 0.24) continue;
+        if ((-b.x + HALF_W) + (b.z + HALF_L) - CORNER_CHAMFER < 0.24) continue;
+        let overlap = false;
+        for (const k of kept) {
+          if (Math.abs(b.x - k.x) < BRICK_W + 0.012 && Math.abs(b.z - k.z) < BRICK_D + 0.012) {
+            overlap = true; break;
+          }
+        }
+        if (!overlap) kept.push(b);
+      }
+      return kept;
+    }
+
     function buildShapeBricks(shapeKey, allowTransform, hardMode) {
       const raw = [];
       const add = (x, z, ch, extra) => {
@@ -4717,81 +4786,107 @@
           add(x1 + (x2 - x1) * t, z, ch || 'U');
         }
       };
+      const addVWall = (x, z1, z2, ch, step) => {
+        const st = step || 0.165, dist = Math.abs(z2 - z1), n = Math.max(1, Math.round(dist / st) + 1);
+        for (let i = 0; i < n; i++) {
+          const t = n > 1 ? i / (n - 1) : 0.5;
+          add(x, z1 + (z2 - z1) * t, ch || 'U');
+        }
+      };
 
-      const rotMul = allowTransform ? (hardMode ? 0.38 : 0.22) : 0;
+      const rotMul = allowTransform ? (hardMode ? 0.36 : 0.22) : 0;
 
       if (shapeKey === 'solar_ring') {
-        // Concentric Circular Orbital Target guarded by Unbreakable Titanium Front Shield w/ 3 Gaps!
-        addRing(0, -0.92, 1.46, 0.94, 24, (i) => (i % 4 === 0 ? 'A' : (i % 2 === 0 ? 'T' : 'G')), null, 0, rotMul);
-        addRing(0, -0.92, 0.88, 0.56, 14, (i) => (i % 5 === 0 ? 'B' : 'G'), null, 0.22, -rotMul * 1.25);
+        // Concentric Circular Orbital Target guarded by Unbreakable Titanium Front Shield!
+        addRing(0, -0.92, 1.46, 0.94, 24, (i) => (hardMode && i % 4 === 0 ? 'O' : (i % 4 === 0 ? 'A' : (i % 2 === 0 ? 'T' : 'G'))), null, 0, rotMul);
+        addRing(0, -0.92, 0.86, 0.54, 14, (i) => (i % 5 === 0 ? 'B' : (hardMode ? 'A' : 'G')), null, 0.22, -rotMul * 1.22);
         add(0, -0.92, 'B'); add(-0.28, -0.92, 'O'); add(0.28, -0.92, 'O');
         add(0, -1.14, 'A'); add(0, -0.70, 'A');
-        // Unbreakable titanium barrier walls leaving wide center gap (-0.42..+0.42) & side flank alleys!
-        addWall(-1.42, -0.62, 0.24, 'U');
-        addWall( 0.62,  1.42, 0.24, 'U');
+        if (hardMode) {
+          // HARD FORTRESS: Double-baffle chicane front gate (blocks straight center shots!) + inner titanium flank pillars!
+          addWall(-1.54, -0.44, 0.28, 'U');
+          addWall( 0.44,  1.54, 0.28, 'U');
+          addWall(-0.32,  0.32, 0.50, 'U'); // Lower center deflector: forces angled bank shots around it!
+          addVWall(-1.14, -1.18, -0.66, 'U');
+          addVWall( 1.14, -1.18, -0.66, 'U');
+        } else {
+          addWall(-1.42, -0.62, 0.24, 'U');
+          addWall( 0.62,  1.42, 0.24, 'U');
+        }
       } else if (shapeKey === 'twin_orbs') {
         // Twin Circular Chambers separated by an Unbreakable Titanium Spine + Staggered Entry Gates!
-        addRing(-1.02, -0.92, 0.68, 0.66, 14, (i) => (i % 2 === 0 ? 'A' : 'T'), null, 0, rotMul * 1.1);
+        addRing(-1.02, -0.92, 0.68, 0.66, 14, (i) => (hardMode && i % 3 === 0 ? 'O' : (i % 2 === 0 ? 'A' : 'T')), null, 0, rotMul * 1.08);
         add(-1.02, -0.92, 'B'); add(-1.02, -1.18, 'G'); add(-1.02, -0.66, 'G'); add(-1.30, -0.92, 'G'); add(-0.74, -0.92, 'G');
-        addRing( 1.02, -0.92, 0.68, 0.66, 14, (i) => (i % 2 === 0 ? 'A' : 'G'), null, 0.18, -rotMul * 1.1);
+        addRing( 1.02, -0.92, 0.68, 0.66, 14, (i) => (hardMode && i % 3 === 0 ? 'O' : (i % 2 === 0 ? 'A' : 'G')), null, 0.18, -rotMul * 1.08);
         add( 1.02, -0.92, 'B'); add( 1.02, -1.18, 'T'); add( 1.02, -0.66, 'T'); add( 1.30, -0.92, 'T'); add( 0.74, -0.92, 'T');
         addWall(-0.56, 0.56, -1.86, 'O');
-        // Central unbreakable titanium spine + front bumper walls with gaps!
-        [-1.42, -1.22, -1.02, -0.82, -0.62, -0.42].forEach((kz) => add(0, kz, 'U'));
-        addWall(-1.32, -0.68, 0.08, 'U');
-        addWall( 0.68,  1.32, 0.08, 'U');
+        if (hardMode) {
+          // HARD FORTRESS: Extended central titanium spine + tight front shield bunkers + center under-spine chicane!
+          addVWall(0, -1.56, -0.14, 'U', 0.17);
+          addWall(-1.56, -0.50, 0.14, 'U');
+          addWall( 0.50,  1.56, 0.14, 'U');
+          addWall(-0.28,  0.28, 0.42, 'U');
+        } else {
+          [-1.42, -1.22, -1.02, -0.82, -0.62, -0.42].forEach((kz) => add(0, kz, 'U'));
+          addWall(-1.32, -0.68, 0.08, 'U');
+          addWall( 0.68,  1.32, 0.08, 'U');
+        }
       } else if (shapeKey === 'crimson_spiral') {
         // Sweeping Archimedean Spiral coiling inward to Plasma Cores behind Armored Cheek Walls!
         const count = 48;
         for (let i = 0; i < count; i++) {
           const t = i / (count - 1);
           const ang = 0.45 + t * 2.25 * Math.PI * 2;
-          const rad = 0.26 + 1.12 * t;
-          const ch = (i === 0 || i === 15 || i === 30) ? 'B' : (i % 7 === 0 ? 'O' : (i % 3 === 0 ? 'A' : (i % 2 === 0 ? 'T' : 'G')));
-          add(Math.cos(ang) * rad * 1.14, -0.98 + Math.sin(ang) * rad * 0.84, ch, allowTransform ? {
-            orbit: { cx: 0, cz: -0.98, rx: rad * 1.14, rz: rad * 0.84, ang, spd: rotMul * 0.75 }
+          const rad = 0.26 + 1.08 * t;
+          const ch = (i === 0 || i === 15 || i === 30) ? 'B' : ((hardMode ? i % 5 === 0 : i % 7 === 0) ? 'O' : (i % 3 === 0 ? 'A' : (i % 2 === 0 ? 'T' : 'G')));
+          add(Math.cos(ang) * rad * 1.12, -0.98 + Math.sin(ang) * rad * 0.80, ch, allowTransform ? {
+            orbit: { cx: 0, cz: -0.98, rx: rad * 1.12, rz: rad * 0.80, ang, spd: rotMul * 0.72 }
           } : null);
         }
         add(0, -0.98, 'B');
-        // Unbreakable staggered gate walls forcing bank shots into the spiral mouth!
-        addWall(-1.62, -0.94, 0.22, 'U');
-        addWall(-0.26,  0.26, 0.22, 'U');
-        addWall( 0.94,  1.62, 0.22, 'U');
+        if (hardMode) {
+          // HARD FORTRESS: Narrow 3-wall front gate + offset lower baffle bars + upper corner armor caps (clear of orbit!)
+          addWall(-1.66, -0.86, 0.18, 'U');
+          addWall(-0.34,  0.34, 0.18, 'U');
+          addWall( 0.86,  1.66, 0.18, 'U');
+          addWall(-0.84, -0.36, 0.44, 'U');
+          addWall( 0.36,  0.84, 0.44, 'U');
+          addWall(-1.54, -1.04, -1.88, 'U');
+          addWall( 1.04,  1.54, -1.88, 'U');
+        } else {
+          addWall(-1.62, -0.94, 0.22, 'U');
+          addWall(-0.26,  0.26, 0.22, 'U');
+          addWall( 0.94,  1.62, 0.22, 'U');
+        }
       } else if (shapeKey === 'obsidian_citadel') {
         // Concentric Double-Circle Vault enclosed by an Unbreakable Circular Titanium Fortress w/ 3 Breach Gaps!
+        const gapBottom = hardMode ? 0.29 : 0.38;
+        const gapUpper  = hardMode ? 0.28 : 0.36;
         const skipBreaches = (i, ang) => {
           const a = Math.atan2(Math.sin(ang), Math.cos(ang));
-          if (Math.abs(a - Math.PI / 2) < 0.38) return true; // Wide bottom entry gate!
-          if (Math.abs(a - (-2.35)) < 0.36) return true;     // Upper-left breach!
-          if (Math.abs(a - (-0.79)) < 0.36) return true;     // Upper-right breach!
+          if (Math.abs(a - Math.PI / 2) < gapBottom) return true; // Bottom entry gate!
+          if (Math.abs(a - (-2.35)) < gapUpper) return true;      // Upper-left breach!
+          if (Math.abs(a - (-0.79)) < gapUpper) return true;      // Upper-right breach!
           return false;
         };
-        addRing(0, -0.92, 1.50, 1.02, 26, () => 'U', skipBreaches, 0, 0);
-        addRing(0, -0.92, 1.04, 0.70, 20, (i) => (i % 3 === 0 ? 'O' : (i % 2 === 0 ? 'A' : 'T')), null, 0, rotMul);
-        addRing(0, -0.92, 0.56, 0.38, 12, (i) => (i % 4 === 0 ? 'B' : 'G'), null, 0.26, -rotMul * 1.3);
-        add(0, -0.92, 'B'); add(-0.26, -0.92, 'A'); add(0.26, -0.92, 'A');
+        addRing(0, -0.92, 1.50, 1.02, hardMode ? 28 : 26, () => 'U', skipBreaches, 0, 0);
+        addRing(0, -0.92, 1.02, 0.68, 20, (i) => (hardMode ? (i % 2 === 0 ? 'O' : 'A') : (i % 3 === 0 ? 'O' : (i % 2 === 0 ? 'A' : 'T'))), null, 0, rotMul);
+        addRing(0, -0.92, 0.54, 0.36, 12, (i) => (i % 4 === 0 ? 'B' : (hardMode ? 'O' : 'G')), null, 0.26, -rotMul * 1.28);
+        add(0, -0.92, 'B'); add(-0.26, -0.92, hardMode ? 'O' : 'A'); add(0.26, -0.92, hardMode ? 'O' : 'A');
+        if (hardMode) {
+          // HARD FORTRESS: Front gate baffle (must bank around!) + outer titanium flank bumpers!
+          addWall(-0.32,  0.32, 0.34, 'U');
+          addWall(-1.58, -1.04, 0.34, 'U');
+          addWall( 1.04,  1.58, 0.34, 'U');
+        }
       }
 
-      // Filter any overlaps & ensure strict arena/chamfer bounds
-      const kept = [];
-      for (const b of raw) {
-        if (Math.abs(b.x) + BRICK_W / 2 > HALF_W - 0.08) continue;
-        if (b.z - BRICK_D / 2 < -HALF_L + 0.46 || b.z + BRICK_D / 2 > 0.56) continue;
-        if ((b.x + HALF_W) + (b.z + HALF_L) - CORNER_CHAMFER < 0.24) continue;
-        if ((-b.x + HALF_W) + (b.z + HALF_L) - CORNER_CHAMFER < 0.24) continue;
-        let overlap = false;
-        for (const k of kept) {
-          if (Math.abs(b.x - k.x) < BRICK_W + 0.012 && Math.abs(b.z - k.z) < BRICK_D + 0.012) {
-            overlap = true; break;
-          }
-        }
-        if (!overlap) kept.push(b);
-      }
-      return kept;
+      return filterAndPrioritizeBricks(raw);
     }
 
     function loadLevel(idx, keepScore, withDropship) {
       const diff = currentDiff();
+      const hardMode = diff.id === 'hard';
       state.levelIdx = idx % LEVELS.length;
       if (!keepScore) {
         state.score = 0; state.lives = diff.lives;
@@ -4813,7 +4908,7 @@
       const allowTransform = diff.allowTransform && isAdvanced;
 
       if (lvl.shape) {
-        const shapeList = buildShapeBricks(lvl.shape, allowTransform, diff.id === 'hard');
+        const shapeList = buildShapeBricks(lvl.shape, allowTransform, hardMode);
         shapeList.forEach((sb) => {
           const spec = brickTex[sb.ch];
           bricks.push({
@@ -4824,22 +4919,53 @@
           });
         });
       } else if (lvl.grid) {
+        const rawGrid = [];
         for (let r = 0; r < lvl.grid.length; r++) {
           const rowStr = lvl.grid[r];
           const moveAmp = (allowTransform && (r === 6 || r === 9)) ? 0.22 : 0;
           const moveSpd = (r === 6) ? 0.95 : -1.15;
           for (let c = 0; c < rowStr.length; c++) {
-            const ch = rowStr[c];
+            let ch = rowStr[c];
             if (ch === '.' || !brickTex[ch]) continue;
-            const spec = brickTex[ch];
+            // On HARD, reinforce inner gold cells into tougher armor/quantum blocks!
+            if (hardMode && ch === 'G' && (r % 3 === 0)) ch = 'A';
             const bx = GRID_ORIGIN_X + c * CELL_W, bz = GRID_ORIGIN_Z + r * CELL_D;
-            bricks.push({
-              x: bx, baseX: bx, z: bz, hw: BRICK_W / 2, hd: BRICK_D / 2,
-              moveAmp, moveSpd, orbit: null, unbreakable: !!spec.unbreakable,
-              hp: spec.hp, maxHp: spec.hp, pts: spec.pts, drop: spec.drop, shard: spec.shard, type: ch, flash: 0
-            });
+            rawGrid.push({ x: bx, z: bz, ch, moveAmp, moveSpd, orbit: null });
           }
         }
+        // On HARD difficulty, fortify even Sectors 1 & 2 with challenging Unbreakable Titanium Walls & Baffle Gaps!
+        if (hardMode) {
+          const pushU = (x, z) => rawGrid.push({ x, z, ch: 'U', moveAmp: 0, moveSpd: 0, orbit: null });
+          const pushWallU = (x1, x2, z) => {
+            const n = Math.max(1, Math.round(Math.abs(x2 - x1) / 0.252) + 1);
+            for (let i = 0; i < n; i++) pushU(x1 + (x2 - x1) * (n > 1 ? i / (n - 1) : 0.5), z);
+          };
+          if (state.levelIdx === 0) {
+            // S1 HARD: Front Titanium Bunker Gates + Central Baffle + Inner Flank Pillars!
+            pushWallU(-1.48, -0.48, 0.26);
+            pushWallU( 0.48,  1.48, 0.26);
+            pushWallU(-0.26,  0.26, -0.22);
+            [-1.34, -1.16, -0.98, -0.80].forEach((kz) => { pushU(-0.96, kz); pushU(0.96, kz); });
+          } else {
+            // S2 HARD: Diagonal Unbreakable Titanium Chevron Shield + Upper Flank Deflectors!
+            for (let i = 0; i < 4; i++) {
+              pushU(-1.42 + i * 0.28, -0.22 + i * 0.18);
+              pushU( 1.42 - i * 0.28, -0.22 + i * 0.18);
+            }
+            pushWallU(-1.54, -1.04, -1.48);
+            pushWallU( 1.04,  1.54, -1.48);
+            pushWallU(-0.26,  0.26,  0.42); // Center deflector below chevron gap!
+          }
+        }
+        filterAndPrioritizeBricks(rawGrid).forEach((sb) => {
+          const spec = brickTex[sb.ch];
+          bricks.push({
+            x: sb.x, baseX: sb.x, z: sb.z, hw: BRICK_W / 2, hd: BRICK_D / 2,
+            moveAmp: sb.moveAmp || 0, moveSpd: sb.moveSpd || 0, orbit: sb.orbit || null,
+            unbreakable: !!spec.unbreakable,
+            hp: spec.hp, maxHp: spec.hp, pts: spec.pts, drop: spec.drop, shard: spec.shard, type: sb.ch, flash: 0
+          });
+        });
       }
       syncBrickInstances();
 
@@ -5031,8 +5157,11 @@
       document.getElementById('mode-endless-btn').classList.toggle('active', modeKey === 'endless');
       document.getElementById('mode-time-btn').classList.toggle('active', modeKey === 'timeattack');
       document.getElementById('level-select').style.display = (modeKey === 'campaign') ? 'flex' : 'none';
-      document.getElementById('btn-play').textContent =
-        modeKey === 'endless' ? 'START ENDLESS RUN' : (modeKey === 'timeattack' ? 'START 90s BLITZ' : 'LAUNCH SECTOR');
+      const note = document.getElementById('launch-mode-note');
+      if (note) {
+        const modeTxt = modeKey === 'endless' ? 'ENDLESS RUN' : (modeKey === 'timeattack' ? '90s TIME ATTACK' : 'CAMPAIGN');
+        note.textContent = `CHOOSE MODE TO START • ${modeTxt} (${currentDiff().label})`;
+      }
       updateHUD();
     }
 
@@ -5061,6 +5190,11 @@
       hudBtn.textContent = d.short;
       hudBtn.classList.toggle('active', d.id === 'hard');
       if (vrDock.diff) vrDock.diff.setLabel(d.short, d.id !== 'easy');
+      const note = document.getElementById('launch-mode-note');
+      if (note) {
+        const modeTxt = state.gameMode === 'endless' ? 'ENDLESS RUN' : (state.gameMode === 'timeattack' ? '90s TIME ATTACK' : 'CAMPAIGN');
+        note.textContent = `CHOOSE MODE TO START • ${modeTxt} (${d.label})`;
+      }
       if (renderer.xr.isPresenting && state.mode === 'title') syncOverlays();
     }
 
@@ -5161,7 +5295,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal(`${savedPrefs.posture.toUpperCase()} • ${currentDiff().label}`, 'ASTRA CORE VR v6.2', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal(`${savedPrefs.posture.toUpperCase()} • ${currentDiff().label}`, 'ASTRA CORE VR v6.3', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -5198,7 +5332,15 @@
       loadLevel(nextIdx, true, true); state.mode = 'playing'; syncOverlays();
     }
 
-    document.getElementById('btn-play').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); });
+    function startPlaySession() {
+      sfx.unlock();
+      loadLevel(state.levelIdx, false, true);
+      state.mode = 'playing';
+      syncOverlays();
+    }
+    document.getElementById('title-screen-btn').addEventListener('click', () => startPlaySession());
+    document.getElementById('title-vr-btn').addEventListener('click', () => startXR('vr', true));
+    document.getElementById('title-mr-btn').addEventListener('click', () => startXR('mr', true));
     document.getElementById('title-stand-btn').addEventListener('click', () => setPostureUI('standing'));
     document.getElementById('title-sit-btn').addEventListener('click', () => setPostureUI('sitting'));
     document.getElementById('btn-posture').addEventListener('click', () => togglePostureUI());
@@ -5235,7 +5377,7 @@
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-      if (e.code === 'Space') { if (state.mode === 'playing') launchOrFire(); else handleModalPrimary(); }
+      if (e.code === 'Space') { if (state.mode === 'playing') launchOrFire(); else if (state.mode !== 'title') handleModalPrimary(); }
       else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') fireSolarSurge();
       else if (e.code === 'KeyP') togglePause();
       else if (e.code === 'KeyM') toggleMuteUI();
@@ -5266,6 +5408,14 @@
     // META QUEST 3 WEBXR (VR + MR PASSTHROUGH, CONTROLLERS, HANDS & HAPTICS)
     // =========================================================================
     const vrBtn = document.getElementById('vr-btn'), mrBtn = document.getElementById('mr-btn');
+    const titleVrBtn = document.getElementById('title-vr-btn'), titleMrBtn = document.getElementById('title-mr-btn');
+    function setTitleBtnState(btn, enabled, mainTxt, subTxt) {
+      if (!btn) return;
+      btn.disabled = !enabled;
+      const spans = btn.querySelectorAll('span');
+      if (spans[0]) spans[0].textContent = mainTxt;
+      if (spans[1] && subTxt !== undefined) spans[1].textContent = subTxt;
+    }
     const raycaster = new THREE.Raycaster(), tempMatrix = new THREE.Matrix4();
     const hitLocal = new THREE.Vector3(), tmpVec = new THREE.Vector3();
     const controllers = [], handObjs = [];
@@ -5337,17 +5487,27 @@
     if ('xr' in navigator) {
       navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
         vrBtn.disabled = !ok; vrBtn.textContent = ok ? 'ENTER VR' : 'VR UNAVAILABLE';
-      }).catch(() => { vrBtn.disabled = true; vrBtn.textContent = 'VR UNAVAILABLE'; });
+        setTitleBtnState(titleVrBtn, ok, ok ? 'PLAY IN VR' : 'VR (HEADSET)', ok ? 'Quest 3 Space' : 'Open on Quest 3');
+      }).catch(() => {
+        vrBtn.disabled = true; vrBtn.textContent = 'VR UNAVAILABLE';
+        setTitleBtnState(titleVrBtn, false, 'VR (HEADSET)', 'Open on Quest 3');
+      });
 
       navigator.xr.isSessionSupported('immersive-ar').then((ok) => {
         mrBtn.disabled = !ok; mrBtn.textContent = ok ? 'ENTER MR' : 'MR UNAVAILABLE';
-      }).catch(() => { mrBtn.disabled = true; mrBtn.textContent = 'MR UNAVAILABLE'; });
+        setTitleBtnState(titleMrBtn, ok, ok ? 'PLAY IN MR' : 'MR (HEADSET)', ok ? 'Passthrough Room' : 'Open on Quest 3');
+      }).catch(() => {
+        mrBtn.disabled = true; mrBtn.textContent = 'MR UNAVAILABLE';
+        setTitleBtnState(titleMrBtn, false, 'MR (HEADSET)', 'Open on Quest 3');
+      });
     } else {
       vrBtn.disabled = true; vrBtn.textContent = 'NO WEBXR';
       mrBtn.disabled = true; mrBtn.textContent = 'NO MR';
+      setTitleBtnState(titleVrBtn, false, 'VR (HEADSET)', 'Open on Quest 3');
+      setTitleBtnState(titleMrBtn, false, 'MR (HEADSET)', 'Open on Quest 3');
     }
 
-    async function startXR(modeKey) {
+    async function startXR(modeKey, autoStartFromTitle) {
       sfx.unlock();
       if (currentXRSession) { await currentXRSession.end(); return; }
       const sessionType = modeKey === 'mr' ? 'immersive-ar' : 'immersive-vr';
@@ -5389,6 +5549,12 @@
         arenaGroup.scale.setScalar(0.55);
         applyVRPoseTarget(true);
         syncPostureUI();
+
+        // When starting VR or MR from the Title Screen, launch straight into gameplay (Dropship + 3-2-1-GO)!
+        if (autoStartFromTitle && state.mode === 'title') {
+          loadLevel(state.levelIdx, false, true);
+          state.mode = 'playing';
+        }
         syncOverlays();
       } catch (err) {
         console.warn(`${sessionType} failed:`, err);
@@ -5396,8 +5562,8 @@
       }
     }
 
-    vrBtn.addEventListener('click', () => startXR('vr'));
-    mrBtn.addEventListener('click', () => startXR('mr'));
+    vrBtn.addEventListener('click', () => startXR('vr', state.mode === 'title'));
+    mrBtn.addEventListener('click', () => startXR('mr', state.mode === 'title'));
 
     // =========================================================================
     // SIMULATION: BRICKS, SUN-URN CHAIN BLASTS, SCARABS, ORBS & POWER-UPS
@@ -5424,6 +5590,7 @@
       const br = bricks[idx]; if (!br) return;
       if (br.unbreakable) {
         br.flash = 0.14;
+        state.nonBrickHits += 1;
         sfx.unbreakableHit(br.x, br.z);
         spawnShards(br.x, BRICK_H * 0.72, br.z, 0xdce8f8, 3);
         syncBrickInstances();
