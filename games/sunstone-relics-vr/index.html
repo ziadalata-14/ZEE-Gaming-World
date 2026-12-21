@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v6.3 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v6.3 • Game of 2026 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -308,6 +308,40 @@
       margin-bottom: 10px; border: 1px solid #ffd978;
     }
 
+    .goty-badge {
+      display: inline-block; padding: 3px 13px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+      color: #fff6cf; margin-bottom: 10px;
+      background: linear-gradient(90deg, rgba(196,134,24,0.34), rgba(255,212,84,0.42), rgba(196,134,24,0.34));
+      border: 1px solid #ffe48a;
+      box-shadow: 0 0 16px rgba(255, 200, 68, 0.35);
+    }
+    /* Full-Screen 5-Second AAA Studio Logo Splash Overlay */
+    #intro-overlay {
+      position: fixed; inset: 0; z-index: 70;
+      background: #02050d;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.55s ease;
+    }
+    #intro-overlay.fade-out { opacity: 0; pointer-events: none; }
+    #intro-overlay.hidden { display: none; }
+    #intro-canvas {
+      width: 100%; height: 100%; display: block; object-fit: cover;
+    }
+    #intro-controls {
+      position: fixed; bottom: 20px; right: 22px; z-index: 72;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .intro-pill {
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(10, 22, 42, 0.72);
+      border: 1px solid rgba(236, 194, 88, 0.55);
+      color: #ffe8a8; font-size: 11px; font-weight: 800; letter-spacing: 1.4px;
+      cursor: pointer; backdrop-filter: blur(6px);
+      transition: all 0.15s ease;
+    }
+    .intro-pill:hover { background: rgba(28, 60, 102, 0.9); border-color: #82f5e6; color: #fff; }
     #error-banner {
       display: none; position: fixed; inset: 0; z-index: 99;
       background: #0d1d33; color: #ffe4a3;
@@ -324,6 +358,15 @@
   </style>
 </head>
 <body>
+  <!-- 5-Second AAA Studio Logo Intro (ZEE GAMING WORLD) -->
+  <div id="intro-overlay">
+    <canvas id="intro-canvas"></canvas>
+    <div id="intro-controls">
+      <button class="intro-pill" id="intro-sound-btn">🔊 SOUND</button>
+      <button class="intro-pill" id="intro-skip-btn">SKIP &rsaquo;</button>
+    </div>
+  </div>
+
   <div id="error-banner">
     <div>
       <h2 style="margin-bottom:10px;color:#ffd36c;">Three.js Failed to Load</h2>
@@ -396,6 +439,7 @@
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
       <h1>ASTRA CORE VR v6.3</h1>
+      <div class="goty-badge">&#9733; GAME OF 2026 &bull; GOLD MASTER &#9733;</div>
       <p>
         Choose Easy, Moderate, or Hard across 6 organized deep-space sectors.
         Thread shots through unbreakable titanium gaps into circular &amp; spiral brick vaults,
@@ -423,6 +467,7 @@
         <button class="hud-btn" id="title-dual-btn">DUAL-HAND PADDLES: OFF</button>
         <button class="hud-btn" id="title-track-btn">TRACK: MELODY</button>
         <button class="hud-btn active" id="title-amb-btn">MUSIC: ON</button>
+        <button class="hud-btn" id="title-intro-btn" title="Replay 5-Second ZEE Gaming World Studio Intro">&#9654; INTRO</button>
         <div class="bgm-ctrl" title="Background Music Volume">
           <span>VOL</span>
           <input type="range" id="title-bgm-slider" min="0" max="100" step="5" value="65" aria-label="Title Background Music Volume" />
@@ -1393,6 +1438,114 @@
         this.tone(261.63, 0.44, 'sawtooth', 0.09, 523.25, 0, 0.1);
         this.metalPing(1046.5, 0.085, 0.34, 0, 0.1, [1.0, 1.50, 2.00, 2.50]);
         this.noiseBurst(0.14, 4200, 0.09, 0, 0.1);
+      }
+      playStudioLogoIntro() {
+        // 5-Second AAA Studio Logo Ident Audio (Cosmic Riser -> Forge Boom -> Warm Sci-Fi Chord Swell -> Gold Chime)
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime;
+        const bus = this.ctx.createGain();
+        bus.gain.setValueAtTime(0.85, t);
+        bus.connect(this.ctx.destination);
+
+        // 1. Deep-Space Energy Riser (0.00s -> 0.88s)
+        const rOsc = this.ctx.createOscillator();
+        const rGain = this.ctx.createGain();
+        const rFilt = this.ctx.createBiquadFilter();
+        rOsc.type = 'sawtooth';
+        rOsc.frequency.setValueAtTime(62, t);
+        rOsc.frequency.exponentialRampToValueAtTime(248, t + 0.86);
+        rFilt.type = 'lowpass';
+        rFilt.frequency.setValueAtTime(180, t);
+        rFilt.frequency.exponentialRampToValueAtTime(2400, t + 0.86);
+        rGain.gain.setValueAtTime(0.0001, t);
+        rGain.gain.exponentialRampToValueAtTime(0.11, t + 0.82);
+        rGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.96);
+        rOsc.connect(rFilt); rFilt.connect(rGain); rGain.connect(bus);
+        rOsc.start(t); rOsc.stop(t + 1.0);
+
+        // Airy whoosh sweep leading into the emblem ignition
+        if (this.noiseBuf) {
+          const ns = this.ctx.createBufferSource(); ns.buffer = this.noiseBuf;
+          const nf = this.ctx.createBiquadFilter();
+          nf.type = 'bandpass'; nf.Q.value = 1.8;
+          nf.frequency.setValueAtTime(360, t);
+          nf.frequency.exponentialRampToValueAtTime(3600, t + 0.86);
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.0001, t + 0.30);
+          ng.gain.linearRampToValueAtTime(0.15, t + 0.85);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.88);
+          ns.connect(nf); nf.connect(ng); ng.connect(bus);
+          ns.start(t + 0.30, 0, 0.58);
+        }
+
+        // 2. Cinematic Sub-Bass Drop + Metallic Forge Impact at t + 0.88s!
+        const impT = t + 0.88;
+        const sub = this.ctx.createOscillator();
+        const subG = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(125, impT);
+        sub.frequency.exponentialRampToValueAtTime(38, impT + 0.95);
+        subG.gain.setValueAtTime(0.0001, impT);
+        subG.gain.linearRampToValueAtTime(0.32, impT + 0.015);
+        subG.gain.exponentialRampToValueAtTime(0.0001, impT + 1.55);
+        sub.connect(subG); subG.connect(bus);
+        sub.start(impT); sub.stop(impT + 1.60);
+
+        // Metallic crest forge shimmer (clean inharmonic bell partials)
+        [523.25, 783.99, 1046.5, 1567.98, 2093.0].forEach((f, idx) => {
+          const mo = this.ctx.createOscillator();
+          const mg = this.ctx.createGain();
+          mo.type = idx === 0 ? 'triangle' : 'sine';
+          mo.frequency.setValueAtTime(f, impT);
+          mg.gain.setValueAtTime(0.0001, impT);
+          mg.gain.linearRampToValueAtTime(0.068 / (1 + idx * 0.45), impT + 0.008);
+          mg.gain.exponentialRampToValueAtTime(0.0001, impT + 1.35 - idx * 0.12);
+          mo.connect(mg); mg.connect(bus);
+          mo.start(impT); mo.stop(impT + 1.45);
+        });
+
+        // 3. Lush Heroic Studio Major-9th Pad Swell (0.95s -> 4.75s)
+        const chordT = t + 0.94;
+        const chordFilt = this.ctx.createBiquadFilter();
+        chordFilt.type = 'lowpass';
+        chordFilt.frequency.setValueAtTime(420, chordT);
+        chordFilt.frequency.exponentialRampToValueAtTime(2600, chordT + 1.45);
+        chordFilt.frequency.exponentialRampToValueAtTime(680, chordT + 3.75);
+        chordFilt.connect(bus);
+
+        [130.81, 196.00, 261.63, 329.63, 392.00, 493.88, 587.33].forEach((f, idx) => {
+          const co = this.ctx.createOscillator();
+          const cg = this.ctx.createGain();
+          co.type = idx < 3 ? 'triangle' : 'sine';
+          co.frequency.setValueAtTime(f, chordT);
+          co.detune.setValueAtTime((idx % 2 === 0 ? -4 : 4), chordT);
+          cg.gain.setValueAtTime(0.0001, chordT);
+          cg.gain.linearRampToValueAtTime(0.045, chordT + 0.72);
+          cg.gain.setValueAtTime(0.042, chordT + 2.45);
+          cg.gain.exponentialRampToValueAtTime(0.0001, chordT + 3.85);
+          co.connect(cg); cg.connect(chordFilt);
+          co.start(chordT); co.stop(chordT + 3.92);
+        });
+
+        // 4. Sparkling Golden Title-Reveal Chime Cascade (1.75s -> 3.55s)
+        [523.25, 659.25, 783.99, 1046.50, 1174.66, 1567.98].forEach((f, i) => {
+          const ct = t + 1.72 + i * 0.135;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, ct);
+          g.gain.setValueAtTime(0.0001, ct);
+          g.gain.linearRampToValueAtTime(0.062, ct + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, ct + 1.05);
+          if (this.ctx.createStereoPanner) {
+            const p = this.ctx.createStereoPanner();
+            p.pan.value = -0.45 + (i / 5) * 0.90;
+            o.connect(g); g.connect(p); p.connect(bus);
+          } else {
+            o.connect(g); g.connect(bus);
+          }
+          o.start(ct); o.stop(ct + 1.12);
+        });
       }
       uiClick() { this.tone(580, 0.055, 'sine', 0.08, 760); }
     }
@@ -2999,7 +3152,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, W / 2, 217);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 24px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v6.3  •  6 SECTORS • HARD FORTRESS'), W / 2, 276);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ZEE GAMING WORLD  •  VR v6.3  •  GAME OF 2026'), W / 2, 276);
       boardTex.needsUpdate = true;
     }
 
@@ -3109,6 +3262,567 @@
       return dockMap;
     }
     const vrDock = buildVRDock();
+
+
+    // =========================================================================
+    // 5-SECOND AAA STUDIO LOGO INTRO ("ZEE GAMING WORLD" — 2D + 3D VR HOLOGRAM)
+    // =========================================================================
+    const INTRO_DURATION = 5.0;
+    const introOverlay = document.getElementById('intro-overlay');
+    const introCanvas = document.getElementById('intro-canvas');
+    const introCtx = introCanvas.getContext('2d');
+    const introSoundBtn = document.getElementById('intro-sound-btn');
+    const introSkipBtn = document.getElementById('intro-skip-btn');
+
+    // Crisp 1280x720 logical render buffer shared by BOTH 2D Full-Screen Splash & 3D VR Cinema Plaque!
+    const IW = 1280, IH = 720;
+    introCanvas.width = IW;
+    introCanvas.height = IH;
+
+    const vrIntroTex = new THREE.CanvasTexture(introCanvas);
+    vrIntroTex.encoding = THREE.sRGBEncoding;
+    vrIntroTex.anisotropy = Math.min(8, maxAniso);
+
+    // Floating 3D Holographic Studio Cinema Plaque in VR/MR Space!
+    const vrIntroGroup = new THREE.Group();
+    vrIntroGroup.position.set(0, 1.38, 0.10);
+    vrIntroGroup.rotation.x = -0.18;
+    vrIntroGroup.visible = false;
+    const vrIntroFrame = new THREE.Mesh(new THREE.BoxGeometry(3.52, 2.02, 0.06), matGoldenSteel);
+    const vrIntroScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.38, 1.90),
+      new THREE.MeshBasicMaterial({ map: vrIntroTex, transparent: true, opacity: 1.0 })
+    );
+    vrIntroScreen.position.z = 0.036;
+    vrIntroGroup.add(vrIntroFrame, vrIntroScreen);
+    arenaGroup.add(vrIntroGroup);
+
+    // Pre-seed deterministic stars, converging plasma streaks & burst sparks for silky 60fps!
+    const introStars = [];
+    for (let i = 0; i < 160; i++) {
+      introStars.push({
+        x: Math.random() * IW, y: Math.random() * IH,
+        r: 0.6 + Math.random() * 2.0,
+        tw: Math.random() * Math.PI * 2,
+        sp: 1.5 + Math.random() * 3.0,
+        col: i % 3 === 0 ? '#8ef8ff' : (i % 3 === 1 ? '#ffe8a3' : '#ffffff')
+      });
+    }
+    const introSparks = [];
+    for (let i = 0; i < 130; i++) {
+      const ang = (i / 130) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      const spd = 160 + Math.random() * 540;
+      introSparks.push({
+        ang, spd,
+        size: 1.6 + Math.random() * 3.6,
+        drag: 1.4 + Math.random() * 1.4,
+        hue: i % 4 === 0 ? '#5ef8ff' : (i % 4 === 1 ? '#ffe478' : (i % 4 === 2 ? '#ffaa28' : '#ffffff')),
+        driftY: -20 - Math.random() * 60
+      });
+    }
+    const introEmbers = [];
+    for (let i = 0; i < 42; i++) {
+      introEmbers.push({
+        x: IW * (0.14 + Math.random() * 0.72),
+        y: IH * (0.20 + Math.random() * 0.78),
+        r: 1.5 + Math.random() * 4.0,
+        vy: 18 + Math.random() * 38,
+        ph: Math.random() * Math.PI * 2,
+        gold: i % 3 !== 0
+      });
+    }
+
+    const studioIntro = {
+      active: false,
+      mode: '2d', // '2d' | 'vr'
+      t: 0,
+      audioFired: false,
+      onComplete: null
+    };
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function easeOutCubic(x) { const t = clamp01(x); return 1 - Math.pow(1 - t, 3); }
+    function easeOutBack(x) {
+      const t = clamp01(x), c1 = 1.6, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function drawHexPath(ctx, cx, cy, rad) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function drawStudioIntroFrame(t) {
+      const ctx = introCtx;
+      const cx = IW * 0.5, cy = IH * 0.36;
+
+      // 1. Deep-Space Starbridge Backdrop + Subtle Nebula Glow
+      const bg = ctx.createRadialGradient(cx, cy, 20, cx, cy, IW * 0.72);
+      bg.addColorStop(0.00, '#0c203e');
+      bg.addColorStop(0.38, '#061124');
+      bg.addColorStop(1.00, '#010308');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, IW, IH);
+
+      // Subtle volumetric cosmic aura behind the emblem
+      const auraA = easeOutCubic((t - 0.65) / 1.1) * (1 - clamp01((t - 4.35) / 0.65));
+      if (auraA > 0.001) {
+        const ag1 = ctx.createRadialGradient(cx - 110, cy - 20, 10, cx - 110, cy - 20, 420);
+        ag1.addColorStop(0, `rgba(42, 224, 255, ${0.22 * auraA})`);
+        ag1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag1; ctx.fillRect(0, 0, IW, IH);
+
+        const ag2 = ctx.createRadialGradient(cx + 120, cy + 30, 10, cx + 120, cy + 30, 440);
+        ag2.addColorStop(0, `rgba(255, 190, 56, ${0.20 * auraA})`);
+        ag2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag2; ctx.fillRect(0, 0, IW, IH);
+      }
+
+      // Drifting 3D-parallax pinpoint starfield
+      for (let i = 0; i < introStars.length; i++) {
+        const s = introStars[i];
+        const tw = 0.45 + 0.55 * Math.sin(t * s.sp + s.tw);
+        ctx.globalAlpha = tw * 0.85;
+        ctx.fillStyle = s.col;
+        ctx.beginPath();
+        ctx.arc((s.x + t * 8) % IW, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 2. Phase 1 (0.0s -> 0.92s): Twin Spiral Plasma Streams Converging Into Singularity!
+      if (t < 1.05) {
+        const p = clamp01(t / 0.88);
+        const fadeOut = 1 - clamp01((t - 0.85) / 0.20);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let arm = 0; arm < 2; arm++) {
+          const baseAng = arm * Math.PI + p * Math.PI * 2.6;
+          const dist = (1 - easeOutCubic(p)) * 460;
+          const col = arm === 0 ? '#4ef5ff' : '#ffd24c';
+          for (let k = 0; k < 18; k++) {
+            const kt = k / 18;
+            const a = baseAng - kt * 0.72;
+            const r = dist + kt * 110 * (1 - p * 0.6);
+            const sx = cx + Math.cos(a) * r;
+            const sy = cy + Math.sin(a) * r * 0.62;
+            ctx.fillStyle = col;
+            ctx.globalAlpha = (1 - kt) * 0.85 * fadeOut;
+            ctx.beginPath();
+            ctx.arc(sx, sy, (1 - kt) * 7.5 + 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        // Central singularity core charging up
+        const coreR = 12 + Math.pow(p, 2.2) * 58;
+        const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 2.2);
+        cg.addColorStop(0, `rgba(255,255,255,${0.95 * fadeOut})`);
+        cg.addColorStop(0.35, `rgba(110,245,255,${0.75 * fadeOut})`);
+        cg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(cx, cy, coreR * 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Phase 2 (0.88s+): Impact Flash, Triple Shockwave Rings & 130 Radial Sparks!
+      if (t >= 0.86) {
+        const dtImp = t - 0.88;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Crisp white-gold optical impact lens flare
+        if (dtImp >= 0 && dtImp < 0.75) {
+          const fp = 1 - dtImp / 0.75;
+          const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 380 * (1.2 - fp * 0.5));
+          fg.addColorStop(0, `rgba(255,252,235,${fp * 0.92})`);
+          fg.addColorStop(0.3, `rgba(255,205,78,${fp * 0.55})`);
+          fg.addColorStop(0.65, `rgba(60,235,255,${fp * 0.25})`);
+          fg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = fg; ctx.fillRect(0, 0, IW, IH);
+
+          // Anamorphic horizontal cinema flare streak!
+          const streakW = 980 * easeOutCubic(dtImp * 2.5);
+          const sg = ctx.createLinearGradient(cx - streakW / 2, cy, cx + streakW / 2, cy);
+          sg.addColorStop(0, 'rgba(60,235,255,0)');
+          sg.addColorStop(0.35, `rgba(80,240,255,${fp * 0.55})`);
+          sg.addColorStop(0.5, `rgba(255,255,255,${fp * 0.95})`);
+          sg.addColorStop(0.65, `rgba(255,212,86,${fp * 0.55})`);
+          sg.addColorStop(1, 'rgba(255,200,70,0)');
+          ctx.fillStyle = sg;
+          ctx.fillRect(cx - streakW / 2, cy - 3.5, streakW, 7);
+        }
+
+        // Triple concentric shockwave rings
+        [
+          { delay: 0.00, dur: 0.95, maxR: 540, col: '#5ef8ff', lw: 8 },
+          { delay: 0.08, dur: 1.05, maxR: 470, col: '#ffd44c', lw: 6 },
+          { delay: 0.16, dur: 1.15, maxR: 620, col: '#ffffff', lw: 3 }
+        ].forEach((rk) => {
+          const rt = dtImp - rk.delay;
+          if (rt > 0 && rt < rk.dur) {
+            const p = rt / rk.dur;
+            const rad = 24 + easeOutCubic(p) * rk.maxR;
+            ctx.strokeStyle = rk.col;
+            ctx.globalAlpha = (1 - p) * 0.85;
+            ctx.lineWidth = Math.max(1, rk.lw * (1 - p * 0.7));
+            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+          }
+        });
+
+        // 130 glowing velocity-dragged sparks radiating outward from emblem core
+        if (dtImp > 0 && dtImp < 2.2) {
+          for (let i = 0; i < introSparks.length; i++) {
+            const sp = introSparks[i];
+            const dist = (sp.spd / sp.drag) * (1 - Math.exp(-sp.drag * dtImp));
+            const sx = cx + Math.cos(sp.ang) * dist;
+            const sy = cy + Math.sin(sp.ang) * dist * 0.76 + sp.driftY * dtImp * 0.35;
+            const fade = Math.max(0, 1 - dtImp / 1.9);
+            ctx.globalAlpha = fade * 0.9;
+            ctx.fillStyle = sp.hue;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sp.size * (0.4 + fade * 0.6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 4. Forged Hexagonal "ZEE" Crest Emblem (0.90s -> 5.0s)
+      if (t >= 0.88) {
+        const ep = clamp01((t - 0.88) / 0.68);
+        const sc = easeOutBack(ep) * (1 + Math.sin(Math.max(0, t - 1.6) * 2.2) * 0.015);
+        const floatY = Math.sin(Math.max(0, t - 1.5) * 1.9) * 4.5;
+
+        ctx.save();
+        ctx.translate(cx, cy + floatY);
+        ctx.scale(sc, sc);
+
+        // Rotating outer holographic cyan orbital rings
+        ctx.save();
+        ctx.strokeStyle = 'rgba(72, 244, 255, 0.72)';
+        ctx.lineWidth = 3;
+        ctx.rotate(t * 0.65);
+        ctx.beginPath(); ctx.arc(0, 0, 146, 0.25, Math.PI * 0.82); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 146, Math.PI + 0.25, Math.PI * 1.82); ctx.stroke();
+        ctx.rotate(-t * 1.45);
+        ctx.strokeStyle = 'rgba(255, 212, 86, 0.68)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 132, 0.5, Math.PI * 1.12); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 132, Math.PI + 0.5, Math.PI * 2.12); ctx.stroke();
+        ctx.restore();
+
+        // Twin swept metallic studio crest wings (left & right)
+        [-1, 1].forEach((side) => {
+          const wg = ctx.createLinearGradient(0, -40, side * 240, 20);
+          wg.addColorStop(0.0, '#fff0b2');
+          wg.addColorStop(0.45, '#d99e28');
+          wg.addColorStop(1.0, '#6e470c');
+          ctx.fillStyle = wg;
+          // Upper sleek wing blade
+          ctx.beginPath();
+          ctx.moveTo(side * 102, -30);
+          ctx.lineTo(side * 228, -56);
+          ctx.lineTo(side * 198, -18);
+          ctx.lineTo(side * 108, -6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#8ef8ff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+          // Lower sleek wing blade
+          ctx.beginPath();
+          ctx.moveTo(side * 106, 6);
+          ctx.lineTo(side * 194, 4);
+          ctx.lineTo(side * 166, 32);
+          ctx.lineTo(side * 96, 26);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Outer beveled golden-steel hexagonal shield
+        drawHexPath(ctx, 0, 0, 114);
+        const hexGrad = ctx.createLinearGradient(-114, -114, 114, 114);
+        hexGrad.addColorStop(0.00, '#fff2ba');
+        hexGrad.addColorStop(0.32, '#e2ac38');
+        hexGrad.addColorStop(0.66, '#9c6512');
+        hexGrad.addColorStop(1.00, '#f5d476');
+        ctx.fillStyle = hexGrad;
+        ctx.shadowColor = 'rgba(66, 240, 255, 0.45)';
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Inner dark-sapphire armored core plate
+        drawHexPath(ctx, 0, 0, 98);
+        const innerGrad = ctx.createRadialGradient(0, -24, 10, 0, 0, 108);
+        innerGrad.addColorStop(0.0, '#183b6e');
+        innerGrad.addColorStop(0.65, '#0a1b36');
+        innerGrad.addColorStop(1.0, '#040b18');
+        ctx.fillStyle = innerGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#6cf4ff'; ctx.lineWidth = 3; ctx.stroke();
+
+        // Bold Stylized Metallic Lightning-Cut "Z" Monogram inside the Crest!
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-54, -52);
+        ctx.lineTo( 56, -52);
+        ctx.lineTo( 56, -24);
+        ctx.lineTo(-14,  26);
+        ctx.lineTo( 56,  26);
+        ctx.lineTo( 56,  54);
+        ctx.lineTo(-56,  54);
+        ctx.lineTo(-56,  26);
+        ctx.lineTo( 14, -24);
+        ctx.lineTo(-54, -24);
+        ctx.closePath();
+
+        // Deep 3D drop extrusion
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+        ctx.shadowOffsetY = 6; ctx.shadowBlur = 10;
+        const zGrad = ctx.createLinearGradient(-50, -56, 54, 56);
+        zGrad.addColorStop(0.00, '#ffffff');
+        zGrad.addColorStop(0.24, '#ffe896');
+        zGrad.addColorStop(0.50, '#e6a528');
+        zGrad.addColorStop(0.74, '#fff2b8');
+        zGrad.addColorStop(1.00, '#b87614');
+        ctx.fillStyle = zGrad;
+        ctx.fill();
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+        // Diagonal glossy specular light-sweep gliding across the "Z" crest!
+        const sweepCycle = (t - 1.55);
+        if (sweepCycle > 0) {
+          ctx.clip();
+          const swP = (sweepCycle % 1.85) / 0.65;
+          if (swP < 1.0) {
+            const sx = -140 + swP * 280;
+            const sg = ctx.createLinearGradient(sx - 35, -70, sx + 35, 70);
+            sg.addColorStop(0, 'rgba(255,255,255,0)');
+            sg.addColorStop(0.5, 'rgba(255,255,255,0.88)');
+            sg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(-90, -90, 180, 180);
+          }
+        }
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // 5. Phase 3 (1.55s+): "ZEE" + "GAMING WORLD" Metallic Typography + Plasma Laser Bar!
+      if (t >= 1.52) {
+        const tp = easeOutCubic((t - 1.52) / 0.65);
+        const ty = IH * 0.665 + (1 - tp) * 26;
+
+        ctx.save();
+        ctx.globalAlpha = tp;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Bold 3D-extruded metallic "ZEE GAMING WORLD" headline
+        ctx.font = '900 66px "Segoe UI", system-ui, sans-serif';
+        const titleTxt = 'ZEE GAMING WORLD';
+        // Subtle cyan outer bloom + dark metallic bevel shadow
+        ctx.shadowColor = 'rgba(56, 238, 255, 0.55)';
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = '#1b1104';
+        ctx.fillText(titleTxt, cx, ty + 4);
+        ctx.shadowBlur = 0;
+
+        const tg = ctx.createLinearGradient(0, ty - 34, 0, ty + 34);
+        tg.addColorStop(0.00, '#ffffff');
+        tg.addColorStop(0.28, '#ffefb0');
+        tg.addColorStop(0.55, '#e8a82e');
+        tg.addColorStop(0.82, '#ffd978');
+        tg.addColorStop(1.00, '#9e620e');
+        ctx.fillStyle = tg;
+        ctx.fillText(titleTxt, cx, ty);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(255, 248, 214, 0.85)';
+        ctx.strokeText(titleTxt, cx, ty);
+
+        // Specular glint sweeping across the wordmark
+        if (t > 2.05 && t < 3.45) {
+          const gp = (t - 2.05) / 1.05;
+          if (gp <= 1) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const gx = cx - 420 + gp * 840;
+            const gg = ctx.createLinearGradient(gx - 70, ty, gx + 70, ty);
+            gg.addColorStop(0, 'rgba(255,255,255,0)');
+            gg.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+            gg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = gg;
+            ctx.fillRect(cx - 420, ty - 36, 840, 72);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+
+        // Plasma laser underline drawing outward from center with glowing tips!
+        const lp = easeOutCubic((t - 1.82) / 0.55);
+        if (lp > 0) {
+          const halfBar = 340 * lp;
+          const barY = IH * 0.742;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const bgBar = ctx.createLinearGradient(cx - halfBar, barY, cx + halfBar, barY);
+          bgBar.addColorStop(0.0, 'rgba(56, 240, 255, 0)');
+          bgBar.addColorStop(0.2, '#4ef5ff');
+          bgBar.addColorStop(0.5, '#ffe896');
+          bgBar.addColorStop(0.8, '#4ef5ff');
+          bgBar.addColorStop(1.0, 'rgba(56, 240, 255, 0)');
+          ctx.fillStyle = bgBar;
+          ctx.fillRect(cx - halfBar, barY - 2, halfBar * 2, 4);
+          // Bright tip flares while drawing
+          if (lp < 0.99) {
+            [-halfBar, halfBar].forEach((ox) => {
+              const fg = ctx.createRadialGradient(cx + ox, barY, 0, cx + ox, barY, 22);
+              fg.addColorStop(0, 'rgba(255,255,255,1)');
+              fg.addColorStop(0.4, 'rgba(84,244,255,0.8)');
+              fg.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = fg;
+              ctx.beginPath(); ctx.arc(cx + ox, barY, 22, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+          ctx.restore();
+        }
+      }
+
+      // 6. Official "PRESENTS • ASTRA CORE VR v6.3 • GAME OF 2026" Subtitle Stamp (2.15s+)
+      if (t >= 2.15) {
+        const sp = easeOutCubic((t - 2.15) / 0.65);
+        ctx.save();
+        ctx.globalAlpha = sp;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#7effea';
+        ctx.fillText('PRESENTS   •   ASTRA CORE VR v6.3', cx, IH * 0.805);
+
+        ctx.font = '900 18px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#ffe278';
+        ctx.fillText('★   GAME OF 2026  —  GOLD MASTER EDITION   ★', cx, IH * 0.862);
+        ctx.restore();
+      }
+
+      // 7. Rising Golden & Cyan Bokeh Embers (1.2s -> 5.0s)
+      if (t >= 1.1) {
+        const ea = clamp01((t - 1.1) / 0.8);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < introEmbers.length; i++) {
+          const e = introEmbers[i];
+          const ey = ((e.y - (t - 1.1) * e.vy) % IH + IH) % IH;
+          const ex = e.x + Math.sin(t * 1.8 + e.ph) * 14;
+          ctx.globalAlpha = (0.28 + 0.35 * Math.sin(t * 3 + e.ph)) * ea;
+          ctx.fillStyle = e.gold ? '#ffd970' : '#62f5ff';
+          ctx.beginPath(); ctx.arc(ex, ey, e.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 8. Smooth Fade-In (0.0s..0.3s) & Smooth Luminous Fade-Out (4.4s..5.0s)
+      if (t < 0.32) {
+        ctx.fillStyle = `rgba(1, 3, 8, ${1 - t / 0.32})`;
+        ctx.fillRect(0, 0, IW, IH);
+      } else if (t > 4.35) {
+        const outP = clamp01((t - 4.35) / 0.65);
+        ctx.fillStyle = `rgba(2, 6, 14, ${outP})`;
+        ctx.fillRect(0, 0, IW, IH);
+      }
+
+      // Subtle 5-second thin progress bar along bottom edge
+      const prog = clamp01(t / INTRO_DURATION);
+      ctx.fillStyle = 'rgba(255, 224, 120, 0.45)';
+      ctx.fillRect(0, IH - 4, IW * prog, 4);
+    }
+
+    function startStudioIntro(mode, onComplete) {
+      studioIntro.active = true;
+      studioIntro.mode = mode || '2d';
+      studioIntro.t = 0;
+      studioIntro.audioFired = false;
+      studioIntro.onComplete = onComplete || null;
+
+      if (studioIntro.mode === 'vr') {
+        vrIntroGroup.visible = true;
+        vrModalGroup.visible = false;
+        vrDockGroup.visible = false;
+        introOverlay.classList.add('hidden');
+      } else {
+        vrIntroGroup.visible = false;
+        introOverlay.classList.remove('hidden', 'fade-out');
+        if (introSoundBtn) introSoundBtn.style.display = (sfx.ctx && sfx.ctx.state === 'running') ? 'none' : '';
+      }
+
+      // Attempt audio ident right away (succeeds immediately if audio is unlocked!)
+      if (sfx.ctx && sfx.ctx.state === 'running') {
+        sfx.playStudioLogoIntro();
+        studioIntro.audioFired = true;
+      }
+      drawStudioIntroFrame(0);
+      vrIntroTex.needsUpdate = true;
+    }
+
+    function finishStudioIntro() {
+      if (!studioIntro.active) return;
+      studioIntro.active = false;
+      const cb = studioIntro.onComplete;
+      studioIntro.onComplete = null;
+      if (studioIntro.mode === 'vr') {
+        vrIntroGroup.visible = false;
+      } else {
+        introOverlay.classList.add('fade-out');
+        setTimeout(() => { if (!studioIntro.active) introOverlay.classList.add('hidden'); }, 520);
+      }
+      if (cb) cb();
+    }
+
+    function updateStudioIntro(dt) {
+      if (!studioIntro.active) return;
+      studioIntro.t += dt;
+      drawStudioIntroFrame(studioIntro.t);
+      if (studioIntro.mode === 'vr') {
+        vrIntroTex.needsUpdate = true;
+        vrIntroGroup.position.y = 1.38 + Math.sin(elapsed * 1.8) * 0.025;
+      }
+      if (studioIntro.t >= INTRO_DURATION) {
+        finishStudioIntro();
+      }
+    }
+
+    // Clicking anywhere on the 2D intro unlocks sound; clicking SKIP skips right to Title Screen!
+    introSoundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.unlock();
+      if (!studioIntro.audioFired) {
+        sfx.playStudioLogoIntro();
+        studioIntro.audioFired = true;
+      }
+      introSoundBtn.style.display = 'none';
+    });
+    introSkipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.unlock(); sfx.uiClick();
+      finishStudioIntro();
+    });
+    introOverlay.addEventListener('click', () => {
+      sfx.unlock();
+      if (!studioIntro.audioFired) {
+        sfx.playStudioLogoIntro();
+        studioIntro.audioFired = true;
+        introSoundBtn.style.display = 'none';
+      } else if (studioIntro.t > 1.2) {
+        finishStudioIntro();
+      }
+    });
 
     const vrModalGroup = new THREE.Group();
     vrModalGroup.position.set(0, 1.38, 0.25); vrModalGroup.rotation.x = -0.28; vrModalGroup.visible = false;
@@ -5295,7 +6009,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal(`${savedPrefs.posture.toUpperCase()} • ${currentDiff().label}`, 'ASTRA CORE VR v6.3', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal(`GAME OF 2026 • ${savedPrefs.posture.toUpperCase()} • ${currentDiff().label}`, 'ASTRA CORE VR v6.3', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -5355,6 +6069,10 @@
     document.getElementById('btn-track').addEventListener('click', () => cycleTrackUI());
     document.getElementById('title-dual-btn').addEventListener('click', () => { sfx.unlock(); toggleDualMode(); });
     document.getElementById('title-amb-btn').addEventListener('click', () => toggleAmbientUI());
+    document.getElementById('title-intro-btn').addEventListener('click', () => {
+      sfx.unlock();
+      startStudioIntro('2d', null);
+    });
     document.getElementById('btn-dual').addEventListener('click', () => { sfx.unlock(); toggleDualMode(); });
     document.getElementById('btn-amb').addEventListener('click', () => toggleAmbientUI());
     document.getElementById('btn-mute').addEventListener('click', () => toggleMuteUI());
@@ -5377,6 +6095,7 @@
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      if (studioIntro.active) { if (e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter') { sfx.unlock(); finishStudioIntro(); } return; }
       if (e.code === 'Space') { if (state.mode === 'playing') launchOrFire(); else if (state.mode !== 'title') handleModalPrimary(); }
       else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') fireSolarSurge();
       else if (e.code === 'KeyP') togglePause();
@@ -5458,6 +6177,7 @@
       });
       ctrl.addEventListener('selectstart', () => {
         sfx.unlock();
+        if (studioIntro.active && studioIntro.mode === 'vr') { finishStudioIntro(); return; }
         const hov = controllerMeta[i].hovered;
         if (hov) { sfx.uiClick(); pulseHaptics(0.28, 30, controllerMeta[i].handedness); hov.onClick(); return; }
         if (state.mode === 'playing') launchOrFire(controllerMeta[i].handedness); else handleModalPrimary();
@@ -5525,6 +6245,7 @@
           arenaGroup.scale.set(1, 1, 1); arenaGroup.position.set(0, 0, 0); arenaGroup.rotation.x = 0;
           pedestalSocket.position.z = -2.16; socketTrim.position.z = -2.16;
           aimReticle.visible = false;
+          if (studioIntro.active && studioIntro.mode === 'vr') { studioIntro.active = false; studioIntro.onComplete = null; vrIntroGroup.visible = false; }
           camera.position.copy(DESKTOP_CAM_POS); camera.lookAt(DESKTOP_CAM_LOOK);
           applyTOD(LEVELS[state.levelIdx].tod); syncOverlays();
         });
@@ -5550,12 +6271,17 @@
         applyVRPoseTarget(true);
         syncPostureUI();
 
-        // When starting VR or MR from the Title Screen, launch straight into gameplay (Dropship + 3-2-1-GO)!
+        // When starting VR or MR from the Title Screen, play the 5s 3D Holographic ZEE Gaming World Intro first!
         if (autoStartFromTitle && state.mode === 'title') {
-          loadLevel(state.levelIdx, false, true);
-          state.mode = 'playing';
+          syncOverlays();
+          startStudioIntro('vr', () => {
+            loadLevel(state.levelIdx, false, true);
+            state.mode = 'playing';
+            syncOverlays();
+          });
+        } else {
+          syncOverlays();
         }
-        syncOverlays();
       } catch (err) {
         console.warn(`${sessionType} failed:`, err);
         if (modeKey === 'mr') mrBtn.textContent = 'MR FAILED'; else vrBtn.textContent = 'VR FAILED';
@@ -6631,9 +7357,10 @@
     function animate(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now; elapsed += dt;
+      updateStudioIntro(dt);
       updateVRPoseLerp(dt);
-      updateInput(dt);
-      if (state.mode === 'playing') {
+      if (!studioIntro.active) updateInput(dt);
+      if (state.mode === 'playing' && !studioIntro.active) {
         updateBallDelivery(dt);
         updateCountdown(dt);
         stepPhysics(dt);
@@ -6647,6 +7374,8 @@
     syncOverlays();
     // Pre-compile all WebGL shaders once upfront so first impacts/explosions never stutter!
     renderer.compile(scene, camera);
+    // Launch the 5-second AAA "ZEE GAMING WORLD" Studio Logo Intro before the Title Screen!
+    startStudioIntro('2d', null);
     renderer.setAnimationLoop(animate);
   })();
   </script>
