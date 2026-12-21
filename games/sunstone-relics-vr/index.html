@@ -342,6 +342,67 @@
       transition: all 0.15s ease;
     }
     .intro-pill:hover { background: rgba(28, 60, 102, 0.9); border-color: #82f5e6; color: #fff; }
+    /* Non-Obstructing Bottom Action Dock for 3D Twin-Drone Animated Game Over */
+    #gameover-dock {
+      position: fixed; left: 50%; bottom: 18px; z-index: 34;
+      transform: translateX(-50%) translateY(0);
+      width: min(560px, 94vw);
+      padding: 14px 18px 15px;
+      border-radius: 16px;
+      text-align: center;
+      background: linear-gradient(165deg, rgba(16, 36, 66, 0.90), rgba(9, 20, 38, 0.95));
+      border: 2px solid #e6a83c;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(255, 86, 102, 0.14);
+      backdrop-filter: blur(8px);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+    }
+    #gameover-dock.hidden {
+      display: none;
+    }
+    #gameover-dock.dock-entering {
+      opacity: 0;
+      transform: translateX(-50%) translateY(36px);
+      pointer-events: none;
+    }
+    .go-kicker {
+      font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase;
+      color: #ff7e88; font-weight: 800; margin-bottom: 4px;
+    }
+    #gameover-stats {
+      font-size: 12.5px; color: #f0dfaf; margin-bottom: 10px; font-weight: 600;
+    }
+    .go-row {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      margin-bottom: 9px; flex-wrap: wrap;
+    }
+    .go-row-lbl {
+      font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase;
+      color: #82f5e6; font-weight: 800; margin-right: 2px;
+    }
+    .go-lvl-btn {
+      padding: 5px 10px; border-radius: 7px;
+      border: 1px solid rgba(226, 178, 78, 0.45);
+      background: rgba(12, 28, 52, 0.88); color: #e8d39c;
+      font-size: 11px; font-weight: 800; cursor: pointer; transition: 0.12s;
+    }
+    .go-lvl-btn:hover { border-color: #ffe28a; background: rgba(42, 74, 114, 0.92); }
+    .go-lvl-btn.active {
+      background: linear-gradient(180deg, #d79c2d, #9b6414);
+      border-color: #fff0b3; color: #fff;
+    }
+    .go-actions {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 9px; margin-top: 4px;
+    }
+    .go-actions .primary-btn { margin-bottom: 0; padding: 11px 16px; font-size: 14.5px; }
+    .go-quit-btn {
+      width: 100%; padding: 11px 16px; border-radius: 12px;
+      background: linear-gradient(180deg, #8e2836, #5c1420);
+      border: 2px solid #ff9ca6;
+      color: #fff2f4; font-size: 13.5px; font-weight: 900; letter-spacing: 1.2px;
+      cursor: pointer; transition: all 0.14s ease;
+      box-shadow: 0 6px 18px rgba(130, 22, 38, 0.42);
+    }
+    .go-quit-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
     #error-banner {
       display: none; position: fixed; inset: 0; z-index: 99;
       background: #0d1d33; color: #ffe4a3;
@@ -519,13 +580,25 @@
     </div>
   </div>
 
-  <!-- Game Over Overlay (Desktop) -->
-  <div class="overlay hidden" id="gameover-overlay">
-    <div class="card">
-      <div class="brand">SIGNAL LOST</div>
-      <h2>GAME OVER</h2>
-      <p id="gameover-stats">Final Score: 0 &bull; Reached Sector 1</p>
+  <!-- Non-Obstructing Game Over Action Dock (sits cleanly below the 3D Twin-Drone Animated Banner!) -->
+  <div class="hidden" id="gameover-dock">
+    <div class="go-kicker" id="gameover-kicker">OUT OF LIVES &bull; CHOOSE NEXT MISSION OR QUIT</div>
+    <div id="gameover-stats">Final Score: 0 &bull; Reached Sector 1</div>
+    <div class="go-row" role="group" aria-label="Game Over Difficulty">
+      <span class="go-row-lbl">DIFFICULTY:</span>
+      <div class="posture-switch">
+        <button class="hud-btn" id="go-diff-easy">EASY</button>
+        <button class="hud-btn active" id="go-diff-mod">MEDIUM</button>
+        <button class="hud-btn" id="go-diff-hard">HARD</button>
+      </div>
+    </div>
+    <div class="go-row" role="group" aria-label="Game Over Sector">
+      <span class="go-row-lbl">LEVEL:</span>
+      <div id="go-level-pills" style="display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:center;"></div>
+    </div>
+    <div class="go-actions">
       <button class="primary-btn" id="btn-replay">PLAY AGAIN</button>
+      <button class="go-quit-btn" id="btn-quit">QUIT TO MENU</button>
     </div>
   </div>
 
@@ -1546,6 +1619,63 @@
           }
           o.start(ct); o.stop(ct + 1.12);
         });
+      }
+      gameOverDrones() {
+        // Cinematic Game Over Ident: Dramatic descending brassy synth + twin carrier drone rotor descent + lock-in chime!
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime;
+        const bus = this.ctx.createGain();
+        bus.gain.setValueAtTime(0.85, t);
+        bus.connect(this.ctx.destination);
+
+        // 1. Dramatic descending 4-note Game Over synth motif (G4 -> Eb4 -> C4 -> G3)
+        const notes = [
+          { f: 392.00, dt: 0.00, dur: 0.36 },
+          { f: 311.13, dt: 0.28, dur: 0.36 },
+          { f: 261.63, dt: 0.56, dur: 0.42 },
+          { f: 196.00, dt: 0.88, dur: 1.05 }
+        ];
+        notes.forEach((n, idx) => {
+          const nt = t + n.dt;
+          const o1 = this.ctx.createOscillator();
+          const o2 = this.ctx.createOscillator();
+          const filt = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          o1.type = 'sawtooth'; o1.frequency.setValueAtTime(n.f, nt);
+          o2.type = 'triangle'; o2.frequency.setValueAtTime(n.f * 0.5, nt);
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(1600 - idx * 220, nt);
+          filt.frequency.exponentialRampToValueAtTime(340, nt + n.dur);
+          g.gain.setValueAtTime(0.0001, nt);
+          g.gain.linearRampToValueAtTime(0.095, nt + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, nt + n.dur);
+          o1.connect(filt); o2.connect(filt); filt.connect(g); g.connect(bus);
+          o1.start(nt); o2.start(nt); o1.stop(nt + n.dur + 0.04); o2.stop(nt + n.dur + 0.04);
+        });
+
+        // 2. Twin carrier drone dual-rotor descent whirr (stereo left & right!)
+        [-0.65, 0.65].forEach((panVal, sideIdx) => {
+          const drOsc = this.ctx.createOscillator();
+          const drG = this.ctx.createGain();
+          drOsc.type = 'triangle';
+          drOsc.frequency.setValueAtTime(148 + sideIdx * 11, t);
+          drOsc.frequency.exponentialRampToValueAtTime(84 + sideIdx * 6, t + 1.25);
+          drG.gain.setValueAtTime(0.0001, t);
+          drG.gain.linearRampToValueAtTime(0.055, t + 0.35);
+          drG.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+          if (this.ctx.createStereoPanner) {
+            const p = this.ctx.createStereoPanner(); p.pan.value = panVal;
+            drOsc.connect(drG); drG.connect(p); p.connect(bus);
+          } else {
+            drOsc.connect(drG); drG.connect(bus);
+          }
+          drOsc.start(t); drOsc.stop(t + 1.50);
+        });
+
+        // 3. Solid metallic cable-settle clank as the panel brakes into hover at t + 1.05s
+        setTimeout(() => {
+          this.metalPing(620, 0.065, 0.24, 0, 0.4, [1.0, 1.48, 2.15]);
+        }, 1050);
       }
       uiClick() { this.tone(580, 0.055, 'sine', 0.08, 760); }
     }
@@ -3824,6 +3954,544 @@
       }
     });
 
+
+    // =========================================================================
+    // 3D ANIMATED TWIN-DRONE "GAME OVER" CARRIER RIG (Desktop + Quest 3 VR/MR!)
+    // =========================================================================
+    const goPanelCanvas = makeCanvas(1024, 384);
+    const goPanelCtx = goPanelCanvas.getContext('2d');
+    const goPanelTex = new THREE.CanvasTexture(goPanelCanvas);
+    goPanelTex.encoding = THREE.sRGBEncoding;
+    goPanelTex.anisotropy = Math.min(8, maxAniso);
+
+    const gameOverRig = new THREE.Group();
+    gameOverRig.visible = false;
+    arenaGroup.add(gameOverRig);
+
+    // Pivot for the suspended solid armored panel (gives real damped pendulum sway when drones brake!)
+    const goPanelPivot = new THREE.Group();
+    goPanelPivot.position.set(0, 0.56, 0);
+    gameOverRig.add(goPanelPivot);
+
+    const goPanelBody = new THREE.Group();
+    goPanelBody.position.set(0, -0.56, 0);
+    goPanelPivot.add(goPanelBody);
+
+    // Solid 3D Armored Panel: Beveled Golden-Steel Frame + Heavy Gunmetal Backing Plate + Lifting Lugs!
+    const goBackPlate = new THREE.Mesh(new THREE.BoxGeometry(3.16, 1.24, 0.11), matSteelDark);
+    goBackPlate.castShadow = true; goBackPlate.receiveShadow = true;
+    goPanelBody.add(goBackPlate);
+
+    // Top, Bottom, Left & Right thick beveled golden-steel armor trim bars
+    const goTopBar = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.095, 0.155), matGoldenSteel);
+    goTopBar.position.y = 0.62; goPanelBody.add(goTopBar);
+    const goBotBar = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.095, 0.155), matGoldenSteel);
+    goBotBar.position.y = -0.62; goPanelBody.add(goBotBar);
+    [-1, 1].forEach((s) => {
+      const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.32, 0.155), matGoldenSteel);
+      sideBar.position.x = s * 1.58; goPanelBody.add(sideBar);
+
+      // Heavy forged golden-steel lifting lug shackles atop the panel where drone cables attach!
+      const lug = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 18), matGold);
+      lug.position.set(s * 1.18, 0.69, 0);
+      goPanelBody.add(lug);
+    });
+
+    // 4 Pulsing Crimson-Amber Corner Warning Strobe Beacons on the Solid Panel
+    const goStrobeMat = new THREE.MeshBasicMaterial({ color: 0xff3648 });
+    [[-1.56, 0.62], [1.56, 0.62], [-1.56, -0.62], [1.56, -0.62]].forEach(([sx, sy]) => {
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), goStrobeMat);
+      lamp.position.set(sx, sy, 0.082);
+      goPanelBody.add(lamp);
+    });
+
+    // Front High-Resolution Animated Display Face (mounted flush inside the solid armored frame!)
+    const goScreenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.00, 1.12),
+      new THREE.MeshBasicMaterial({ map: goPanelTex })
+    );
+    goScreenMesh.position.z = 0.062;
+    goPanelBody.add(goScreenMesh);
+
+    // Build Two Articulated Heavy-Lift Carrier Drones (Left & Right) + Tensioned Lift Cables!
+    const goCarrierDrones = [];
+    const goCableMeshes = [];
+    const goCableMat = new THREE.MeshStandardMaterial({
+      color: 0xb8d4f0, emissive: 0x2696c8, emissiveIntensity: 0.45, metalness: 0.85, roughness: 0.22
+    });
+    const goRotorBladeMat = new THREE.MeshBasicMaterial({
+      color: 0x5ef8ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide
+    });
+    const goThrusterFlameMat = new THREE.MeshBasicMaterial({
+      color: 0xff9e38, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+
+    function createCarrierDrone(side) {
+      const d = new THREE.Group();
+      // Armored twin-hull chassis
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.34), matSteelDark);
+      hull.castShadow = true; d.add(hull);
+      const dorsal = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.06, 0.26), matGoldenSteel);
+      dorsal.position.y = 0.095; d.add(dorsal);
+
+      // Glowing crimson-orange scanner visor facing the player
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.055, 0.04), goStrobeMat);
+      eye.position.set(0, 0.005, 0.17); d.add(eye);
+
+      // Top flashing alert beacon
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), goStrobeMat);
+      beacon.position.set(0, 0.145, 0); d.add(beacon);
+
+      // Twin Outrigger Ducted Hover Thrusters + Spinning Rotors + Downwash Plumes!
+      const rotors = [], flames = [];
+      [-1, 1].forEach((rs) => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.06), matGold);
+        arm.position.set(rs * 0.28, 0.03, 0); d.add(arm);
+
+        const duct = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 8, 20), matGoldenSteel);
+        duct.rotation.x = Math.PI / 2; duct.position.set(rs * 0.39, 0.04, 0); d.add(duct);
+
+        const rotor = new THREE.Group();
+        rotor.position.set(rs * 0.39, 0.045, 0);
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.008, 0.032), goRotorBladeMat);
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.008, 0.24), goRotorBladeMat);
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.125, 16), new THREE.MeshBasicMaterial({
+          color: 0x4ef5ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+        }));
+        disc.rotation.x = -Math.PI / 2;
+        rotor.add(b1, b2, disc);
+        d.add(rotor);
+        rotors.push(rotor);
+
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.32, 10), goThrusterFlameMat);
+        flame.rotation.x = Math.PI; // Points downward!
+        flame.position.set(rs * 0.39, -0.15, 0);
+        d.add(flame);
+        flames.push(flame);
+      });
+
+      // Underbelly hydraulic winch drum
+      const winch = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.12, 12), matGold);
+      winch.rotation.z = Math.PI / 2; winch.position.set(0, -0.10, 0); d.add(winch);
+
+      d.position.set(side * 1.18, 1.06, 0);
+      d.userData = { side, rotors, flames, baseX: side * 1.18, baseY: 1.06 };
+      return d;
+    }
+
+    [-1, 1].forEach((side) => {
+      const dr = createCarrierDrone(side);
+      gameOverRig.add(dr);
+      goCarrierDrones.push(dr);
+
+      // Tensioned lift cable connecting drone winch -> panel top lug shackle
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.0, 8), goCableMat);
+      gameOverRig.add(cable);
+      goCableMeshes.push({ mesh: cable, side, drone: dr });
+    });
+
+    // Attached 3D VR Ray-Clickable Control Tray (mounted beneath the solid panel in VR/MR mode!)
+    const goVRDeck = new THREE.Group();
+    goVRDeck.position.set(0, -0.96, 0.05);
+    goVRDeck.visible = false;
+    goPanelBody.add(goVRDeck);
+
+    // Sleek struts & dark backing plate for the VR button tray
+    [-1.15, 1.15].forEach((sx) => {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.045), matGold);
+      strut.position.set(sx, 0.26, -0.02); goVRDeck.add(strut);
+    });
+    goVRDeck.add(new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.72, 0.045), matBronze));
+
+    const goVRButtons = { diff: {}, lvls: [], replay: null, quit: null };
+    [
+      { key: 'easy', label: 'EASY', x: -0.94 },
+      { key: 'moderate', label: 'MEDIUM', x: 0.0 },
+      { key: 'hard', label: 'HARD', x: 0.94 }
+    ].forEach((d) => {
+      const b = create3DButton(d.label, 0.86, 0.19, () => selectGameOverDifficulty(d.key), { accent: '#7effea' });
+      b.mesh.position.set(d.x, 0.22, 0.032);
+      goVRDeck.add(b.mesh);
+      goVRButtons.diff[d.key] = b;
+    });
+    for (let i = 0; i < LEVELS.length; i++) {
+      const lb = create3DButton(`S ${i + 1}`, 0.42, 0.17, () => selectGameOverLevel(i), { accent: '#ffd978' });
+      lb.mesh.position.set(-1.15 + i * 0.46, 0.00, 0.032);
+      goVRDeck.add(lb.mesh);
+      goVRButtons.lvls.push(lb);
+    }
+    goVRButtons.replay = create3DButton('PLAY AGAIN', 1.46, 0.21, () => confirmGameOverAction('replay'), { active: true, accent: '#7effea' });
+    goVRButtons.replay.mesh.position.set(-0.66, -0.22, 0.032);
+    goVRDeck.add(goVRButtons.replay.mesh);
+
+    goVRButtons.quit = create3DButton('QUIT', 1.18, 0.21, () => confirmGameOverAction('quit'), { accent: '#ff7e88' });
+    goVRButtons.quit.mesh.position.set(0.76, -0.22, 0.032);
+    goVRDeck.add(goVRButtons.quit.mesh);
+
+    // Animation & Interactive Selection State for the Game Over Sequence
+    const gameOverAnim = {
+      active: false,
+      phase: 'idle', // 'enter' | 'hover' | 'depart'
+      t: 0,
+      isTimeUp: false,
+      selectedLevelIdx: 0,
+      swingAngle: 0,
+      swingVel: 0,
+      dockShown: false,
+      onDepartDone: null,
+      pos: new THREE.Vector3(),
+      startPos: new THREE.Vector3(),
+      targetPos: new THREE.Vector3(),
+      paintTimer: 0
+    };
+
+    const _goLugWorld = new THREE.Vector3();
+    const _goWinchPos = new THREE.Vector3();
+    const _goCableDir = new THREE.Vector3();
+    const _goUpAxis = new THREE.Vector3(0, 1, 0);
+
+    function paintGameOverPanel(t) {
+      const W = 1024, H = 384;
+      const ctx = goPanelCtx;
+
+      // Deep armored slate-crimson tactical display background
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0.0, '#1c0c18');
+      bg.addColorStop(0.5, '#0d162c');
+      bg.addColorStop(1.0, '#180a16');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // Animated subtle holographic grid & scrolling scanline
+      ctx.strokeStyle = 'rgba(255, 86, 102, 0.14)'; ctx.lineWidth = 1.5;
+      for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      const scanY = (t * 145) % H;
+      const sg = ctx.createLinearGradient(0, scanY - 26, 0, scanY + 26);
+      sg.addColorStop(0, 'rgba(255,90,110,0)');
+      sg.addColorStop(0.5, 'rgba(255,110,126,0.22)');
+      sg.addColorStop(1, 'rgba(255,90,110,0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, scanY - 26, W, 52);
+
+      // Diagonal crimson/gold hazard caution bars top & bottom
+      ctx.save();
+      ctx.fillStyle = 'rgba(230, 56, 72, 0.24)';
+      ctx.fillRect(14, 14, W - 28, 24);
+      ctx.fillRect(14, H - 38, W - 28, 24);
+      ctx.strokeStyle = '#e8ad40'; ctx.lineWidth = 5;
+      ctx.strokeRect(12, 12, W - 24, H - 24);
+      ctx.restore();
+
+      // Top telemetry kicker
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 22px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#ff8c96';
+      ctx.fillText(gameOverAnim.isTimeUp ? '90s TIME ATTACK COMPLETE' : 'SIGNAL LOST  •  ALL LIVES DEPLETED', W / 2, 66);
+
+      // Bold pulsing 3D-extruded metallic "GAME OVER" (or "TIME'S UP!")
+      const title = gameOverAnim.isTimeUp ? "TIME'S UP!" : 'GAME OVER';
+      const pulse = 1 + Math.sin(t * 4.5) * 0.025;
+      ctx.save();
+      ctx.translate(W / 2, 168);
+      ctx.scale(pulse, pulse);
+      ctx.font = '900 116px "Segoe UI", system-ui, sans-serif';
+      ctx.shadowColor = 'rgba(255, 42, 64, 0.72)';
+      ctx.shadowBlur = 28;
+      ctx.fillStyle = '#24050a';
+      ctx.fillText(title, 0, 7);
+      ctx.shadowBlur = 0;
+
+      const tg = ctx.createLinearGradient(0, -56, 0, 56);
+      tg.addColorStop(0.00, '#fff4cc');
+      tg.addColorStop(0.32, '#ff7d66');
+      tg.addColorStop(0.62, '#e61c34');
+      tg.addColorStop(1.00, '#ffcf6e');
+      ctx.fillStyle = tg;
+      ctx.fillText(title, 0, 0);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffe9a6';
+      ctx.strokeText(title, 0, 0);
+
+      // Animated bright metallic sheen gliding across GAME OVER letters!
+      const sw = ((t * 0.85) % 2.0);
+      if (sw < 1.0) {
+        ctx.globalCompositeOperation = 'lighter';
+        const gx = -420 + sw * 840;
+        const gg = ctx.createLinearGradient(gx - 70, 0, gx + 70, 0);
+        gg.addColorStop(0, 'rgba(255,255,255,0)');
+        gg.addColorStop(0.5, 'rgba(255,245,210,0.45)');
+        gg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gg;
+        ctx.fillRect(-440, -60, 880, 120);
+      }
+      ctx.restore();
+
+      // Run Summary + Live Selected Next Difficulty & Sector
+      const diffName = savedPrefs.difficulty === 'moderate' ? 'MEDIUM' : currentDiff().label;
+      const selLvl = LEVELS[gameOverAnim.selectedLevelIdx] || LEVELS[0];
+      ctx.font = '800 28px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#ffe89c';
+      ctx.fillText(`FINAL SCORE: ${state.score.toLocaleString()}   •   REACHED ${state.gameMode === 'endless' ? 'WAVE' : 'SECTOR'} ${state.levelNum}`, W / 2, 266);
+
+      ctx.font = '800 23px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#7effea';
+      ctx.fillText(`NEXT RUN: ${diffName}   •   S${gameOverAnim.selectedLevelIdx + 1}: ${selLvl.name.toUpperCase()}`, W / 2, 318);
+
+      goPanelTex.needsUpdate = true;
+    }
+
+    function syncGameOverUI() {
+      const d = savedPrefs.difficulty;
+      document.getElementById('go-diff-easy').classList.toggle('active', d === 'easy');
+      document.getElementById('go-diff-mod').classList.toggle('active', d === 'moderate');
+      document.getElementById('go-diff-hard').classList.toggle('active', d === 'hard');
+
+      const pillWrap = document.getElementById('go-level-pills');
+      if (pillWrap) {
+        pillWrap.innerHTML = '';
+        LEVELS.forEach((lvl, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'go-lvl-btn' + (i === gameOverAnim.selectedLevelIdx ? ' active' : '');
+          btn.textContent = `S${i + 1}`;
+          btn.title = `Sector ${i + 1}: ${lvl.name}`;
+          btn.addEventListener('click', () => selectGameOverLevel(i));
+          pillWrap.appendChild(btn);
+        });
+      }
+
+      // Sync 3D VR buttons on the drone-carried rig!
+      Object.keys(goVRButtons.diff).forEach((k) => {
+        goVRButtons.diff[k].setLabel(k === 'moderate' ? 'MEDIUM' : k.toUpperCase(), k === d);
+      });
+      goVRButtons.lvls.forEach((lb, i) => {
+        lb.setLabel(`S ${i + 1}`, i === gameOverAnim.selectedLevelIdx);
+      });
+
+      const diffName = d === 'moderate' ? 'MEDIUM' : currentDiff().label;
+      const lvlName = LEVELS[gameOverAnim.selectedLevelIdx].name;
+      const statsEl = document.getElementById('gameover-stats');
+      if (statsEl) {
+        statsEl.textContent = gameOverAnim.isTimeUp
+          ? `TIME UP! Score: ${state.score.toLocaleString()}  •  Next: ${diffName} — S${gameOverAnim.selectedLevelIdx + 1} ${lvlName}`
+          : `Final Score: ${state.score.toLocaleString()}  •  Reached ${state.gameMode === 'endless' ? 'Wave' : 'Sector'} ${state.levelNum}  •  Next: ${diffName} (S${gameOverAnim.selectedLevelIdx + 1})`;
+      }
+      paintGameOverPanel(gameOverAnim.t);
+    }
+
+    function selectGameOverDifficulty(diffKey) {
+      if (!DIFF_CONFIG[diffKey]) return;
+      sfx.unlock(); sfx.uiClick();
+      savedPrefs.difficulty = diffKey;
+      safeSaveJSON(PREFS_KEY, savedPrefs);
+      syncDifficultyUI();
+      syncGameOverUI();
+      pulseHaptics(0.24, 26, 'both');
+    }
+
+    function selectGameOverLevel(idx) {
+      sfx.unlock(); sfx.uiClick();
+      gameOverAnim.selectedLevelIdx = idx % LEVELS.length;
+      syncGameOverUI();
+      pulseHaptics(0.22, 24, 'both');
+    }
+
+    function resetGameOverRig() {
+      gameOverAnim.active = false;
+      gameOverAnim.phase = 'idle';
+      gameOverAnim.t = 0;
+      gameOverAnim.dockShown = false;
+      gameOverAnim.onDepartDone = null;
+      gameOverRig.visible = false;
+      goVRDeck.visible = false;
+      const dock = document.getElementById('gameover-dock');
+      if (dock) { dock.classList.add('hidden'); dock.classList.remove('dock-entering'); }
+    }
+
+    function triggerGameOver(isTimeUp) {
+      state.mode = 'gameover';
+      gameOverAnim.active = true;
+      gameOverAnim.phase = 'enter';
+      gameOverAnim.t = 0;
+      gameOverAnim.isTimeUp = !!isTimeUp;
+      gameOverAnim.selectedLevelIdx = state.levelIdx;
+      gameOverAnim.swingAngle = 0.42; // Swings forward naturally as twin drones descend & brake!
+      gameOverAnim.swingVel = 0;
+      gameOverAnim.dockShown = false;
+      gameOverAnim.onDepartDone = null;
+      gameOverAnim.paintTimer = 0;
+
+      const inXR = renderer.xr.isPresenting;
+      gameOverAnim.startPos.set(0, 4.9, -2.8);
+      gameOverAnim.targetPos.set(0, inXR ? 1.56 : 1.92, inXR ? 0.25 : 0.45);
+      gameOverAnim.pos.copy(gameOverAnim.startPos);
+
+      gameOverRig.position.copy(gameOverAnim.pos);
+      gameOverRig.rotation.set(inXR ? -0.16 : -0.54, 0, 0);
+      gameOverRig.visible = true;
+      goVRDeck.visible = false;
+
+      document.getElementById('gameover-kicker').textContent = isTimeUp
+        ? 'TIME ATTACK FINISHED • PLAY AGAIN OR QUIT?'
+        : 'OUT OF LIVES • PLAY AGAIN, CHANGE DIFFICULTY, OR QUIT?';
+
+      syncOverlays();
+      syncGameOverUI();
+
+      // Slide dock in gracefully once drones arrive near hover!
+      const dock = document.getElementById('gameover-dock');
+      if (!inXR && dock) {
+        dock.classList.remove('hidden');
+        dock.classList.add('dock-entering');
+      }
+
+      if (isTimeUp) sfx.levelClear();
+      else sfx.gameOverDrones();
+      spawnShockwave(0, 0.45, 0xff3648, 3.8);
+    }
+
+    function confirmGameOverAction(action) {
+      if (!gameOverAnim.active || gameOverAnim.phase === 'depart') return;
+      sfx.unlock(); sfx.uiClick();
+      gameOverAnim.phase = 'depart';
+      gameOverAnim.t = 0;
+      gameOverAnim.startPos.copy(gameOverAnim.pos);
+      gameOverAnim.swingVel = -2.2; // Panel trails slightly back as drones hoist it upward!
+      goVRDeck.visible = false;
+      const dock = document.getElementById('gameover-dock');
+      if (dock) { dock.classList.add('dock-entering'); }
+      sfx.shipDepart(0);
+      pulseHaptics(0.38, 55, 'both');
+
+      gameOverAnim.onDepartDone = () => {
+        resetGameOverRig();
+        if (action === 'replay') {
+          state.levelIdx = gameOverAnim.selectedLevelIdx;
+          state.levelNum = (state.gameMode === 'campaign') ? (state.levelIdx + 1) : 1;
+          loadLevel(state.levelIdx, false, true);
+          state.mode = 'playing';
+          syncOverlays();
+        } else {
+          // Quit cleanly back to Title Menu (keeps chosen difficulty & level ready!)
+          state.levelIdx = gameOverAnim.selectedLevelIdx;
+          state.levelNum = state.levelIdx + 1;
+          loadLevel(state.levelIdx, false, false);
+          state.mode = 'title';
+          syncOverlays();
+        }
+      };
+    }
+
+    function updateGameOverRig(dt) {
+      if (!gameOverAnim.active) return;
+      gameOverAnim.t += dt;
+      const inXR = renderer.xr.isPresenting;
+
+      // Keep target placement synced if user enters/exits VR during Game Over
+      gameOverAnim.targetPos.set(0, inXR ? 1.56 : 1.92, inXR ? 0.25 : 0.45);
+      const targetTiltX = inXR ? -0.16 : -0.54;
+      gameOverRig.rotation.x += (targetTiltX - gameOverRig.rotation.x) * Math.min(1, dt * 8);
+
+      let thrusterFlare = 1.0;
+      let dronePitch = 0;
+
+      if (gameOverAnim.phase === 'enter') {
+        const dur = 1.35;
+        const p = Math.min(1, gameOverAnim.t / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        gameOverAnim.pos.lerpVectors(gameOverAnim.startPos, gameOverAnim.targetPos, e);
+        gameOverAnim.pos.y += Math.sin(p * Math.PI) * 0.22;
+        dronePitch = (1 - p) * 0.32;
+        thrusterFlare = 1.65 - p * 0.65;
+
+        // Reveal bottom control dock (Desktop) smoothly once drones are 70% into position!
+        if (!gameOverAnim.dockShown && p >= 0.70) {
+          gameOverAnim.dockShown = true;
+          const dock = document.getElementById('gameover-dock');
+          if (!inXR && dock) dock.classList.remove('dock-entering');
+        }
+        if (p >= 1) {
+          gameOverAnim.phase = 'hover';
+          gameOverAnim.t = 0;
+          gameOverAnim.swingVel -= 1.35; // Crisp brake-settle swing impulse!
+          goVRDeck.visible = inXR;
+          const dock = document.getElementById('gameover-dock');
+          if (!inXR && dock) dock.classList.remove('dock-entering');
+        }
+      } else if (gameOverAnim.phase === 'hover') {
+        gameOverAnim.pos.x = gameOverAnim.targetPos.x + Math.sin(elapsed * 1.15) * 0.045;
+        gameOverAnim.pos.y = gameOverAnim.targetPos.y + Math.sin(elapsed * 2.15) * 0.042;
+        gameOverAnim.pos.z = gameOverAnim.targetPos.z;
+        goVRDeck.visible = inXR;
+        const dock = document.getElementById('gameover-dock');
+        if (dock) dock.classList.toggle('hidden', inXR);
+      } else if (gameOverAnim.phase === 'depart') {
+        const dur = 0.68;
+        const p = Math.min(1, gameOverAnim.t / dur);
+        const e = p * p * p;
+        gameOverAnim.pos.set(
+          gameOverAnim.startPos.x,
+          gameOverAnim.startPos.y + 4.8 * e,
+          gameOverAnim.startPos.z - 3.6 * e
+        );
+        dronePitch = -0.35 * p;
+        thrusterFlare = 1.4 + p * 1.6;
+        if (p >= 1) {
+          const cb = gameOverAnim.onDepartDone;
+          gameOverAnim.onDepartDone = null;
+          if (cb) cb();
+          return;
+        }
+      }
+
+      gameOverRig.position.copy(gameOverAnim.pos);
+
+      // Damped harmonic pendulum physics for the suspended solid armored GAME OVER panel!
+      const springAcc = -24.0 * gameOverAnim.swingAngle - 4.2 * gameOverAnim.swingVel;
+      gameOverAnim.swingVel += springAcc * dt;
+      gameOverAnim.swingAngle += gameOverAnim.swingVel * dt;
+      goPanelPivot.rotation.x = gameOverAnim.swingAngle + Math.sin(elapsed * 1.7) * 0.022;
+      goPanelPivot.rotation.z = Math.sin(elapsed * 1.25) * 0.018;
+
+      // Animate Twin Heavy-Lift Carrier Drones (independent organic hover bob, spinning rotors, thrusters & strobes!)
+      const strobeBright = Math.sin(elapsed * 9.5) > 0 ? 0xff2e44 : 0xffaa38;
+      goStrobeMat.color.setHex(strobeBright);
+
+      goCarrierDrones.forEach((dr, idx) => {
+        const u = dr.userData;
+        const ph = idx * 1.85;
+        dr.position.x = u.baseX + Math.sin(elapsed * 1.9 + ph) * 0.028;
+        dr.position.y = u.baseY + Math.sin(elapsed * 3.1 + ph) * 0.036;
+        dr.rotation.x = dronePitch + Math.sin(elapsed * 2.2 + ph) * 0.05;
+        dr.rotation.z = u.side * -0.06 + Math.sin(elapsed * 1.7 + ph) * 0.04;
+        u.rotors.forEach((r, ri) => { r.rotation.y += dt * (ri === 0 ? 28 : -28); });
+        u.flames.forEach((fl) => {
+          const flick = 0.85 + Math.sin(elapsed * 38 + ph) * 0.18;
+          fl.scale.set(1, thrusterFlare * flick, 1);
+        });
+      });
+
+      // Keep suspension lift cables stretched taut between each drone's winch & the panel's top lugs!
+      goCableMeshes.forEach(({ mesh, side, drone }) => {
+        _goWinchPos.set(drone.position.x, drone.position.y - 0.10, drone.position.z);
+        // Compute panel lug position in gameOverRig local space (accounting for pendulum swing!)
+        const lugY = 0.56 + 0.13 * Math.cos(goPanelPivot.rotation.x);
+        const lugZ = 0.13 * Math.sin(goPanelPivot.rotation.x);
+        _goLugWorld.set(side * 1.18 + Math.sin(goPanelPivot.rotation.z) * -0.10, lugY, lugZ);
+        _goCableDir.subVectors(_goWinchPos, _goLugWorld);
+        const len = Math.max(0.08, _goCableDir.length());
+        mesh.position.copy(_goLugWorld).addScaledVector(_goCableDir, 0.5);
+        mesh.scale.set(1, len, 1);
+        mesh.quaternion.setFromUnitVectors(_goUpAxis, _goCableDir.normalize());
+      });
+
+      // Repaint live animated canvas display at ~30fps for buttery scanlines & metallic sheen
+      gameOverAnim.paintTimer += dt;
+      if (gameOverAnim.paintTimer >= 0.033) {
+        gameOverAnim.paintTimer = 0;
+        paintGameOverPanel(elapsed);
+      }
+    }
+
     const vrModalGroup = new THREE.Group();
     vrModalGroup.position.set(0, 1.38, 0.25); vrModalGroup.rotation.x = -0.28; vrModalGroup.visible = false;
     arenaGroup.add(vrModalGroup);
@@ -3868,7 +4536,7 @@
       if (state.mode === 'title') { loadLevel(state.levelIdx, false, true); state.mode = 'playing'; }
       else if (state.mode === 'paused') { state.mode = 'playing'; }
       else if (state.mode === 'levelclear') { nextChamber(); return; }
-      else if (state.mode === 'gameover') { loadLevel(0, false, true); state.mode = 'playing'; }
+      else if (state.mode === 'gameover') { if (gameOverAnim.phase === 'hover') confirmGameOverAction('replay'); return; }
       syncOverlays();
     }
 
@@ -5435,7 +6103,7 @@
       surgeBeams.forEach((sb) => { fxGroup.remove(sb.mesh); sb.mat.dispose(); }); surgeBeams = [];
       flashPool.forEach((f) => { f.life = 0; f.light.intensity = 0; });
       pendingExplosions = []; pendingRings = []; beaconMesh.visible = false;
-      resetDeliveryShip(); resetCountdown(); setupPortalsForLevel(false);
+      resetDeliveryShip(); resetCountdown(); resetGameOverRig(); setupPortalsForLevel(false);
     }
 
     function createBall(docked, x, z, vx, vz, dockedPaddle, dockOffsetX) {
@@ -5997,12 +6665,15 @@
       document.getElementById('hint-bar').style.display = inXR ? 'none' : '';
       vrDockGroup.visible = inXR;
 
-      const domMap = { title: 'title-overlay', paused: 'pause-overlay', levelclear: 'clear-overlay', gameover: 'gameover-overlay' };
+      const domMap = { title: 'title-overlay', paused: 'pause-overlay', levelclear: 'clear-overlay' };
       Object.values(domMap).forEach((id) => document.getElementById(id).classList.add('hidden'));
+      const goDock = document.getElementById('gameover-dock');
+      if (state.mode !== 'gameover' && goDock) goDock.classList.add('hidden');
 
       if (inXR) {
-        if (state.mode === 'playing') { vrModalGroup.visible = false; }
-        else {
+        if (state.mode === 'playing' || state.mode === 'gameover') {
+          vrModalGroup.visible = false;
+        } else {
           vrModalGroup.visible = true;
           vrModalLvls.forEach((lb, i) => {
             lb.mesh.visible = (state.mode === 'title' || state.mode === 'paused');
@@ -6018,14 +6689,12 @@
             const st = getLevelStat(state.levelIdx);
             paintVRModal(`CLEARED • ${st.medal} MEDAL`, LEVELS[state.levelIdx].name.toUpperCase(), `SCORE ${state.score.toLocaleString()}  •  ${Math.round(state.levelTime)}s`);
             vrModalPrimary.setLabel('NEXT SECTOR', true); vrModalSecondary.setLabel('REPLAY CH', false); vrModalSecondary.mesh.visible = true;
-          } else if (state.mode === 'gameover') {
-            paintVRModal('SIGNAL LOST', 'GAME OVER', `FINAL SCORE ${state.score.toLocaleString()}  •  SEC ${state.levelNum}`);
-            vrModalPrimary.setLabel('PLAY AGAIN', true); vrModalSecondary.mesh.visible = false;
           }
         }
       } else {
         vrModalGroup.visible = false;
         if (domMap[state.mode]) document.getElementById(domMap[state.mode]).classList.remove('hidden');
+        else if (state.mode === 'gameover' && goDock) goDock.classList.remove('hidden');
       }
       updateHUD();
     }
@@ -6082,7 +6751,11 @@
     document.getElementById('btn-reset').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); });
     document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); });
     document.getElementById('btn-next').addEventListener('click', () => nextChamber());
-    document.getElementById('btn-replay').addEventListener('click', () => { sfx.unlock(); loadLevel(0, false, true); state.mode = 'playing'; syncOverlays(); });
+    document.getElementById('btn-replay').addEventListener('click', () => confirmGameOverAction('replay'));
+    document.getElementById('btn-quit').addEventListener('click', () => confirmGameOverAction('quit'));
+    document.getElementById('go-diff-easy').addEventListener('click', () => selectGameOverDifficulty('easy'));
+    document.getElementById('go-diff-mod').addEventListener('click', () => selectGameOverDifficulty('moderate'));
+    document.getElementById('go-diff-hard').addEventListener('click', () => selectGameOverDifficulty('hard'));
 
     document.getElementById('bgm-slider').addEventListener('input', (e) => setMusicVolumeUI(parseInt(e.target.value, 10) / 100));
     document.getElementById('title-bgm-slider').addEventListener('input', (e) => setMusicVolumeUI(parseInt(e.target.value, 10) / 100));
@@ -6725,10 +7398,7 @@
             savedStats.totalScore = (savedStats.totalScore || 0) + state.score;
             safeSaveJSON(STATS_KEY, savedStats);
             renderSkinPills();
-            state.mode = 'gameover'; sfx.levelClear();
-            document.getElementById('gameover-stats').textContent =
-              `TIME UP! Score: ${state.score.toLocaleString()}  •  Best Blitz: ${savedStats.bestTimeAttack.toLocaleString()}`;
-            syncOverlays();
+            triggerGameOver(true);
             return;
           }
         }
@@ -7032,9 +7702,7 @@
             savedStats.totalScore = (savedStats.totalScore || 0) + Math.max(0, state.score - state.levelStartScore);
             safeSaveJSON(STATS_KEY, savedStats);
             renderSkinPills();
-            state.mode = 'gameover';
-            document.getElementById('gameover-stats').textContent = `Final Score: ${state.score.toLocaleString()}  •  Reached ${state.gameMode === 'endless' ? 'Wave' : 'Sector'} ${state.levelNum}`;
-            syncOverlays();
+            triggerGameOver(false);
           } else { spawnDockedBall('main'); updateHUD(); }
         }
       }
@@ -7358,6 +8026,7 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now; elapsed += dt;
       updateStudioIntro(dt);
+      updateGameOverRig(dt);
       updateVRPoseLerp(dt);
       if (!studioIntro.active) updateInput(dt);
       if (state.mode === 'playing' && !studioIntro.active) {
