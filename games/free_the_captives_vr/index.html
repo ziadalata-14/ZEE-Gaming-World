@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Free the Captives VR v3: Sanctum Trials — ZEE GAMES WORLD</title>
+  <title>Free the Captives VR: Key Hunt — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -24,7 +24,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 22%, rgba(44, 78, 74, 0.78), rgba(8, 18, 26, 0.95));
+      background: radial-gradient(circle at 50% 24%, rgba(44, 78, 74, 0.78), rgba(8, 18, 26, 0.95));
       z-index: 20;
       transition: opacity 0.35s ease;
       overflow-y: auto;
@@ -35,7 +35,7 @@
       pointer-events: none;
     }
     .panel {
-      width: min(680px, 95vw);
+      width: min(630px, 94vw);
       padding: 24px 28px;
       border-radius: 18px;
       background: linear-gradient(160deg, rgba(16, 36, 48, 0.94), rgba(8, 19, 27, 0.97));
@@ -53,22 +53,28 @@
       margin-bottom: 4px;
     }
     h1 {
-      font-size: clamp(26px, 4.5vw, 40px);
+      font-size: clamp(26px, 4.6vw, 40px);
       letter-spacing: 0.06em;
       background: linear-gradient(180deg, #fff0b8 0%, #f5a623 55%, #c97214 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
       filter: drop-shadow(0 3px 12px rgba(245, 166, 35, 0.35));
     }
     .tagline {
       font-size: 12px;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.20em;
       text-transform: uppercase;
       color: #38d4ff;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 13.5px;
+      color: #c8e3ee;
+      line-height: 1.5;
+      margin-bottom: 16px;
     }
     .controls-grid {
       display: grid;
@@ -114,54 +120,50 @@
       box-shadow: 0 0 10px rgba(245, 166, 35, 0.32);
     }
 
-    .sanctum-grid {
+    .level-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
       margin-bottom: 14px;
       text-align: left;
     }
-    .sanctum-card {
-      padding: 7px 9px;
+    .level-card {
+      padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid rgba(56, 212, 255, 0.24);
       background: rgba(10, 24, 34, 0.76);
       cursor: pointer;
       transition: all 0.16s ease;
     }
-    .sanctum-card:hover {
+    .level-card:hover {
       border-color: rgba(245, 166, 35, 0.65);
       background: rgba(20, 46, 62, 0.88);
     }
-    .sanctum-card.active {
+    .level-card.active {
       border-color: #fff0b8;
       background: linear-gradient(135deg, rgba(56, 212, 255, 0.25), rgba(245, 166, 35, 0.28));
       box-shadow: 0 0 12px rgba(245, 166, 35, 0.28);
     }
-    .sanctum-card.boss {
-      border-color: rgba(255, 92, 118, 0.55);
-    }
-    .s-num {
+    .l-top {
+      display: flex;
+      justify-content: space-between;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.1em;
       color: #38d4ff;
-      display: flex;
-      justify-content: space-between;
     }
-    .sanctum-card.boss .s-num { color: #ff7a8f; }
-    .s-name {
-      font-size: 12px;
+    .l-time { color: #ffd166; }
+    .l-name {
+      font-size: 12.5px;
       font-weight: 700;
       color: #fff4d6;
       margin-top: 2px;
     }
-    .s-mech {
-      font-size: 10px;
+    .l-meta {
+      font-size: 10.5px;
       color: #9dc3d4;
       margin-top: 1px;
     }
-    .s-stars { color: #ffd15c; letter-spacing: 1px; }
 
     .btn-row {
       display: flex;
@@ -249,9 +251,12 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • VR SANCTUM TRIALS v3</div>
+      <div class="brand">ZEE GAMES WORLD • VR KEY HUNT</div>
       <h1>FREE THE CAPTIVES</h1>
-      <div class="tagline">Aim. Overcharge. Recall. Survive.</div>
+      <div class="tagline">Smash Boxes. Find Every Key. Beat the Collapse.</div>
+      <p class="subtitle">
+        Hidden keys are buried inside the ruin boxes with no clues — smash boxes fast before time runs out and the entire stone structure collapses! Every key you uncover flies right to you, unlocks a bird cage, and sets the captive bird free.
+      </p>
 
       <div class="controls-grid">
         <div class="option-box">
@@ -262,16 +267,16 @@
           </div>
         </div>
         <div class="option-box">
-          <span class="option-label">Aim Assist</span>
-          <div class="seg-group" id="diff-group">
-            <button class="seg-btn active" data-val="active">Active</button>
-            <button class="seg-btn" data-val="precision">Precision</button>
+          <span class="option-label">Orb Recall Style</span>
+          <div class="seg-group" id="recall-group">
+            <button class="seg-btn active" data-val="manual">Manual (Grip)</button>
+            <button class="seg-btn" data-val="auto">Fast Auto</button>
           </div>
         </div>
       </div>
 
-      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Starting Sanctum (9 Trials + Guardian Boss)</div>
-      <div class="sanctum-grid" id="sanctum-grid"></div>
+      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Level (1 Cage → 6 Cages)</div>
+      <div class="level-grid" id="level-grid"></div>
 
       <div class="btn-row">
         <button id="btn-enter-vr" class="action-btn btn-vr" disabled>Checking VR...</button>
@@ -280,16 +285,16 @@
       <div id="vr-status" class="vr-status">Detecting WebXR headset support...</div>
 
       <div class="tips">
-        <strong>VR:</strong> Aim <strong>Right Launcher</strong> • <strong>Hold Right Trigger</strong> to charge (release in <strong>90–100%</strong> sweet spot for <strong>Piercing Strike</strong>; don't overheat!) • Press <strong>Grip / Left Trigger</strong> to Recall (tap again at arrival for <strong>Perfect Catch +50%</strong>) • Raise <strong>Left Gauntlet</strong> or lean to block/dodge Sentinel bolts.<br />
-        <strong>Desktop:</strong> <strong>Mouse</strong> Aim • <strong>Hold/Release Left Click</strong> Strike • <strong>Right Click / Space</strong> Recall &amp; Perfect Catch • <strong>A / D</strong> Lean-Peek • <strong>Q</strong> Cyan Deflect Pulse • <strong>M</strong> Mute.
+        <strong>VR Controls:</strong> Aim <strong>Right Launcher</strong> • Tap/Hold <strong>Right Trigger</strong> to Strike boxes (hold briefly to crush tough Stone in 1 hit) • Press <strong>Grip</strong> or <strong>Left Trigger</strong> to Recall orb fast.<br />
+        <strong>Desktop Controls:</strong> Aim with <strong>Mouse</strong> • Click/Hold <strong>Left Click</strong> to Strike • <strong>Right Click / Space</strong> to Recall • <strong>M</strong> Mute.
       </div>
     </div>
   </div>
 
   <div id="desktop-bar">
-    <span id="desktop-hint">HOLD CLICK: CHARGE (90-100% PIERCE) • RIGHT-CLICK/SPACE: RECALL • A/D: PEEK • Q: DEFLECT</span>
+    <span id="desktop-hint">CLICK/HOLD: STRIKE BOXES • RIGHT-CLICK/SPACE: RECALL ORB • FIND ALL KEYS BEFORE COLLAPSE!</span>
     <button class="mini-btn" id="btn-audio-toggle">Audio: ON</button>
-    <button class="mini-btn" id="btn-menu-open">Sanctums</button>
+    <button class="mini-btn" id="btn-menu-open">Levels</button>
   </div>
 
   <script type="importmap">
@@ -304,288 +309,143 @@
     import * as THREE from 'three';
 
     // =========================================================================
-    // PALETTE, PERSISTENCE & 9-SANCTUM CAMPAIGN DEFINITIONS
+    // PALETTE & ESCALATING LEVEL DEFINITIONS (1 CAGE -> 6 CAGES)
     // =========================================================================
     const PALETTE = {
       amber: 0xf5a623,
       solar: 0xfff0b8,
       cyan: 0x38d4ff,
-      prism: 0x7df9ff,
       crimson: 0xff3b5c,
-      obsidian: 0x26182c,
-      corruption: 0xa445ff,
       mossSlate: 0x4a5c52,
       deepTeal: 0x162a36
     };
 
-    const STORAGE_KEY = 'zee_ftc_v3_progress';
-    function loadProgress() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      } catch (_) { return {}; }
-    }
-    function saveProgress(prog) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
-      } catch (_) {}
-    }
-    const progress = loadProgress();
+    // Distinctive bird & key themes so every rescued bird feels alive & memorable
+    const KEY_THEMES = [
+      { name: 'GOLDEN',   hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xffc83b, wingHex: 0xfff2a6 },
+      { name: 'SAPPHIRE', hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x2ec8ff, wingHex: 0xbef5ff },
+      { name: 'EMERALD',  hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x34d978, wingHex: 0xbaffd4 },
+      { name: 'RUBY',     hex: 0xff5a7a, accent: 0xffcad6, birdHex: 0xff4c6f, wingHex: 0xffb8c7 },
+      { name: 'AMETHYST', hex: 0xc575ff, accent: 0xedd4ff, birdHex: 0xb862ff, wingHex: 0xe6c4ff },
+      { name: 'SUNBURST', hex: 0xff8a3d, accent: 0xffdfc2, birdHex: 0xff7b29, wingHex: 0xffd4ad }
+    ];
 
     // Legend:
-    // '.' empty | 'A' Amber Crystal (1hp) | 'S' Cracked Stone (2hp)
-    // 'C' Captive Cage (1hp) | 'R' Reinforced Cage (2hp)
-    // 'V' Volatile Solar Core (1hp, cross blast!)
-    // 'O' Obsidian Hazard (don't hit! jams launcher)
-    // 'P' Prism Crystal (bank shot reflector! Aimed toward nearest hidden cage)
-    // 'L' Paired Rune Lock Cage (must free both linked locks within 5.5s!)
-    // 'U' Unbreakable Pillar (forces 6DoF peeking or Prism bank shot!)
-    // 'B' Boss Core Cage (2hp) | 'G' Guardian Vent (1hp, slows/opens shields)
+    // '.' empty | 'A' Amber Box (1 HP) | 'S' Stone Box (2 HP, or 1 HP charged) | 'K' Locked Bird Cage
+    // Hidden keys are randomly placed inside 'A' and 'S' boxes each run with ZERO clues!
     const LEVELS = [
       {
-        name: 'Sunlit Diamond',
-        mechanic: 'Crystals, Stone & Cages',
-        par: 8,
-        shields: [],
-        sentinels: 0,
-        corruption: false,
-        boss: false,
+        name: 'First Key',
+        cages: 1,
+        timeLimit: 28,
         rows: [
-          '. . . A . . .',
-          '. . A R S . .',
-          '. A S C A S .',
-          'A S R A R S A',
-          '. A S C A S .',
+          '. . A K A . .',
+          '. A S A S A .',
+          '. A A S A A .',
           '. . A S A . .'
         ]
       },
       {
-        name: 'The Ruin Gate',
-        mechanic: '6DoF Peeking & Piercing',
-        par: 9,
-        shields: [],
-        sentinels: 0,
-        corruption: false,
-        boss: false,
-        deepLayers: [
-          // Hidden back cages directly behind front stone blocks (pierce or peek!)
-          { x: -1.12, y: 2.15, z: -5.58, type: 'C' },
-          { x:  1.12, y: 2.15, z: -5.58, type: 'C' }
-        ],
+        name: 'Twin Cages',
+        cages: 2,
+        timeLimit: 36,
         rows: [
-          'A C S A S C A',
-          'S R A S A R S',
-          'A S C A C S A',
-          'S A S . S A S'
+          '. K A S A K .',
+          'A S A A A S A',
+          'A A S A S A A',
+          '. A S A S A .'
         ]
       },
       {
-        name: 'Solar Foundry',
-        mechanic: 'Volatile Solar Cores',
-        par: 7,
-        shields: [],
-        sentinels: 0,
-        corruption: false,
-        boss: false,
+        name: 'Three Wings',
+        cages: 3,
+        timeLimit: 45,
         rows: [
-          '. S R V R S .',
-          'S A S C S A S',
-          'R V C S C V R',
-          'S A S C S A S',
-          '. A S V S A .'
+          '. A K A K A .',
+          'A S A S A S A',
+          'S A A K A A S',
+          'A S A S A S A',
+          '. A A S A A .'
         ]
       },
       {
-        name: 'Rotating Bastion',
-        mechanic: 'Orbiting Stone Shields',
-        par: 9,
-        shields: [
-          { cx: 0, cy: 1.92, cz: -4.28, radius: 1.05, count: 2, speed: 0.95, w: 0.72, h: 0.44 }
-        ],
-        sentinels: 0,
-        corruption: false,
-        boss: false,
+        name: 'Fourfold Ruin',
+        cages: 4,
+        timeLimit: 54,
         rows: [
-          '. A S R S A .',
-          'A C V A V C A',
-          'S R A C A R S',
-          'A C S V S C A',
-          '. S A R A S .'
+          'K A S A S A K',
+          'A S A A A S A',
+          'S A A S A A S',
+          'A S A A A S A',
+          'K A S A S A K'
         ]
       },
       {
-        name: 'Hall of Prisms',
-        mechanic: 'Prism Bank Shots',
-        par: 8,
-        shields: [],
-        sentinels: 0,
-        corruption: false,
-        boss: false,
-        // Unbreakable center barrier with hidden cages behind it; Prisms on flanks redirect straight into them!
-        deepLayers: [
-          { x: -0.56, y: 2.22, z: -5.55, type: 'C', tag: 'hiddenL' },
-          { x:  0.56, y: 2.22, z: -5.55, type: 'C', tag: 'hiddenR' },
-          { x:  0.00, y: 1.56, z: -5.55, type: 'R', tag: 'hiddenM' }
-        ],
-        prismLinks: [
-          { row: 1, col: 0, targetTag: 'hiddenL' },
-          { row: 1, col: 6, targetTag: 'hiddenR' },
-          { row: 3, col: 0, targetTag: 'hiddenM' },
-          { row: 3, col: 6, targetTag: 'hiddenM' }
-        ],
+        name: 'Canyon Aviary',
+        cages: 5,
+        timeLimit: 64,
         rows: [
-          '. A S C S A .',
-          'P . U U U . P',
-          '. A S V S A .',
-          'P . U U U . P',
-          '. C A S A C .'
+          'A K A S A K A',
+          'S A S A S A S',
+          'K A A K A A K',
+          'S A S A S A S',
+          'A S A S A S A'
         ]
       },
       {
-        name: 'Obsidian Vault',
-        mechanic: 'Cursed Blocks & Prisms',
-        par: 9,
-        shields: [
-          { cx: 0, cy: 1.92, cz: -4.25, radius: 1.25, count: 2, speed: -1.05, w: 0.68, h: 0.40 }
-        ],
-        sentinels: 0,
-        corruption: false,
-        boss: false,
-        deepLayers: [
-          { x: 0.0, y: 1.92, z: -5.62, type: 'C', tag: 'vaultCore' }
-        ],
-        prismLinks: [
-          { row: 2, col: 0, targetTag: 'vaultCore' },
-          { row: 2, col: 6, targetTag: 'vaultCore' }
-        ],
+        name: 'Grand Collapse',
+        cages: 6,
+        timeLimit: 74,
         rows: [
-          'A O C S C O A',
-          'O R A V A R O',
-          'P S O U O S P',
-          'O R A V A R O',
-          'A O C S C O A'
-        ]
-      },
-      {
-        name: 'Twin Rune Trial',
-        mechanic: 'Paired Locks & Sentinel',
-        par: 10,
-        shields: [],
-        sentinels: 1,
-        corruption: true,
-        boss: false,
-        pairs: [
-          [{ row: 1, col: 1 }, { row: 1, col: 5 }],
-          [{ row: 3, col: 1 }, { row: 3, col: 5 }]
-        ],
-        rows: [
-          '. A S C S A .',
-          'A L O V O L A',
-          'S A R S R A S',
-          'A L O V O L A',
-          '. S A C A S .'
-        ]
-      },
-      {
-        name: 'Shadow Gauntlet',
-        mechanic: 'Dual Sentinels & Shields',
-        par: 12,
-        shields: [
-          { cx: 0, cy: 1.92, cz: -4.22, radius: 1.15, count: 2, speed: 1.15, w: 0.66, h: 0.42 }
-        ],
-        sentinels: 2,
-        corruption: true,
-        boss: false,
-        pairs: [
-          [{ row: 0, col: 2 }, { row: 0, col: 4 }],
-          [{ row: 4, col: 2 }, { row: 4, col: 4 }]
-        ],
-        rows: [
-          '. O L V L O .',
-          'A R S C S R A',
-          'S V O R O V S',
-          'A R S C S R A',
-          '. O L V L O .'
-        ]
-      },
-      {
-        name: 'Guardian Totem',
-        mechanic: 'BOSS: Rotating Monument',
-        par: 14,
-        shields: [
-          { cx: 0, cy: 1.98, cz: -4.35, radius: 1.18, count: 3, speed: 1.05, w: 0.68, h: 0.40 },
-          { cx: 0, cy: 1.98, cz: -4.65, radius: 1.72, count: 3, speed: -0.78, w: 0.72, h: 0.44 }
-        ],
-        sentinels: 2,
-        corruption: false,
-        boss: true,
-        rows: [
-          '. . G B G . .',
-          '. O S V S O .',
-          'G B V U V B G',
-          '. O S V S O .',
-          '. . G B G . .'
+          'K A S K S A K',
+          'A S A A A S A',
+          'S A S A S A S',
+          'A S A A A S A',
+          'K A S K S A K'
         ]
       }
     ];
 
     const state = {
-      mode: 'menu',         // 'menu' | 'playing' | 'levelclear' | 'gameover' | 'victory'
+      mode: 'menu',         // 'menu' | 'playing' | 'collapsing' | 'levelclear' | 'gameover' | 'victory'
       isVR: false,
       posture: 'standing',
-      aimMode: 'active',
-      selectedStartLevel: 0,
+      recallMode: 'manual', // 'manual' | 'auto'
+      selectedLevel: 0,
       levelIndex: 0,
       score: 0,
-      combo: 0,
-      hearts: 3,
-      maxHearts: 3,
-      shotsFired: 0,
-      shotsHit: 0,
-      rescued: 0,
-      totalCaptives: 0,
+      timeLeft: 28,
+      timeLimit: 28,
+      keysFound: 0,
+      birdsFreed: 0,
+      totalCages: 1,
+      boxesRemaining: 0,
       audioEnabled: true,
       elapsed: 0,
+      collapseTimer: 0,
+      lastTickSecond: -1,
+      pebbleTimer: 0,
 
-      // Orb & Strike / Recall state machine
+      // Orb state machine
       orbState: 'in_hand',  // 'in_hand' | 'charging' | 'striking' | 'hovering' | 'recalling'
-      charge: 0,            // 0.0 -> 1.0
-      overchargeHold: 0,    // Tracks time held at 100% before overheat
-      overheatTimer: 0,     // Launcher lockout from overheat or Obsidian hazard
-      overheatReason: '',
-      prechargeBonus: 0,    // 0.50 granted by Perfect Recall!
+      charge: 0,
       isCharging: false,
-
-      // Aim & Bank-Shot Lock
       lockedBlock: null,
-      lockedPoint: new THREE.Vector3(0, 1.9, -4.85),
-      lockedType: 'none',   // 'block' | 'shield' | 'sentinel' | 'bolt' | 'none'
-      lockedSentinel: null,
-      lockedBolt: null,
-      bankBlock: null,      // Secondary target when aiming at a Prism Crystal
-      bankPoint: new THREE.Vector3(),
-      pierceBlock: null,    // Secondary block directly behind primary for Piercing Strike
+      lockedPoint: new THREE.Vector3(0, 1.85, -4.85),
       targetLabel: 'NONE',
 
-      // Strike flight segments (supports 2-segment Prism Bank or Piercing Strike!)
-      strikeSegments: [],
-      strikeSegIdx: 0,
-      strikeSegProgress: 0,
-      strikePowerAtLaunch: 0,
-      strikeIsPiercing: false,
+      strikeStart: new THREE.Vector3(),
+      strikeEnd: new THREE.Vector3(),
+      strikeTargetBlock: null,
+      strikePower: 0,
+      strikeProgress: 0,
+      strikeDuration: 0.18,
 
-      // Recall flight & Perfect Catch timing window
       recallStart: new THREE.Vector3(),
       recallProgress: 0,
-      recallDuration: 0.42,
-      perfectWindowOpen: false,
-      perfectUsed: false,
+      recallDuration: 0.17, // Extra snappy for high-tempo timed play!
+      autoRecallDelay: 0,
 
-      // Left Gauntlet Deflect Pulse (Desktop Q / VR physical block)
-      deflectPulseTimer: 0,
-      damageFlashTimer: 0,
-      desktopPeekX: 0,
-
-      // HUD refresh
       hudDirty: true,
       hudTimer: 0
     };
@@ -617,7 +477,7 @@
       setEnabled(enabled) {
         state.audioEnabled = enabled;
         if (this.ambienceGain && this.ctx) {
-          this.ambienceGain.gain.setTargetAtTime(enabled ? 0.038 : 0.0, this.ctx.currentTime, 0.12);
+          this.ambienceGain.gain.setTargetAtTime(enabled ? 0.036 : 0.0, this.ctx.currentTime, 0.12);
         }
         if (!enabled) this.stopChargeHum();
       }
@@ -631,17 +491,17 @@
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
           last = (last + 0.024 * w) / 1.024;
-          ch[i] = last * 2.1;
+          ch[i] = last * 2.0;
         }
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.value = 370;
+        filter.frequency.value = 380;
         filter.Q.value = 0.7;
         this.ambienceGain = this.ctx.createGain();
-        this.ambienceGain.gain.value = state.audioEnabled ? 0.038 : 0.0;
+        this.ambienceGain.gain.value = state.audioEnabled ? 0.036 : 0.0;
         src.connect(filter);
         filter.connect(this.ambienceGain);
         this.ambienceGain.connect(this.ctx.destination);
@@ -656,7 +516,7 @@
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
         if (endFreq !== null) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(36, endFreq), now + dur);
         }
         gain.gain.setValueAtTime(0.0008, now);
         gain.gain.linearRampToValueAtTime(vol, now + 0.01);
@@ -667,22 +527,21 @@
         osc.stop(now + dur + 0.02);
       }
 
-      updateChargeHum(charge, inSweetSpot) {
+      updateChargeHum(charge) {
         if (!state.audioEnabled || !this.ctx) return;
         if (!this.chargeOsc) {
           this.chargeOsc = this.ctx.createOscillator();
           this.chargeGain = this.ctx.createGain();
           this.chargeOsc.type = 'triangle';
-          this.chargeOsc.frequency.value = 180;
+          this.chargeOsc.frequency.value = 200;
           this.chargeGain.gain.value = 0.001;
           this.chargeOsc.connect(this.chargeGain);
           this.chargeGain.connect(this.ctx.destination);
           this.chargeOsc.start();
         }
         const now = this.ctx.currentTime;
-        const targetF = inSweetSpot ? 740 : 190 + charge * 460;
-        this.chargeOsc.frequency.setTargetAtTime(targetF, now, 0.035);
-        this.chargeGain.gain.setTargetAtTime(0.035 + charge * 0.075, now, 0.035);
+        this.chargeOsc.frequency.setTargetAtTime(210 + charge * 440, now, 0.035);
+        this.chargeGain.gain.setTargetAtTime(0.03 + charge * 0.065, now, 0.035);
       }
 
       stopChargeHum() {
@@ -697,96 +556,67 @@
         }
       }
 
-      strikeFire(power, piercing) {
+      strikeFire(power) {
         this.stopChargeHum();
-        const base = 300 + power * 280;
-        this.playTone(base, 0.18, 'sawtooth', 0.16, 110);
-        this.playTone(base * 2.1, 0.16, 'triangle', 0.14, base * 3.1);
-        if (piercing) {
-          this.playTone(1120, 0.24, 'sine', 0.16, 1680, 0.02);
-        }
+        const b = 310 + power * 240;
+        this.playTone(b, 0.14, 'sawtooth', 0.14, 120);
+        this.playTone(b * 2.1, 0.11, 'triangle', 0.12, b * 2.8);
       }
 
-      overheatBuzz() {
-        this.stopChargeHum();
-        this.playTone(150, 0.32, 'sawtooth', 0.18, 65);
-        this.playTone(110, 0.34, 'square', 0.12, 55, 0.04);
+      amberBreak() {
+        this.playTone(620 + Math.random() * 90, 0.16, 'triangle', 0.17, 1140);
+        this.playTone(1220, 0.18, 'sine', 0.11, 1780, 0.015);
       }
 
-      prismBounce() {
-        this.playTone(980, 0.14, 'sine', 0.16, 1520);
-        this.playTone(1470, 0.18, 'triangle', 0.12, 2040, 0.02);
+      stoneHit(broken) {
+        this.playTone(broken ? 112 : 170, broken ? 0.24 : 0.11, 'sawtooth', 0.17, 52);
+        if (broken) this.playTone(86, 0.26, 'square', 0.10, 42, 0.03);
       }
 
-      shieldClank() {
-        this.playTone(230, 0.16, 'square', 0.16, 95);
-        this.playTone(460, 0.11, 'triangle', 0.10, 220);
+      lockedClank() {
+        this.playTone(270, 0.12, 'square', 0.12, 160);
+        this.playTone(540, 0.08, 'triangle', 0.08, 390, 0.02);
       }
 
-      solarExplosion() {
-        this.playTone(125, 0.42, 'sawtooth', 0.22, 40);
-        this.playTone(320, 0.28, 'triangle', 0.16, 90, 0.03);
-        this.playTone(760, 0.24, 'sine', 0.12, 340, 0.04);
-      }
-
-      crystalShatter(combo = 1) {
-        const p = Math.min(1.85, 1 + (combo - 1) * 0.07);
-        this.playTone(620 * p, 0.19, 'triangle', 0.18, 1180 * p);
-        this.playTone(1240 * p, 0.23, 'sine', 0.13, 1860 * p, 0.015);
-      }
-
-      stoneImpact(broken) {
-        this.playTone(broken ? 115 : 168, broken ? 0.26 : 0.12, 'sawtooth', 0.17, 52);
-        if (broken) this.playTone(88, 0.30, 'square', 0.10, 42, 0.03);
-      }
-
-      cageCrack() {
-        this.playTone(390, 0.14, 'square', 0.12, 220);
-        this.playTone(680, 0.10, 'triangle', 0.09, 500, 0.02);
-      }
-
-      cageLiberate() {
-        this.playTone(340, 0.15, 'square', 0.10, 140);
-        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((n, idx) => {
-          this.playTone(n, 0.34, 'sine', 0.14, n * 1.03, idx * 0.055);
+      keyFound() {
+        // Gleaming metallic chime + magical upward flourish!
+        const notes = [880, 1108.73, 1318.51, 1760];
+        notes.forEach((n, i) => {
+          this.playTone(n, 0.28, 'sine', 0.16, n * 1.02, i * 0.055);
+          this.playTone(n * 2, 0.18, 'triangle', 0.07, n * 2.02, i * 0.055);
         });
       }
 
-      perfectCatch() {
-        [659.25, 880, 1318.5].forEach((n, i) => {
-          this.playTone(n, 0.18, 'triangle', 0.15, n * 1.06, i * 0.045);
-        });
+      unlockAndBirdFly() {
+        // Metallic lock click-snap + joyful bird song chirps!
+        this.playTone(460, 0.08, 'square', 0.12, 920);
+        this.playTone(1350, 0.10, 'sine', 0.14, 1880, 0.09);
+        this.playTone(1520, 0.11, 'sine', 0.14, 2180, 0.20);
+        this.playTone(1760, 0.18, 'sine', 0.15, 2480, 0.31);
       }
 
       recallPull() {
-        this.playTone(250, 0.24, 'sine', 0.13, 660);
+        this.playTone(290, 0.14, 'sine', 0.11, 680);
       }
 
       recallCatch() {
-        this.playTone(540, 0.10, 'triangle', 0.14, 780);
+        this.playTone(580, 0.08, 'triangle', 0.11, 820);
       }
 
-      sentinelCharge() {
-        this.playTone(220, 0.45, 'sawtooth', 0.08, 420);
+      warningTick(urgent) {
+        this.playTone(urgent ? 940 : 660, 0.07, 'triangle', urgent ? 0.14 : 0.08, urgent ? 720 : 520);
+        if (urgent) this.playTone(82, 0.18, 'sawtooth', 0.10, 48);
       }
 
-      sentinelFire() {
-        this.playTone(480, 0.22, 'sawtooth', 0.14, 140);
-      }
-
-      deflectBolt() {
-        this.playTone(720, 0.18, 'triangle', 0.18, 1480);
-        this.playTone(1080, 0.15, 'sine', 0.12, 1920, 0.02);
-      }
-
-      playerHit() {
-        this.playTone(160, 0.38, 'sawtooth', 0.22, 55);
-        this.playTone(110, 0.42, 'square', 0.14, 48, 0.05);
+      collapseRumble() {
+        this.playTone(95, 1.35, 'sawtooth', 0.22, 38);
+        this.playTone(68, 1.55, 'square', 0.15, 36, 0.06);
+        this.playTone(140, 0.9, 'triangle', 0.14, 48, 0.14);
       }
 
       levelClear() {
         [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((n, i) => {
-          this.playTone(n, 0.45, 'triangle', 0.16, n, i * 0.08);
+          this.playTone(n, 0.44, 'triangle', 0.16, n, i * 0.08);
         });
       }
     }
@@ -821,28 +651,31 @@
       if (state.isVR) {
         playerRig.position.set(0, state.posture === 'sitting' ? 0.36 : 0.0, 0);
       } else {
-        playerRig.position.set(state.desktopPeekX, 0, 0);
+        playerRig.position.set(0, 0, 0);
         camera.position.set(0, state.posture === 'sitting' ? 1.48 : 1.64, 0.58);
-        camera.lookAt(state.desktopPeekX * 0.25, 1.78, -4.85);
+        camera.lookAt(0, 1.84, -4.85);
       }
     }
 
     // =========================================================================
-    // PROCEDURAL TEXTURES
+    // PROCEDURAL TEXTURES (MATCHING SUNLIT MOSSY RUIN REFERENCE)
     // =========================================================================
-    function createCarvedStoneTexture(crackLevel = 0, tint = '#5e665c') {
+    function createCarvedStoneTexture(crackLevel = 0) {
       const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 256;
+      c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = tint;
+      const g = ctx.createLinearGradient(0, 0, 256, 256);
+      g.addColorStop(0, '#6a7268');
+      g.addColorStop(0.5, '#555e55');
+      g.addColorStop(1, '#414a44');
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
 
       for (let i = 0; i < 1000; i++) {
         const x = Math.random() * 256, y = Math.random() * 256;
         const s = 1 + Math.random() * 3.5;
-        const shade = 48 + Math.floor(Math.random() * 58);
-        ctx.fillStyle = `rgb(${shade + 5},${shade + 7},${shade})`;
+        const sh = 50 + Math.floor(Math.random() * 58);
+        ctx.fillStyle = `rgb(${sh + 6},${sh + 8},${sh})`;
         ctx.fillRect(x, y, s, s);
       }
       for (let i = 0; i < 28; i++) {
@@ -870,8 +703,8 @@
       ctx.lineCap = 'round';
       for (let k = 0; k < count; k++) {
         const pts = cracks[k];
-        ctx.strokeStyle = crackLevel >= 2 ? 'rgba(255, 195, 92, 0.8)' : 'rgba(14, 18, 16, 0.88)';
-        ctx.lineWidth = crackLevel >= 2 ? 4.8 : 3.2;
+        ctx.strokeStyle = crackLevel >= 1 ? 'rgba(255, 195, 92, 0.78)' : 'rgba(14, 18, 16, 0.85)';
+        ctx.lineWidth = crackLevel >= 1 ? 4.4 : 3.0;
         ctx.beginPath();
         pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
@@ -892,12 +725,12 @@
       rad.addColorStop(1, '#7a3706');
       ctx.fillStyle = rad;
       ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = 'rgba(255, 248, 210, 0.5)';
+      ctx.strokeStyle = 'rgba(255, 248, 210, 0.48)';
       ctx.lineWidth = 3;
       [[20,20,118,94],[236,24,142,108],[24,232,108,152],[232,232,150,158],[118,94,142,108],[108,152,150,158]].forEach(([x1,y1,x2,y2]) => {
         ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
       });
-      ctx.strokeStyle = 'rgba(255, 240, 184, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 240, 184, 0.86)';
       ctx.lineWidth = 10;
       ctx.strokeRect(8, 8, 240, 240);
       const tex = new THREE.CanvasTexture(c);
@@ -905,40 +738,21 @@
       return tex;
     }
 
-    function createObsidianTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#19111f';
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#ff3b5c';
-      ctx.lineWidth = 4;
-      [[24,24,128,128],[232,24,128,128],[24,232,128,128],[232,232,128,128]].forEach(([x1,y1,x2,y2]) => {
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-      });
-      ctx.strokeStyle = '#6c1b30';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(6, 6, 244, 244);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function createReticleTexture(colorMain = '#fff0b8', colorRing = '#f5a623') {
+    function createReticleTexture() {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, 256, 256);
       const g = ctx.createRadialGradient(128, 128, 10, 128, 128, 118);
       g.addColorStop(0, 'rgba(255, 248, 210, 0.72)');
-      g.addColorStop(0.4, 'rgba(245, 166, 35, 0.24)');
+      g.addColorStop(0.4, 'rgba(245, 166, 35, 0.25)');
       g.addColorStop(1, 'rgba(245, 166, 35, 0.0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = colorMain;
+      ctx.strokeStyle = '#fff0b8';
       ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(128, 128, 84, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = colorRing;
+      ctx.strokeStyle = '#f5a623';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(128, 128, 56, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#ffffff';
@@ -953,24 +767,21 @@
 
     const stoneTex0 = createCarvedStoneTexture(0);
     const stoneTex1 = createCarvedStoneTexture(1);
-    const stoneTex2 = createCarvedStoneTexture(2);
     const amberTex = createAmberTexture();
-    const obsidianTex = createObsidianTexture();
-    const goldReticleTex = createReticleTexture('#fff0b8', '#f5a623');
-    const cyanReticleTex = createReticleTexture('#c8f9ff', '#38d4ff');
+    const reticleTex = createReticleTexture();
 
     // =========================================================================
     // SUNLIT MOSSY RUIN CANYON ENVIRONMENT
     // =========================================================================
-    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1d3f44, 1.25));
+    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1d3f44, 1.28));
 
-    const sunLight = new THREE.DirectionalLight(0xfff0c8, 2.3);
+    const sunLight = new THREE.DirectionalLight(0xfff0c8, 2.35);
     sunLight.position.set(-2.2, 12.0, -3.5);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     scene.add(sunLight);
 
-    const puzzleGlow = new THREE.PointLight(PALETTE.amber, 1.8, 14);
+    const puzzleGlow = new THREE.PointLight(PALETTE.amber, 1.85, 14);
     puzzleGlow.position.set(0, 1.9, -3.7);
     scene.add(puzzleGlow);
 
@@ -1004,14 +815,14 @@
     const darkRuinMat = new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x566057, roughness: 0.92, metalness: 0.06 });
     const mossMat = new THREE.MeshStandardMaterial({ color: 0x45753d, roughness: 0.96 });
 
-    // Player sanctuary stone platform (wide enough for 6DoF peeking left/right!)
-    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.98, 0.28, 28), darkRuinMat);
+    // Player stone platform
+    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.72, 0.28, 28), darkRuinMat);
     platform.position.set(0, -0.14, 0.12);
     platform.receiveShadow = true;
     envGroup.add(platform);
 
     const platformTrim = new THREE.Mesh(
-      new THREE.TorusGeometry(1.74, 0.028, 10, 48),
+      new THREE.TorusGeometry(1.49, 0.028, 10, 48),
       new THREE.MeshStandardMaterial({ color: 0xdca54a, metalness: 0.72, roughness: 0.3, emissive: 0x442a08 })
     );
     platformTrim.rotation.x = Math.PI / 2;
@@ -1063,12 +874,12 @@
     envGroup.add(mistFloor);
 
     const shaftMat = new THREE.MeshBasicMaterial({
-      color: 0xfff2c6, transparent: true, opacity: 0.082, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      color: 0xfff2c6, transparent: true, opacity: 0.085, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
     });
-    const sunShaft1 = new THREE.Mesh(new THREE.ConeGeometry(3.6, 13.5, 24, 1, true), shaftMat);
-    sunShaft1.position.set(-0.9, 4.8, -5.4);
-    sunShaft1.rotation.z = -0.22;
-    envGroup.add(sunShaft1);
+    const sunShaft = new THREE.Mesh(new THREE.ConeGeometry(3.7, 13.8, 24, 1, true), shaftMat);
+    sunShaft.position.set(-0.8, 4.9, -5.3);
+    sunShaft.rotation.z = -0.20;
+    envGroup.add(sunShaft);
 
     const moteGeo = new THREE.BufferGeometry();
     const motePos = new Float32Array(120 * 3);
@@ -1083,15 +894,6 @@
       new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.048, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     scene.add(motes);
-
-    // Subtle red vignette sphere around player camera for damage feedback
-    const damageFlashMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.6, 1.0),
-      new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, depthTest: false, depthWrite: false })
-    );
-    damageFlashMesh.position.set(0, 0, -0.35);
-    damageFlashMesh.renderOrder = 30;
-    camera.add(damageFlashMesh);
 
     // =========================================================================
     // WORLD-SPACE ANGLED DUAL HUD PANELS
@@ -1112,8 +914,8 @@
       return { canvas, ctx, tex, mesh };
     }
 
-    const leftHud = createHudPanel(1.70, 1.02, new THREE.Vector3(-2.48, 2.10, -3.10), 0.38);
-    const rightHud = createHudPanel(1.70, 1.02, new THREE.Vector3(2.48, 2.10, -3.10), -0.38);
+    const leftHud = createHudPanel(1.70, 1.02, new THREE.Vector3(-2.46, 2.08, -3.10), 0.38);
+    const rightHud = createHudPanel(1.70, 1.02, new THREE.Vector3(2.46, 2.08, -3.10), -0.38);
 
     function drawTechHudFrame(ctx, w, h, borderColor) {
       ctx.clearRect(0, 0, w, h);
@@ -1133,130 +935,91 @@
 
     function updateHUD() {
       const lvl = LEVELS[state.levelIndex];
+      const urgent = state.timeLeft <= 10.0 && state.mode === 'playing';
+      const timeRatio = Math.max(0, state.timeLeft / Math.max(1, state.timeLimit));
 
       // --- LEFT HUD ---
       const lc = leftHud.ctx;
-      drawTechHudFrame(lc, 580, 350, state.hearts <= 1 ? '#ff4d6a' : 'rgba(56, 212, 255, 0.92)');
+      drawTechHudFrame(lc, 580, 350, urgent ? '#ff4d6a' : 'rgba(56, 212, 255, 0.92)');
       lc.fillStyle = '#e8f7ff';
       lc.font = '800 26px Segoe UI, sans-serif';
-      lc.fillText(`SANCTUM ${state.levelIndex + 1}: ${lvl.name.toUpperCase()}`, 32, 58);
+      lc.fillText(`LEVEL ${state.levelIndex + 1}: ${lvl.name.toUpperCase()}`, 32, 58);
 
       lc.strokeStyle = 'rgba(56, 212, 255, 0.45)';
       lc.lineWidth = 2;
       lc.beginPath(); lc.moveTo(32, 74); lc.lineTo(546, 74); lc.stroke();
 
-      // Shield Hearts
-      lc.fillStyle = '#9dd8ec';
-      lc.font = '700 22px Segoe UI, sans-serif';
-      lc.fillText('SHIELD:', 32, 118);
-      for (let h = 0; h < state.maxHearts; h++) {
-        lc.fillStyle = h < state.hearts ? '#38d4ff' : 'rgba(255,255,255,0.16)';
-        lc.fillRect(136 + h * 46, 98, 36, 24);
-        lc.strokeStyle = '#c4f5ff';
-        lc.lineWidth = 2;
-        lc.strokeRect(136 + h * 46, 98, 36, 24);
-      }
-      lc.fillStyle = '#ffd57a';
-      lc.font = '700 20px Segoe UI, sans-serif';
-      lc.fillText(`SHOTS: ${state.shotsFired} / PAR ${lvl.par}`, 318, 118);
+      lc.fillStyle = '#ffd152';
+      lc.font = '900 30px Segoe UI, sans-serif';
+      lc.fillText(`KEYS FOUND:   ${state.keysFound} / ${state.totalCages}`, 32, 128);
+
+      lc.fillStyle = '#5cffb0';
+      lc.font = '900 30px Segoe UI, sans-serif';
+      lc.fillText(`BIRDS FREED:  ${state.birdsFreed} / ${state.totalCages}`, 32, 178);
+
+      lc.fillStyle = '#bfe6f5';
+      lc.font = '700 23px Segoe UI, sans-serif';
+      lc.fillText(`BOXES LEFT:   ${state.boxesRemaining}`, 32, 228);
 
       lc.fillStyle = '#9dd8ec';
-      lc.font = '700 22px Segoe UI, sans-serif';
-      lc.fillText('TARGET:', 32, 168);
-      lc.fillStyle = state.lockedType === 'sentinel' || state.targetLabel.includes('OBSIDIAN') ? '#ff7a8f'
-        : state.targetLabel.includes('PRISM') ? '#7df9ff' : '#fff0b8';
-      lc.font = '800 23px Segoe UI, sans-serif';
-      lc.fillText(state.targetLabel, 138, 168);
-
-      lc.fillStyle = '#e8f7ff';
-      lc.font = '700 26px Segoe UI, sans-serif';
-      lc.fillText(`RESCUED:  ${state.rescued} / ${state.totalCaptives}`, 32, 222);
+      lc.font = '700 21px Segoe UI, sans-serif';
+      lc.fillText('TARGET:', 32, 274);
+      lc.fillStyle = state.targetLabel.includes('LOCKED') ? '#ff96a8' : '#fff0b8';
+      lc.font = '800 22px Segoe UI, sans-serif';
+      lc.fillText(state.targetLabel, 132, 274);
 
       const inHand = (state.orbState === 'in_hand' || state.orbState === 'charging') ? 1 : 0;
-      lc.fillStyle = inHand ? '#6cf0ff' : '#ffd166';
-      lc.font = '800 25px Segoe UI, sans-serif';
-      lc.fillText(`ORBS IN HAND: ${inHand} / 1`, 32, 272);
-
-      if (state.prechargeBonus > 0) {
-        lc.fillStyle = '#5cffb0';
-        lc.font = '800 19px Segoe UI, sans-serif';
-        lc.fillText('PERFECT CATCH READY (+50% CHARGE)', 32, 314);
-      } else {
-        lc.fillStyle = 'rgba(165, 220, 240, 0.85)';
-        lc.font = '700 18px Segoe UI, sans-serif';
-        lc.fillText(lvl.mechanic.toUpperCase(), 32, 314);
-      }
+      lc.fillStyle = inHand ? '#38d4ff' : '#ffd166';
+      lc.font = '800 21px Segoe UI, sans-serif';
+      lc.fillText(inHand ? 'ORB READY IN HAND' : 'PRESS GRIP TO RECALL ORB', 32, 316);
       leftHud.tex.needsUpdate = true;
 
-      // --- RIGHT HUD ---
+      // --- RIGHT HUD (COLLAPSE COUNTDOWN TIMER) ---
       const rc = rightHud.ctx;
-      const needsRecall = state.orbState === 'hovering';
-      const isOverheat = state.overheatTimer > 0;
-      const borderCol = isOverheat ? '#ff3b5c' : needsRecall ? '#fff0b8' : 'rgba(56, 212, 255, 0.92)';
+      const borderCol = urgent ? '#ff3b5c' : (state.orbState === 'hovering' && state.recallMode === 'manual') ? '#fff0b8' : 'rgba(56, 212, 255, 0.92)';
       drawTechHudFrame(rc, 580, 350, borderCol);
 
       rc.textAlign = 'right';
-      if (isOverheat) {
-        rc.fillStyle = '#ff6b81';
-        rc.font = '900 26px Segoe UI, sans-serif';
-        rc.fillText(state.overheatReason || 'LAUNCHER OVERHEATED!', 546, 58);
-      } else if (state.perfectWindowOpen) {
-        rc.fillStyle = '#5cffb0';
-        rc.font = '900 26px Segoe UI, sans-serif';
-        rc.fillText('>> TAP GRIP NOW: PERFECT CATCH! <<', 546, 58);
-      } else if (needsRecall) {
-        rc.fillStyle = '#fff0b8';
-        rc.font = '800 25px Segoe UI, sans-serif';
-        rc.fillText('>> PRESS GRIP TO RECALL ORB <<', 546, 58);
-      } else {
-        rc.fillStyle = '#e8f7ff';
-        rc.font = '800 24px Segoe UI, sans-serif';
-        rc.fillText('AIM • OVERCHARGE • RECALL', 546, 58);
-      }
+      rc.fillStyle = urgent ? '#ff6b81' : '#9dd8ec';
+      rc.font = '800 23px Segoe UI, sans-serif';
+      rc.fillText(urgent ? '!! STRUCTURE COLLAPSING !!' : 'STRUCTURE COLLAPSE IN', 546, 56);
 
-      rc.strokeStyle = 'rgba(56, 212, 255, 0.45)';
-      rc.lineWidth = 2;
-      rc.beginPath(); rc.moveTo(32, 74); rc.lineTo(546, 74); rc.stroke();
+      // Giant readable countdown timer
+      rc.fillStyle = urgent ? '#ff4d6a' : timeRatio < 0.45 ? '#ffd152' : '#ffffff';
+      rc.font = '900 72px Segoe UI, sans-serif';
+      rc.fillText(`${Math.max(0, state.timeLeft).toFixed(1)}s`, 546, 134);
 
-      const pct = Math.round(state.charge * 100);
-      const inSweet = state.charge >= 0.90 && state.orbState === 'charging';
-      rc.fillStyle = '#bfe6f5';
-      rc.font = '700 22px Segoe UI, sans-serif';
-      rc.fillText('STRIKE POWER:', 420, 122);
-      rc.fillStyle = isOverheat ? '#ff4d6a' : inSweet ? '#ffffff' : '#f5a623';
-      rc.font = '900 28px Segoe UI, sans-serif';
-      rc.fillText(inSweet ? 'PIERCE!' : `${pct}%`, 546, 122);
-
-      // Strike Power Bar with highlighted 90-100% Piercing Sweet Spot
-      const bx = 90, by = 138, bw = 456, bh = 22;
+      // Structure stability bar
+      const bx = 46, by = 152, bw = 500, bh = 22;
       rc.fillStyle = 'rgba(10, 22, 30, 0.9)';
       rc.fillRect(bx, by, bw, bh);
-      // Sweet spot indicator zone
-      rc.fillStyle = 'rgba(255, 240, 184, 0.25)';
-      rc.fillRect(bx + bw * 0.90, by, bw * 0.10, bh);
-      // Filled charge
-      const barGrad = rc.createLinearGradient(bx, 0, bx + bw, 0);
-      barGrad.addColorStop(0, '#38d4ff');
-      barGrad.addColorStop(0.55, '#f5a623');
-      barGrad.addColorStop(0.90, '#fff0b8');
-      barGrad.addColorStop(1, '#ffffff');
-      rc.fillStyle = isOverheat ? '#ff3b5c' : barGrad;
-      rc.fillRect(bx, by, bw * (isOverheat ? (state.overheatTimer / 1.8) : state.charge), bh);
-      rc.strokeStyle = inSweet ? '#ffffff' : 'rgba(255, 240, 184, 0.55)';
+      const tGrad = rc.createLinearGradient(bx, 0, bx + bw, 0);
+      tGrad.addColorStop(0, '#ff3b5c');
+      tGrad.addColorStop(0.45, '#f5a623');
+      tGrad.addColorStop(1, '#5cffb0');
+      rc.fillStyle = tGrad;
+      rc.fillRect(bx, by, bw * timeRatio, bh);
+      rc.strokeStyle = urgent ? '#ff7a8f' : 'rgba(255, 240, 184, 0.55)';
       rc.lineWidth = 2;
       rc.strokeRect(bx, by, bw, bh);
 
-      rc.fillStyle = inSweet ? '#fff0b8' : '#8fd2e8';
-      rc.font = '700 17px Segoe UI, sans-serif';
-      rc.fillText(inSweet ? 'RELEASE NOW FOR PIERCING STRIKE!' : '90–100% = PIERCE THROUGH ARMOR', 546, 184);
+      // Strike power meter
+      const pct = Math.round(state.charge * 100);
+      rc.fillStyle = '#bfe6f5';
+      rc.font = '700 22px Segoe UI, sans-serif';
+      rc.fillText(`STRIKE POWER: ${pct}%`, 546, 214);
+      rc.fillStyle = 'rgba(10, 22, 30, 0.85)';
+      rc.fillRect(196, 226, 350, 14);
+      rc.fillStyle = pct >= 55 ? '#fff0b8' : '#38d4ff';
+      rc.fillRect(196, 226, 350 * state.charge, 14);
 
       rc.fillStyle = '#ffffff';
-      rc.font = '900 40px Segoe UI, sans-serif';
-      rc.fillText(`SCORE: ${state.score.toLocaleString()}`, 546, 250);
+      rc.font = '900 38px Segoe UI, sans-serif';
+      rc.fillText(`SCORE: ${state.score.toLocaleString()}`, 546, 296);
 
-      rc.fillStyle = '#f5a623';
-      rc.font = '800 26px Segoe UI, sans-serif';
-      rc.fillText(`COMBO x${Math.max(1, state.combo)}`, 546, 302);
+      rc.fillStyle = '#8ad6ec';
+      rc.font = '700 17px Segoe UI, sans-serif';
+      rc.fillText('ZEE GAMES WORLD • VR', 546, 326);
       rc.textAlign = 'left';
 
       rightHud.tex.needsUpdate = true;
@@ -1264,7 +1027,7 @@
     }
 
     // =========================================================================
-    // WORLD-SPACE MODAL (LEVEL CLEAR / GAME OVER / VICTORY)
+    // WORLD-SPACE MODAL (LEVEL CLEAR / COLLAPSE / VICTORY)
     // =========================================================================
     const worldModal = new THREE.Group();
     worldModal.position.set(0, 1.76, -2.35);
@@ -1272,44 +1035,38 @@
     scene.add(worldModal);
 
     const modalCanvas = document.createElement('canvas');
-    modalCanvas.width = 680; modalCanvas.height = 380;
+    modalCanvas.width = 680; modalCanvas.height = 370;
     const modalCtx = modalCanvas.getContext('2d');
     const modalTex = new THREE.CanvasTexture(modalCanvas);
     modalTex.colorSpace = THREE.SRGBColorSpace;
     worldModal.add(new THREE.Mesh(
-      new THREE.PlaneGeometry(1.96, 1.10),
+      new THREE.PlaneGeometry(1.96, 1.07),
       new THREE.MeshBasicMaterial({ map: modalTex, transparent: true })
     ));
 
-    function showWorldModal(title, line1, line2, starsText, btnText) {
-      drawTechHudFrame(modalCtx, 680, 380, '#f5a623');
+    function showWorldModal(title, line1, line2, btnText, borderHex = '#f5a623') {
+      drawTechHudFrame(modalCtx, 680, 370, borderHex);
       modalCtx.textAlign = 'center';
-      modalCtx.fillStyle = '#fff0b8';
-      modalCtx.font = '900 40px Segoe UI, sans-serif';
-      modalCtx.fillText(title, 340, 82);
-
-      if (starsText) {
-        modalCtx.fillStyle = '#ffd15c';
-        modalCtx.font = '900 44px Segoe UI, sans-serif';
-        modalCtx.fillText(starsText, 340, 140);
-      }
+      modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff7a8f' : '#fff0b8';
+      modalCtx.font = '900 42px Segoe UI, sans-serif';
+      modalCtx.fillText(title, 340, 88);
 
       modalCtx.fillStyle = '#ffffff';
-      modalCtx.font = '700 25px Segoe UI, sans-serif';
-      modalCtx.fillText(line1, 340, 192);
+      modalCtx.font = '700 26px Segoe UI, sans-serif';
+      modalCtx.fillText(line1, 340, 152);
 
       modalCtx.fillStyle = '#9fe2ff';
-      modalCtx.font = '600 21px Segoe UI, sans-serif';
-      modalCtx.fillText(line2, 340, 232);
+      modalCtx.font = '600 22px Segoe UI, sans-serif';
+      modalCtx.fillText(line2, 340, 198);
 
-      modalCtx.fillStyle = '#f5a623';
-      modalCtx.fillRect(195, 266, 290, 68);
+      modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff4d6a' : '#f5a623';
+      modalCtx.fillRect(195, 244, 290, 68);
       modalCtx.strokeStyle = '#fff0b8';
       modalCtx.lineWidth = 3;
-      modalCtx.strokeRect(195, 266, 290, 68);
-      modalCtx.fillStyle = '#181004';
+      modalCtx.strokeRect(195, 244, 290, 68);
+      modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ffffff' : '#181004';
       modalCtx.font = '900 25px Segoe UI, sans-serif';
-      modalCtx.fillText(btnText, 340, 309);
+      modalCtx.fillText(btnText, 340, 287);
       modalCtx.textAlign = 'left';
 
       modalTex.needsUpdate = true;
@@ -1317,61 +1074,33 @@
     }
 
     // =========================================================================
-    // DUAL VR GEAR: LEFT CYAN GAUNTLET (DEFLECT + PERFECT RECALL) & RIGHT LAUNCHER
+    // DUAL VR GEAR: LEFT CYAN GAUNTLET & RIGHT GOLDEN LAUNCHER
     // =========================================================================
     function buildCyanGauntlet() {
       const g = new THREE.Group();
       const armorMat = new THREE.MeshStandardMaterial({ color: 0x253542, metalness: 0.72, roughness: 0.32 });
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.18, 12), armorMat);
-      cuff.rotation.x = Math.PI * 0.45;
-      cuff.position.set(0, -0.05, 0.08);
-      g.add(cuff);
-
+      cuff.rotation.x = Math.PI * 0.45; cuff.position.set(0, -0.05, 0.08);
       const palm = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.036, 0.11), armorMat);
       palm.position.set(0, -0.01, -0.02);
-      g.add(palm);
-
       const core = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 14), new THREE.MeshBasicMaterial({ color: 0xe6fbff }));
       core.position.set(0, 0.014, -0.03);
-      g.add(core);
-
       const ring1 = new THREE.Mesh(
         new THREE.TorusGeometry(0.088, 0.0055, 8, 32),
         new THREE.MeshBasicMaterial({ color: PALETTE.cyan, transparent: true, opacity: 0.92 })
       );
       ring1.position.set(0, 0.045, -0.075);
-
       const ring2 = new THREE.Mesh(
         new THREE.TorusGeometry(0.118, 0.004, 8, 32),
         new THREE.MeshBasicMaterial({ color: 0x8ef0ff, transparent: true, opacity: 0.7 })
       );
-      ring2.position.set(0, 0.045, -0.075);
-      ring2.rotation.x = 0.75;
-
-      // Perfect Recall contracting timing ring
-      const catchRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.18, 0.009, 8, 32),
-        new THREE.MeshBasicMaterial({ color: 0x5cffb0, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending })
-      );
-      catchRing.position.set(0, 0.048, -0.085);
-
-      // Deflect energy barrier disc (flashes when blocking Sentinel bolts)
-      const deflectDisc = new THREE.Mesh(
-        new THREE.CircleGeometry(0.32, 24),
-        new THREE.MeshBasicMaterial({
-          color: PALETTE.cyan, transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
-        })
-      );
-      deflectDisc.position.set(0, 0.05, -0.14);
-
+      ring2.position.set(0, 0.045, -0.075); ring2.rotation.x = 0.75;
       const orbSocket = new THREE.Object3D();
       orbSocket.position.set(0, 0.048, -0.085);
-
       const handLight = new THREE.PointLight(PALETTE.cyan, 1.1, 2.4);
       handLight.position.set(0, 0.05, -0.08);
-      g.add(ring1, ring2, catchRing, deflectDisc, orbSocket, handLight);
-
-      return { root: g, orbSocket, ring1, ring2, catchRing, deflectDisc, handLight };
+      g.add(cuff, palm, core, ring1, ring2, orbSocket, handLight);
+      return { root: g, orbSocket, ring1, ring2, handLight };
     }
 
     function buildGoldenLauncher() {
@@ -1380,49 +1109,35 @@
       const brassMat = new THREE.MeshStandardMaterial({ color: 0xd19c42, metalness: 0.85, roughness: 0.24 });
 
       const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.14, 12), metalMat);
-      grip.rotation.x = Math.PI * 0.26;
-      grip.position.set(0, -0.055, 0.04);
-      g.add(grip);
-
+      grip.rotation.x = Math.PI * 0.26; grip.position.set(0, -0.055, 0.04);
       const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.044, 0.11, 16), metalMat);
-      barrel.rotation.x = Math.PI * 0.5;
-      barrel.position.set(0, 0.015, -0.035);
-      g.add(barrel);
-
+      barrel.rotation.x = Math.PI * 0.5; barrel.position.set(0, 0.015, -0.035);
       const collar = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.009, 10, 24), brassMat);
       collar.position.set(0, 0.015, -0.085);
-      g.add(collar);
-
       const prongL = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.022, 0.14), brassMat);
       prongL.position.set(-0.082, 0.015, -0.07); prongL.rotation.y = 0.32;
       const prongR = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.022, 0.14), brassMat);
       prongR.position.set(0.082, 0.015, -0.07); prongR.rotation.y = -0.32;
       const cross = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.02, 0.022), metalMat);
       cross.position.set(0, 0.015, -0.02);
-      g.add(prongL, prongR, cross);
 
       const chargeSphere = new THREE.Mesh(
         new THREE.SphereGeometry(0.082, 20, 20),
         new THREE.MeshBasicMaterial({ color: PALETTE.solar, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false })
       );
       chargeSphere.position.set(0, 0.015, -0.105);
-
       const chargeCore = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
       chargeCore.position.set(0, 0.015, -0.105);
-
       const chargeRing = new THREE.Mesh(
         new THREE.TorusGeometry(0.092, 0.005, 8, 32),
         new THREE.MeshBasicMaterial({ color: PALETTE.amber, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
       );
       chargeRing.position.set(0, 0.015, -0.105);
-
       const muzzle = new THREE.Object3D();
       muzzle.position.set(0, 0.015, -0.12);
-
       const launcherLight = new THREE.PointLight(PALETTE.amber, 1.2, 2.8);
       launcherLight.position.set(0, 0.02, -0.12);
-      g.add(chargeSphere, chargeCore, chargeRing, muzzle, launcherLight);
-
+      g.add(grip, barrel, collar, prongL, prongR, cross, chargeSphere, chargeCore, chargeRing, muzzle, launcherLight);
       return { root: g, muzzle, chargeSphere, chargeCore, chargeRing, launcherLight };
     }
 
@@ -1433,7 +1148,7 @@
     playerRig.add(leftGauntlet.root, rightLauncher.root);
 
     // =========================================================================
-    // ORB, PRIMARY & BANK LASER BEAMS, RECALL TETHER & RETICLES
+    // ORB, LASER SIGHT, RECALL BEAM & LOCK-ON RETICLE
     // =========================================================================
     const orbGroup = new THREE.Group();
     const orbCore = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -1445,11 +1160,11 @@
       new THREE.TorusGeometry(0.135, 0.008, 8, 28),
       new THREE.MeshBasicMaterial({ color: PALETTE.cyan, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
     );
-    const orbLight = new THREE.PointLight(PALETTE.cyan, 1.7, 4.4);
+    const orbLight = new THREE.PointLight(PALETTE.cyan, 1.7, 4.2);
     orbGroup.add(orbCore, orbInnerGlow, orbOuterRing, orbLight);
     scene.add(orbGroup);
 
-    const ORB_TRAIL_LEN = 16;
+    const ORB_TRAIL_LEN = 14;
     const orbTrailPts = Array.from({ length: ORB_TRAIL_LEN }, () => new THREE.Vector3());
     const orbTrailGeo = new THREE.BufferGeometry();
     orbTrailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ORB_TRAIL_LEN * 3), 3));
@@ -1459,23 +1174,16 @@
     );
     scene.add(orbTrailLine);
 
-    function createLaserCylinder(colorHex) {
-      const geo = new THREE.CylinderGeometry(0.007, 0.011, 1, 8, 1, true);
-      geo.translate(0, 0.5, 0);
-      geo.rotateX(Math.PI / 2);
-      const mat = new THREE.MeshBasicMaterial({
-        color: colorHex, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
-      });
-      const m = new THREE.Mesh(geo, mat);
-      scene.add(m);
-      return m;
-    }
+    const aimBeamGeo = new THREE.CylinderGeometry(0.007, 0.011, 1, 8, 1, true);
+    aimBeamGeo.translate(0, 0.5, 0);
+    aimBeamGeo.rotateX(Math.PI / 2);
+    const aimBeamMesh = new THREE.Mesh(
+      aimBeamGeo,
+      new THREE.MeshBasicMaterial({ color: PALETTE.solar, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scene.add(aimBeamMesh);
 
-    const aimBeamMesh = createLaserCylinder(PALETTE.solar);
-    const bankBeamMesh = createLaserCylinder(PALETTE.prism);
-    bankBeamMesh.visible = false;
-
-    const RECALL_SEGS = 18;
+    const RECALL_SEGS = 16;
     const recallGeo = new THREE.BufferGeometry();
     recallGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RECALL_SEGS * 3), 3));
     const recallBeamLine = new THREE.Line(
@@ -1485,56 +1193,46 @@
     recallBeamLine.visible = false;
     scene.add(recallBeamLine);
 
-    // Primary Lock-On Reticle
     const reticleGroup = new THREE.Group();
     const reticleSprite = new THREE.Mesh(
       new THREE.PlaneGeometry(0.46, 0.46),
-      new THREE.MeshBasicMaterial({ map: goldReticleTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })
+      new THREE.MeshBasicMaterial({ map: reticleTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })
     );
     reticleSprite.renderOrder = 10;
     reticleGroup.add(reticleSprite);
 
     const tagCanvas = document.createElement('canvas');
-    tagCanvas.width = 340; tagCanvas.height = 96;
+    tagCanvas.width = 320; tagCanvas.height = 92;
     const tagCtx = tagCanvas.getContext('2d');
     const tagTex = new THREE.CanvasTexture(tagCanvas);
     tagTex.colorSpace = THREE.SRGBColorSpace;
     const tagMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.80, 0.23),
+      new THREE.PlaneGeometry(0.76, 0.22),
       new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, depthWrite: false, depthTest: false })
     );
-    tagMesh.position.set(0.60, 0.08, 0.01);
+    tagMesh.position.set(0.58, 0.08, 0.01);
     tagMesh.renderOrder = 11;
     reticleGroup.add(tagMesh);
     reticleGroup.visible = false;
     scene.add(reticleGroup);
-
-    // Secondary Bank / Pierce Reticle
-    const bankReticle = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.42, 0.42),
-      new THREE.MeshBasicMaterial({ map: cyanReticleTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })
-    );
-    bankReticle.renderOrder = 12;
-    bankReticle.visible = false;
-    scene.add(bankReticle);
 
     let lastTagKey = '';
     function updateReticleTag(title, sub, border = '#f5a623') {
       const k = `${title}|${sub}|${border}`;
       if (k === lastTagKey) return;
       lastTagKey = k;
-      tagCtx.clearRect(0, 0, 340, 96);
+      tagCtx.clearRect(0, 0, 320, 92);
       tagCtx.fillStyle = 'rgba(18, 28, 34, 0.84)';
-      tagCtx.fillRect(4, 4, 332, 88);
+      tagCtx.fillRect(4, 4, 312, 84);
       tagCtx.strokeStyle = border;
       tagCtx.lineWidth = 3;
-      tagCtx.strokeRect(4, 4, 332, 88);
+      tagCtx.strokeRect(4, 4, 312, 84);
       tagCtx.fillStyle = '#fff0b8';
       tagCtx.font = '800 21px Segoe UI, sans-serif';
-      tagCtx.fillText(title, 16, 38);
+      tagCtx.fillText(title, 16, 36);
       tagCtx.fillStyle = border === '#ff3b5c' ? '#ff8fa3' : '#ffd57a';
       tagCtx.font = '700 20px Segoe UI, sans-serif';
-      tagCtx.fillText(sub, 16, 72);
+      tagCtx.fillText(sub, 16, 70);
       tagTex.needsUpdate = true;
     }
 
@@ -1583,7 +1281,7 @@
         sfx.init();
         if (worldModal.visible) { handleModalContinue(); return; }
         if (ctrl.userData.handedness === 'left') {
-          handleRecallOrPerfectCatch();
+          startOrbRecall();
         } else {
           beginCharge();
         }
@@ -1596,14 +1294,14 @@
       ctrl.addEventListener('squeezestart', () => {
         sfx.init();
         if (worldModal.visible) { handleModalContinue(); return; }
-        handleRecallOrPerfectCatch();
+        startOrbRecall();
       });
     }
     setupVRController(0);
     setupVRController(1);
 
     // =========================================================================
-    // OBJECT POOLS: SHARDS, POPUPS, FREED SPIRITS
+    // 3D ORNATE KEY, SCULPTED 3D BIRD, SHARDS & POPUPS
     // =========================================================================
     const shards = [];
     const shardGeo = new THREE.OctahedronGeometry(0.068, 0);
@@ -1638,51 +1336,227 @@
     const popups = [];
     function spawnPopup(pos, text, color = '#fff0b8') {
       const c = document.createElement('canvas');
-      c.width = 320; c.height = 96;
+      c.width = 340; c.height = 96;
       const ctx = c.getContext('2d');
       ctx.font = '900 40px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 7;
       ctx.strokeStyle = 'rgba(10, 20, 26, 0.92)';
-      ctx.strokeText(text, 160, 62);
+      ctx.strokeText(text, 170, 62);
       ctx.fillStyle = color;
-      ctx.fillText(text, 160, 62);
+      ctx.fillText(text, 170, 62);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
       sprite.position.copy(pos).add(new THREE.Vector3(0, 0.12, 0.25));
-      sprite.scale.set(0.92, 0.28, 1);
+      sprite.scale.set(0.95, 0.27, 1);
       sprite.renderOrder = 16;
       scene.add(sprite);
-      popups.push({ sprite, tex, life: 0, maxLife: 1.2 });
+      popups.push({ sprite, tex, life: 0, maxLife: 1.25 });
     }
 
-    const freedSpirits = [];
-    function createGoldenSpirit() {
+    // Build a gleaming 3D Ornate Key that showcases right in front of the player!
+    function createOrnateKeyMesh(theme) {
       const g = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: PALETTE.solar, emissive: PALETTE.amber, emissiveIntensity: 1.55, roughness: 0.15 });
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 14), bodyMat);
-      body.scale.set(0.95, 1.2, 0.9);
-      const earGeo = new THREE.ConeGeometry(0.026, 0.075, 6);
-      const earL = new THREE.Mesh(earGeo, bodyMat); earL.position.set(-0.045, 0.105, 0); earL.rotation.z = 0.36;
-      const earR = new THREE.Mesh(earGeo, bodyMat); earR.position.set(0.045, 0.105, 0); earR.rotation.z = -0.36;
-      const wingMat = new THREE.MeshBasicMaterial({ color: 0xfff8d6, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-      const wingGeo = new THREE.PlaneGeometry(0.19, 0.12);
-      const wingL = new THREE.Mesh(wingGeo, wingMat); wingL.position.set(-0.12, 0.03, -0.02);
-      const wingR = new THREE.Mesh(wingGeo, wingMat); wingR.position.set(0.12, 0.03, -0.02);
-      g.add(body, earL, earR, wingL, wingR);
-      g.userData = { wingL, wingR };
+      const keyMat = new THREE.MeshStandardMaterial({
+        color: theme.hex,
+        emissive: theme.hex,
+        emissiveIntensity: 0.72,
+        metalness: 0.90,
+        roughness: 0.18
+      });
+
+      // Ornate bow (ring handle)
+      const bow = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 24), keyMat);
+      bow.position.set(-0.15, 0, 0);
+      const innerJewel = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.042, 0),
+        new THREE.MeshBasicMaterial({ color: theme.accent })
+      );
+      innerJewel.position.set(-0.15, 0, 0);
+
+      // Collar & cylindrical shaft
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.032, 12), keyMat);
+      collar.rotation.z = Math.PI / 2;
+      collar.position.set(-0.055, 0, 0);
+
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.26, 12), keyMat);
+      shaft.rotation.z = Math.PI / 2;
+      shaft.position.set(0.075, 0, 0);
+
+      // Key teeth (bits)
+      const tooth1 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.075, 0.022), keyMat);
+      tooth1.position.set(0.13, -0.042, 0);
+      const tooth2 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.058, 0.022), keyMat);
+      tooth2.position.set(0.18, -0.034, 0);
+
+      // Radiant halo & point light so the key pops dramatically in front of the player
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 16, 16),
+        new THREE.MeshBasicMaterial({
+          color: theme.accent, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      const light = new THREE.PointLight(theme.hex, 1.8, 3.0);
+
+      g.add(bow, innerJewel, collar, shaft, tooth1, tooth2, halo, light);
       return g;
     }
 
-    function releaseSpirit(creature, worldPos) {
-      scene.add(creature);
-      creature.position.copy(worldPos);
-      freedSpirits.push({ mesh: creature, startPos: worldPos.clone(), age: 0, swirlDir: Math.random() < 0.5 ? 1 : -1, radius: 0.48 + Math.random() * 0.55, sparkClock: 0 });
+    // Build a lively sculpted 3D Captive Bird (body, head, beak, tail, animated flapping wings)
+    function createCaptiveBird(theme) {
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: theme.birdHex,
+        emissive: theme.birdHex,
+        emissiveIntensity: 0.55,
+        roughness: 0.28
+      });
+      const bellyMat = new THREE.MeshStandardMaterial({
+        color: theme.accent,
+        emissive: theme.birdHex,
+        emissiveIntensity: 0.35,
+        roughness: 0.3
+      });
+      const beakMat = new THREE.MeshStandardMaterial({ color: 0xff922b, roughness: 0.35 });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111820 });
+
+      // Plump bird torso
+      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 14), bodyMat);
+      torso.scale.set(0.95, 0.92, 1.32);
+      g.add(torso);
+
+      // Head & crest feather
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), bellyMat);
+      head.position.set(0, 0.072, 0.068);
+      g.add(head);
+
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 6), bodyMat);
+      crest.position.set(0, 0.132, 0.052);
+      crest.rotation.x = -0.35;
+      g.add(crest);
+
+      // Beak
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 6), beakMat);
+      beak.rotation.x = Math.PI / 2;
+      beak.position.set(0, 0.068, 0.135);
+      g.add(beak);
+
+      // Eyes
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), eyeMat);
+      eyeL.position.set(-0.036, 0.082, 0.105);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), eyeMat);
+      eyeR.position.set(0.036, 0.082, 0.105);
+      g.add(eyeL, eyeR);
+
+      // Tail fan
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.012, 0.11), bodyMat);
+      tail.position.set(0, 0.01, -0.125);
+      tail.rotation.x = 0.25;
+      g.add(tail);
+
+      // Articulated Wings (pivoted at shoulders for natural flapping!)
+      const wingMat = new THREE.MeshStandardMaterial({
+        color: theme.wingHex,
+        emissive: theme.birdHex,
+        emissiveIntensity: 0.48,
+        roughness: 0.25,
+        side: THREE.DoubleSide
+      });
+
+      const wingPivotL = new THREE.Group();
+      wingPivotL.position.set(-0.068, 0.025, 0.01);
+      const wingMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.095), wingMat);
+      wingMeshL.position.set(-0.085, 0, -0.01);
+      wingPivotL.add(wingMeshL);
+
+      const wingPivotR = new THREE.Group();
+      wingPivotR.position.set(0.068, 0.025, 0.01);
+      const wingMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.095), wingMat);
+      wingMeshR.position.set(0.085, 0, -0.01);
+      wingPivotR.add(wingMeshR);
+
+      g.add(wingPivotL, wingPivotR);
+      g.userData = { wingPivotL, wingPivotR, theme };
+      return g;
+    }
+
+    // Active flying keys & freed flying birds
+    const activeKeys = [];
+    const freedBirds = [];
+
+    function spawnFoundKeySequence(startPos, targetCageBlock) {
+      const theme = targetCageBlock.theme;
+      const keyMesh = createOrnateKeyMesh(theme);
+      keyMesh.position.copy(startPos);
+      scene.add(keyMesh);
+
+      // Compute showcase position right in front of the player's eyes!
+      const camPos = new THREE.Vector3();
+      const camDir = new THREE.Vector3();
+      camera.getWorldPosition(camPos);
+      camera.getWorldDirection(camDir);
+      // Flatten Y slightly so key sits comfortably at chest/eye level
+      camDir.y = THREE.MathUtils.clamp(camDir.y, -0.22, 0.18);
+      camDir.normalize();
+      const showcasePos = camPos.clone().addScaledVector(camDir, 1.08);
+      showcasePos.y -= 0.08;
+
+      activeKeys.push({
+        mesh: keyMesh,
+        theme,
+        targetCage: targetCageBlock,
+        phase: 'to_player', // 'to_player' -> 'showcase' -> 'to_cage'
+        timer: 0,
+        startPos: startPos.clone(),
+        showcasePos,
+        sparkClock: 0
+      });
+
+      sfx.keyFound();
+      triggerHaptics('left', 0.85, 110);
+      triggerHaptics('right', 0.85, 110);
+      spawnShards(startPos, theme.hex, 20, 1.35, 5.2);
+      spawnPopup(startPos, `${theme.name} KEY FOUND!`, '#fff0b8');
+    }
+
+    function unlockCageAndReleaseBird(cageBlk) {
+      if (!cageBlk.alive) return;
+      cageBlk.alive = false;
+      blockGroup.remove(cageBlk.mesh);
+      state.birdsFreed++;
+      state.score += 750;
+      sfx.unlockAndBirdFly();
+
+      const worldPos = new THREE.Vector3();
+      cageBlk.mesh.getWorldPosition(worldPos);
+
+      spawnShards(worldPos, 0x7b8994, 12, 0.2, 4.6);
+      spawnShards(worldPos, cageBlk.theme.hex, 20, 1.4, 5.4);
+      spawnPopup(worldPos, 'BIRD FREED! +750', '#5cffb0');
+
+      const bird = cageBlk.mesh.userData.bird;
+      if (bird) {
+        scene.add(bird);
+        bird.position.copy(worldPos);
+        bird.scale.setScalar(1.15);
+        freedBirds.push({
+          mesh: bird,
+          startPos: worldPos.clone(),
+          age: 0,
+          swirlDir: Math.random() < 0.5 ? 1 : -1,
+          swirlRadius: 0.75 + Math.random() * 0.7,
+          sparkClock: 0,
+          prevPos: worldPos.clone()
+        });
+      }
+
+      state.hudDirty = true;
+      checkLevelWin();
     }
 
     // =========================================================================
-    // LEVEL OBJECTS: BLOCKS, ROTATING SHIELDS, PAIRED LOCKS, CORRUPTION, SENTINELS
+    // MONUMENT STRUCTURE: BOXES, LOCKED BIRD CAGES & COLLAPSE PHYSICS
     // =========================================================================
     const BLOCK_SIZE = 0.52;
     const BLOCK_GAP = 0.05;
@@ -1692,46 +1566,17 @@
     const blockGroup = new THREE.Group();
     scene.add(blockGroup);
 
-    const shieldPivots = [];
-    const shieldMeshes = [];
-    const shieldGroup = new THREE.Group();
-    scene.add(shieldGroup);
-
-    const pairLinks = []; // { a, b, line, timer, pendingSlot }
-    const pairLineGroup = new THREE.Group();
-    scene.add(pairLineGroup);
-
-    // Shadow Corruption visual ring
-    const corruptionRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.32, 0.39, 32),
-      new THREE.MeshBasicMaterial({ color: PALETTE.corruption, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
-    );
-    corruptionRing.visible = false;
-    scene.add(corruptionRing);
-    let corruptedBlock = null;
-    let corruptionTimer = 0;
-    const CORRUPTION_DURATION = 22.0;
-
-    // Canyon Sentinels & Crimson Bolts
-    const sentinels = [];
-    const bolts = [];
-    const sentinelGroup = new THREE.Group();
-    scene.add(sentinelGroup);
-
-    function buildCageGroup(isReinforced, isPaired = false) {
+    function buildLockedCageGroup(theme) {
       const g = new THREE.Group();
-      const barMat = new THREE.MeshStandardMaterial({
-        color: isPaired ? 0x2c4b5c : isReinforced ? 0x3b444a : 0x525d64,
-        metalness: 0.85, roughness: 0.32,
-        emissive: isPaired ? 0x0b3a4a : 0x000000
-      });
+      const barMat = new THREE.MeshStandardMaterial({ color: 0x3b444c, metalness: 0.86, roughness: 0.30 });
       const half = BLOCK_SIZE * 0.47;
-      const plateGeo = new THREE.BoxGeometry(BLOCK_SIZE * 0.96, 0.055, BLOCK_SIZE * 0.96);
-      const topPlate = new THREE.Mesh(plateGeo, barMat); topPlate.position.y = half;
-      const botPlate = new THREE.Mesh(plateGeo, barMat); botPlate.position.y = -half;
-      g.add(topPlate, botPlate);
 
-      const barGeo = new THREE.CylinderGeometry(isReinforced ? 0.020 : 0.015, isReinforced ? 0.020 : 0.015, BLOCK_SIZE * 0.94, 6);
+      const plateGeo = new THREE.BoxGeometry(BLOCK_SIZE * 0.96, 0.055, BLOCK_SIZE * 0.96);
+      const topP = new THREE.Mesh(plateGeo, barMat); topP.position.y = half;
+      const botP = new THREE.Mesh(plateGeo, barMat); botP.position.y = -half;
+      g.add(topP, botP);
+
+      const barGeo = new THREE.CylinderGeometry(0.016, 0.016, BLOCK_SIZE * 0.94, 6);
       [-half, -half * 0.34, half * 0.34, half].forEach(ox => {
         [-half, half].forEach(oz => {
           const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, oz); g.add(b);
@@ -1743,380 +1588,136 @@
         });
       });
 
-      if (isReinforced) {
-        const band = new THREE.Mesh(
-          new THREE.BoxGeometry(BLOCK_SIZE * 1.0, 0.05, BLOCK_SIZE * 1.0),
-          new THREE.MeshStandardMaterial({ color: 0xdca54a, metalness: 0.85, roughness: 0.25, emissive: 0x3d2404 })
-        );
-        g.add(band);
-        g.userData.lockBand = band;
-      }
-
-      if (isPaired) {
-        const runeRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.28, 0.014, 8, 24),
-          new THREE.MeshBasicMaterial({ color: PALETTE.cyan, transparent: true, opacity: 0.85 })
-        );
-        runeRing.position.z = BLOCK_SIZE * 0.52;
-        g.add(runeRing);
-        g.userData.runeRing = runeRing;
-      }
+      // Ornate Padlock on front of cage (color-matched to its hidden key!)
+      const lockGroup = new THREE.Group();
+      const lockMat = new THREE.MeshStandardMaterial({
+        color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.55, metalness: 0.85, roughness: 0.22
+      });
+      const lockBody = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.045), lockMat);
+      const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 8, 16, Math.PI), lockMat);
+      shackle.position.y = 0.055;
+      const keyhole = new THREE.Mesh(new THREE.CircleGeometry(0.016, 8), new THREE.MeshBasicMaterial({ color: 0x101418 }));
+      keyhole.position.z = 0.025;
+      lockGroup.add(lockBody, shackle, keyhole);
+      lockGroup.position.set(0, -0.02, BLOCK_SIZE * 0.50);
+      g.add(lockGroup);
 
       const hitBox = new THREE.Mesh(
         new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE),
         new THREE.MeshBasicMaterial({ visible: false })
       );
       g.add(hitBox);
-      const creature = createGoldenSpirit();
-      g.add(creature);
-      g.userData.creature = creature;
-      g.userData.hitBox = hitBox;
+
+      const bird = createCaptiveBird(theme);
+      bird.position.set(0, -0.04, 0);
+      g.add(bird);
+
+      g.userData = { bird, lockGroup, hitBox };
       return g;
     }
 
-    function buildPrismGroup() {
-      const g = new THREE.Group();
-      const crystal = new THREE.Mesh(
-        new THREE.OctahedronGeometry(BLOCK_SIZE * 0.46, 0),
-        new THREE.MeshStandardMaterial({
-          color: 0xbefaff, emissive: PALETTE.cyan, emissiveIntensity: 0.9,
-          roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.86
-        })
-      );
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(BLOCK_SIZE * 0.50, 0.015, 8, 24),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 })
-      );
-      const hitBox = new THREE.Mesh(
-        new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE),
-        new THREE.MeshBasicMaterial({ visible: false })
-      );
-      g.add(crystal, ring, hitBox);
-      g.userData.crystal = crystal;
-      g.userData.hitBox = hitBox;
-      return g;
-    }
-
-    function buildSolarCoreGroup() {
-      const g = new THREE.Group();
-      const core = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(BLOCK_SIZE * 0.42, 1),
-        new THREE.MeshStandardMaterial({
-          color: 0xffdf7a, emissive: 0xff6200, emissiveIntensity: 1.4, roughness: 0.12
-        })
-      );
-      const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(BLOCK_SIZE * 0.50, 0.018, 8, 24),
-        new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
-      );
-      const hitBox = new THREE.Mesh(
-        new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE),
-        new THREE.MeshBasicMaterial({ visible: false })
-      );
-      g.add(core, halo, hitBox);
-      g.userData.core = core;
-      g.userData.halo = halo;
-      g.userData.hitBox = hitBox;
-      return g;
-    }
-
-    function buildGuardianVentGroup() {
-      const g = new THREE.Group();
-      const casing = new THREE.Mesh(
-        new THREE.BoxGeometry(BLOCK_SIZE * 0.9, BLOCK_SIZE * 0.9, BLOCK_SIZE * 0.9),
-        new THREE.MeshStandardMaterial({ color: 0x3b4448, metalness: 0.8, roughness: 0.3 })
-      );
-      const ventGlow = new THREE.Mesh(
-        new THREE.SphereGeometry(BLOCK_SIZE * 0.34, 14, 14),
-        new THREE.MeshBasicMaterial({ color: 0xff6b38 })
-      );
-      ventGlow.position.z = BLOCK_SIZE * 0.34;
-      const hitBox = new THREE.Mesh(
-        new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE),
-        new THREE.MeshBasicMaterial({ visible: false })
-      );
-      g.add(casing, ventGlow, hitBox);
-      g.userData.hitBox = hitBox;
-      return g;
-    }
-
-    function spawnSentinel(idx, total) {
-      const g = new THREE.Group();
-      const shell = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.28, 0),
-        new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x4b5452, roughness: 0.8, metalness: 0.25 })
-      );
-      const eye = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 14, 14),
-        new THREE.MeshBasicMaterial({ color: PALETTE.crimson })
-      );
-      eye.position.z = 0.21;
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.36, 0.018, 8, 24),
-        new THREE.MeshBasicMaterial({ color: PALETTE.crimson, transparent: true, opacity: 0.78 })
-      );
-      const hitMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.38, 12, 12),
-        new THREE.MeshBasicMaterial({ visible: false })
-      );
-      g.add(shell, eye, ring, hitMesh);
-      sentinelGroup.add(g);
-
-      const sObj = {
-        mesh: g,
-        hitMesh,
-        eye,
-        ring,
-        alive: true,
-        hp: 1,
-        angle: (idx / Math.max(1, total)) * Math.PI * 2,
-        orbitRx: 2.35,
-        orbitRy: 0.55,
-        baseY: 2.85 - idx * 0.45,
-        baseZ: -4.15,
-        speed: idx % 2 === 0 ? 0.52 : -0.46,
-        fireCooldown: 3.4 + idx * 2.2,
-        chargingTime: 0
-      };
-      hitMesh.userData.sentinelRef = sObj;
-      sentinels.push(sObj);
-    }
-
-    function spawnCrimsonBolt(originPos) {
-      const targetPos = new THREE.Vector3();
-      camera.getWorldPosition(targetPos);
-      // Aim slightly toward upper chest so player can clearly see, dodge, or deflect it
-      targetPos.y -= 0.14;
-
-      const g = new THREE.Group();
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), new THREE.MeshBasicMaterial({ color: 0xffd0d8 }));
-      const halo = new THREE.Mesh(
-        new THREE.SphereGeometry(0.19, 14, 14),
-        new THREE.MeshBasicMaterial({ color: PALETTE.crimson, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      const hitMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), new THREE.MeshBasicMaterial({ visible: false }));
-      g.add(core, halo, hitMesh);
-      g.position.copy(originPos);
-      sentinelGroup.add(g);
-
-      const dir = targetPos.clone().sub(originPos).normalize();
-      const boltObj = {
-        mesh: g,
-        hitMesh,
-        vel: dir.multiplyScalar(2.65),
-        alive: true
-      };
-      hitMesh.userData.boltRef = boltObj;
-      bolts.push(boltObj);
-      sfx.sentinelFire();
-    }
-
-    function clearLevelEntities() {
+    function clearLevel() {
       while (blockGroup.children.length) blockGroup.remove(blockGroup.children[0]);
       blocks.length = 0;
-
-      while (shieldGroup.children.length) shieldGroup.remove(shieldGroup.children[0]);
-      shieldPivots.length = 0;
-      shieldMeshes.length = 0;
-
-      while (pairLineGroup.children.length) pairLineGroup.remove(pairLineGroup.children[0]);
-      pairLinks.length = 0;
-
-      while (sentinelGroup.children.length) sentinelGroup.remove(sentinelGroup.children[0]);
-      sentinels.length = 0;
-      bolts.length = 0;
-
-      corruptedBlock = null;
-      corruptionRing.visible = false;
-      corruptionTimer = 0;
-    }
-
-    function createBlockEntity(ch, x, y, z, row = -1, col = -1, tag = null) {
-      const boxGeo = new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
-      let mesh, hitMesh, kind, hp, label, colorHex;
-
-      if (ch === 'A') {
-        kind = 'amber'; hp = 1; label = 'AMBER CRYSTAL'; colorHex = PALETTE.amber;
-        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
-          map: amberTex, color: 0xffc456, emissive: 0xd86e08, emissiveIntensity: 0.68, roughness: 0.14, transparent: true, opacity: 0.92
-        }));
-        hitMesh = mesh;
-      } else if (ch === 'S') {
-        kind = 'stone'; hp = 2; label = 'STONE BLOCK'; colorHex = 0x7e877c;
-        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x80877a, roughness: 0.90 }));
-        hitMesh = mesh;
-      } else if (ch === 'U') {
-        kind = 'unbreakable'; hp = 999; label = 'ANCIENT PILLAR'; colorHex = 0x525d58;
-        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
-          map: stoneTex0, color: 0x454e4b, roughness: 0.85, metalness: 0.35
-        }));
-        hitMesh = mesh;
-      } else if (ch === 'V') {
-        kind = 'solar'; hp = 1; label = 'VOLATILE SOLAR CORE'; colorHex = 0xff8a24;
-        mesh = buildSolarCoreGroup();
-        hitMesh = mesh.userData.hitBox;
-      } else if (ch === 'O') {
-        kind = 'obsidian'; hp = 999; label = 'OBSIDIAN HAZARD (AVOID!)'; colorHex = PALETTE.crimson;
-        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
-          map: obsidianTex, color: 0x341c38, emissive: 0x6b0c22, emissiveIntensity: 0.65, roughness: 0.45
-        }));
-        hitMesh = mesh;
-      } else if (ch === 'P') {
-        kind = 'prism'; hp = 999; label = 'PRISM BANK CRYSTAL'; colorHex = PALETTE.prism;
-        mesh = buildPrismGroup();
-        hitMesh = mesh.userData.hitBox;
-      } else if (ch === 'G') {
-        kind = 'vent'; hp = 1; label = 'GUARDIAN VENT'; colorHex = 0xff6b38;
-        mesh = buildGuardianVentGroup();
-        hitMesh = mesh.userData.hitBox;
-      } else if (ch === 'C' || ch === 'R' || ch === 'L' || ch === 'B') {
-        const isReinf = ch === 'R' || ch === 'B';
-        const isPair = ch === 'L';
-        kind = 'cage';
-        hp = isReinf ? 2 : 1;
-        label = ch === 'B' ? 'GUARDIAN CORE CAGE' : isPair ? 'PAIRED RUNE CAGE' : isReinf ? 'REINFORCED CAGE' : 'CAPTIVE CAGE';
-        colorHex = PALETTE.solar;
-        mesh = buildCageGroup(isReinf, isPair);
-        hitMesh = mesh.userData.hitBox;
-        state.totalCaptives++;
-      } else {
-        return null;
-      }
-
-      mesh.position.set(x, y, z);
-      blockGroup.add(mesh);
-
-      const blk = {
-        mesh, hitMesh, kind, ch, hp, maxHp: hp, label, colorHex,
-        alive: true, baseY: y, bobPhase: Math.random() * Math.PI * 2,
-        row, col, tag, isPaired: ch === 'L', pairLink: null, prismTargetTag: null
-      };
-      hitMesh.userData.blockRef = blk;
-      blocks.push(blk);
-      return blk;
+      activeKeys.forEach(k => scene.remove(k.mesh));
+      activeKeys.length = 0;
+      blockGroup.position.set(0, 0, 0);
+      blockGroup.rotation.set(0, 0, 0);
     }
 
     function buildLevel(idx) {
-      clearLevelEntities();
+      clearLevel();
       state.levelIndex = idx % LEVELS.length;
       const lvl = LEVELS[state.levelIndex];
       const step = BLOCK_SIZE + BLOCK_GAP;
+      const boxGeo = new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
 
-      state.rescued = 0;
-      state.totalCaptives = 0;
-      state.shotsFired = 0;
-      state.shotsHit = 0;
-      state.hearts = state.maxHearts;
-      state.overheatTimer = 0;
-      state.prechargeBonus = 0;
+      state.timeLimit = lvl.timeLimit;
+      state.timeLeft = lvl.timeLimit;
+      state.keysFound = 0;
+      state.birdsFreed = 0;
+      state.totalCages = 0;
+      state.boxesRemaining = 0;
+      state.lastTickSecond = -1;
+      state.collapseTimer = 0;
 
       const totalH = (lvl.rows.length - 1) * step;
       const centerY = 1.94;
+      const cageBlocks = [];
+      const breakableBoxes = [];
 
       lvl.rows.forEach((rowStr, rIdx) => {
         const tokens = rowStr.trim().split(/\s+/);
         const startX = -((tokens.length - 1) * step) * 0.5;
         const y = centerY + totalH * 0.5 - rIdx * step;
+
         tokens.forEach((ch, cIdx) => {
           if (ch === '.') return;
           const x = startX + cIdx * step;
-          const z = PUZZLE_Z + ((rIdx + cIdx) % 2 === 0 ? 0.04 : -0.05);
-          createBlockEntity(ch, x, y, z, rIdx, cIdx, null);
+          const z = PUZZLE_Z + ((rIdx + cIdx) % 2 === 0 ? 0.03 : -0.04);
+
+          let mesh, hitMesh, kind, hp, label, colorHex, theme = null;
+          if (ch === 'A') {
+            kind = 'amber'; hp = 1; label = 'AMBER BOX'; colorHex = PALETTE.amber;
+            mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
+              map: amberTex, color: 0xffc456, emissive: 0xd86e08, emissiveIntensity: 0.65, roughness: 0.15, transparent: true, opacity: 0.92
+            }));
+            hitMesh = mesh;
+          } else if (ch === 'S') {
+            kind = 'stone'; hp = 2; label = 'STONE BOX'; colorHex = 0x7e877c;
+            mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x80877a, roughness: 0.90 }));
+            hitMesh = mesh;
+          } else if (ch === 'K') {
+            kind = 'cage'; hp = 999;
+            theme = KEY_THEMES[cageBlocks.length % KEY_THEMES.length];
+            label = `LOCKED ${theme.name} CAGE`;
+            colorHex = theme.hex;
+            mesh = buildLockedCageGroup(theme);
+            hitMesh = mesh.userData.hitBox;
+            state.totalCages++;
+          } else {
+            return;
+          }
+
+          mesh.position.set(x, y, z);
+          blockGroup.add(mesh);
+
+          const blk = {
+            mesh, hitMesh, kind, hp, maxHp: hp, label, colorHex, theme,
+            alive: true,
+            basePos: new THREE.Vector3(x, y, z),
+            bobPhase: Math.random() * Math.PI * 2,
+            hiddenKeyTargetCage: null,
+            // Collapse physics fields
+            fallVel: new THREE.Vector3(),
+            fallRot: new THREE.Vector3()
+          };
+          hitMesh.userData.blockRef = blk;
+          blocks.push(blk);
+
+          if (kind === 'cage') cageBlocks.push(blk);
+          else breakableBoxes.push(blk);
         });
       });
 
-      // Spawn deep back-layer cages (for 6DoF Peeking, Piercing Strikes & Prism Bank Shots!)
-      if (lvl.deepLayers) {
-        lvl.deepLayers.forEach(d => {
-          createBlockEntity(d.type, d.x, d.y, d.z, -1, -1, d.tag || null);
-        });
+      // Pure randomized luck placement: Fisher-Yates shuffle breakable boxes and hide 1 key per cage!
+      // NO visual or audio hints are added to key-bearing boxes!
+      for (let i = breakableBoxes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [breakableBoxes[i], breakableBoxes[j]] = [breakableBoxes[j], breakableBoxes[i]];
       }
+      cageBlocks.forEach((cageBlk, i) => {
+        if (breakableBoxes[i]) {
+          breakableBoxes[i].hiddenKeyTargetCage = cageBlk;
+        }
+      });
 
-      // Wire Prism Crystal bank-shot targets
-      if (lvl.prismLinks) {
-        lvl.prismLinks.forEach(pl => {
-          const pBlk = blocks.find(b => b.row === pl.row && b.col === pl.col && b.kind === 'prism');
-          if (pBlk) pBlk.prismTargetTag = pl.targetTag;
-        });
-      }
-
-      // Wire Paired Rune Locks
-      if (lvl.pairs) {
-        lvl.pairs.forEach(([posA, posB]) => {
-          const a = blocks.find(b => b.row === posA.row && b.col === posA.col);
-          const b = blocks.find(b => b.row === posB.row && b.col === posB.col);
-          if (a && b) {
-            const lineGeo = new THREE.BufferGeometry().setFromPoints([a.mesh.position.clone(), b.mesh.position.clone()]);
-            const line = new THREE.Line(
-              lineGeo,
-              new THREE.LineBasicMaterial({ color: PALETTE.cyan, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
-            );
-            pairLineGroup.add(line);
-            const link = { a, b, line, pendingBlock: null, timer: 0, maxTimer: 5.5, resolved: false };
-            a.pairLink = link;
-            b.pairLink = link;
-            pairLinks.push(link);
-          }
-        });
-      }
-
-      // Build Orbiting Stone Shields
-      if (lvl.shields) {
-        lvl.shields.forEach(sh => {
-          const pivot = new THREE.Group();
-          pivot.position.set(sh.cx, sh.cy, sh.cz);
-          shieldGroup.add(pivot);
-          for (let i = 0; i < sh.count; i++) {
-            const ang = (i / sh.count) * Math.PI * 2;
-            const plate = new THREE.Mesh(
-              new THREE.BoxGeometry(sh.w, sh.h, 0.16),
-              new THREE.MeshStandardMaterial({
-                map: stoneTex0, color: 0x4b5652, roughness: 0.82, metalness: 0.42
-              })
-            );
-            plate.position.set(Math.cos(ang) * sh.radius, Math.sin(ang) * sh.radius, 0);
-            plate.rotation.z = ang + Math.PI / 2;
-            // Golden trim bar
-            const trim = new THREE.Mesh(
-              new THREE.BoxGeometry(sh.w * 1.02, 0.04, 0.18),
-              new THREE.MeshStandardMaterial({ color: 0xdca54a, metalness: 0.8, roughness: 0.25 })
-            );
-            plate.add(trim);
-            plate.userData.isShield = true;
-            pivot.add(plate);
-            shieldMeshes.push(plate);
-          }
-          shieldPivots.push({ pivot, baseSpeed: sh.speed, speed: sh.speed });
-        });
-      }
-
-      // Spawn Canyon Sentinels
-      for (let i = 0; i < (lvl.sentinels || 0); i++) {
-        spawnSentinel(i, lvl.sentinels);
-      }
-
-      // Start Shadow Corruption if enabled
-      if (lvl.corruption) {
-        pickNextCorruptedCage();
-      }
-
+      state.boxesRemaining = breakableBoxes.length;
       state.hudDirty = true;
     }
 
-    function pickNextCorruptedCage() {
-      const candidates = blocks.filter(b => b.alive && b.kind === 'cage' && !b.isPaired);
-      if (candidates.length === 0) {
-        corruptedBlock = null;
-        corruptionRing.visible = false;
-        return;
-      }
-      corruptedBlock = candidates[Math.floor(Math.random() * candidates.length)];
-      corruptionTimer = CORRUPTION_DURATION;
-      corruptionRing.visible = true;
-    }
-
     // =========================================================================
-    // TARGETING, PRISM BANK PREVIEW, PIERCING PREVIEW, STRIKE & RECALL
+    // AIMING, FORWARD STRIKE & SNAPPY RECALL
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const aimOrigin = new THREE.Vector3();
@@ -2130,174 +1731,64 @@
       aimDir.set(0, 0, -1).applyQuaternion(tmpQuat).normalize();
     }
 
-    function resolvePrismTarget(prismBlk) {
-      // Find its linked live hidden target, or fallback to nearest live cage
-      if (prismBlk.prismTargetTag) {
-        const tagged = blocks.find(b => b.alive && b.tag === prismBlk.prismTargetTag);
-        if (tagged) return tagged;
-      }
-      let best = null, bestD = Infinity;
-      for (const b of blocks) {
-        if (!b.alive || b === prismBlk || b.kind === 'prism' || b.kind === 'unbreakable') continue;
-        const d = b.mesh.position.distanceTo(prismBlk.mesh.position) - (b.kind === 'cage' ? 1.5 : 0);
-        if (d < bestD) { bestD = d; best = b; }
-      }
-      return best;
-    }
-
-    function findBlockBehind(primaryBlk, origin, dir) {
-      const candidates = blocks.filter(b => b.alive && b !== primaryBlk && b.kind !== 'unbreakable' && b.kind !== 'obsidian').map(b => b.hitMesh);
-      raycaster.set(primaryBlk.mesh.position.clone().addScaledVector(dir, 0.30), dir);
-      const hits = raycaster.intersectObjects(candidates, false);
-      return hits.length > 0 ? hits[0].object.userData.blockRef : null;
-    }
-
     function updateTargeting() {
       getLauncherRay();
 
-      // Gather all raycastable targets (shields, active blocks, sentinels, crimson bolts)
-      const rayTargets = [];
-      shieldMeshes.forEach(m => rayTargets.push(m));
-      blocks.forEach(b => { if (b.alive) rayTargets.push(b.hitMesh); });
-      sentinels.forEach(s => { if (s.alive) rayTargets.push(s.hitMesh); });
-      bolts.forEach(bt => { if (bt.alive) rayTargets.push(bt.hitMesh); });
+      const activeMeshes = [];
+      for (let i = 0; i < blocks.length; i++) {
+        if (blocks[i].alive) activeMeshes.push(blocks[i].hitMesh);
+      }
 
       raycaster.set(aimOrigin, aimDir);
-      const hits = raycaster.intersectObjects(rayTargets, false);
+      const hits = raycaster.intersectObjects(activeMeshes, false);
 
-      let lockedType = 'none';
-      let chosenBlock = null;
-      let chosenSentinel = null;
-      let chosenBolt = null;
+      let chosen = null;
       let hitPt = aimOrigin.clone().addScaledVector(aimDir, 5.4);
 
       if (hits.length > 0) {
-        const obj = hits[0].object;
+        chosen = hits[0].object.userData.blockRef;
         hitPt = hits[0].point.clone();
-        if (obj.userData.isShield) {
-          lockedType = 'shield';
-        } else if (obj.userData.boltRef) {
-          lockedType = 'bolt';
-          chosenBolt = obj.userData.boltRef;
-        } else if (obj.userData.sentinelRef) {
-          lockedType = 'sentinel';
-          chosenSentinel = obj.userData.sentinelRef;
-        } else if (obj.userData.blockRef) {
-          lockedType = 'block';
-          chosenBlock = obj.userData.blockRef;
-        }
-      } else if (state.aimMode === 'active') {
-        // Magnetic soft snap to nearest clear block or sentinel (never through a shield!)
-        let bestScore = 0.992;
-        for (const s of sentinels) {
-          if (!s.alive) continue;
-          tmpVec.copy(s.mesh.position).sub(aimOrigin).normalize();
-          const d = aimDir.dot(tmpVec);
-          if (d > bestScore) {
-            bestScore = d; lockedType = 'sentinel'; chosenSentinel = s; hitPt = s.mesh.position.clone();
-          }
-        }
+      } else {
+        // Gentle magnetic snap onto nearest breakable box so aiming in VR feels snappy
+        let bestDot = 0.992;
         for (const b of blocks) {
-          if (!b.alive || b.kind === 'obsidian' || b.kind === 'unbreakable') continue;
-          tmpVec.copy(b.mesh.position).sub(aimOrigin).normalize();
+          if (!b.alive || b.kind === 'cage') continue;
+          const worldB = new THREE.Vector3();
+          b.mesh.getWorldPosition(worldB);
+          tmpVec.copy(worldB).sub(aimOrigin).normalize();
           const d = aimDir.dot(tmpVec);
-          const sc = d + (b.kind === 'cage' || b.kind === 'prism' ? 0.0025 : 0);
-          if (sc > bestScore) {
-            // Confirm no stone shield sits in front of this snapped block
-            raycaster.set(aimOrigin, tmpVec);
-            const shieldCheck = raycaster.intersectObjects(shieldMeshes, false);
-            const distB = aimOrigin.distanceTo(b.mesh.position);
-            if (shieldCheck.length > 0 && shieldCheck[0].distance < distB) continue;
-            bestScore = sc; lockedType = 'block'; chosenBlock = b; chosenSentinel = null;
-            hitPt = b.mesh.position.clone().add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.52));
+          if (d > bestDot) {
+            bestDot = d;
+            chosen = b;
+            hitPt = worldB.add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.52));
           }
         }
       }
 
       const prevLabel = state.targetLabel;
-      state.lockedType = lockedType;
-      state.lockedBlock = chosenBlock;
-      state.lockedSentinel = chosenSentinel;
-      state.lockedBolt = chosenBolt;
+      state.lockedBlock = chosen;
       state.lockedPoint.copy(hitPt);
-      state.bankBlock = null;
-      state.pierceBlock = null;
-      bankBeamMesh.visible = false;
-      bankReticle.visible = false;
 
-      const showAim = state.mode === 'playing' && (state.orbState === 'in_hand' || state.orbState === 'charging') && state.overheatTimer <= 0;
+      const showAim = state.mode === 'playing' && (state.orbState === 'in_hand' || state.orbState === 'charging');
 
-      if (lockedType === 'shield') {
-        state.targetLabel = 'SHIELD (TIMING GAP)';
+      if (chosen) {
+        state.targetLabel = chosen.label;
         reticleGroup.visible = showAim;
-        reticleGroup.position.copy(hitPt).add(new THREE.Vector3(0, 0, 0.08));
-        updateReticleTag('SHIELD BLOCKED', 'WAIT FOR OPENING', '#ff3b5c');
-      } else if (lockedType === 'bolt') {
-        state.targetLabel = 'CRIMSON BOLT';
-        reticleGroup.visible = showAim;
-        reticleGroup.position.copy(chosenBolt.mesh.position);
-        updateReticleTag('INTERCEPT:', 'DESTROY BOLT', '#ff3b5c');
-      } else if (lockedType === 'sentinel') {
-        state.targetLabel = 'CANYON SENTINEL';
-        reticleGroup.visible = showAim;
-        reticleGroup.position.copy(chosenSentinel.mesh.position).add(new THREE.Vector3(0, 0, 0.32));
-        updateReticleTag('HOSTILE LOCK:', 'DESTROY DRONE', '#ff3b5c');
-      } else if (lockedType === 'block' && chosenBlock) {
-        state.targetLabel = chosenBlock.label;
-        reticleGroup.visible = showAim;
-        reticleGroup.position.copy(chosenBlock.mesh.position).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.56));
+        const wp = new THREE.Vector3();
+        chosen.mesh.getWorldPosition(wp);
+        reticleGroup.position.copy(wp).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.56));
+        reticleGroup.lookAt(camera.getWorldPosition(tmpVec));
 
-        if (chosenBlock.kind === 'prism') {
-          const bankTarget = resolvePrismTarget(chosenBlock);
-          if (bankTarget) {
-            state.bankBlock = bankTarget;
-            state.bankPoint.copy(bankTarget.mesh.position);
-            updateReticleTag('PRISM BANK:', bankTarget.label, '#38d4ff');
-            if (showAim) {
-              bankBeamMesh.visible = true;
-              bankBeamMesh.position.copy(chosenBlock.mesh.position);
-              bankBeamMesh.lookAt(bankTarget.mesh.position);
-              bankBeamMesh.scale.set(1.2, 1.2, chosenBlock.mesh.position.distanceTo(bankTarget.mesh.position));
-              bankReticle.visible = true;
-              bankReticle.position.copy(bankTarget.mesh.position).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.56));
-              bankReticle.lookAt(camera.getWorldPosition(tmpVec));
-            }
-          } else {
-            updateReticleTag('PRISM CRYSTAL', 'NO HIDDEN TARGET', '#38d4ff');
-          }
-        } else if (chosenBlock.kind === 'obsidian') {
-          updateReticleTag('WARNING:', 'CURSED OBSIDIAN!', '#ff3b5c');
-        } else if (chosenBlock.kind === 'solar') {
-          updateReticleTag('SOLAR CORE:', 'CROSS BLAST!', '#f5a623');
-        } else if (chosenBlock.kind === 'cage') {
-          updateReticleTag('TARGET LOCKED:', chosenBlock.isPaired ? 'PAIRED LOCK!' : 'RESCUE', '#f5a623');
-        } else if (chosenBlock.kind === 'unbreakable') {
-          updateReticleTag('SOLID PILLAR', 'USE PRISM / PEEK', '#ff3b5c');
+        if (chosen.kind === 'cage') {
+          updateReticleTag('CAGE LOCKED', 'FIND HIDDEN KEY!', '#ff3b5c');
+        } else if (chosen.kind === 'stone') {
+          updateReticleTag('STONE BOX', chosen.hp > 1 ? 'CHARGE OR 2 HITS' : '1 HIT LEFT', '#f5a623');
         } else {
-          updateReticleTag('TARGET LOCKED:', `${chosenBlock.label} (${chosenBlock.hp}HP)`, '#f5a623');
-        }
-
-        // Preview Piercing Strike secondary block when in 90-100% sweet spot!
-        if (showAim && state.charge >= 0.90 && chosenBlock.kind !== 'prism' && chosenBlock.kind !== 'unbreakable' && chosenBlock.kind !== 'obsidian') {
-          const behind = findBlockBehind(chosenBlock, aimOrigin, aimDir);
-          if (behind) {
-            state.pierceBlock = behind;
-            bankBeamMesh.visible = true;
-            bankBeamMesh.position.copy(chosenBlock.mesh.position);
-            bankBeamMesh.lookAt(behind.mesh.position);
-            bankBeamMesh.scale.set(1.3, 1.3, chosenBlock.mesh.position.distanceTo(behind.mesh.position));
-            bankReticle.visible = true;
-            bankReticle.position.copy(behind.mesh.position).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.56));
-            bankReticle.lookAt(camera.getWorldPosition(tmpVec));
-          }
+          updateReticleTag('AMBER BOX', 'STRIKE TO SEARCH', '#f5a623');
         }
       } else {
         state.targetLabel = 'NONE';
         reticleGroup.visible = false;
-      }
-
-      if (reticleGroup.visible) {
-        reticleGroup.lookAt(camera.getWorldPosition(tmpVec));
       }
 
       if (prevLabel !== state.targetLabel) state.hudDirty = true;
@@ -2307,514 +1798,251 @@
         const dist = aimOrigin.distanceTo(state.lockedPoint);
         aimBeamMesh.position.copy(aimOrigin);
         aimBeamMesh.lookAt(state.lockedPoint);
-        const thick = 1.0 + state.charge * 1.45;
+        const thick = 1.0 + state.charge * 1.3;
         aimBeamMesh.scale.set(thick, thick, dist);
-        aimBeamMesh.material.color.setHex(
-          lockedType === 'shield' || (chosenBlock && chosenBlock.kind === 'obsidian') ? PALETTE.crimson
-            : state.charge >= 0.90 ? 0xffffff : PALETTE.solar
-        );
-        aimBeamMesh.material.opacity = lockedType !== 'none' ? (0.58 + state.charge * 0.36) : 0.24;
+        aimBeamMesh.material.color.setHex(chosen && chosen.kind === 'cage' ? PALETTE.crimson : PALETTE.solar);
+        aimBeamMesh.material.opacity = chosen ? (0.56 + state.charge * 0.36) : 0.24;
       }
     }
 
     function beginCharge() {
       if (state.mode !== 'playing') return;
-      if (state.overheatTimer > 0) { sfx.overheatBuzz(); return; }
       if (state.orbState !== 'in_hand') return;
       state.isCharging = true;
       state.orbState = 'charging';
-      state.charge = Math.max(0.22, state.prechargeBonus);
-      state.prechargeBonus = 0;
-      state.overchargeHold = 0;
-      state.hudDirty = true;
-    }
-
-    function triggerOverheat(reason, duration = 1.5) {
-      state.isCharging = false;
-      state.charge = 0;
-      state.overchargeHold = 0;
-      state.overheatTimer = duration;
-      state.overheatReason = reason;
-      if (state.orbState === 'charging') state.orbState = 'in_hand';
-      sfx.overheatBuzz();
-      triggerHaptics('right', 0.95, 160);
-      const p = new THREE.Vector3();
-      rightLauncher.muzzle.getWorldPosition(p);
-      spawnShards(p, PALETTE.crimson, 10, 1.2, 2.8);
+      state.charge = 0.25;
       state.hudDirty = true;
     }
 
     function releaseStrike() {
       if (!state.isCharging || state.orbState !== 'charging') return;
       state.isCharging = false;
+      sfx.strikeFire(state.charge);
+      triggerHaptics('right', 0.65 + state.charge * 0.35, 65);
 
-      const isPiercing = state.charge >= 0.90;
-      sfx.strikeFire(state.charge, isPiercing);
-      triggerHaptics('right', 0.65 + state.charge * 0.35, isPiercing ? 110 : 75);
-
-      state.shotsFired++;
-      state.strikePowerAtLaunch = state.charge;
-      state.strikeIsPiercing = isPiercing;
+      state.strikePower = state.charge;
       state.orbState = 'striking';
+      state.strikeProgress = 0;
 
-      const startPos = new THREE.Vector3();
-      orbGroup.getWorldPosition(startPos);
-      const speed = 18.0 + state.charge * 12.0;
+      orbGroup.getWorldPosition(state.strikeStart);
+      state.strikeEnd.copy(state.lockedPoint);
+      state.strikeTargetBlock = state.lockedBlock;
 
-      // Build deterministic 1- or 2-segment flight path (zero random bouncing!)
-      state.strikeSegments = [];
-      const firstEnd = state.lockedPoint.clone();
-      state.strikeSegments.push({
-        start: startPos,
-        end: firstEnd,
-        dur: THREE.MathUtils.clamp(startPos.distanceTo(firstEnd) / speed, 0.11, 0.32),
-        type: state.lockedType,
-        block: state.lockedBlock,
-        sentinel: state.lockedSentinel,
-        bolt: state.lockedBolt
-      });
+      const dist = state.strikeStart.distanceTo(state.strikeEnd);
+      const speed = 22.0 + state.charge * 12.0;
+      state.strikeDuration = THREE.MathUtils.clamp(dist / speed, 0.10, 0.24);
 
-      if (state.lockedType === 'block' && state.lockedBlock && state.lockedBlock.kind === 'prism' && state.bankBlock) {
-        const bEnd = state.bankBlock.mesh.position.clone();
-        state.strikeSegments.push({
-          start: firstEnd.clone(),
-          end: bEnd,
-          dur: THREE.MathUtils.clamp(firstEnd.distanceTo(bEnd) / (speed * 1.15), 0.10, 0.25),
-          type: 'block',
-          block: state.bankBlock,
-          isBankHit: true
-        });
-      } else if (isPiercing && state.pierceBlock) {
-        const pEnd = state.pierceBlock.mesh.position.clone();
-        state.strikeSegments.push({
-          start: firstEnd.clone(),
-          end: pEnd,
-          dur: THREE.MathUtils.clamp(firstEnd.distanceTo(pEnd) / (speed * 1.1), 0.08, 0.20),
-          type: 'block',
-          block: state.pierceBlock,
-          isPierceHit: true
-        });
-      }
-
-      state.strikeSegIdx = 0;
-      state.strikeSegProgress = 0;
-
-      orbInnerGlow.material.color.setHex(isPiercing ? 0xffffff : PALETTE.amber);
+      orbInnerGlow.material.color.setHex(PALETTE.amber);
       orbOuterRing.material.color.setHex(PALETTE.solar);
       orbLight.color.setHex(PALETTE.amber);
-      orbTrailLine.material.color.setHex(isPiercing ? 0xffffff : PALETTE.solar);
+      orbTrailLine.material.color.setHex(PALETTE.solar);
 
       state.charge = 0;
-      state.overchargeHold = 0;
       state.hudDirty = true;
     }
 
-    function resolveStrikeSegmentImpact(seg) {
-      if (seg.type === 'shield') {
-        sfx.shieldClank();
-        state.combo = 0;
-        spawnShards(seg.end, 0x9aa6a0, 10, 0.4, 3.8);
-        spawnPopup(seg.end, 'BLOCKED!', '#ff7a8f');
+    function applyForwardStrikeImpact(blk, pos, power) {
+      if (!blk || !blk.alive) {
+        spawnShards(pos, PALETTE.cyan, 6, 0.7, 2.2);
         return;
       }
-      if (seg.type === 'bolt' && seg.bolt && seg.bolt.alive) {
-        seg.bolt.alive = false;
-        sentinelGroup.remove(seg.bolt.mesh);
-        state.shotsHit++;
-        state.score += 300;
-        sfx.deflectBolt();
-        spawnShards(seg.end, PALETTE.crimson, 14, 1.2, 4.4);
-        spawnPopup(seg.end, 'INTERCEPT +300', '#38d4ff');
-        return;
-      }
-      if (seg.type === 'sentinel' && seg.sentinel && seg.sentinel.alive) {
-        seg.sentinel.alive = false;
-        sentinelGroup.remove(seg.sentinel.mesh);
-        state.shotsHit++;
-        state.combo++;
-        const pts = 750;
-        state.score += pts;
-        sfx.solarExplosion();
-        spawnShards(seg.end, PALETTE.crimson, 20, 1.2, 5.2);
-        spawnPopup(seg.end, `DRONE DOWN +${pts}`, '#ff94a8');
-        return;
-      }
-      if (seg.type === 'block' && seg.block && seg.block.alive) {
-        const blk = seg.block;
-        if (blk.kind === 'prism') {
-          sfx.prismBounce();
-          spawnShards(seg.end, PALETTE.prism, 10, 1.2, 3.2);
-          spawnPopup(seg.end, 'BANK SHOT!', '#7df9ff');
-          return;
-        }
-        if (blk.kind === 'unbreakable') {
-          sfx.shieldClank();
-          state.combo = 0;
-          spawnShards(seg.end, 0x7a8580, 9, 0.3, 3.5);
-          spawnPopup(seg.end, 'SOLID STONE', '#c4d4dc');
-          return;
-        }
-        if (blk.kind === 'obsidian') {
-          state.combo = 0;
-          spawnShards(seg.end, PALETTE.crimson, 16, 1.3, 4.6);
-          spawnPopup(seg.end, 'CURSED! JAMMED!', '#ff4d6a');
-          triggerOverheat('OBSIDIAN JAM!', 1.8);
-          return;
-        }
-        state.shotsHit++;
-        const dmg = state.strikeIsPiercing ? 3 : state.strikePowerAtLaunch >= 0.55 ? 2 : 1;
-        damageBlock(blk, dmg, seg.isBankHit ? 'BANK ' : seg.isPierceHit ? 'PIERCE ' : '');
-      } else {
-        state.combo = 0;
-        spawnShards(seg.end, PALETTE.cyan, 6, 0.7, 2.2);
-      }
-    }
 
-    function damageBlock(blk, dmg, prefix = '') {
-      if (!blk.alive || blk.kind === 'unbreakable' || blk.kind === 'obsidian' || blk.kind === 'prism') return;
+      if (blk.kind === 'cage') {
+        sfx.lockedClank();
+        spawnShards(pos, blk.theme.hex, 8, 0.9, 3.0);
+        spawnPopup(pos, 'LOCKED! FIND KEY!', '#ff7a8f');
+        return;
+      }
+
+      // Forward Strike damages box!
+      const dmg = power >= 0.55 ? 2 : 1;
       blk.hp -= dmg;
 
+      const worldPos = new THREE.Vector3();
+      blk.mesh.getWorldPosition(worldPos);
+
       if (blk.hp > 0) {
-        state.combo++;
-        if (blk.kind === 'stone') {
-          blk.mesh.material.map = blk.hp === 1 ? stoneTex2 : stoneTex1;
-          blk.mesh.material.needsUpdate = true;
-          sfx.stoneImpact(false);
-          spawnShards(blk.mesh.position, 0x8a9285, 8, 0.25, 3.4);
-          spawnPopup(blk.mesh.position, 'CRACKED!', '#d8e4e8');
-        } else if (blk.kind === 'cage') {
-          if (blk.mesh.userData.lockBand) blk.mesh.userData.lockBand.visible = false;
-          blk.label = 'CAGE (WEAKENED)';
-          sfx.cageCrack();
-          spawnShards(blk.mesh.position, PALETTE.amber, 10, 0.9, 3.8);
-          spawnPopup(blk.mesh.position, 'UNLOCKED!', '#ffd166');
-        }
-        state.hudDirty = true;
+        blk.mesh.material.map = stoneTex1;
+        blk.mesh.material.needsUpdate = true;
+        sfx.stoneHit(false);
+        spawnShards(worldPos, 0x8a9285, 8, 0.25, 3.5);
+        spawnPopup(worldPos, 'CRACKED!', '#d8e4e8');
         return;
       }
 
-      // Block shattered!
+      // Box shattered!
       blk.alive = false;
       blockGroup.remove(blk.mesh);
-      state.combo++;
-      const mult = Math.min(8, Math.max(1, state.combo));
+      state.boxesRemaining = Math.max(0, state.boxesRemaining - 1);
+      state.score += blk.kind === 'stone' ? 150 : 100;
 
-      if (blk.kind === 'solar') {
-        sfx.solarExplosion();
-        const pts = 350 * mult;
-        state.score += pts;
-        spawnShards(blk.mesh.position, 0xff8a24, 24, 1.4, 6.2);
-        spawnPopup(blk.mesh.position, `SOLAR BLAST +${pts}`, '#fff0b8');
-        // Cross-shaped shockwave cracks/breaks orthogonal neighbors (radius ~0.68m)
-        const step = BLOCK_SIZE + BLOCK_GAP;
-        blocks.forEach(other => {
-          if (!other.alive || other === blk) return;
-          const dx = Math.abs(other.mesh.position.x - blk.mesh.position.x);
-          const dy = Math.abs(other.mesh.position.y - blk.mesh.position.y);
-          const dz = Math.abs(other.mesh.position.z - blk.mesh.position.z);
-          if (dz < 0.35 && ((dx < step * 1.15 && dy < 0.22) || (dy < step * 1.15 && dx < 0.22))) {
-            damageBlock(other, 2, 'BLAST ');
-          }
-        });
-      } else if (blk.kind === 'vent') {
-        sfx.solarExplosion();
-        state.score += 400 * mult;
-        spawnShards(blk.mesh.position, 0xff6b38, 18, 1.3, 5.2);
-        spawnPopup(blk.mesh.position, 'SHIELD SLOWED!', '#5cffb0');
-        // Permanently slows Boss rotating shields!
-        shieldPivots.forEach(sp => { sp.speed *= 0.72; });
-      } else if (blk.kind === 'cage') {
-        // Handle Paired Rune Lock logic
-        if (blk.isPaired && blk.pairLink && !blk.pairLink.resolved) {
-          const link = blk.pairLink;
-          const partner = link.a === blk ? link.b : link.a;
-          if (!partner.alive) {
-            // Second half broken in time! Both spirits liberated!
-            link.resolved = true;
-            link.pendingBlock = null;
-            pairLineGroup.remove(link.line);
-            state.rescued += 2;
-            const pts = 1000 * mult;
-            state.score += pts;
-            sfx.cageLiberate();
-            spawnShards(blk.mesh.position, PALETTE.cyan, 18, 1.3, 5.0);
-            spawnPopup(blk.mesh.position, `LINK BROKEN +${pts}`, '#5cffb0');
-            if (link.a.mesh.userData.creature) releaseSpirit(link.a.mesh.userData.creature, link.a.mesh.position.clone());
-            if (link.b.mesh.userData.creature) releaseSpirit(link.b.mesh.userData.creature, link.b.mesh.position.clone());
-          } else {
-            // First half broken — start countdown timer!
-            link.pendingBlock = blk;
-            link.timer = link.maxTimer;
-            sfx.cageCrack();
-            spawnShards(blk.mesh.position, PALETTE.cyan, 14, 1.1, 4.4);
-            spawnPopup(blk.mesh.position, 'BREAK PARTNER (5.5s)!', '#38d4ff');
-          }
-        } else {
-          state.rescued++;
-          let pts = 500 * mult;
-          if (blk === corruptedBlock) {
-            pts += 400;
-            spawnPopup(blk.mesh.position.clone().add(new THREE.Vector3(0, 0.28, 0)), 'PURIFIED +400!', '#d094ff');
-            pickNextCorruptedCage();
-          }
-          state.score += pts;
-          sfx.cageLiberate();
-          spawnShards(blk.mesh.position, 0x7b8994, 10, 0.2, 4.4);
-          spawnShards(blk.mesh.position, PALETTE.solar, 16, 1.3, 4.8);
-          spawnPopup(blk.mesh.position, `${prefix}+${pts}`, '#fff0b8');
-          spawnPopup(blk.mesh.position.clone().add(new THREE.Vector3(0, -0.26, 0)), 'FREE!', '#5cffb0');
-          if (blk.mesh.userData.creature) releaseSpirit(blk.mesh.userData.creature, blk.mesh.position.clone());
-        }
-      } else if (blk.kind === 'stone') {
-        const pts = 200 * mult;
-        state.score += pts;
-        sfx.stoneImpact(true);
-        spawnShards(blk.mesh.position, 0x70786c, 15, 0.15, 4.6);
-        spawnPopup(blk.mesh.position, `${prefix}+${pts}`, '#d6f0ff');
+      if (blk.kind === 'stone') {
+        sfx.stoneHit(true);
+        spawnShards(worldPos, 0x70786c, 14, 0.15, 4.6);
       } else {
-        const pts = 150 * mult;
-        state.score += pts;
-        sfx.crystalShatter(state.combo);
-        spawnShards(blk.mesh.position, PALETTE.amber, 16, 1.0, 4.8);
-        spawnPopup(blk.mesh.position, `${prefix}+${pts}`, '#ffd670');
+        sfx.amberBreak();
+        spawnShards(worldPos, PALETTE.amber, 14, 0.95, 4.6);
+      }
+
+      // Did this box hide a key?!
+      if (blk.hiddenKeyTargetCage) {
+        state.keysFound++;
+        state.score += 500;
+        spawnFoundKeySequence(worldPos, blk.hiddenKeyTargetCage);
       }
 
       state.hudDirty = true;
-      checkLevelWin();
     }
 
-    function handleRecallOrPerfectCatch() {
+    function startOrbRecall() {
       if (state.mode !== 'playing') return;
-      if (state.orbState === 'hovering') {
-        // Non-destructive Recall back to Left Gauntlet
-        state.orbState = 'recalling';
-        state.recallStart.copy(orbGroup.position);
-        state.recallProgress = 0;
-        state.perfectUsed = false;
-        state.perfectWindowOpen = false;
-        orbInnerGlow.material.color.setHex(PALETTE.cyan);
-        orbOuterRing.material.color.setHex(PALETTE.cyan);
-        orbLight.color.setHex(PALETTE.cyan);
-        orbTrailLine.material.color.setHex(PALETTE.cyan);
-        sfx.recallPull();
-        triggerHaptics('left', 0.55, 70);
-        state.hudDirty = true;
-      } else if (state.orbState === 'recalling' && state.perfectWindowOpen && !state.perfectUsed) {
-        // Timed Perfect Recall!
-        state.perfectUsed = true;
-        state.perfectWindowOpen = false;
-        state.prechargeBonus = 0.50;
-        state.score += 250;
-        sfx.perfectCatch();
-        triggerHaptics('left', 1.0, 100);
-        const palm = new THREE.Vector3();
-        leftGauntlet.orbSocket.getWorldPosition(palm);
-        spawnShards(palm, 0x5cffb0, 12, 1.4, 2.5);
-        spawnPopup(palm.clone().add(new THREE.Vector3(0.15, 0.15, -0.5)), 'PERFECT CATCH! +50%', '#5cffb0');
-        state.hudDirty = true;
-      }
-    }
-
-    function damagePlayer(reason) {
-      if (state.mode !== 'playing') return;
-      state.hearts--;
-      state.combo = 0;
-      state.damageFlashTimer = 0.55;
-      sfx.playerHit();
-      triggerHaptics('left', 0.9, 150);
-      triggerHaptics('right', 0.9, 150);
+      if (state.orbState !== 'hovering') return;
+      state.orbState = 'recalling';
+      state.recallStart.copy(orbGroup.position);
+      state.recallProgress = 0;
+      orbInnerGlow.material.color.setHex(PALETTE.cyan);
+      orbOuterRing.material.color.setHex(PALETTE.cyan);
+      orbLight.color.setHex(PALETTE.cyan);
+      orbTrailLine.material.color.setHex(PALETTE.cyan);
+      sfx.recallPull();
+      triggerHaptics('left', 0.45, 50);
       state.hudDirty = true;
+    }
 
-      if (state.hearts <= 0) {
-        state.mode = 'gameover';
-        sfx.stopChargeHum();
-        aimBeamMesh.visible = false;
-        bankBeamMesh.visible = false;
-        reticleGroup.visible = false;
-        bankReticle.visible = false;
-        showWorldModal(
-          'SHIELD SHATTERED',
-          reason || 'Overwhelmed by Sanctum Defenses',
-          `Score: ${state.score.toLocaleString()}   •   Rescued: ${state.rescued}/${state.totalCaptives}`,
-          '',
-          'RETRY SANCTUM'
-        );
-      }
+    function triggerStructureCollapse() {
+      if (state.mode !== 'playing') return;
+      state.mode = 'collapsing';
+      state.collapseTimer = 0;
+      state.isCharging = false;
+      state.charge = 0;
+      sfx.stopChargeHum();
+      sfx.collapseRumble();
+      triggerHaptics('left', 1.0, 350);
+      triggerHaptics('right', 1.0, 350);
+
+      aimBeamMesh.visible = false;
+      reticleGroup.visible = false;
+      recallBeamLine.visible = false;
+
+      // Give every remaining block & cage chaotic gravity collapse velocities!
+      blocks.forEach(blk => {
+        if (!blk.alive) return;
+        blk.fallVel.set((Math.random() - 0.5) * 2.4, 0.4 + Math.random() * 1.4, (Math.random() - 0.5) * 1.8);
+        blk.fallRot.set((Math.random() - 0.5) * 5.0, (Math.random() - 0.5) * 5.0, (Math.random() - 0.5) * 5.0);
+        const wp = new THREE.Vector3();
+        blk.mesh.getWorldPosition(wp);
+        spawnShards(wp, 0x6f786d, 4, 0.1, 3.8);
+      });
+      state.hudDirty = true;
     }
 
     function checkLevelWin() {
-      if (state.rescued >= state.totalCaptives && state.totalCaptives > 0 && state.mode === 'playing') {
+      if (state.birdsFreed >= state.totalCages && state.totalCages > 0 && state.mode === 'playing') {
         sfx.levelClear();
         sfx.stopChargeHum();
         state.isCharging = false;
         state.charge = 0;
         aimBeamMesh.visible = false;
-        bankBeamMesh.visible = false;
         reticleGroup.visible = false;
-        bankReticle.visible = false;
         recallBeamLine.visible = false;
 
-        // Clear remaining bolts/sentinels triumphantly
-        sentinels.forEach(s => { if (s.alive) { spawnShards(s.mesh.position, PALETTE.solar, 14, 1.3, 4.5); s.alive = false; sentinelGroup.remove(s.mesh); } });
-        bolts.forEach(b => { b.alive = false; sentinelGroup.remove(b.mesh); });
-
-        // Compute 1-3 Stars based on Par & Hearts
-        const lvl = LEVELS[state.levelIndex];
-        let stars = 1;
-        if (state.hearts >= 2) stars = 2;
-        if (state.hearts === state.maxHearts && state.shotsFired <= lvl.par) stars = 3;
-        const prevBest = progress[state.levelIndex] || 0;
-        if (stars > prevBest) {
-          progress[state.levelIndex] = stars;
-          saveProgress(progress);
-          renderSanctumCards();
-        }
-        const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-
+        const timeBonus = Math.round(state.timeLeft * 50);
+        state.score += timeBonus;
         const isLast = state.levelIndex >= LEVELS.length - 1;
         state.mode = isLast ? 'victory' : 'levelclear';
         showWorldModal(
-          isLast ? 'GUARDIAN DEFEATED!' : `SANCTUM ${state.levelIndex + 1} CLEARED!`,
-          `Score: ${state.score.toLocaleString()}  •  Shots: ${state.shotsFired} (Par ${lvl.par})`,
-          isLast ? 'You mastered all 9 Sanctums of ZEE GAMES WORLD!' : `Next: ${LEVELS[state.levelIndex + 1].name} — ${LEVELS[state.levelIndex + 1].mechanic}`,
-          starStr,
-          isLast ? 'PLAY AGAIN' : 'NEXT SANCTUM'
+          isLast ? 'ALL BIRDS LIBERATED!' : `LEVEL ${state.levelIndex + 1} CLEARED!`,
+          `Time Left: ${state.timeLeft.toFixed(1)}s (+${timeBonus})  •  Score: ${state.score.toLocaleString()}`,
+          isLast ? 'You rescued every captive bird across all 6 levels!' : `Next: Level ${state.levelIndex + 2} — ${LEVELS[state.levelIndex + 1].cages} Captive Birds!`,
+          isLast ? 'PLAY AGAIN' : 'NEXT LEVEL',
+          '#5cffb0'
         );
       }
     }
 
+    // =========================================================================
+    // ANIMATION UPDATES: ORB, KEYS (TO PLAYER -> TO CAGE), BIRDS, COLLAPSE
+    // =========================================================================
     function updateOrbAndBeams(dt) {
       const palmPos = new THREE.Vector3();
       leftGauntlet.orbSocket.getWorldPosition(palmPos);
       const muzzlePos = new THREE.Vector3();
       rightLauncher.muzzle.getWorldPosition(muzzlePos);
 
-      if (state.overheatTimer > 0) {
-        state.overheatTimer = Math.max(0, state.overheatTimer - dt);
-        state.hudDirty = true;
-      }
-
       if (state.orbState === 'in_hand') {
-        orbGroup.position.lerp(palmPos, 1 - Math.exp(-24 * dt));
-        const col = state.prechargeBonus > 0 ? 0x5cffb0 : PALETTE.cyan;
-        orbInnerGlow.material.color.setHex(col);
-        orbOuterRing.material.color.setHex(col);
-        orbLight.color.setHex(col);
-        orbTrailLine.material.color.setHex(col);
+        orbGroup.position.lerp(palmPos, 1 - Math.exp(-26 * dt));
+        orbInnerGlow.material.color.setHex(PALETTE.cyan);
+        orbOuterRing.material.color.setHex(PALETTE.cyan);
+        orbLight.color.setHex(PALETTE.cyan);
+        orbTrailLine.material.color.setHex(PALETTE.cyan);
         recallBeamLine.visible = false;
-        leftGauntlet.catchRing.material.opacity = 0;
       } else if (state.orbState === 'charging') {
-        if (state.charge < 1.0) {
-          state.charge = Math.min(1.0, state.charge + dt * 0.92);
-        } else {
-          // Sweet-spot grace window before overheating!
-          state.overchargeHold += dt;
-          if (state.overchargeHold >= 0.62) {
-            triggerOverheat('OVERCHARGED! COOLING...', 1.4);
-            return;
-          }
-        }
-        const inSweet = state.charge >= 0.90;
-        sfx.updateChargeHum(state.charge, inSweet);
+        state.charge = Math.min(1.0, state.charge + dt * 1.45);
+        sfx.updateChargeHum(state.charge);
         const blendPos = palmPos.clone().lerp(muzzlePos, 0.35 + state.charge * 0.45);
-        blendPos.y += Math.sin(state.elapsed * (inSweet ? 42 : 22)) * (inSweet ? 0.015 : 0.008);
-        orbGroup.position.lerp(blendPos, 1 - Math.exp(-18 * dt));
-        orbInnerGlow.material.color.lerpColors(new THREE.Color(PALETTE.cyan), new THREE.Color(inSweet ? 0xffffff : PALETTE.solar), state.charge);
-        orbOuterRing.material.color.setHex(inSweet ? 0xffffff : PALETTE.solar);
-        orbLight.color.setHex(inSweet ? 0xffffff : PALETTE.amber);
-        updateRecallTether(palmPos, orbGroup.position, inSweet ? 0.065 : 0.035);
+        orbGroup.position.lerp(blendPos, 1 - Math.exp(-20 * dt));
+        orbInnerGlow.material.color.lerpColors(new THREE.Color(PALETTE.cyan), new THREE.Color(PALETTE.solar), state.charge);
+        orbOuterRing.material.color.setHex(PALETTE.solar);
+        orbLight.color.setHex(PALETTE.amber);
+        updateRecallTether(palmPos, orbGroup.position, 0.035);
         recallBeamLine.visible = true;
         state.hudDirty = true;
       } else if (state.orbState === 'striking') {
         recallBeamLine.visible = false;
-        const seg = state.strikeSegments[state.strikeSegIdx];
-        if (!seg) {
-          state.orbState = 'hovering';
-          return;
-        }
-        state.strikeSegProgress += dt / seg.dur;
-        const t = Math.min(1, state.strikeSegProgress);
-        const eased = 1 - Math.pow(1 - t, 2.1);
-        orbGroup.position.lerpVectors(seg.start, seg.end, eased);
+        state.strikeProgress += dt / state.strikeDuration;
+        const t = Math.min(1, state.strikeProgress);
+        const eased = 1 - Math.pow(1 - t, 2.0);
+        orbGroup.position.lerpVectors(state.strikeStart, state.strikeEnd, eased);
 
         if (t >= 1) {
-          resolveStrikeSegmentImpact(seg);
-          state.strikeSegIdx++;
-          state.strikeSegProgress = 0;
-          if (state.strikeSegIdx >= state.strikeSegments.length) {
-            orbGroup.position.copy(seg.end).add(new THREE.Vector3(0, 0.05, 0.38));
-            state.orbState = 'hovering';
-            orbInnerGlow.material.color.setHex(PALETTE.cyan);
-            orbOuterRing.material.color.setHex(PALETTE.cyan);
-            orbLight.color.setHex(PALETTE.cyan);
-            state.hudDirty = true;
-          }
+          applyForwardStrikeImpact(state.strikeTargetBlock, state.strikeEnd, state.strikePower);
+          orbGroup.position.copy(state.strikeEnd).add(new THREE.Vector3(0, 0.04, 0.34));
+          state.orbState = 'hovering';
+          state.autoRecallDelay = 0.06;
+          orbInnerGlow.material.color.setHex(PALETTE.cyan);
+          orbOuterRing.material.color.setHex(PALETTE.cyan);
+          orbLight.color.setHex(PALETTE.cyan);
+          state.hudDirty = true;
         }
       } else if (state.orbState === 'hovering') {
-        orbGroup.position.y += Math.sin(state.elapsed * 4.5) * 0.0014;
+        orbGroup.position.y += Math.sin(state.elapsed * 5.0) * 0.0014;
         updateRecallTether(palmPos, orbGroup.position, 0.025);
         recallBeamLine.visible = true;
-        leftGauntlet.catchRing.material.opacity = 0;
+        if (state.recallMode === 'auto') {
+          state.autoRecallDelay -= dt;
+          if (state.autoRecallDelay <= 0) startOrbRecall();
+        }
       } else if (state.orbState === 'recalling') {
         state.recallProgress += dt / state.recallDuration;
         const t = Math.min(1, state.recallProgress);
         const eased = t * t * (3 - 2 * t);
-        // Non-destructive curved telekinetic return directly to Left Gauntlet
+        // Non-destructive fast return directly back to Left Gauntlet
         orbGroup.position.lerpVectors(state.recallStart, palmPos, eased);
-        orbGroup.position.x -= Math.sin(t * Math.PI) * 0.26;
-        orbGroup.position.y += Math.sin(t * Math.PI) * 0.14;
-
-        updateRecallTether(palmPos, orbGroup.position, 0.075);
+        orbGroup.position.x -= Math.sin(t * Math.PI) * 0.22;
+        orbGroup.position.y += Math.sin(t * Math.PI) * 0.10;
+        updateRecallTether(palmPos, orbGroup.position, 0.065);
         recallBeamLine.visible = true;
-
-        // Perfect Catch timing window visualization around Left Gauntlet
-        const inWin = t >= 0.58 && t <= 0.96 && !state.perfectUsed;
-        if (inWin !== state.perfectWindowOpen) {
-          state.perfectWindowOpen = inWin;
-          state.hudDirty = true;
-        }
-        leftGauntlet.catchRing.scale.setScalar(Math.max(0.45, 1.85 - t * 1.35));
-        leftGauntlet.catchRing.material.opacity = inWin ? 0.95 : 0.35;
-        leftGauntlet.catchRing.material.color.setHex(inWin ? 0x5cffb0 : PALETTE.cyan);
 
         if (t >= 1) {
           orbGroup.position.copy(palmPos);
           state.orbState = 'in_hand';
-          state.perfectWindowOpen = false;
           recallBeamLine.visible = false;
-          leftGauntlet.catchRing.material.opacity = 0;
-          if (!state.perfectUsed) {
-            sfx.recallCatch();
-            triggerHaptics('left', 0.75, 55);
-          }
+          sfx.recallCatch();
+          triggerHaptics('left', 0.65, 45);
           state.hudDirty = true;
         }
       }
 
-      // Launcher & Gauntlet visuals
-      const sphereScale = 0.72 + state.charge * 0.90 + Math.sin(state.elapsed * 10) * 0.04;
+      const sphereScale = 0.72 + state.charge * 0.85 + Math.sin(state.elapsed * 10) * 0.04;
       rightLauncher.chargeSphere.scale.setScalar(sphereScale);
-      rightLauncher.chargeSphere.material.color.setHex(
-        state.overheatTimer > 0 ? PALETTE.crimson : state.charge >= 0.90 ? 0xffffff : PALETTE.solar
-      );
-      rightLauncher.chargeSphere.material.opacity = state.overheatTimer > 0 ? 0.55 : 0.25 + state.charge * 0.58;
-      rightLauncher.chargeRing.rotation.z += dt * (2.5 + state.charge * 15);
-      rightLauncher.launcherLight.intensity = 1.0 + state.charge * 3.0;
-
+      rightLauncher.chargeSphere.material.opacity = 0.26 + state.charge * 0.56;
+      rightLauncher.chargeRing.rotation.z += dt * (2.5 + state.charge * 12);
+      rightLauncher.launcherLight.intensity = 1.0 + state.charge * 2.6;
       leftGauntlet.ring1.rotation.z -= dt * 2.4;
       leftGauntlet.ring2.rotation.z += dt * 3.1;
       orbOuterRing.rotation.x += dt * 3.4;
       orbOuterRing.rotation.y += dt * 2.2;
 
-      if (state.deflectPulseTimer > 0) {
-        state.deflectPulseTimer = Math.max(0, state.deflectPulseTimer - dt);
-        leftGauntlet.deflectDisc.material.opacity = (state.deflectPulseTimer / 0.45) * 0.65;
-        leftGauntlet.deflectDisc.scale.setScalar(1.0 + (1 - state.deflectPulseTimer / 0.45) * 0.5);
-      } else {
-        leftGauntlet.deflectDisc.material.opacity = 0;
-      }
-
-      // Orb trail
       for (let i = ORB_TRAIL_LEN - 1; i > 0; i--) orbTrailPts[i].copy(orbTrailPts[i - 1]);
       orbTrailPts[0].copy(orbGroup.position);
       const attr = orbTrailGeo.attributes.position;
@@ -2835,139 +2063,188 @@
       attr.needsUpdate = true;
     }
 
-    // =========================================================================
-    // ACTIVE THREATS UPDATE: SHIELDS, PAIRED LOCKS, CORRUPTION, SENTINELS & BOLTS
-    // =========================================================================
-    function updateSanctumHazards(dt) {
-      // 1. Orbiting Stone Shields
-      for (const sp of shieldPivots) {
-        sp.pivot.rotation.z += sp.speed * dt;
-      }
+    function updateActiveKeys(dt) {
+      for (let i = activeKeys.length - 1; i >= 0; i--) {
+        const k = activeKeys[i];
+        k.timer += dt;
+        k.sparkClock += dt;
+        if (k.sparkClock > 0.06) {
+          k.sparkClock = 0;
+          spawnShards(k.mesh.position, k.theme.hex, 2, 1.3, 1.4);
+        }
 
-      // 2. Paired Rune Lock countdowns (reform if partner not broken in time)
-      for (const link of pairLinks) {
-        if (link.resolved) continue;
-        if (link.pendingBlock) {
-          link.timer -= dt;
-          if (link.timer <= 0) {
-            // Reform the shattered lock!
-            const pb = link.pendingBlock;
-            pb.alive = true;
-            pb.hp = pb.maxHp;
-            blockGroup.add(pb.mesh);
-            link.pendingBlock = null;
-            sfx.shieldClank();
-            spawnShards(pb.mesh.position, PALETTE.cyan, 10, 1.0, 2.5);
-            spawnPopup(pb.mesh.position, 'LOCK REFORMED!', '#38d4ff');
+        if (k.phase === 'to_player') {
+          // Fly dramatically out of the smashed box right up in front of the player!
+          const dur = 0.52;
+          const t = Math.min(1, k.timer / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          k.mesh.position.lerpVectors(k.startPos, k.showcasePos, eased);
+          k.mesh.position.y += Math.sin(t * Math.PI) * 0.25;
+          k.mesh.rotation.y += dt * 7.5;
+          k.mesh.scale.setScalar(0.65 + eased * 0.55);
+
+          if (t >= 1) {
+            k.phase = 'showcase';
+            k.timer = 0;
+            spawnShards(k.mesh.position, k.theme.accent, 10, 1.4, 2.2);
           }
-        }
-      }
+        } else if (k.phase === 'showcase') {
+          // Hover and spin proudly right in front of the player's eyes!
+          const dur = 0.72;
+          k.mesh.position.copy(k.showcasePos);
+          k.mesh.position.y += Math.sin(k.timer * 8) * 0.03;
+          k.mesh.rotation.y += dt * 5.2;
+          k.mesh.rotation.z = Math.sin(k.timer * 6) * 0.18;
 
-      // 3. Creeping Shadow Corruption
-      if (corruptedBlock && corruptedBlock.alive) {
-        corruptionTimer -= dt;
-        corruptionRing.position.copy(corruptedBlock.mesh.position).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.54));
-        const pct = Math.max(0.05, corruptionTimer / CORRUPTION_DURATION);
-        corruptionRing.scale.setScalar(0.55 + pct * 0.85);
-        corruptionRing.rotation.z += dt * 2.5;
-        corruptionRing.material.color.setHex(pct < 0.25 ? PALETTE.crimson : PALETTE.corruption);
+          if (k.timer >= dur) {
+            k.phase = 'to_cage';
+            k.timer = 0;
+            k.startPos.copy(k.mesh.position);
+          }
+        } else if (k.phase === 'to_cage') {
+          // Dart straight from the player to the matching locked cage's padlock!
+          const dur = 0.48;
+          const t = Math.min(1, k.timer / dur);
+          const eased = t * t * (3 - 2 * t);
+          const cagePos = new THREE.Vector3();
+          k.targetCage.mesh.getWorldPosition(cagePos);
+          cagePos.z += BLOCK_SIZE * 0.45;
+          k.mesh.position.lerpVectors(k.startPos, cagePos, eased);
+          k.mesh.position.y += Math.sin(t * Math.PI) * 0.28;
+          k.mesh.rotation.y += dt * 11;
+          k.mesh.scale.setScalar(1.2 - eased * 0.35);
 
-        if (corruptionTimer <= 0) {
-          spawnPopup(corruptedBlock.mesh.position, 'CORRUPTION SURGE!', '#ff4d6a');
-          damagePlayer('Shadow Corruption drained your shield!');
-          pickNextCorruptedCage();
-        }
-      } else if (LEVELS[state.levelIndex].corruption) {
-        pickNextCorruptedCage();
-      }
-
-      // 4. Patrolling Canyon Sentinels
-      for (const s of sentinels) {
-        if (!s.alive) continue;
-        s.angle += s.speed * dt;
-        s.mesh.position.set(
-          Math.cos(s.angle) * s.orbitRx,
-          s.baseY + Math.sin(s.angle * 2) * s.orbitRy,
-          s.baseZ + Math.sin(s.angle) * 0.55
-        );
-        s.mesh.lookAt(camera.getWorldPosition(tmpVec));
-        s.ring.rotation.z += dt * 3.0;
-
-        s.fireCooldown -= dt;
-        if (s.fireCooldown <= 1.6 && s.chargingTime === 0) {
-          sfx.sentinelCharge();
-        }
-        if (s.fireCooldown <= 1.6) {
-          s.chargingTime += dt;
-          const pulse = 1.0 + Math.sin(state.elapsed * 26) * 0.35;
-          s.eye.scale.setScalar(pulse);
-          s.eye.material.color.setHex(0xffffff);
-        } else {
-          s.eye.scale.setScalar(1.0);
-          s.eye.material.color.setHex(PALETTE.crimson);
-        }
-
-        if (s.fireCooldown <= 0) {
-          spawnCrimsonBolt(s.mesh.position);
-          s.fireCooldown = 5.4 + Math.random() * 2.2;
-          s.chargingTime = 0;
-        }
-      }
-
-      // 5. Incoming Crimson Bolts (Check Left Gauntlet Deflect, Dodge, or Hit!)
-      const headPos = new THREE.Vector3();
-      camera.getWorldPosition(headPos);
-      const gauntletPos = new THREE.Vector3();
-      leftGauntlet.orbSocket.getWorldPosition(gauntletPos);
-
-      for (let i = bolts.length - 1; i >= 0; i--) {
-        const bt = bolts[i];
-        if (!bt.alive) { bolts.splice(i, 1); continue; }
-        bt.mesh.position.addScaledVector(bt.vel, dt);
-        bt.mesh.rotation.y += dt * 6;
-
-        // Check Left Gauntlet physical block (VR) or active Deflect Pulse (Desktop Q)
-        const deflectRadius = state.deflectPulseTimer > 0 ? 1.45 : 0.44;
-        if (bt.mesh.position.distanceTo(gauntletPos) < deflectRadius) {
-          bt.alive = false;
-          sentinelGroup.remove(bt.mesh);
-          bolts.splice(i, 1);
-          state.score += 350;
-          state.deflectPulseTimer = 0.45;
-          sfx.deflectBolt();
-          triggerHaptics('left', 0.9, 95);
-          spawnShards(bt.mesh.position, PALETTE.cyan, 16, 1.3, 4.6);
-          spawnPopup(bt.mesh.position.clone().add(new THREE.Vector3(0, 0.1, -0.4)), 'DEFLECTED +350!', '#38d4ff');
-          state.hudDirty = true;
-          continue;
-        }
-
-        // Check arrival at player plane
-        if (bt.mesh.position.z >= headPos.z - 0.15) {
-          const lateralDist = Math.hypot(bt.mesh.position.x - headPos.x, bt.mesh.position.y - (headPos.y - 0.12));
-          bt.alive = false;
-          sentinelGroup.remove(bt.mesh);
-          bolts.splice(i, 1);
-
-          if (lateralDist < 0.34) {
-            damagePlayer('Struck by a Canyon Sentinel bolt!');
-          } else {
-            state.score += 200;
-            spawnPopup(headPos.clone().add(new THREE.Vector3(0, 0.15, -1.2)), 'DODGED +200!', '#5cffb0');
-            state.hudDirty = true;
+          if (t >= 1) {
+            scene.remove(k.mesh);
+            activeKeys.splice(i, 1);
+            unlockCageAndReleaseBird(k.targetCage);
           }
         }
       }
     }
 
+    function updateFreedBirds(dt) {
+      for (let i = freedBirds.length - 1; i >= 0; i--) {
+        const b = freedBirds[i];
+        b.age += dt;
+        const t = b.age;
+        b.prevPos.copy(b.mesh.position);
+
+        // Swoop out forward slightly, then spiral up and soar away into the sunlit canyon sky!
+        const ang = t * 2.6 * b.swirlDir;
+        b.mesh.position.x = b.startPos.x + Math.sin(ang) * b.swirlRadius * Math.min(1.4, t * 1.15);
+        b.mesh.position.y = b.startPos.y + t * 2.55 + Math.sin(t * 7) * 0.14;
+        b.mesh.position.z = b.startPos.z + Math.sin(Math.min(Math.PI, t * 1.4)) * 1.15 - t * 0.9;
+
+        // Face flight direction naturally
+        const vel = tmpVec.copy(b.mesh.position).sub(b.prevPos);
+        if (vel.lengthSq() > 0.00001) {
+          b.mesh.lookAt(b.mesh.position.clone().add(vel));
+        }
+
+        // Energetic wing flapping!
+        const flap = Math.sin(t * 28) * 0.95;
+        b.mesh.userData.wingPivotL.rotation.z = flap;
+        b.mesh.userData.wingPivotR.rotation.z = -flap;
+
+        b.sparkClock += dt;
+        if (b.sparkClock > 0.075) {
+          b.sparkClock = 0;
+          spawnShards(b.mesh.position, b.mesh.userData.theme.hex, 2, 1.35, 1.3);
+        }
+
+        if (t > 4.6) {
+          scene.remove(b.mesh);
+          freedBirds.splice(i, 1);
+        }
+      }
+    }
+
+    function updateTimerAndTremor(dt) {
+      if (state.mode === 'playing') {
+        // Pause timer loss if all keys are already found and last key is mid-flight to unlock final cage!
+        if (state.keysFound < state.totalCages) {
+          state.timeLeft = Math.max(0, state.timeLeft - dt);
+        }
+
+        const ratio = state.timeLeft / Math.max(1, state.timeLimit);
+
+        // Progressive structure instability & falling canyon pebbles as time runs out!
+        let shakeAmp = 0;
+        if (state.timeLeft <= 10.0) {
+          shakeAmp = 0.045 * (1 - state.timeLeft / 10.0) + 0.015;
+        } else if (ratio < 0.45) {
+          shakeAmp = 0.012;
+        }
+
+        if (shakeAmp > 0) {
+          blockGroup.position.set(
+            (Math.random() - 0.5) * shakeAmp,
+            (Math.random() - 0.5) * shakeAmp,
+            0
+          );
+          state.pebbleTimer -= dt;
+          if (state.pebbleTimer <= 0) {
+            state.pebbleTimer = state.timeLeft <= 10.0 ? 0.14 : 0.45;
+            spawnShards(
+              new THREE.Vector3((Math.random() - 0.5) * 4.2, 4.4, PUZZLE_Z + (Math.random() - 0.5) * 1.4),
+              0x6d7569, 3, 0.05, 1.6
+            );
+          }
+        } else {
+          blockGroup.position.set(0, 0, 0);
+        }
+
+        // Countdown audio warning ticks during final 10 seconds
+        const sec = Math.ceil(state.timeLeft);
+        if (sec <= 10 && sec > 0 && sec !== state.lastTickSecond && state.keysFound < state.totalCages) {
+          state.lastTickSecond = sec;
+          sfx.warningTick(sec <= 5);
+          if (sec <= 5) {
+            triggerHaptics('left', 0.35, 45);
+            triggerHaptics('right', 0.35, 45);
+          }
+        }
+
+        state.hudDirty = true;
+
+        if (state.timeLeft <= 0 && state.keysFound < state.totalCages) {
+          triggerStructureCollapse();
+        }
+      } else if (state.mode === 'collapsing') {
+        state.collapseTimer += dt;
+        blockGroup.position.set((Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.08, 0);
+
+        for (const blk of blocks) {
+          if (!blk.alive) continue;
+          blk.fallVel.y -= 11.5 * dt;
+          blk.mesh.position.addScaledVector(blk.fallVel, dt);
+          blk.mesh.rotation.x += blk.fallRot.x * dt;
+          blk.mesh.rotation.y += blk.fallRot.y * dt;
+          blk.mesh.rotation.z += blk.fallRot.z * dt;
+        }
+
+        if (state.collapseTimer >= 1.65) {
+          state.mode = 'gameover';
+          blockGroup.position.set(0, 0, 0);
+          showWorldModal(
+            'STRUCTURE COLLAPSED!',
+            `Birds Freed: ${state.birdsFreed} / ${state.totalCages}   •   Keys Found: ${state.keysFound} / ${state.totalCages}`,
+            'Time ran out! Smash faster to find every hidden key!',
+            'TRY AGAIN',
+            '#ff3b5c'
+          );
+        }
+      }
+    }
+
     // =========================================================================
-    // DESKTOP CONTROLS (MOUSE + LEAN PEEK + DEFLECT PULSE)
+    // DESKTOP CONTROLS
     // =========================================================================
     const mouseNorm = new THREE.Vector2(0, 0);
     const desktopRay = new THREE.Raycaster();
     const aimPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -PUZZLE_Z);
     const desktopAimPt = new THREE.Vector3(0, 1.9, PUZZLE_Z);
-    const keysDown = { KeyA: false, KeyD: false, ArrowLeft: false, ArrowRight: false };
 
     window.addEventListener('pointermove', (e) => {
       if (state.isVR) return;
@@ -2983,10 +2260,10 @@
       sfx.init();
       if (worldModal.visible) { handleModalContinue(); return; }
       if (e.button === 2) {
-        handleRecallOrPerfectCatch();
+        startOrbRecall();
       } else if (e.button === 0) {
         if (state.orbState === 'in_hand') beginCharge();
-        else handleRecallOrPerfectCatch();
+        else if (state.orbState === 'hovering') startOrbRecall();
       }
     });
 
@@ -2996,80 +2273,62 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.code in keysDown) keysDown[e.code] = true;
       if (state.mode === 'menu') return;
       if (e.code === 'Space') {
         e.preventDefault();
         sfx.init();
         if (worldModal.visible) handleModalContinue();
-        else handleRecallOrPerfectCatch();
-      } else if (e.code === 'KeyQ' || e.code === 'ShiftLeft') {
-        sfx.init();
-        state.deflectPulseTimer = 0.45;
-        sfx.recallPull();
+        else startOrbRecall();
       } else if (e.code === 'KeyM') {
         toggleAudioUI();
       }
     });
-    window.addEventListener('keyup', (e) => { if (e.code in keysDown) keysDown[e.code] = false; });
 
-    function updateDesktopHands(dt) {
+    function updateDesktopHands() {
       if (state.isVR) return;
-      const moveDir = (keysDown.KeyD || keysDown.ArrowRight ? 1 : 0) - (keysDown.KeyA || keysDown.ArrowLeft ? 1 : 0);
-      state.desktopPeekX = THREE.MathUtils.clamp(state.desktopPeekX + moveDir * dt * 2.1, -1.25, 1.25);
-      applyPostureOffset();
-
       desktopRay.setFromCamera(mouseNorm, camera);
       desktopRay.ray.intersectPlane(aimPlane, desktopAimPt);
-
       rightLauncher.root.position.set(0.38, 1.32, 0.02);
       rightLauncher.root.lookAt(desktopAimPt);
-
       leftGauntlet.root.position.set(-0.38, 1.30, 0.04);
-      leftGauntlet.root.lookAt(desktopAimPt.clone().lerp(new THREE.Vector3(0, 1.7, PUZZLE_Z), 0.55));
+      leftGauntlet.root.lookAt(desktopAimPt.clone().lerp(new THREE.Vector3(0, 1.75, PUZZLE_Z), 0.55));
     }
 
     // =========================================================================
-    // UI, SANCTUM SELECTOR & WEBXR SESSION
+    // LEVEL SELECTOR, MENU & WEBXR HOOKS
     // =========================================================================
-    const sanctumGridEl = document.getElementById('sanctum-grid');
-    function renderSanctumCards() {
-      sanctumGridEl.innerHTML = '';
+    const levelGridEl = document.getElementById('level-grid');
+    function renderLevelCards() {
+      levelGridEl.innerHTML = '';
       LEVELS.forEach((lvl, idx) => {
         const card = document.createElement('div');
-        card.className = `sanctum-card${lvl.boss ? ' boss' : ''}${idx === state.selectedStartLevel ? ' active' : ''}`;
-        const best = progress[idx] || 0;
-        const stars = best > 0 ? '★'.repeat(best) + '☆'.repeat(3 - best) : '☆☆☆';
+        card.className = `level-card${idx === state.selectedLevel ? ' active' : ''}`;
         card.innerHTML = `
-          <div class="s-num"><span>${lvl.boss ? 'BOSS 9' : 'SANCTUM ' + (idx + 1)}</span><span class="s-stars">${stars}</span></div>
-          <div class="s-name">${lvl.name}</div>
-          <div class="s-mech">${lvl.mechanic}</div>
+          <div class="l-top"><span>LEVEL ${idx + 1}</span><span class="l-time">${lvl.timeLimit}s</span></div>
+          <div class="l-name">${lvl.name}</div>
+          <div class="l-meta">${lvl.cages} ${lvl.cages === 1 ? 'Cage & Key' : 'Cages & Keys'}</div>
         `;
         card.addEventListener('click', () => {
-          state.selectedStartLevel = idx;
-          renderSanctumCards();
+          state.selectedLevel = idx;
+          renderLevelCards();
           buildLevel(idx);
           updateHUD();
         });
-        sanctumGridEl.appendChild(card);
+        levelGridEl.appendChild(card);
       });
     }
-    renderSanctumCards();
+    renderLevelCards();
 
-    function startNewRun(levelIdx) {
-      if (levelIdx === state.selectedStartLevel && state.mode === 'menu') {
-        state.score = 0;
-      }
-      state.combo = 0;
+    function startLevel(idx, resetScore = false) {
+      if (resetScore) state.score = 0;
       state.charge = 0;
       state.isCharging = false;
       state.orbState = 'in_hand';
       state.mode = 'playing';
-      state.desktopPeekX = 0;
       worldModal.visible = false;
       recallBeamLine.visible = false;
 
-      buildLevel(levelIdx);
+      buildLevel(idx);
       const palm = new THREE.Vector3();
       leftGauntlet.orbSocket.getWorldPosition(palm);
       orbGroup.position.copy(palm);
@@ -3079,12 +2338,11 @@
 
     function handleModalContinue() {
       if (state.mode === 'levelclear') {
-        startNewRun(state.levelIndex + 1);
+        startLevel(state.levelIndex + 1, false);
       } else if (state.mode === 'gameover') {
-        startNewRun(state.levelIndex);
+        startLevel(state.levelIndex, false);
       } else if (state.mode === 'victory') {
-        state.score = 0;
-        startNewRun(0);
+        startLevel(0, true);
       }
     }
 
@@ -3099,7 +2357,7 @@
       });
     }
     wireSegGroup('posture-group', v => { state.posture = v; applyPostureOffset(); });
-    wireSegGroup('diff-group', v => { state.aimMode = v; state.hudDirty = true; });
+    wireSegGroup('recall-group', v => { state.recallMode = v; state.hudDirty = true; });
 
     const overlayEl = document.getElementById('overlay');
     const desktopBar = document.getElementById('desktop-bar');
@@ -3123,11 +2381,10 @@
     document.getElementById('btn-desktop').addEventListener('click', () => {
       sfx.init();
       state.isVR = false;
-      state.score = 0;
       overlayEl.classList.add('hidden');
       desktopBar.classList.add('visible');
       applyPostureOffset();
-      startNewRun(state.selectedStartLevel);
+      startLevel(state.selectedLevel, true);
     });
 
     async function checkVRSupport() {
@@ -3142,7 +2399,7 @@
         if (ok) {
           vrBtn.textContent = 'Enter VR';
           vrBtn.disabled = false;
-          vrStatusEl.textContent = 'Meta Quest / WebXR VR Ready! Pick any Sanctum above and click Enter VR.';
+          vrStatusEl.textContent = 'Meta Quest / WebXR VR Ready! Pick a level and click Enter VR.';
         } else {
           vrBtn.textContent = 'VR Headset Not Detected';
           vrBtn.disabled = true;
@@ -3173,11 +2430,10 @@
         renderer.xr.setReferenceSpaceType('local-floor');
         await renderer.xr.setSession(session);
         state.isVR = true;
-        state.score = 0;
         overlayEl.classList.add('hidden');
         desktopBar.classList.remove('visible');
         applyPostureOffset();
-        startNewRun(state.selectedStartLevel);
+        startLevel(state.selectedLevel, true);
       } catch (err) {
         vrStatusEl.textContent = `Could not start VR session: ${err.message}`;
       }
@@ -3195,46 +2451,20 @@
       motes.rotation.y = Math.sin(state.elapsed * 0.14) * 0.08;
       vines.forEach(v => { v.rotation.z = Math.sin(state.elapsed * 1.1 + v.userData.phase) * 0.04; });
 
-      // Animate blocks
-      for (const blk of blocks) {
-        if (!blk.alive) continue;
-        blk.mesh.position.y = blk.baseY + Math.sin(state.elapsed * 1.4 + blk.bobPhase) * 0.015;
-        if (blk.kind === 'cage' && blk.mesh.userData.creature) {
-          const c = blk.mesh.userData.creature;
-          c.position.y = Math.sin(state.elapsed * 4.6 + blk.bobPhase) * 0.028;
-          c.rotation.y = Math.sin(state.elapsed * 1.9 + blk.bobPhase) * 0.45;
-          const fl = Math.sin(state.elapsed * 19 + blk.bobPhase) * 0.65;
-          c.userData.wingL.rotation.y = fl;
-          c.userData.wingR.rotation.y = -fl;
-        } else if (blk.kind === 'prism' && blk.mesh.userData.crystal) {
-          blk.mesh.userData.crystal.rotation.y += dt * 1.6;
-        } else if (blk.kind === 'solar' && blk.mesh.userData.halo) {
-          blk.mesh.userData.halo.rotation.x += dt * 2.4;
-          blk.mesh.userData.halo.rotation.y += dt * 1.8;
-          const pulse = 1 + Math.sin(state.elapsed * 7 + blk.bobPhase) * 0.08;
-          blk.mesh.userData.core.scale.setScalar(pulse);
+      // Animate caged birds hopping & fluttering nervously inside locked cages
+      if (state.mode !== 'collapsing') {
+        for (const blk of blocks) {
+          if (!blk.alive) continue;
+          if (blk.kind === 'cage' && blk.mesh.userData.bird) {
+            const bird = blk.mesh.userData.bird;
+            const panicSpeed = state.timeLeft <= 10 ? 22 : 11;
+            bird.position.y = -0.04 + Math.abs(Math.sin(state.elapsed * 3.8 + blk.bobPhase)) * 0.032;
+            bird.rotation.y = Math.sin(state.elapsed * 2.2 + blk.bobPhase) * 0.55;
+            const flap = Math.sin(state.elapsed * panicSpeed + blk.bobPhase) * 0.52;
+            bird.userData.wingPivotL.rotation.z = flap;
+            bird.userData.wingPivotR.rotation.z = -flap;
+          }
         }
-      }
-
-      // Freed golden spirits
-      for (let i = freedSpirits.length - 1; i >= 0; i--) {
-        const sp = freedSpirits[i];
-        sp.age += dt;
-        const t = sp.age;
-        const ang = t * 3.6 * sp.swirlDir;
-        sp.mesh.position.x = sp.startPos.x * Math.max(0, 1 - t * 0.2) + Math.cos(ang) * sp.radius * Math.min(1, t * 1.3);
-        sp.mesh.position.y = sp.startPos.y + t * 2.35 + Math.sin(t * 6) * 0.12;
-        sp.mesh.position.z = sp.startPos.z + Math.sin(ang) * sp.radius * 0.55;
-        sp.mesh.rotation.y = -ang;
-        const fl = Math.sin(t * 28) * 0.88;
-        sp.mesh.userData.wingL.rotation.y = fl;
-        sp.mesh.userData.wingR.rotation.y = -fl;
-        sp.sparkClock += dt;
-        if (sp.sparkClock > 0.09) {
-          sp.sparkClock = 0;
-          spawnShards(sp.mesh.position, PALETTE.solar, 2, 1.35, 1.4);
-        }
-        if (t > 4.2) { scene.remove(sp.mesh); freedSpirits.splice(i, 1); }
       }
 
       // Shards pool
@@ -3242,7 +2472,7 @@
         if (!s.active) continue;
         s.life += dt;
         if (s.life >= s.maxLife) { s.active = false; s.mesh.visible = false; continue; }
-        s.vel.y -= 8.2 * dt;
+        s.vel.y -= 8.5 * dt;
         s.mesh.position.addScaledVector(s.vel, dt);
         s.mesh.rotation.x += s.rotVel.x * dt;
         s.mesh.rotation.y += s.rotVel.y * dt;
@@ -3262,31 +2492,19 @@
         }
       }
 
-      // Damage screen flash
-      if (state.damageFlashTimer > 0) {
-        state.damageFlashTimer = Math.max(0, state.damageFlashTimer - dt);
-        damageFlashMesh.material.opacity = (state.damageFlashTimer / 0.55) * 0.36;
-      } else {
-        damageFlashMesh.material.opacity = 0;
+      if (reticleGroup.visible) {
+        reticleSprite.rotation.z -= dt * (1.4 + state.charge * 4.5);
+        reticleSprite.scale.setScalar(1.0 - state.charge * 0.16 + Math.sin(state.elapsed * 8) * 0.03);
       }
 
-      // Reticles spin
-      if (reticleGroup.visible) {
-        reticleSprite.rotation.z -= dt * (1.2 + state.charge * 5.0);
-        reticleSprite.scale.setScalar(1.0 - state.charge * 0.18 + Math.sin(state.elapsed * 8) * 0.03);
-      }
-      if (bankReticle.visible) {
-        bankReticle.rotation.z += dt * 2.4;
-      }
+      updateActiveKeys(dt);
+      updateFreedBirds(dt);
+      updateTimerAndTremor(dt);
 
       if (state.mode === 'playing') {
-        updateDesktopHands(dt);
-        updateSanctumHazards(dt);
+        updateDesktopHands();
         updateTargeting();
         updateOrbAndBeams(dt);
-      } else {
-        // Gentle preview rotation of shields behind menu
-        for (const sp of shieldPivots) sp.pivot.rotation.z += sp.speed * 0.35 * dt;
       }
 
       state.hudTimer += dt;
