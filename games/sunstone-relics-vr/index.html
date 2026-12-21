@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v6.1 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v6.2 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -333,9 +333,10 @@
 
     <div class="hud-group">
       <button class="hud-btn" id="btn-surge" title="Fire Hyper Beam (E / Right-Click)">BEAM</button>
+      <button class="hud-btn" id="btn-diff" title="Switch Difficulty: Easy / Moderate / Hard">MOD</button>
       <button class="hud-btn" id="btn-posture" title="Toggle Standing or Sitting VR Mode (V)">STAND</button>
       <button class="hud-btn" id="btn-dual" title="Toggle Dual-Hand Split Paddles">DUAL: OFF</button>
-      <button class="hud-btn" id="btn-track" title="Switch Music Track (T)">TRK: ARCADE</button>
+      <button class="hud-btn" id="btn-track" title="Switch Music Track (T)">TRK: MELODY</button>
       <button class="hud-btn" id="btn-amb" title="Toggle Space Soundtrack (B)">BGM: ON</button>
       <div class="bgm-ctrl" title="Space Soundtrack Volume ( [ / ] )">
         <input type="range" id="bgm-slider" min="0" max="100" step="5" value="65" aria-label="Background Music Volume" />
@@ -359,17 +360,22 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v6.1</h1>
+      <h1>ASTRA CORE VR v6.2</h1>
       <p>
-        Stand or sit on the Orbital Starbridge overlooking deep-space nebulae.
-        Shatter instanced energy cells, warp through Wormhole Portals, swat Red Balls back as counter-shots,
-        unleash Fire-Red Molten Pierce &amp; Floor Shields, and clear every Sector's Cyber-Drones.
+        Choose Easy, Moderate, or Hard across 6 organized deep-space sectors.
+        Thread shots through unbreakable titanium gaps into circular &amp; spiral brick vaults,
+        zap incoming Red Balls with your lasers, and enjoy melodic arcade synth music.
       </p>
-      <div class="mode-row" role="group" aria-label="Game Mode">
+      <div class="mode-row" role="group" aria-label="Game Mode &amp; Difficulty">
         <div class="posture-switch">
           <button class="hud-btn active" id="mode-campaign-btn">CAMPAIGN</button>
           <button class="hud-btn" id="mode-endless-btn">ENDLESS</button>
           <button class="hud-btn" id="mode-time-btn">TIME ATTACK (90s)</button>
+        </div>
+        <div class="posture-switch" role="group" aria-label="Difficulty">
+          <button class="hud-btn" id="diff-easy-btn" title="4 Lives, Wider Paddle, Slower Ball, No Portals/Shifting">EASY</button>
+          <button class="hud-btn active" id="diff-mod-btn" title="3 Lives, Balanced Speed, Portals &amp; Shifting in Advanced Sectors">MODERATE</button>
+          <button class="hud-btn" id="diff-hard-btn" title="2 Lives, Fast Ball, Active Portals &amp; Shifting, +35% Score">HARD</button>
         </div>
       </div>
       <div class="level-pills" id="level-select"></div>
@@ -380,7 +386,7 @@
           <button class="hud-btn" id="title-sit-btn" title="Seated VR Table Height &amp; Tilt">SITTING</button>
         </div>
         <button class="hud-btn" id="title-dual-btn">DUAL-HAND PADDLES: OFF</button>
-        <button class="hud-btn" id="title-track-btn">TRACK: ARCADE</button>
+        <button class="hud-btn" id="title-track-btn">TRACK: MELODY</button>
         <button class="hud-btn active" id="title-amb-btn">MUSIC: ON</button>
         <div class="bgm-ctrl" title="Background Music Volume">
           <span>VOL</span>
@@ -516,8 +522,32 @@
       sitTilt:     VR_POSTURE_DEFAULTS.sitting.tilt,
       sitDist:     VR_POSTURE_DEFAULTS.sitting.dist,
       vrHeight: 1.12, vrTilt: 0.24, vrDist: -2.16,
-      ambient: true, musicVol: 0.65, track: 'arcade', skin: 'chrome'
+      ambient: true, musicVol: 0.65, track: 'melody', skin: 'chrome', difficulty: 'moderate'
     });
+
+    const DIFF_CONFIG = {
+      easy: {
+        id: 'easy', label: 'EASY', short: 'EASY',
+        lives: 4, speedMul: 0.85, paddleMul: 1.18, orbSpeedMul: 0.80,
+        sentinelMul: 1.32, droneSpeedMul: 0.84, scoreMul: 1.0,
+        allowTransform: false
+      },
+      moderate: {
+        id: 'moderate', label: 'MODERATE', short: 'MOD',
+        lives: 3, speedMul: 1.00, paddleMul: 1.00, orbSpeedMul: 1.00,
+        sentinelMul: 1.00, droneSpeedMul: 1.00, scoreMul: 1.0,
+        allowTransform: true
+      },
+      hard: {
+        id: 'hard', label: 'HARD', short: 'HARD',
+        lives: 2, speedMul: 1.16, paddleMul: 1.00, orbSpeedMul: 1.18,
+        sentinelMul: 0.78, droneSpeedMul: 1.18, scoreMul: 1.35,
+        allowTransform: true
+      }
+    };
+    const DIFF_KEYS = ['easy', 'moderate', 'hard'];
+    if (!DIFF_CONFIG[savedPrefs.difficulty]) savedPrefs.difficulty = 'moderate';
+    function currentDiff() { return DIFF_CONFIG[savedPrefs.difficulty] || DIFF_CONFIG.moderate; }
 
     const SKIN_DEFS = [
       {
@@ -546,9 +576,9 @@
       }
     ];
     if (!SKIN_DEFS.some((s) => s.id === savedPrefs.skin)) savedPrefs.skin = 'chrome';
-    const TRACK_KEYS = ['nebula', 'arcade', 'overdrive'];
-    const TRACK_LABELS = { nebula: 'NEBULA', arcade: 'ARCADE', overdrive: 'OVERDRIVE' };
-    if (!TRACK_KEYS.includes(savedPrefs.track)) savedPrefs.track = 'arcade';
+    const TRACK_KEYS = ['melody', 'chill', 'starlight'];
+    const TRACK_LABELS = { melody: 'MELODY', chill: 'CHILL', starlight: 'STARLIGHT' };
+    if (!TRACK_KEYS.includes(savedPrefs.track)) savedPrefs.track = 'melody';
     if (savedPrefs.posture !== 'sitting' && savedPrefs.posture !== 'standing') savedPrefs.posture = 'standing';
 
     function getActiveVRPose() {
@@ -615,6 +645,16 @@
         nebA: [0.42, 0.20, 0.54], nebB: [0.62, 0.22, 0.36], nebC: [0.22, 0.40, 0.62],
         gasTint: [0.94, 0.88, 0.96], exp: 1.11
       },
+      crimson: {
+        label: 'Rosette Rim',
+        bg: 0x030104, fog: 0x070206, fogDensity: 0.0018,
+        sunColor: 0xffebe0, sunPos: [-8.0, 11.5, 5.5], sunInt: 1.56,
+        hemiSky: 0xffa6b8, hemiGnd: 0x331820, hemiInt: 0.84,
+        rimColor: 0xff5470, rimInt: 0.70, archInt: 0.96, brazierBase: 1.12,
+        spaceSunDir: [-0.56, 0.34, -0.75],
+        nebA: [0.64, 0.16, 0.28], nebB: [0.54, 0.24, 0.42], nebC: [0.70, 0.46, 0.30],
+        gasTint: [1.00, 0.86, 0.82], exp: 1.10
+      },
       pulsar: {
         label: 'Deep Void',
         bg: 0x010103, fog: 0x020306, fogDensity: 0.0016,
@@ -627,154 +667,114 @@
       }
     };
 
-    // Legend: G=Gold Solar Cell(1HP), A=Quantum Module(2HP), T=Cryo Relay(1HP), O=Carbon Hull(3HP), B=Plasma Core Bomb(1HP)
+    // Legend: G=Gold(1HP), A=Quantum(2HP), T=Cryo(1HP), O=Armor(3HP), B=PlasmaBomb(1HP), U=Unbreakable Titanium Wall
     const LEVELS = [
       {
-        name: 'Sapphire Orbit',
+        name: 'Sapphire Chevron',
+        tier: 'BASIC',
+        advanced: false,
         tod: 'sapphire',
         speed: 3.45,
         grid: [
-          'GGGGGGGGGGGGGG',
-          'GGATBTTTTBTAGG',
-          'G.AA.GGGG.AA.G',
-          'G.TT.G..G.TT.G',
-          'GG...GGGG...GG',
+          '..GGGGGGGGGG..',
+          '.GGTTTTTTTTGG.',
+          'GG..AAAAAA..GG',
+          'G..A.GGGG.A..G',
+          '....G.BB.G....',
           '..............',
-          '..............',
-          'G.T..GGGG..T.G',
-          'GG.G.TTTT.G.GG',
-          'A..G..GG..G..A',
-          'G.BG.TTTT.GB.G',
-          'G..G.AAAA.G..G',
-          'G.TT..GG..TT.G',
-          '.G..G.BB.G..G.',
-          '.GG.TTTTTT.GG.',
-          '..GA..GG..AG..'
+          '.TT..GGGG..TT.',
+          'TT.G.AAAA.G.TT',
+          'G..G..TT..G..G',
+          '.GG..G..G..GG.',
+          '..GG.TTTT.GG..',
+          '...G..BB..G...',
+          '....GGGGGG....'
         ],
         scarabs: [
           { x: -0.75, z: -2.42, stage: 'back',  kind: 'sentinel' },
-          { x:  0.20, z: -1.17, stage: 'mid',   kind: 'patrol' },
-          { x:  0.85, z:  1.15, stage: 'front', kind: 'royal' }
+          { x:  0.80, z:  1.18, stage: 'front', kind: 'royal' }
         ]
       },
       {
-        name: 'Emerald Ion Ring',
+        name: 'Emerald Diamond',
+        tier: 'BASIC',
+        advanced: false,
         tod: 'emerald',
-        speed: 3.68,
+        speed: 3.62,
         grid: [
-          'AAAAGGTTGGAAAA',
-          'G..GBBBBBBG..G',
-          'G.AA.AAAA.AA.G',
-          'T.GG.G..G.GG.T',
-          '..............',
-          '..............',
-          'G.AA.GGGG.AA.G',
-          'GG.B.TTTT.B.GG',
-          'G..G.AAAA.G..G',
-          'G.GG..BB..GG.G',
-          'T.AA.GGGG.AA.T',
-          'A..G.TTTT.G..A',
-          'GG.G..GG..G.GG',
-          '.G.T.AAAA.T.G.',
-          '.T.G..BB..G.T.',
-          '..AA.GGGG.AA..'
+          '......GG......',
+          '.....GTTG.....',
+          '....GT..TG....',
+          '...GTA..ATG...',
+          '..GT.A..A.TG..',
+          '.GT.A.BB.A.TG.',
+          'GT.A.GGGG.A.TG',
+          'GT.A.GTTG.A.TG',
+          '.GT.A.BB.A.TG.',
+          '..GT.A..A.TG..',
+          '...GTA..ATG...',
+          '....GT..TG....',
+          '.....GTTG.....',
+          '......GG......'
         ],
         scarabs: [
-          { x: -0.95, z: -2.42, stage: 'back',  kind: 'sentinel' },
-          { x:  0.95, z: -2.42, stage: 'back',  kind: 'royal' },
-          { x:  0.00, z: -1.32, stage: 'mid',   kind: 'patrol' },
-          { x: -0.70, z:  1.18, stage: 'front', kind: 'patrol' }
+          { x: -0.90, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  0.90, z: -2.42, stage: 'back',  kind: 'royal' },
+          { x: -0.65, z:  1.22, stage: 'front', kind: 'patrol' }
         ]
       },
       {
-        name: 'Solar Corona',
+        name: 'Solar Ring',
+        tier: 'ADVANCED',
+        advanced: true,
+        shape: 'solar_ring',
         tod: 'corona',
-        speed: 3.88,
-        grid: [
-          'OOGGBTTTTBGGOO',
-          'G..AAA..AAA..G',
-          'A.O..O..O..O.A',
-          'T.G.BBBBBB.G.T',
-          'G.A..TTTT..A.G',
-          'O.G..AAAA..G.O',
-          '..............',
-          '..............',
-          'G..O..BB..O..G',
-          'A.GG.TTTT.GG.A',
-          'G.AA.GGGG.AA.G',
-          'T..B..OO..B..T',
-          'O.GG.TTTT.GG.O',
-          '.G.A..GG..A.G.',
-          '.TT..AAAA..TT.',
-          '..O.G.BB.G.O..'
-        ],
+        speed: 3.80,
         scarabs: [
           { x:  0.00, z: -2.44, stage: 'back',  kind: 'sentinel' },
-          { x: -0.90, z: -1.01, stage: 'mid',   kind: 'royal' },
-          { x:  0.90, z: -1.01, stage: 'mid',   kind: 'patrol' },
-          { x: -0.45, z:  1.12, stage: 'front', kind: 'patrol' },
-          { x:  0.65, z:  1.38, stage: 'front', kind: 'sentinel' }
+          { x: -0.85, z:  1.15, stage: 'front', kind: 'patrol' },
+          { x:  0.85, z:  1.28, stage: 'front', kind: 'royal' }
         ]
       },
       {
-        name: 'Violet Rift',
+        name: 'Violet Twin-Orbs',
+        tier: 'ADVANCED',
+        advanced: true,
+        shape: 'twin_orbs',
         tod: 'amethyst',
-        speed: 4.06,
-        grid: [
-          'OOOAGBBBBGAOOO',
-          'O..T.TTTT.T..O',
-          'A.OO.GGGG.OO.A',
-          'O.TT.AAAA.TT.O',
-          '..............',
-          '..............',
-          'G.A.B.TT.B.A.G',
-          'O.T.G.AA.G.T.O',
-          'A.O.G.OO.G.O.A',
-          '..............',
-          '..............',
-          'O.AA.GGGG.AA.O',
-          'O..O.TTTT.O..O',
-          '.OBT.G..G.TBO.',
-          '..O..AAAA..O..',
-          '..GT.O..O.TG..'
-        ],
+        speed: 3.96,
         scarabs: [
-          { x: -1.00, z: -2.42, stage: 'back',  kind: 'sentinel' },
-          { x:  1.00, z: -2.42, stage: 'back',  kind: 'sentinel' },
-          { x:  0.00, z: -1.32, stage: 'mid',   kind: 'patrol' },
-          { x: -0.60, z: -0.55, stage: 'mid',   kind: 'royal' },
-          { x:  0.70, z:  1.24, stage: 'front', kind: 'patrol' }
+          { x: -0.95, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  0.95, z: -2.42, stage: 'back',  kind: 'sentinel' },
+          { x:  0.00, z:  1.18, stage: 'front', kind: 'royal' }
         ]
       },
       {
-        name: 'Obsidian Pulsar',
+        name: 'Crimson Spiral',
+        tier: 'ADVANCED',
+        advanced: true,
+        shape: 'crimson_spiral',
+        tod: 'crimson',
+        speed: 4.10,
+        scarabs: [
+          { x: -0.80, z: -2.44, stage: 'back',  kind: 'sentinel' },
+          { x:  0.80, z: -2.44, stage: 'back',  kind: 'royal' },
+          { x: -0.55, z:  1.14, stage: 'front', kind: 'patrol' },
+          { x:  0.65, z:  1.34, stage: 'front', kind: 'sentinel' }
+        ]
+      },
+      {
+        name: 'Obsidian Citadel',
+        tier: 'ADVANCED',
+        advanced: true,
+        shape: 'obsidian_citadel',
         tod: 'pulsar',
         speed: 4.24,
-        grid: [
-          'OOOGBTTTTBGOOO',
-          'OA..AAAAAA..AO',
-          'G.OO.B..B.OO.G',
-          'T.GG.TTTT.GG.T',
-          'A.BB.OOOO.BB.A',
-          '..............',
-          '..............',
-          'G.TT.AAAA.TT.G',
-          'O.G..BBBB..G.O',
-          'G.AA.O..O.AA.G',
-          '..............',
-          '..............',
-          'O.BT.AAAA.TB.O',
-          '.GGT.O..O.TGG.',
-          '.A..GBTTBG..A.',
-          '..O.GGGGGG.O..'
-        ],
         scarabs: [
-          { x: -0.85, z: -2.42, stage: 'back',  kind: 'sentinel' },
-          { x:  0.85, z: -2.42, stage: 'back',  kind: 'sentinel' },
-          { x: -0.85, z: -1.17, stage: 'mid',   kind: 'patrol' },
-          { x:  0.85, z: -1.17, stage: 'mid',   kind: 'royal' },
-          { x:  0.00, z: -0.39, stage: 'mid',   kind: 'patrol' },
-          { x:  0.00, z:  1.24, stage: 'front', kind: 'royal' }
+          { x: -0.90, z: -2.44, stage: 'back',  kind: 'sentinel' },
+          { x:  0.90, z: -2.44, stage: 'back',  kind: 'sentinel' },
+          { x:  0.00, z:  1.22, stage: 'front', kind: 'royal' },
+          { x: -0.85, z:  1.36, stage: 'front', kind: 'patrol' }
         ]
       }
     ];
@@ -856,160 +856,163 @@
       }
       initAmbientBed() {
         if (!this.ctx || this.ambGain) return;
+        // Master warm music bus with gentle low-pass smoothing so it NEVER sounds harsh or fatiguing!
+        this.musicBus = this.ctx.createBiquadFilter();
+        this.musicBus.type = 'lowpass';
+        this.musicBus.frequency.value = 3400;
         this.ambGain = this.ctx.createGain();
         this.ambGain.gain.value = 0.0;
+        this.musicBus.connect(this.ambGain);
         this.ambGain.connect(this.ctx.destination);
-
-        // Layer 1: Warm Mid-Range Detuned Sci-Fi Synth Pad (projects clearly on Quest 3 & desktop!)
-        const padFilt = this.ctx.createBiquadFilter();
-        padFilt.type = 'lowpass'; padFilt.frequency.value = 680; padFilt.Q.value = 1.6;
-        this.padFilt = padFilt;
-        const padG = this.ctx.createGain(); padG.gain.value = 0.092;
-        padFilt.connect(padG); padG.connect(this.ambGain);
-
-        [
-          { f: 110.0,  type: 'triangle', det: 0 },
-          { f: 220.0,  type: 'sawtooth', det: -5 },
-          { f: 220.0,  type: 'sawtooth', det:  5 },
-          { f: 329.63, type: 'triangle', det: -3 },
-          { f: 440.0,  type: 'sine',     det:  4 }
-        ].forEach((v) => {
-          const osc = this.ctx.createOscillator();
-          osc.type = v.type; osc.frequency.value = v.f; osc.detune.value = v.det;
-          const vg = this.ctx.createGain();
-          vg.gain.value = v.type === 'sawtooth' ? 0.18 : 0.27;
-          osc.connect(vg); vg.connect(padFilt); osc.start();
-        });
-
-        const lfo = this.ctx.createOscillator();
-        const lfoG = this.ctx.createGain();
-        lfo.frequency.value = 0.11; lfoG.gain.value = 320;
-        lfo.connect(lfoG); lfoG.connect(padFilt.frequency); lfo.start();
-
-        // Layer 2: Adaptive 3-Track Sci-Fi Sequencer (NEBULA / ARCADE / OVERDRIVE + Combo>=6 High-Energy Layer!)
         this.startSequencer();
+      }
+      playWarmChord(freqs, dur, vol, t) {
+        // Soft Electric-Piano / Rhodes chord voicing (warm sine + gentle bell shimmer)
+        for (let i = 0; i < freqs.length; i++) {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(freqs[i], t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol / freqs.length, t + 0.032);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(this.musicBus);
+          o.start(t); o.stop(t + dur + 0.03);
+        }
+      }
+      playGameNote(freq, dur, vol, wave, panVal, t) {
+        // Musical marimba / flute-bell voice with soft attack & smooth harmonic overtone
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        const g1 = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+        const out = this.ctx.createGain();
+        o1.type = wave || 'triangle';
+        o1.frequency.setValueAtTime(freq, t);
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(freq * 2, t);
+
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.linearRampToValueAtTime(vol, t + 0.014);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.linearRampToValueAtTime(vol * 0.24, t + 0.008);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.55);
+
+        o1.connect(g1); o2.connect(g2);
+        g1.connect(out); g2.connect(out);
+        if (this.ctx.createStereoPanner && panVal) {
+          const p = this.ctx.createStereoPanner(); p.pan.value = panVal;
+          out.connect(p); p.connect(this.musicBus);
+        } else {
+          out.connect(this.musicBus);
+        }
+        o1.start(t); o2.start(t);
+        o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
+      }
+      playWarmBass(freq, dur, vol, t) {
+        // Smooth, round musical bass (pure sine fundamental + mellow octave warmth for Quest 3 speakers)
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o1.type = 'sine'; o1.frequency.setValueAtTime(freq, t);
+        o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2, t);
+        const g2 = this.ctx.createGain(); g2.gain.value = 0.26;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.016);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.musicBus);
+        o1.start(t); o2.start(t); o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
       }
       startSequencer() {
         if (this.seqTimer) { clearInterval(this.seqTimer); this.seqTimer = null; }
+        // 3 genuinely pleasant, melodic console-style video game soundtracks (C Major / A Minor uplifting themes!)
         const TRACKS = {
-          nebula: {
-            stepMs: 340, // ~88 BPM Chill Nebula
-            chords: [
-              { bass: 110.00, arp: [220.00, 329.63, 440.00, 493.88, 523.25, 493.88, 440.00, 329.63], lead: [659.25, 0, 587.33, 0, 523.25, 0, 493.88, 0] },
-              { bass:  87.31, arp: [174.61, 261.63, 349.23, 440.00, 523.25, 440.00, 392.00, 329.63], lead: [659.25, 0, 783.99, 0, 659.25, 0, 523.25, 0] },
-              { bass:  98.00, arp: [196.00, 293.66, 392.00, 493.88, 587.33, 493.88, 440.00, 293.66], lead: [587.33, 0, 659.25, 0, 783.99, 0, 659.25, 0] },
-              { bass: 130.81, arp: [261.63, 329.63, 392.00, 493.88, 659.25, 523.25, 392.00, 329.63], lead: [783.99, 0, 659.25, 0, 587.33, 0, 523.25, 0] }
+          melody: {
+            // Upbeat Classic Arcade Melody (108 BPM — warm Rhodes chords + catchy 8-bar game tune!)
+            stepMs: 278,
+            bars: [
+              { chord: [261.63, 329.63, 392.00], bass: [130.81, 0, 0, 196.00, 130.81, 0, 196.00, 0], mel: [523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0] },
+              { chord: [220.00, 261.63, 329.63], bass: [110.00, 0, 0, 164.81, 110.00, 0, 164.81, 0], mel: [440.00, 0, 523.25, 587.33, 659.25, 0, 0, 0] },
+              { chord: [174.61, 220.00, 261.63], bass: [174.61, 0, 0, 130.81, 174.61, 0, 130.81, 0], mel: [698.46, 0, 659.25, 587.33, 523.25, 0, 440.00, 0] },
+              { chord: [196.00, 246.94, 293.66], bass: [196.00, 0, 0, 146.83, 196.00, 0, 146.83, 0], mel: [587.33, 0, 493.88, 523.25, 587.33, 0, 0, 0] },
+              { chord: [261.63, 329.63, 392.00], bass: [130.81, 0, 0, 196.00, 130.81, 0, 196.00, 0], mel: [783.99, 0, 659.25, 587.33, 523.25, 0, 659.25, 0] },
+              { chord: [220.00, 261.63, 329.63], bass: [110.00, 0, 0, 164.81, 110.00, 0, 164.81, 0], mel: [659.25, 587.33, 523.25, 0, 440.00, 0, 523.25, 0] },
+              { chord: [174.61, 220.00, 261.63], bass: [174.61, 0, 0, 130.81, 174.61, 0, 196.00, 0], mel: [587.33, 0, 523.25, 440.00, 392.00, 0, 493.88, 0] },
+              { chord: [261.63, 329.63, 392.00], bass: [130.81, 0, 196.00, 0, 130.81, 0, 0, 0],     mel: [523.25, 0, 0, 0, 0, 0, 392.00, 440.00] }
             ],
-            bassBeats: [0, 4], bassVol: 0.085, arpVol: 0.068, arpWave: 'sine', hatVol: 0.014
+            wave: 'triangle', kick: true
           },
-          arcade: {
-            stepMs: 265, // ~113 BPM Arcade Pulse
-            chords: [
-              { bass: 110.00, arp: [220.00, 329.63, 440.00, 523.25, 440.00, 329.63, 392.00, 329.63], lead: [659.25, 0, 783.99, 880.00, 0, 783.99, 659.25, 587.33] },
-              { bass:  87.31, arp: [174.61, 261.63, 349.23, 440.00, 523.25, 440.00, 349.23, 261.63], lead: [698.46, 0, 659.25, 523.25, 0, 659.25, 783.99, 659.25] },
-              { bass: 130.81, arp: [261.63, 329.63, 392.00, 523.25, 659.25, 523.25, 392.00, 329.63], lead: [783.99, 0, 880.00, 1046.5, 0, 880.00, 783.99, 659.25] },
-              { bass:  98.00, arp: [196.00, 293.66, 392.00, 493.88, 587.33, 493.88, 392.00, 293.66], lead: [783.99, 0, 739.99, 587.33, 0, 659.25, 587.33, 493.88] }
+          chill: {
+            // Peaceful Lo-Fi Rhodes & Kalimba Groove (92 BPM — super relaxing!)
+            stepMs: 326,
+            bars: [
+              { chord: [261.63, 329.63, 392.00, 493.88], bass: [130.81, 0, 0, 0, 196.00, 0, 0, 0], mel: [659.25, 0, 0, 587.33, 523.25, 0, 0, 0] },
+              { chord: [220.00, 261.63, 329.63, 392.00], bass: [110.00, 0, 0, 0, 164.81, 0, 0, 0], mel: [523.25, 0, 440.00, 0, 392.00, 0, 0, 0] },
+              { chord: [174.61, 220.00, 261.63, 329.63], bass: [174.61, 0, 0, 0, 130.81, 0, 0, 0], mel: [440.00, 0, 523.25, 0, 659.25, 0, 587.33, 0] },
+              { chord: [196.00, 246.94, 293.66, 392.00], bass: [196.00, 0, 0, 0, 146.83, 0, 0, 0], mel: [587.33, 0, 0, 493.88, 392.00, 0, 0, 0] }
             ],
-            bassBeats: [0, 3, 4, 6], bassVol: 0.115, arpVol: 0.072, arpWave: 'triangle', hatVol: 0.022
+            wave: 'sine', kick: false
           },
-          overdrive: {
-            stepMs: 224, // ~134 BPM Overdrive
-            chords: [
-              { bass: 110.00, arp: [220.00, 261.63, 329.63, 440.00, 523.25, 440.00, 329.63, 261.63], lead: [880.00, 0, 783.99, 659.25, 783.99, 0, 880.00, 1046.5] },
-              { bass:  92.50, arp: [185.00, 220.00, 277.18, 369.99, 440.00, 369.99, 277.18, 220.00], lead: [739.99, 0, 659.25, 554.37, 659.25, 0, 739.99, 880.00] },
-              { bass:  98.00, arp: [196.00, 246.94, 293.66, 392.00, 493.88, 392.00, 293.66, 246.94], lead: [783.99, 0, 698.46, 587.33, 698.46, 0, 783.99, 987.77] },
-              { bass:  82.41, arp: [164.81, 207.65, 246.94, 329.63, 415.30, 329.63, 246.94, 207.65], lead: [659.25, 0, 783.99, 830.61, 783.99, 0, 659.25, 587.33] }
+          starlight: {
+            // Uplifting Melodic Starlight Theme (118 BPM — bright, breezy arcade adventure!)
+            stepMs: 254,
+            bars: [
+              { chord: [293.66, 369.99, 440.00], bass: [146.83, 0, 146.83, 0, 220.00, 0, 146.83, 0], mel: [587.33, 0, 739.99, 0, 880.00, 739.99, 659.25, 0] },
+              { chord: [246.94, 293.66, 369.99], bass: [123.47, 0, 123.47, 0, 185.00, 0, 123.47, 0], mel: [587.33, 0, 493.88, 587.33, 739.99, 0, 0, 0] },
+              { chord: [196.00, 246.94, 293.66], bass: [196.00, 0, 196.00, 0, 146.83, 0, 196.00, 0], mel: [783.99, 0, 739.99, 659.25, 587.33, 0, 493.88, 0] },
+              { chord: [220.00, 277.18, 329.63], bass: [220.00, 0, 164.81, 0, 220.00, 0, 164.81, 0], mel: [659.25, 0, 587.33, 659.25, 739.99, 0, 659.25, 0] }
             ],
-            bassBeats: [0, 1, 2, 3, 4, 5, 6, 7], bassVol: 0.122, arpVol: 0.076, arpWave: 'sawtooth', hatVol: 0.028
+            wave: 'triangle', kick: true
           }
         };
-        const cfg = TRACKS[this.track] || TRACKS.arcade;
+        const cfg = TRACKS[this.track] || TRACKS.melody;
         this.seqTimer = setInterval(() => {
           if (this.muted || !this.ambientEnabled || this.musicVol <= 0.001 || !this.ctx || this.ctx.state !== 'running') return;
           const t = this.ctx.currentTime;
           const step = this.drumStep++;
-          const activeCfg = cfg;
-          const bar = Math.floor(step / 8) % activeCfg.chords.length;
+          const bar = cfg.bars[Math.floor(step / 8) % cfg.bars.length];
           const beat = step % 8;
-          const ch = activeCfg.chords[bar];
           const isPlaying = state.mode === 'playing';
-          const highEnergy = isPlaying && state.combo >= 6;
-          const dyn = isPlaying ? (highEnergy ? 1.12 : 1.0) : 0.48;
+          const highCombo = isPlaying && state.combo >= 6;
+          const dyn = isPlaying ? 1.0 : 0.50;
 
-          // 1. Plucky Space Synth Bass (includes 2x harmonic so Quest 3 strap speakers project cleanly!)
-          if (activeCfg.bassBeats.indexOf(beat) !== -1) {
-            const bo = this.ctx.createOscillator();
-            const bo2 = this.ctx.createOscillator();
-            const bf = this.ctx.createBiquadFilter();
-            const bg = this.ctx.createGain();
-            bo.type = 'sawtooth'; bo.frequency.setValueAtTime(ch.bass, t);
-            bo2.type = 'triangle'; bo2.frequency.setValueAtTime(ch.bass * 2, t);
-            bf.type = 'lowpass'; bf.frequency.setValueAtTime(highEnergy ? 980 : 740, t); bf.frequency.exponentialRampToValueAtTime(210, t + 0.22);
-            bg.gain.setValueAtTime(0.0001, t);
-            bg.gain.linearRampToValueAtTime(activeCfg.bassVol * dyn, t + 0.010);
-            bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-            bo.connect(bf); bo2.connect(bf); bf.connect(bg); bg.connect(this.ambGain);
-            bo.start(t); bo2.start(t); bo.stop(t + 0.27); bo2.stop(t + 0.27);
+          // 1. Warm Rhodes Chord on beat 0 (and gentle swell on beat 4) — breathes naturally, zero buzz!
+          if (beat === 0) {
+            this.playWarmChord(bar.chord, cfg.stepMs * 0.0072, 0.095 * dyn, t);
+          } else if (beat === 4 && isPlaying) {
+            this.playWarmChord(bar.chord, cfg.stepMs * 0.0038, 0.052 * dyn, t);
           }
 
-          // 2. Crystalline Stereo Arpeggio
-          const arpFreq = ch.arp[beat];
-          const ao = this.ctx.createOscillator();
-          const ag = this.ctx.createGain();
-          ao.type = activeCfg.arpWave;
-          ao.frequency.setValueAtTime(arpFreq, t);
-          const af = this.ctx.createBiquadFilter();
-          af.type = 'lowpass'; af.frequency.value = activeCfg.arpWave === 'sawtooth' ? 1650 : 3200;
-          ag.gain.setValueAtTime(0.0001, t);
-          ag.gain.linearRampToValueAtTime(activeCfg.arpVol * dyn * (activeCfg.arpWave === 'sawtooth' ? 0.65 : 1.0), t + 0.012);
-          ag.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-          ao.connect(af); af.connect(ag);
-          if (this.ctx.createStereoPanner) {
-            const pan = this.ctx.createStereoPanner();
-            pan.pan.value = (beat % 2 === 0 ? -0.34 : 0.34);
-            ag.connect(pan); pan.connect(this.ambGain);
-          } else {
-            ag.connect(this.ambGain);
+          // 2. Smooth Round Musical Bassline
+          const bf = bar.bass[beat];
+          if (bf > 0) {
+            this.playWarmBass(bf, cfg.stepMs * 0.0018, 0.115 * dyn, t);
           }
-          ao.start(t); ao.stop(t + 0.37);
 
-          // 3. Adaptive High-Energy Layer (Combo >= 6): Sparkle Lead Synth + Kick Pulse!
-          if (highEnergy) {
-            const leadFreq = ch.lead[beat];
-            if (leadFreq > 0) {
-              const lo = this.ctx.createOscillator();
-              const lg = this.ctx.createGain();
-              lo.type = 'triangle';
-              lo.frequency.setValueAtTime(leadFreq, t);
-              const lf = this.ctx.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 2200;
-              lg.gain.setValueAtTime(0.0001, t);
-              lg.gain.linearRampToValueAtTime(0.052, t + 0.015);
-              lg.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
-              lo.connect(lf); lf.connect(lg); lg.connect(this.ambGain);
-              lo.start(t); lo.stop(t + 0.32);
-            }
-            if (beat === 0 || beat === 4) {
-              const ko = this.ctx.createOscillator();
-              const kg = this.ctx.createGain();
-              ko.type = 'sine';
-              ko.frequency.setValueAtTime(145, t);
-              ko.frequency.exponentialRampToValueAtTime(46, t + 0.11);
-              kg.gain.setValueAtTime(0.14, t);
-              kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-              ko.connect(kg); kg.connect(this.ambGain);
-              ko.start(t); ko.stop(t + 0.14);
+          // 3. Catchy Melodic Lead (marimba / flute-bell)
+          const mf = bar.mel[beat];
+          if (mf > 0) {
+            const pan = (beat % 4 < 2) ? -0.20 : 0.20;
+            this.playGameNote(mf, cfg.stepMs * 0.0022, 0.088 * dyn, cfg.wave, pan, t);
+            // At Combo x6+, add a sparkling soft harmony third/fifth!
+            if (highCombo) {
+              this.playGameNote(mf * 1.5, cfg.stepMs * 0.0016, 0.032, 'sine', -pan, t);
             }
           }
 
-          // 4. Soft Cosmic Hi-Hat Shimmer (pre-baked noise buffer — zero GC!)
-          if (isPlaying && this.noiseBuf && (beat % 2 === 1)) {
-            const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf;
-            const hf = this.ctx.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 5800;
-            const hg = this.ctx.createGain();
-            hg.gain.setValueAtTime(activeCfg.hatVol * (highEnergy ? 1.4 : 1.0), t);
-            hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
-            src.connect(hf); hf.connect(hg); hg.connect(this.ambGain);
-            src.start(t, 0, 0.035);
+          // 4. Soft Muted Groove Thump on beats 0 & 4 during active play (warm, never harsh!)
+          if (isPlaying && cfg.kick && (beat === 0 || beat === 4)) {
+            const ko = this.ctx.createOscillator();
+            const kg = this.ctx.createGain();
+            ko.type = 'sine';
+            ko.frequency.setValueAtTime(118, t);
+            ko.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+            kg.gain.setValueAtTime(0.085, t);
+            kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+            ko.connect(kg); kg.connect(this.musicBus);
+            ko.start(t); ko.stop(t + 0.12);
           }
         }, cfg.stepMs);
       }
@@ -1304,6 +1307,20 @@
         if (!this.canPlay('shld', 80)) return;
         this.tone(240, 0.24, 'triangle', 0.16, 620, xPos, HALF_L, 0.12);
         this.metalPing(980, 0.08, 0.22, xPos, HALF_L, [1.0, 1.5, 2.25], 0.12);
+      }
+      orbZapped(xPos, zPos) {
+        if (!this.canPlay('ozap', 40)) return;
+        this.tone(720, 0.12, 'triangle', 0.13, 220, xPos, zPos, 0.22);
+        this.metalPing(1560, 0.075, 0.14, xPos, zPos, [1.0, 1.48, 2.1], 0.22);
+        this.noiseBurst(0.055, 3400, 0.09, xPos, zPos, 0.22);
+      }
+      unbreakableHit(xPos, zPos) {
+        if (!this.canPlay('unbr', 35)) return;
+        // Heavy indestructible titanium barrier ring — unmistakable solid metallic deflection!
+        const j = 0.96 + Math.random() * 0.08;
+        this.tone(155 * j, 0.08, 'triangle', 0.15, 92, xPos, zPos, 0.16);
+        this.noiseBurst(0.020, 4400, 0.10, xPos, zPos, 0.16);
+        this.metalPing(1040 * j, 0.10, 0.20, xPos, zPos, [1.0, 1.44, 2.08, 2.92], 0.16);
       }
       counterDeflect(xPos) {
         this.tone(420, 0.20, 'sawtooth', 0.12, 1180, xPos, PADDLE_Z, 0.20);
@@ -2283,12 +2300,41 @@
       cx.strokeStyle = 'rgba(140, 240, 255, 0.60)'; cx.lineWidth = 2;
       lines.forEach((pts) => { cx.beginPath(); cx.moveTo(pts[0][0] + 3, pts[0][1] + 2); for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0] + 3, pts[i][1] + 2); cx.stroke(); });
 
+      // 'U' — Indestructible Titanium Barrier Wall (silver-chrome armor plate + bolted frame + diagonal hazard stripes)
+      const unbTop = makeTop((ctx, W, H) => {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#9aa6b8'); g.addColorStop(0.5, '#5b6678'); g.addColorStop(1, '#313948');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#dce8f8'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, W - 20, H - 20);
+        // Diagonal titanium reinforcement ribs
+        ctx.save();
+        ctx.beginPath(); ctx.rect(24, 24, W - 48, H - 48); ctx.clip();
+        ctx.fillStyle = '#252c38'; ctx.fillRect(24, 24, W - 48, H - 48);
+        ctx.strokeStyle = '#b9c8dc'; ctx.lineWidth = 14;
+        for (let x = -H; x < W + H; x += 42) {
+          ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x + H, H); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#e8f2ff'; ctx.lineWidth = 4; ctx.strokeRect(24, 24, W - 48, H - 48);
+        // 4 Bright chrome corner hex bolts
+        ctx.fillStyle = '#f2f7ff';
+        [[20, 20], [W - 20, 20], [20, H - 20], [W - 20, H - 20]].forEach(([bx, by]) => {
+          ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+      const unbSide = makeSide('#424c5e', '#d6e4f5', (ctx, W, H) => {
+        ctx.fillStyle = '#e2edf8'; ctx.fillRect(0, 0, W, 16); ctx.fillRect(0, H - 16, W, 16);
+        ctx.fillStyle = '#1d232e';
+        for (let x = 20; x < W; x += 44) ctx.fillRect(x, 34, 18, 60);
+      });
+
       return {
         G: { top: goldTop, side: goldSide, hp: 1, pts: 100, drop: 0.075, shard: 0xf4b62c },
         A: { top: amethystTop, side: amethystSide, hp: 2, pts: 220, drop: 0.105, shard: 0x7b6dff },
         T: { top: turqTop, side: turqSide, hp: 1, pts: 150, drop: 0.155, shard: 0x24d6e8 },
         O: { top: obsTop, side: obsSide, hp: 3, pts: 360, drop: 0.125, shard: 0x454e5e },
         B: { top: bombTop, side: bombSide, hp: 1, pts: 180, drop: 0.095, shard: 0xff7b29 },
+        U: { top: unbTop, side: unbSide, hp: 9999, pts: 0, drop: 0, shard: 0xdce8f8, unbreakable: true },
         crack: finalizeTex(crackC, true)
       };
     }
@@ -2904,7 +2950,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, W / 2, 217);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 24px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v6.1  •  HRTF 3D • 90Hz'), W / 2, 276);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v6.2  •  6 SECTORS • EASY/MOD/HARD'), W / 2, 276);
       boardTex.needsUpdate = true;
     }
 
@@ -2963,8 +3009,10 @@
       const bDual = create3DButton('DUAL: OFF', 0.78, 0.205, () => toggleDualMode());
       bDual.mesh.position.set(0, 0.36, 0.032); leftPanel.add(bDual.mesh); dockMap.dual = bDual;
 
-      const bTrack = create3DButton('TRK: ARCADE', 0.78, 0.205, () => cycleTrackUI(), { accent: '#ffd978' });
-      bTrack.mesh.position.set(0, 0.12, 0.032); leftPanel.add(bTrack.mesh); dockMap.track = bTrack;
+      const bDiff = create3DButton('MOD', 0.37, 0.205, () => cycleDifficultyUI(), { accent: '#ff9d2e' });
+      bDiff.mesh.position.set(-0.205, 0.12, 0.032); leftPanel.add(bDiff.mesh); dockMap.diff = bDiff;
+      const bTrack = create3DButton('MELODY', 0.37, 0.205, () => cycleTrackUI(), { accent: '#ffd978' });
+      bTrack.mesh.position.set( 0.205, 0.12, 0.032); leftPanel.add(bTrack.mesh); dockMap.track = bTrack;
 
       const bAmb = create3DButton('BGM: 65%', 0.78, 0.205, () => toggleAmbientUI(), { accent: '#7effea' });
       bAmb.mesh.position.set(0, -0.12, 0.032); leftPanel.add(bAmb.mesh); dockMap.amb = bAmb;
@@ -3032,11 +3080,11 @@
     vrModalSecondary.mesh.position.set(0.64, -0.44, 0.042); vrModalGroup.add(vrModalSecondary.mesh);
 
     const vrModalLvls = [];
-    for (let i = 0; i < 5; i++) {
-      const lb = create3DButton(`S ${i + 1}`, 0.42, 0.20, () => {
+    for (let i = 0; i < LEVELS.length; i++) {
+      const lb = create3DButton(`S ${i + 1}`, 0.36, 0.20, () => {
         sfx.unlock(); loadLevel(i, false, true); state.mode = 'playing'; syncOverlays();
       });
-      lb.mesh.position.set(-0.92 + i * 0.46, -0.14, 0.042);
+      lb.mesh.position.set(-0.975 + i * 0.39, -0.14, 0.042);
       vrModalGroup.add(lb.mesh); vrModalLvls.push(lb);
     }
 
@@ -3203,17 +3251,21 @@
     const _instTmpCol = new THREE.Color();
     const brickInstMeshes = {};
     const brickSharedMats = {};
-    const BRICK_TYPES = ['G', 'A', 'T', 'O', 'B'];
+    const BRICK_TYPES = ['G', 'A', 'T', 'O', 'B', 'U'];
 
     BRICK_TYPES.forEach((ch) => {
       const spec = brickTex[ch];
       const topMat = new THREE.MeshStandardMaterial({
-        map: spec.top, roughness: 0.34, metalness: ch === 'O' ? 0.55 : 0.22,
-        emissive: ch === 'B' ? new THREE.Color(0xff5212) : new THREE.Color(0x000000),
-        emissiveIntensity: ch === 'B' ? 0.26 : 0
+        map: spec.top,
+        roughness: ch === 'U' ? 0.20 : 0.34,
+        metalness: ch === 'U' ? 0.92 : (ch === 'O' ? 0.55 : 0.22),
+        emissive: ch === 'B' ? new THREE.Color(0xff5212) : (ch === 'U' ? new THREE.Color(0x1b2c44) : new THREE.Color(0x000000)),
+        emissiveIntensity: ch === 'B' ? 0.26 : (ch === 'U' ? 0.18 : 0)
       });
       const sideMat = new THREE.MeshStandardMaterial({
-        map: spec.side, roughness: 0.42, metalness: ch === 'O' ? 0.48 : 0.16
+        map: spec.side,
+        roughness: ch === 'U' ? 0.24 : 0.42,
+        metalness: ch === 'U' ? 0.88 : (ch === 'O' ? 0.48 : 0.16)
       });
       brickSharedMats[ch] = { topMat, sideMat };
       const im = new THREE.InstancedMesh(brickGeo, [topMat, sideMat], MAX_BRICK_INST);
@@ -3237,9 +3289,11 @@
     brickGroup.add(crackInstMesh);
 
     function syncBrickInstances() {
-      const counts = { G: 0, A: 0, T: 0, O: 0, B: 0 };
+      const counts = { G: 0, A: 0, T: 0, O: 0, B: 0, U: 0 };
       let crackCount = 0;
-      const fewLeft = bricks.length > 0 && bricks.length <= 2;
+      let breakableCount = 0;
+      for (let i = 0; i < bricks.length; i++) { if (!bricks[i].unbreakable) breakableCount++; }
+      const fewLeft = breakableCount > 0 && breakableCount <= 2;
       const fewPulse = 1.25 + Math.sin(elapsed * 7.5) * 0.32;
 
       for (let i = 0; i < bricks.length; i++) {
@@ -3249,21 +3303,21 @@
         const idx = counts[br.type]++;
         _instDummy.position.set(br.x, 0, br.z);
         _instDummy.rotation.set(0, 0, 0);
-        _instDummy.scale.set(1, 1, 1);
+        _instDummy.scale.set(1, br.unbreakable ? 1.15 : 1, 1);
         _instDummy.updateMatrix();
         im.setMatrixAt(idx, _instDummy.matrix);
 
         if (br.flash > 0) {
           const boost = 1.0 + (br.flash / 0.14) * 1.45;
           _instTmpCol.setRGB(boost, boost, boost);
-        } else if (fewLeft && br.type !== 'B') {
+        } else if (fewLeft && !br.unbreakable && br.type !== 'B') {
           _instTmpCol.setRGB(fewPulse, fewPulse * 0.92, fewPulse * 0.58);
         } else {
           _instTmpCol.setRGB(1, 1, 1);
         }
         im.setColorAt(idx, _instTmpCol);
 
-        if (br.hp < br.maxHp && crackCount < MAX_BRICK_INST) {
+        if (!br.unbreakable && br.hp < br.maxHp && crackCount < MAX_BRICK_INST) {
           _instDummy.position.set(br.x, BRICK_H + 0.005, br.z);
           _instDummy.updateMatrix();
           crackInstMesh.setMatrixAt(crackCount++, _instDummy.matrix);
@@ -4573,7 +4627,7 @@
     const pointerNDC = new THREE.Vector2(0, 0);
 
     function currentPaddleWidth() {
-      const base = state.dualMode ? DUAL_PADDLE_W : BASE_PADDLE_W;
+      const base = (state.dualMode ? DUAL_PADDLE_W : BASE_PADDLE_W) * currentDiff().paddleMul;
       return state.activeEffects.WIDE > 0 ? base * 1.44 : base;
     }
 
@@ -4641,10 +4695,107 @@
       createBall(true, px, PADDLE_Z - PADDLE_D / 2 - BALL_R - 0.015, 0, 0, side, 0);
     }
 
+    function buildShapeBricks(shapeKey, allowTransform, hardMode) {
+      const raw = [];
+      const add = (x, z, ch, extra) => {
+        if (!brickTex[ch]) return;
+        raw.push(Object.assign({ x, z, ch, orbit: null, moveAmp: 0, moveSpd: 0 }, extra || {}));
+      };
+      const addRing = (cx, cz, rx, rz, count, fn, skipFn, phase, orbitSpd) => {
+        for (let i = 0; i < count; i++) {
+          const ang = (phase || 0) + (i / count) * Math.PI * 2;
+          if (skipFn && skipFn(i, ang)) continue;
+          add(cx + Math.cos(ang) * rx, cz + Math.sin(ang) * rz, fn(i), orbitSpd ? {
+            orbit: { cx, cz, rx, rz, ang, spd: orbitSpd }
+          } : null);
+        }
+      };
+      const addWall = (x1, x2, z, ch, step) => {
+        const st = step || 0.252, dist = Math.abs(x2 - x1), n = Math.max(1, Math.round(dist / st) + 1);
+        for (let i = 0; i < n; i++) {
+          const t = n > 1 ? i / (n - 1) : 0.5;
+          add(x1 + (x2 - x1) * t, z, ch || 'U');
+        }
+      };
+
+      const rotMul = allowTransform ? (hardMode ? 0.38 : 0.22) : 0;
+
+      if (shapeKey === 'solar_ring') {
+        // Concentric Circular Orbital Target guarded by Unbreakable Titanium Front Shield w/ 3 Gaps!
+        addRing(0, -0.92, 1.46, 0.94, 24, (i) => (i % 4 === 0 ? 'A' : (i % 2 === 0 ? 'T' : 'G')), null, 0, rotMul);
+        addRing(0, -0.92, 0.88, 0.56, 14, (i) => (i % 5 === 0 ? 'B' : 'G'), null, 0.22, -rotMul * 1.25);
+        add(0, -0.92, 'B'); add(-0.28, -0.92, 'O'); add(0.28, -0.92, 'O');
+        add(0, -1.14, 'A'); add(0, -0.70, 'A');
+        // Unbreakable titanium barrier walls leaving wide center gap (-0.42..+0.42) & side flank alleys!
+        addWall(-1.42, -0.62, 0.24, 'U');
+        addWall( 0.62,  1.42, 0.24, 'U');
+      } else if (shapeKey === 'twin_orbs') {
+        // Twin Circular Chambers separated by an Unbreakable Titanium Spine + Staggered Entry Gates!
+        addRing(-1.02, -0.92, 0.68, 0.66, 14, (i) => (i % 2 === 0 ? 'A' : 'T'), null, 0, rotMul * 1.1);
+        add(-1.02, -0.92, 'B'); add(-1.02, -1.18, 'G'); add(-1.02, -0.66, 'G'); add(-1.30, -0.92, 'G'); add(-0.74, -0.92, 'G');
+        addRing( 1.02, -0.92, 0.68, 0.66, 14, (i) => (i % 2 === 0 ? 'A' : 'G'), null, 0.18, -rotMul * 1.1);
+        add( 1.02, -0.92, 'B'); add( 1.02, -1.18, 'T'); add( 1.02, -0.66, 'T'); add( 1.30, -0.92, 'T'); add( 0.74, -0.92, 'T');
+        addWall(-0.56, 0.56, -1.86, 'O');
+        // Central unbreakable titanium spine + front bumper walls with gaps!
+        [-1.42, -1.22, -1.02, -0.82, -0.62, -0.42].forEach((kz) => add(0, kz, 'U'));
+        addWall(-1.32, -0.68, 0.08, 'U');
+        addWall( 0.68,  1.32, 0.08, 'U');
+      } else if (shapeKey === 'crimson_spiral') {
+        // Sweeping Archimedean Spiral coiling inward to Plasma Cores behind Armored Cheek Walls!
+        const count = 48;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          const ang = 0.45 + t * 2.25 * Math.PI * 2;
+          const rad = 0.26 + 1.12 * t;
+          const ch = (i === 0 || i === 15 || i === 30) ? 'B' : (i % 7 === 0 ? 'O' : (i % 3 === 0 ? 'A' : (i % 2 === 0 ? 'T' : 'G')));
+          add(Math.cos(ang) * rad * 1.14, -0.98 + Math.sin(ang) * rad * 0.84, ch, allowTransform ? {
+            orbit: { cx: 0, cz: -0.98, rx: rad * 1.14, rz: rad * 0.84, ang, spd: rotMul * 0.75 }
+          } : null);
+        }
+        add(0, -0.98, 'B');
+        // Unbreakable staggered gate walls forcing bank shots into the spiral mouth!
+        addWall(-1.62, -0.94, 0.22, 'U');
+        addWall(-0.26,  0.26, 0.22, 'U');
+        addWall( 0.94,  1.62, 0.22, 'U');
+      } else if (shapeKey === 'obsidian_citadel') {
+        // Concentric Double-Circle Vault enclosed by an Unbreakable Circular Titanium Fortress w/ 3 Breach Gaps!
+        const skipBreaches = (i, ang) => {
+          const a = Math.atan2(Math.sin(ang), Math.cos(ang));
+          if (Math.abs(a - Math.PI / 2) < 0.38) return true; // Wide bottom entry gate!
+          if (Math.abs(a - (-2.35)) < 0.36) return true;     // Upper-left breach!
+          if (Math.abs(a - (-0.79)) < 0.36) return true;     // Upper-right breach!
+          return false;
+        };
+        addRing(0, -0.92, 1.50, 1.02, 26, () => 'U', skipBreaches, 0, 0);
+        addRing(0, -0.92, 1.04, 0.70, 20, (i) => (i % 3 === 0 ? 'O' : (i % 2 === 0 ? 'A' : 'T')), null, 0, rotMul);
+        addRing(0, -0.92, 0.56, 0.38, 12, (i) => (i % 4 === 0 ? 'B' : 'G'), null, 0.26, -rotMul * 1.3);
+        add(0, -0.92, 'B'); add(-0.26, -0.92, 'A'); add(0.26, -0.92, 'A');
+      }
+
+      // Filter any overlaps & ensure strict arena/chamfer bounds
+      const kept = [];
+      for (const b of raw) {
+        if (Math.abs(b.x) + BRICK_W / 2 > HALF_W - 0.08) continue;
+        if (b.z - BRICK_D / 2 < -HALF_L + 0.46 || b.z + BRICK_D / 2 > 0.56) continue;
+        if ((b.x + HALF_W) + (b.z + HALF_L) - CORNER_CHAMFER < 0.24) continue;
+        if ((-b.x + HALF_W) + (b.z + HALF_L) - CORNER_CHAMFER < 0.24) continue;
+        let overlap = false;
+        for (const k of kept) {
+          if (Math.abs(b.x - k.x) < BRICK_W + 0.012 && Math.abs(b.z - k.z) < BRICK_D + 0.012) {
+            overlap = true; break;
+          }
+        }
+        if (!overlap) kept.push(b);
+      }
+      return kept;
+    }
+
     function loadLevel(idx, keepScore, withDropship) {
+      const diff = currentDiff();
       state.levelIdx = idx % LEVELS.length;
       if (!keepScore) {
-        state.score = 0; state.lives = 3; state.levelNum = (state.gameMode === 'campaign') ? (state.levelIdx + 1) : 1;
+        state.score = 0; state.lives = diff.lives;
+        state.levelNum = (state.gameMode === 'campaign') ? (state.levelIdx + 1) : 1;
         state.loop = 1; state.surge = 0;
         state.shieldCharges = 0; state.shieldFlash = 0;
         state.timeAttackLeft = 90;
@@ -4657,29 +4808,43 @@
       const lvl = LEVELS[state.levelIdx];
       applyTOD(lvl.tod);
 
-      // Moving conveyor rows activate in Sectors 3-5 (or Endless wave 3+) for dynamic shot angles!
-      const useConveyors = (state.levelIdx >= 2) || (state.gameMode === 'endless' && state.levelNum >= 3);
-      for (let r = 0; r < lvl.grid.length; r++) {
-        const rowStr = lvl.grid[r];
-        const moveAmp = (useConveyors && (r === 7 || r === 10)) ? 0.22 : 0;
-        const moveSpd = (r === 7) ? 0.95 : -1.15;
-        for (let c = 0; c < rowStr.length; c++) {
-          const ch = rowStr[c];
-          if (ch === '.' || !brickTex[ch]) continue;
-          const spec = brickTex[ch];
-          const bx = GRID_ORIGIN_X + c * CELL_W, bz = GRID_ORIGIN_Z + r * CELL_D;
+      // Transforming (Wormhole Portals + Orbital/Shifting Bricks) activates ONLY on Moderate & Hard in Advanced Levels!
+      const isAdvanced = !!lvl.advanced || (state.gameMode === 'endless' && state.levelNum >= 3);
+      const allowTransform = diff.allowTransform && isAdvanced;
+
+      if (lvl.shape) {
+        const shapeList = buildShapeBricks(lvl.shape, allowTransform, diff.id === 'hard');
+        shapeList.forEach((sb) => {
+          const spec = brickTex[sb.ch];
           bricks.push({
-            x: bx, baseX: bx, z: bz, hw: BRICK_W / 2, hd: BRICK_D / 2,
-            moveAmp, moveSpd, row: r,
-            hp: spec.hp, maxHp: spec.hp, pts: spec.pts, drop: spec.drop, shard: spec.shard, type: ch, flash: 0
+            x: sb.x, baseX: sb.x, z: sb.z, hw: BRICK_W / 2, hd: BRICK_D / 2,
+            moveAmp: sb.moveAmp || 0, moveSpd: sb.moveSpd || 0, orbit: sb.orbit || null,
+            unbreakable: !!spec.unbreakable,
+            hp: spec.hp, maxHp: spec.hp, pts: spec.pts, drop: spec.drop, shard: spec.shard, type: sb.ch, flash: 0
           });
+        });
+      } else if (lvl.grid) {
+        for (let r = 0; r < lvl.grid.length; r++) {
+          const rowStr = lvl.grid[r];
+          const moveAmp = (allowTransform && (r === 6 || r === 9)) ? 0.22 : 0;
+          const moveSpd = (r === 6) ? 0.95 : -1.15;
+          for (let c = 0; c < rowStr.length; c++) {
+            const ch = rowStr[c];
+            if (ch === '.' || !brickTex[ch]) continue;
+            const spec = brickTex[ch];
+            const bx = GRID_ORIGIN_X + c * CELL_W, bz = GRID_ORIGIN_Z + r * CELL_D;
+            bricks.push({
+              x: bx, baseX: bx, z: bz, hw: BRICK_W / 2, hd: BRICK_D / 2,
+              moveAmp, moveSpd, orbit: null, unbreakable: !!spec.unbreakable,
+              hp: spec.hp, maxHp: spec.hp, pts: spec.pts, drop: spec.drop, shard: spec.shard, type: ch, flash: 0
+            });
+          }
         }
       }
       syncBrickInstances();
 
-      // Enable linked Wormhole Portals in Sectors 2-5 (and Endless/Time Attack wave 2+)!
-      const usePortals = (state.levelIdx >= 1) || (state.levelNum >= 2);
-      setupPortalsForLevel(usePortals);
+      // Wormhole Portals activate ONLY on Moderate & Hard in Advanced Levels (Sectors 3-6 / Endless Wave 3+)!
+      setupPortalsForLevel(allowTransform);
 
       lvl.scarabs.forEach((sc, i) => {
         const sx = sc.x, sz = sc.z, stage = sc.stage || 'front';
@@ -4692,7 +4857,7 @@
           mesh, shadowDisc, x: sx, z: sz, homeX: sx, homeZ: sz,
           stage, vx: 0, vz: 0, stagger: 0, r: SCARAB_R, hp, maxHp: hp,
           kind: sc.kind || 'royal', phase: i * 1.55,
-          fireTimer: sc.kind === 'sentinel' ? (5.2 + i * 1.8) : 999, telegraphing: 0
+          fireTimer: sc.kind === 'sentinel' ? ((5.2 + i * 1.8) * diff.sentinelMul) : 999, telegraphing: 0
         });
       });
 
@@ -4745,7 +4910,7 @@
       sfx.unlock(); if (state.mode !== 'playing') return;
       // Hold ball launch while dropship delivers the ball & during 3-2-1 until GO!
       if (isIntroHolding()) return;
-      const baseSpeed = LEVELS[state.levelIdx].speed + (state.loop - 1) * 0.42;
+      const baseSpeed = (LEVELS[state.levelIdx].speed + (state.loop - 1) * 0.42) * currentDiff().speedMul;
       let launched = false;
       balls.forEach((b) => {
         if (b.docked && !b.delivering) {
@@ -4887,11 +5052,43 @@
       });
     }
 
+    function syncDifficultyUI() {
+      const d = currentDiff();
+      document.getElementById('diff-easy-btn').classList.toggle('active', d.id === 'easy');
+      document.getElementById('diff-mod-btn').classList.toggle('active', d.id === 'moderate');
+      document.getElementById('diff-hard-btn').classList.toggle('active', d.id === 'hard');
+      const hudBtn = document.getElementById('btn-diff');
+      hudBtn.textContent = d.short;
+      hudBtn.classList.toggle('active', d.id === 'hard');
+      if (vrDock.diff) vrDock.diff.setLabel(d.short, d.id !== 'easy');
+      if (renderer.xr.isPresenting && state.mode === 'title') syncOverlays();
+    }
+
+    function setDifficultyUI(diffKey) {
+      if (!DIFF_CONFIG[diffKey]) return;
+      sfx.unlock(); sfx.uiClick();
+      savedPrefs.difficulty = diffKey;
+      safeSaveJSON(PREFS_KEY, savedPrefs);
+      syncDifficultyUI();
+      if (state.mode === 'title') {
+        loadLevel(state.levelIdx, false, false);
+      } else {
+        // Apply immediately in live session too (reloads current sector cleanly with new difficulty!)
+        loadLevel(state.levelIdx, false, true);
+      }
+      if (renderer.xr.isPresenting) spawnPopup(`DIFF: ${currentDiff().label}`, 0, 0.92, 0.4, '#ffcf66');
+    }
+
+    function cycleDifficultyUI() {
+      const next = DIFF_KEYS[(DIFF_KEYS.indexOf(savedPrefs.difficulty) + 1) % DIFF_KEYS.length];
+      setDifficultyUI(next);
+    }
+
     function syncTrackControlsUI() {
-      const lbl = TRACK_LABELS[sfx.track] || 'ARCADE';
+      const lbl = TRACK_LABELS[sfx.track] || 'MELODY';
       document.getElementById('btn-track').textContent = `TRK: ${lbl}`;
       document.getElementById('title-track-btn').textContent = `TRACK: ${lbl}`;
-      if (vrDock.track) vrDock.track.setLabel(`TRK: ${lbl}`, true);
+      if (vrDock.track) vrDock.track.setLabel(lbl, true);
     }
 
     function cycleTrackUI() {
@@ -4908,7 +5105,7 @@
         const btn = document.createElement('button');
         btn.className = 'lvl-pill' + (i === state.levelIdx ? ' active' : '');
         const medal = st.medal ? ` • ${st.medal}` : '';
-        btn.innerHTML = `<span>S${i + 1}</span><span class="sub">${st.bestScore > 0 ? st.bestScore.toLocaleString() : TOD_THEMES[lvl.tod].label}${medal}</span>`;
+        btn.innerHTML = `<span>S${i + 1} ${lvl.advanced ? '★' : ''}</span><span class="sub">${st.bestScore > 0 ? st.bestScore.toLocaleString() : lvl.name.split(' ')[1]}${medal}</span>`;
         btn.addEventListener('click', () => { sfx.uiClick(); state.levelIdx = i; state.levelNum = i + 1; loadLevel(i, false); });
         container.appendChild(btn);
       });
@@ -4964,7 +5161,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal(`ZEE GAMING WORLD • ${savedPrefs.posture.toUpperCase()}`, 'ASTRA CORE VR v6.1', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal(`${savedPrefs.posture.toUpperCase()} • ${currentDiff().label}`, 'ASTRA CORE VR v6.2', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -5005,6 +5202,10 @@
     document.getElementById('title-stand-btn').addEventListener('click', () => setPostureUI('standing'));
     document.getElementById('title-sit-btn').addEventListener('click', () => setPostureUI('sitting'));
     document.getElementById('btn-posture').addEventListener('click', () => togglePostureUI());
+    document.getElementById('btn-diff').addEventListener('click', () => cycleDifficultyUI());
+    document.getElementById('diff-easy-btn').addEventListener('click', () => setDifficultyUI('easy'));
+    document.getElementById('diff-mod-btn').addEventListener('click', () => setDifficultyUI('moderate'));
+    document.getElementById('diff-hard-btn').addEventListener('click', () => setDifficultyUI('hard'));
     document.getElementById('mode-campaign-btn').addEventListener('click', () => setGameModeUI('campaign'));
     document.getElementById('mode-endless-btn').addEventListener('click', () => setGameModeUI('endless'));
     document.getElementById('mode-time-btn').addEventListener('click', () => setGameModeUI('timeattack'));
@@ -5027,6 +5228,7 @@
     document.getElementById('title-bgm-slider').addEventListener('input', (e) => setMusicVolumeUI(parseInt(e.target.value, 10) / 100));
     syncMusicControlsUI();
     syncTrackControlsUI();
+    syncDifficultyUI();
     syncPostureUI();
     applySkin(savedPrefs.skin);
 
@@ -5043,7 +5245,7 @@
       else if (e.code === 'BracketLeft') stepMusicVolumeUI(-0.10);
       else if (e.code === 'BracketRight') stepMusicVolumeUI(0.10);
       else if (e.code === 'KeyR') { sfx.unlock(); loadLevel(state.levelIdx, false, true); state.mode = 'playing'; syncOverlays(); }
-      else if (e.key >= '1' && e.key <= '5') { sfx.unlock(); loadLevel(parseInt(e.key, 10) - 1, false, true); state.mode = 'playing'; syncOverlays(); }
+      else if (e.key >= '1' && e.key <= '6') { sfx.unlock(); loadLevel(parseInt(e.key, 10) - 1, false, true); state.mode = 'playing'; syncOverlays(); }
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -5220,10 +5422,17 @@
 
     function damageBrick(idx, dmg, isBlast) {
       const br = bricks[idx]; if (!br) return;
+      if (br.unbreakable) {
+        br.flash = 0.14;
+        sfx.unbreakableHit(br.x, br.z);
+        spawnShards(br.x, BRICK_H * 0.72, br.z, 0xdce8f8, 3);
+        syncBrickInstances();
+        return;
+      }
       br.hp -= dmg; br.flash = 0.14; state.nonBrickHits = 0;
 
       if (br.hp <= 0) {
-        const gain = br.pts * state.combo;
+        const gain = Math.round(br.pts * state.combo * currentDiff().scoreMul);
         state.score += gain; state.combo = Math.min(12, state.combo + 1);
         state.bestComboInRun = Math.max(state.bestComboInRun, state.combo);
         addSurge(5 + state.combo * 0.65);
@@ -5284,7 +5493,7 @@
 
     function checkLevelClear() {
       if (state.mode !== 'playing') return;
-      if (bricks.length > 0 || scarabs.length > 0) return;
+      if (bricks.some((b) => !b.unbreakable) || scarabs.length > 0) return;
 
       // In Time Attack mode: instant wave refill + bonus points!
       if (state.gameMode === 'timeattack') {
@@ -5369,7 +5578,7 @@
       }
 
       const hitNorm = Math.max(-1, Math.min(1, (b.x - px) / (pw / 2)));
-      const baseSpd = LEVELS[state.levelIdx].speed + (state.loop - 1) * 0.42;
+      const baseSpd = (LEVELS[state.levelIdx].speed + (state.loop - 1) * 0.42) * currentDiff().speedMul;
       const slowMul = state.activeEffects.SLOW > 0 ? 0.68 : 1.0;
       const targetSpd = Math.min(6.2, Math.max(baseSpd * slowMul, Math.hypot(b.vx, b.vz) * 1.012));
 
@@ -5634,16 +5843,21 @@
       if (state.stunTimer > 0) state.stunTimer = Math.max(0, state.stunTimer - dt);
       if (state.shieldFlash > 0) state.shieldFlash = Math.max(0, state.shieldFlash - dt * 2.4);
 
-      // Update moving conveyor brick rows smoothly!
-      let conveyorsMoved = false;
+      // Update transforming brick formations (conveyor rows + gently orbiting circular/spiral rings on Mod/Hard Advanced!)
+      let bricksMoved = false;
       for (let i = 0; i < bricks.length; i++) {
         const br = bricks[i];
-        if (br.moveAmp > 0) {
+        if (br.orbit) {
+          br.orbit.ang += br.orbit.spd * dt;
+          br.x = br.orbit.cx + Math.cos(br.orbit.ang) * br.orbit.rx;
+          br.z = br.orbit.cz + Math.sin(br.orbit.ang) * br.orbit.rz;
+          bricksMoved = true;
+        } else if (br.moveAmp > 0) {
           br.x = Math.max(-HALF_W + br.hw + 0.04, Math.min(HALF_W - br.hw - 0.04, br.baseX + Math.sin(elapsed * br.moveSpd) * br.moveAmp));
-          conveyorsMoved = true;
+          bricksMoved = true;
         }
       }
-      if (conveyorsMoved) syncBrickInstances();
+      if (bricksMoved) syncBrickInstances();
 
 
 
@@ -5722,7 +5936,7 @@
             }
           }
 
-          const agileSpeed = bestBall ? (1.95 + Math.min(0.85, state.levelIdx * 0.14 + (state.loop - 1) * 0.18)) : 1.25;
+          const agileSpeed = (bestBall ? (1.95 + Math.min(0.85, state.levelIdx * 0.14 + (state.loop - 1) * 0.18)) : 1.25) * currentDiff().droneSpeedMul;
           sc.vx += (((targetX - sc.x) * 3.4 + sepX + avX) - sc.vx) * Math.min(1, dt * 7.0);
           sc.vz += (((targetZ - sc.z) * 2.8 + sepZ + avZ) - sc.vz) * Math.min(1, dt * 6.0);
           const sp = Math.hypot(sc.vx, sc.vz);
@@ -5757,10 +5971,10 @@
           sc.fireTimer -= dt;
           if (sc.fireTimer <= 1.1 && sc.fireTimer > 0) sc.telegraphing = 1 - sc.fireTimer / 1.1;
           else if (sc.fireTimer <= 0) {
-            sc.fireTimer = Math.max(5.0, 7.6 - state.loop * 0.45); sc.telegraphing = 0;
+            sc.fireTimer = Math.max(3.8, (7.4 - state.loop * 0.45) * currentDiff().sentinelMul); sc.telegraphing = 0;
             const om = new THREE.Mesh(hazardOrbGeo, hazardOrbMat);
             om.position.set(sc.x, 0.22, sc.z + 0.14); fxGroup.add(om);
-            enemyOrbs.push({ mesh: om, x: sc.x, z: sc.z + 0.14, vz: 1.65 });
+            enemyOrbs.push({ mesh: om, x: sc.x, z: sc.z + 0.14, vz: 1.65 * currentDiff().orbSpeedMul });
             sfx.orbFire(sc.x, sc.z);
           } else sc.telegraphing = 0;
         }
@@ -5820,7 +6034,8 @@
             const cz = Math.max(br.z - br.hd, Math.min(br.z + br.hd, b.z));
             const dx = b.x - cx, dz = b.z - cz;
             if (dx * dx + dz * dz <= BALL_R * BALL_R) {
-              if (!piercing) {
+              const mustBounce = !piercing || br.unbreakable;
+              if (mustBounce) {
                 if (Math.abs(dx) > Math.abs(dz)) {
                   b.vx = dx >= 0 ? Math.abs(b.vx) : -Math.abs(b.vx);
                   b.x = dx >= 0 ? br.x + br.hw + BALL_R + 0.002 : br.x - br.hw - BALL_R - 0.002;
@@ -5830,7 +6045,7 @@
                 }
               }
               damageBrick(i, piercing ? 2 : 1, false);
-              if (!piercing) break;
+              if (mustBounce) break;
             }
           }
 
@@ -5998,9 +6213,28 @@
       for (let li = lasers.length - 1; li >= 0; li--) {
         const l = lasers[li]; l.z += l.vz * dt; l.mesh.position.z = l.z;
         let hit = false;
-        for (let i = bricks.length - 1; i >= 0; i--) {
-          const br = bricks[i];
-          if (Math.abs(l.x - br.x) <= br.hw + 0.05 && Math.abs(l.z - br.z) <= br.hd + 0.08) { damageBrick(i, 1, false); hit = true; break; }
+        // 1. Intercept & destroy incoming Red Danger Balls!
+        for (let oi = enemyOrbs.length - 1; oi >= 0; oi--) {
+          const o = enemyOrbs[oi];
+          if (!o.reflected && Math.hypot(l.x - o.x, l.z - o.z) <= 0.165) {
+            const gain = Math.round(100 * currentDiff().scoreMul);
+            state.score += gain; addSurge(6);
+            sfx.orbZapped(o.x, o.z);
+            spawnShockwave(o.x, o.z, 0xff4252, 2.2);
+            spawnShards(o.x, 0.20, o.z, 0xff2230, 8);
+            spawnShards(o.x, 0.22, o.z, 0xffe466, 4);
+            spawnPopup(`ZAPPED! +${gain}`, o.x, 0.56, o.z, '#7effea');
+            pulseHaptics(0.28, 30, 'both');
+            fxGroup.remove(o.mesh); enemyOrbs.splice(oi, 1);
+            updateHUD();
+            hit = true; break;
+          }
+        }
+        if (!hit) {
+          for (let i = bricks.length - 1; i >= 0; i--) {
+            const br = bricks[i];
+            if (Math.abs(l.x - br.x) <= br.hw + 0.05 && Math.abs(l.z - br.z) <= br.hd + 0.08) { damageBrick(i, 1, false); hit = true; break; }
+          }
         }
         if (!hit) {
           for (let i = scarabs.length - 1; i >= 0; i--) {
@@ -6008,7 +6242,6 @@
             if (Math.hypot(l.x - sc.x, l.z - sc.z) <= sc.r + 0.05) { damageScarab(i, 1); hit = true; break; }
           }
         }
-
         if (hit || l.z < -HALF_L) { fxGroup.remove(l.mesh); lasers.splice(li, 1); }
       }
 
@@ -6053,7 +6286,8 @@
       gyroCore.rotation.y -= dt * 2.2;
       dustPoints.rotation.y += dt * 0.0012;
 
-      const fewLeft = bricks.length > 0 && bricks.length <= 2;
+      const breakableList = bricks.filter((b) => !b.unbreakable);
+      const fewLeft = breakableList.length > 0 && breakableList.length <= 2;
       brickSharedMats.B.topMat.emissiveIntensity = 0.24 + Math.sin(elapsed * 5.2) * 0.14;
       if (state.activeEffects.PIERCE > 0) {
         ballMatPierce.emissiveIntensity = 1.08 + Math.sin(elapsed * 16) * 0.28;
@@ -6083,7 +6317,7 @@
       });
       if (fewLeft && state.mode === 'playing') {
         beaconMesh.visible = true;
-        beaconMesh.position.set(bricks[0].x, 0.42 + Math.sin(elapsed * 5.5) * 0.08, bricks[0].z);
+        beaconMesh.position.set(breakableList[0].x, 0.42 + Math.sin(elapsed * 5.5) * 0.08, breakableList[0].z);
         beaconMesh.rotation.y += dt * 3.0;
       } else { beaconMesh.visible = false; }
 
