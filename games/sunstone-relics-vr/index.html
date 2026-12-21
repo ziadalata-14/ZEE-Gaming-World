@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Astra Core VR v6.0 — ZEE GAMING WORLD</title>
+  <title>Astra Core VR v6.1 — ZEE GAMING WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -132,16 +132,7 @@
       border-color: #fff0b3; color: #fff;
     }
     .skin-btn:disabled { opacity: 0.48; cursor: not-allowed; }
-    #boss-bar-wrap {
-      position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
-      z-index: 11; display: none; align-items: center; gap: 10px;
-      background: rgba(32, 10, 18, 0.88); border: 1.5px solid #ff5a6e;
-      border-radius: 10px; padding: 5px 14px; pointer-events: none;
-      box-shadow: 0 4px 20px rgba(255, 40, 70, 0.35);
-    }
-    #boss-bar-label { font-size: 11px; font-weight: 900; letter-spacing: 1.4px; color: #ff9aa6; }
-    .boss-track { width: 190px; height: 9px; border-radius: 99px; background: rgba(10, 4, 8, 0.9); border: 1px solid rgba(255, 110, 130, 0.6); overflow: hidden; }
-    #boss-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2e4c, #ffae34); transition: width 0.1s ease; }
+
 
     /* Power-up active pills */
     #powerup-bar {
@@ -356,10 +347,6 @@
     </div>
   </div>
 
-  <div id="boss-bar-wrap">
-    <span id="boss-bar-label">DREADNOUGHT</span>
-    <div class="boss-track"><div id="boss-bar-fill"></div></div>
-  </div>
   <div id="powerup-bar"></div>
   <div id="hint-bar">Mouse / A-D: Glide &nbsp;&bull;&nbsp; Fast Swing: Counter Red Ball &nbsp;&bull;&nbsp; Click/Space: Launch &nbsp;&bull;&nbsp; E: Beam &nbsp;&bull;&nbsp; T/B/[ ]: Music &nbsp;&bull;&nbsp; V: Stand/Sit</div>
 
@@ -372,11 +359,11 @@
   <div class="overlay" id="title-overlay">
     <div class="card">
       <div class="brand">ZEE GAMING WORLD &bull; DEEP SPACE WEBXR</div>
-      <h1>ASTRA CORE VR v6.0</h1>
+      <h1>ASTRA CORE VR v6.1</h1>
       <p>
         Stand or sit on the Orbital Starbridge overlooking deep-space nebulae.
         Shatter instanced energy cells, warp through Wormhole Portals, swat Red Balls back as counter-shots,
-        unleash Molten Pierce &amp; Floor Shields, and defeat each Sector's Orbital Dreadnought Boss.
+        unleash Fire-Red Molten Pierce &amp; Floor Shields, and clear every Sector's Cyber-Drones.
       </p>
       <div class="mode-row" role="group" aria-label="Game Mode">
         <div class="posture-switch">
@@ -515,7 +502,7 @@
       try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
     }
 
-    const savedStats = safeLoadJSON(STATS_KEY, { levels: {}, totalScore: 0, bestEndless: 0, bestTimeAttack: 0, bossesDefeated: 0 });
+    const savedStats = safeLoadJSON(STATS_KEY, { levels: {}, totalScore: 0, bestEndless: 0, bestTimeAttack: 0 });
     const VR_POSTURE_DEFAULTS = {
       standing: { height: 1.12, tilt: 0.24, dist: -2.16 },
       sitting:  { height: 0.76, tilt: 0.30, dist: -1.98 }
@@ -796,7 +783,7 @@
       { id: 'WIDE',   label: 'WIDE',   color: 0x22d1a0, hex: '#22d1a0', duration: 14 },
       { id: 'MULTI',  label: 'MULTI',  color: 0xffc93c, hex: '#ffc93c', duration: 0  },
       { id: 'LASER',  label: 'LASER',  color: 0x3da8ff, hex: '#3da8ff', duration: 12 },
-      { id: 'PIERCE', label: 'PIERCE', color: 0xff6a1a, hex: '#ff6a1a', duration: 9  },
+      { id: 'PIERCE', label: 'PIERCE', color: 0xff2218, hex: '#ff3428', duration: 9  },
       { id: 'SHIELD', label: 'SHIELD', color: 0x38f2ff, hex: '#38f2ff', duration: 0  },
       { id: 'SLOW',   label: 'SLOW',   color: 0x8ea8ff, hex: '#8ea8ff', duration: 10 },
       { id: 'MAGNET', label: 'MAGNET', color: 0xc26eff, hex: '#c26eff', duration: 14 },
@@ -899,7 +886,7 @@
         lfo.frequency.value = 0.11; lfoG.gain.value = 320;
         lfo.connect(lfoG); lfoG.connect(padFilt.frequency); lfo.start();
 
-        // Layer 2: Adaptive 3-Track Sci-Fi Sequencer (NEBULA / ARCADE / OVERDRIVE + Combo>=6 & Boss Layer!)
+        // Layer 2: Adaptive 3-Track Sci-Fi Sequencer (NEBULA / ARCADE / OVERDRIVE + Combo>=6 High-Energy Layer!)
         this.startSequencer();
       }
       startSequencer() {
@@ -926,7 +913,7 @@
             bassBeats: [0, 3, 4, 6], bassVol: 0.115, arpVol: 0.072, arpWave: 'triangle', hatVol: 0.022
           },
           overdrive: {
-            stepMs: 224, // ~134 BPM Boss Overdrive
+            stepMs: 224, // ~134 BPM Overdrive
             chords: [
               { bass: 110.00, arp: [220.00, 261.63, 329.63, 440.00, 523.25, 440.00, 329.63, 261.63], lead: [880.00, 0, 783.99, 659.25, 783.99, 0, 880.00, 1046.5] },
               { bass:  92.50, arp: [185.00, 220.00, 277.18, 369.99, 440.00, 369.99, 277.18, 220.00], lead: [739.99, 0, 659.25, 554.37, 659.25, 0, 739.99, 880.00] },
@@ -941,13 +928,12 @@
           if (this.muted || !this.ambientEnabled || this.musicVol <= 0.001 || !this.ctx || this.ctx.state !== 'running') return;
           const t = this.ctx.currentTime;
           const step = this.drumStep++;
-          const bossLive = (typeof boss !== 'undefined' && boss && boss.active);
-          const activeCfg = bossLive ? TRACKS.overdrive : cfg;
+          const activeCfg = cfg;
           const bar = Math.floor(step / 8) % activeCfg.chords.length;
           const beat = step % 8;
           const ch = activeCfg.chords[bar];
           const isPlaying = state.mode === 'playing';
-          const highEnergy = isPlaying && (state.combo >= 6 || bossLive);
+          const highEnergy = isPlaying && state.combo >= 6;
           const dyn = isPlaying ? (highEnergy ? 1.12 : 1.0) : 0.48;
 
           // 1. Plucky Space Synth Bass (includes 2x harmonic so Quest 3 strap speakers project cleanly!)
@@ -987,17 +973,17 @@
           }
           ao.start(t); ao.stop(t + 0.37);
 
-          // 3. Adaptive High-Energy Layer (Combo >= 6 OR Boss Battle): Sparkle Lead Synth + Kick Pulse!
+          // 3. Adaptive High-Energy Layer (Combo >= 6): Sparkle Lead Synth + Kick Pulse!
           if (highEnergy) {
             const leadFreq = ch.lead[beat];
             if (leadFreq > 0) {
               const lo = this.ctx.createOscillator();
               const lg = this.ctx.createGain();
-              lo.type = bossLive ? 'sawtooth' : 'triangle';
+              lo.type = 'triangle';
               lo.frequency.setValueAtTime(leadFreq, t);
               const lf = this.ctx.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 2200;
               lg.gain.setValueAtTime(0.0001, t);
-              lg.gain.linearRampToValueAtTime(bossLive ? 0.042 : 0.052, t + 0.015);
+              lg.gain.linearRampToValueAtTime(0.052, t + 0.015);
               lg.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
               lo.connect(lf); lf.connect(lg); lg.connect(this.ambGain);
               lo.start(t); lo.stop(t + 0.32);
@@ -1323,32 +1309,6 @@
         this.tone(420, 0.20, 'sawtooth', 0.12, 1180, xPos, PADDLE_Z, 0.20);
         this.metalPing(1420, 0.11, 0.24, xPos, PADDLE_Z, [1.0, 1.50, 2.02, 2.98], 0.20);
         this.noiseBurst(0.05, 4200, 0.12, xPos, PADDLE_Z, 0.20);
-      }
-      bossAlarm() {
-        [0, 260, 520].forEach((d) => {
-          setTimeout(() => {
-            this.tone(220, 0.22, 'sawtooth', 0.11, 165, 0, -1.8, 0.7);
-            this.tone(440, 0.20, 'square', 0.045, 330, 0, -1.8, 0.7);
-          }, d);
-        });
-      }
-      bossShieldDeflect(xPos, zPos) {
-        if (!this.canPlay('bshd', 50)) return;
-        this.tone(520, 0.14, 'sine', 0.13, 280, xPos, zPos, 0.45);
-        this.metalPing(1640, 0.06, 0.14, xPos, zPos, [1.0, 1.42, 2.1], 0.45);
-      }
-      bossHit(xPos, zPos, isCore) {
-        if (!this.canPlay('bhit', 38)) return;
-        this.tone(isCore ? 148 : 210, 0.18, 'sawtooth', 0.14, isCore ? 64 : 110, xPos, zPos, 0.45);
-        this.metalPing(isCore ? 860 : 1120, 0.10, 0.22, xPos, zPos, [1.0, 1.48, 2.18, 3.05], 0.45);
-        this.noiseBurst(0.09, isCore ? 1400 : 2800, 0.12, xPos, zPos, 0.45);
-      }
-      bossDefeat(xPos, zPos) {
-        [196, 261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
-          setTimeout(() => this.tone(n, 0.46, 'triangle', 0.14, n * 1.04, xPos, zPos, 0.6), i * 55);
-        });
-        this.tone(92, 0.82, 'sawtooth', 0.18, 36, xPos, zPos, 0.6);
-        this.noiseBurst(0.50, 920, 0.22, xPos, zPos, 0.6);
       }
       countdownTick(stepNum) {
         // Punchy sci-fi synth bass pulse + rising crystalline metallic bell for 3, 2, 1!
@@ -2414,6 +2374,28 @@
       }
       return finalizeTex(c, true);
     }
+    function createFireBallTex() {
+      // Vivid Fire-Red Molten Magma Surface (deep crimson veins + blazing scarlet-red plasma core — NEVER yellow!)
+      const W = 256, H = 128, c = makeCanvas(W, H), ctx = c.getContext('2d');
+      const img = ctx.createImageData(W, H), d = img.data;
+      for (let y = 0; y < H; y++) {
+        const ny = y / H;
+        for (let x = 0; x < W; x++) {
+          const nx = x / W;
+          const n1 = fbmNoise(nx * 6.0 + 1.3, ny * 6.0 + 2.7, 4);
+          const n2 = fbmNoise(nx * 13.0 + 4.1, ny * 13.0 - 1.9, 3);
+          const magma = Math.pow(Math.max(0, Math.min(1, n1 * 0.72 + n2 * 0.42)), 1.25);
+          // Rich dark-crimson crust -> intense pure fire-red -> hot scarlet highlights
+          const idx = (y * W + x) * 4;
+          d[idx]     = Math.min(255, Math.round(135 + magma * 120));
+          d[idx + 1] = Math.min(255, Math.round(6 + Math.pow(magma, 2.6) * 52));
+          d[idx + 2] = Math.min(255, Math.round(4 + Math.pow(magma, 3.2) * 18));
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return finalizeTex(c, true);
+    }
 
     // =========================================================================
     // RENDERER (alpha:true for Quest 3 Mixed Reality Passthrough!), SCENE & LIGHTS
@@ -2472,6 +2454,7 @@
     const brickTex = createBrickTextures();
     const texBall = createBallTex();
     const texRedHazard = createRedHazardBallTex();
+    const texFireBall = createFireBallTex();
     // Banner texture unused in orbital build
 
     const matSandstone = new THREE.MeshStandardMaterial({ color: 0x3b4456, roughness: 0.35, metalness: 0.82 });
@@ -2875,27 +2858,24 @@
     function updateScoreboard3D() {
       const lvl = LEVELS[state.levelIdx], st = getLevelStat(state.levelIdx);
       const surgePct = Math.round(state.surge);
-      const bossHP = (typeof boss !== 'undefined' && boss && boss.active) ? (boss.coreHp + boss.gens.reduce((a, g) => a + g.hp, 0)) : 0;
       const tLeft = state.gameMode === 'timeattack' ? Math.ceil(state.timeAttackLeft) : 0;
       const activePU = POWERUP_TYPES.filter((p) => state.activeEffects[p.id] > 0)
         .map((p) => `${p.label}:${Math.ceil(state.activeEffects[p.id])}`).concat(state.shieldCharges > 0 ? [`SHIELD:${state.shieldCharges}`] : []).join(' ');
       const bestVal = state.gameMode === 'endless' ? Math.max(savedStats.bestEndless || 0, state.score)
         : (state.gameMode === 'timeattack' ? Math.max(savedStats.bestTimeAttack || 0, state.score) : Math.max(st.bestScore, state.score));
-      const key = `${state.gameMode}|${state.score}|${bestVal}|${state.levelNum}|${state.lives}|${state.combo}|${scarabs.length}|${surgePct}|${activePU}|${bossHP}|${tLeft}|${state.dualMode}|${renderer.xr.isPresenting}`;
+      const key = `${state.gameMode}|${state.score}|${bestVal}|${state.levelNum}|${state.lives}|${state.combo}|${scarabs.length}|${surgePct}|${activePU}|${tLeft}|${state.dualMode}|${renderer.xr.isPresenting}`;
       if (key === lastBoardKey) return;
       lastBoardKey = key;
 
       const W = 1024, H = 320;
-      boardCtx.fillStyle = bossHP > 0 ? '#240b16' : '#0b203a'; boardCtx.fillRect(0, 0, W, H);
-      boardCtx.strokeStyle = bossHP > 0 ? '#ff4a64' : '#e5b145'; boardCtx.lineWidth = 10; boardCtx.strokeRect(8, 8, W - 16, H - 16);
+      boardCtx.fillStyle = '#0b203a'; boardCtx.fillRect(0, 0, W, H);
+      boardCtx.strokeStyle = '#e5b145'; boardCtx.lineWidth = 10; boardCtx.strokeRect(8, 8, W - 16, H - 16);
 
-      boardCtx.fillStyle = bossHP > 0 ? '#ff7d8e' : '#62f0df';
+      boardCtx.fillStyle = '#62f0df';
       boardCtx.font = '900 30px Segoe UI, sans-serif'; boardCtx.textAlign = 'center';
-      const topHdr = bossHP > 0
-        ? `⚠ BOSS BATTLE • SECTOR ${state.levelNum} DREADNOUGHT ⚠`
-        : (state.gameMode === 'timeattack' ? `TIME ATTACK • ${tLeft}s REMAINING`
-          : (state.gameMode === 'endless' ? `ENDLESS WAVE ${state.levelNum} • ${lvl.name.toUpperCase()}`
-            : `SEC ${state.levelNum}: ${lvl.name.toUpperCase()}`));
+      const topHdr = state.gameMode === 'timeattack' ? `TIME ATTACK • ${tLeft}s REMAINING`
+        : (state.gameMode === 'endless' ? `ENDLESS WAVE ${state.levelNum} • ${lvl.name.toUpperCase()}`
+          : `SEC ${state.levelNum}: ${lvl.name.toUpperCase()}`);
       boardCtx.fillText(topHdr, W / 2, 52);
 
       boardCtx.font = '900 60px Segoe UI, sans-serif';
@@ -2906,14 +2886,14 @@
       if (state.gameMode === 'timeattack') {
         boardCtx.fillStyle = tLeft <= 15 ? '#ff5a6e' : '#73f5b8'; boardCtx.fillText(`${tLeft}s`, 655, 134);
       } else {
-        boardCtx.fillStyle = bossHP > 0 ? '#ff6278' : '#73f5b8'; boardCtx.fillText(bossHP > 0 ? `${bossHP}` : `${scarabs.length}`, 655, 134);
+        boardCtx.fillStyle = '#73f5b8'; boardCtx.fillText(`${scarabs.length}`, 655, 134);
       }
       boardCtx.fillStyle = '#ff6e78';
       boardCtx.fillText(state.gameMode === 'timeattack' ? '∞' : '♥'.repeat(Math.max(0, state.lives)), 858, 134);
 
       boardCtx.fillStyle = '#c8af76'; boardCtx.font = 'bold 21px Segoe UI, sans-serif';
       boardCtx.fillText('SCORE', 185, 166); boardCtx.fillText('BEST', 432, 166);
-      boardCtx.fillText(state.gameMode === 'timeattack' ? 'TIME' : (bossHP > 0 ? 'BOSS HP' : 'DRONES'), 655, 166);
+      boardCtx.fillText(state.gameMode === 'timeattack' ? 'TIME' : 'DRONES', 655, 166);
       boardCtx.fillText('LIVES', 858, 166);
 
       boardCtx.fillStyle = '#071528'; boardCtx.fillRect(64, 192, 896, 34);
@@ -2924,7 +2904,7 @@
       boardCtx.fillText(state.surge >= 100 ? 'HYPER BEAM READY — GRIP / A / X!' : `HYPER BEAM ${surgePct}%  •  COMBO x${state.combo}`, W / 2, 217);
 
       boardCtx.fillStyle = activePU ? '#8dfae8' : '#d6c18f'; boardCtx.font = 'bold 24px Segoe UI, sans-serif';
-      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v6.0  •  BOSSES • HRTF 3D • 90Hz'), W / 2, 276);
+      boardCtx.fillText(activePU || (renderer.xr.isPresenting ? 'FAST SWING: COUNTER RED ORBS  •  B/Y: DUAL MODE' : 'ASTRA CORE VR v6.1  •  HRTF 3D • 90Hz'), W / 2, 276);
       boardTex.needsUpdate = true;
     }
 
@@ -3368,308 +3348,6 @@
         portals.push({ x: c.x, z: c.z, r: 0.19, color: c.color, node, partnerIdx: idx === 0 ? 1 : 0 });
       });
     }
-
-    // =========================================================================
-    // ORBITAL DREADNOUGHT SECTOR BOSS (Twin Shield Generators + Exposed Core!)
-    // =========================================================================
-    function createBossMesh() {
-      const root = new THREE.Group();
-
-      const hullMat = new THREE.MeshPhysicalMaterial({
-        color: 0x262c3d, roughness: 0.25, metalness: 0.88, clearcoat: 0.8, clearcoatRoughness: 0.14
-      });
-      const coreMat = new THREE.MeshStandardMaterial({
-        color: 0xffc838, emissive: 0xff5a18, emissiveIntensity: 1.35, roughness: 0.16, metalness: 0.4
-      });
-      const shieldMat = new THREE.MeshBasicMaterial({
-        color: 0x38f2ff, transparent: true, opacity: 0.42, side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      });
-
-      // Heavy armored dreadnought main body
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.52), hullMat);
-      hull.castShadow = true; root.add(hull);
-
-      // Swept prow & golden dreadnought trim ribs
-      const prow = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.20, 0.28), matSteelDark);
-      prow.position.set(0, -0.02, 0.34); prow.castShadow = true; root.add(prow);
-
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.32), matGold);
-      bridge.position.set(0, 0.20, -0.06); root.add(bridge);
-
-      // Central Reactor Core (exposed once both Shield Generators are destroyed!)
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 1), coreMat);
-      core.position.set(0, 0.02, 0.24);
-      root.add(core);
-
-      // Translucent Rotating Plasma Shield Dome protecting the Core in Phase 1!
-      const shieldDome = new THREE.Mesh(new THREE.SphereGeometry(0.35, 20, 14), shieldMat);
-      shieldDome.position.set(0, 0.02, 0.24);
-      const shieldRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.39, 0.022, 8, 28),
-        new THREE.MeshBasicMaterial({ color: 0x5ef8ff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      shieldRing.position.set(0, 0.02, 0.24);
-      root.add(shieldDome, shieldRing);
-
-      // Twin Wing-Mounted Shield Generators + Plasma Turrets
-      const genMeshes = [];
-      [-1, 1].forEach((side) => {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.36), hullMat);
-        wing.position.set(side * 0.78, 0.0, -0.02); wing.castShadow = true; root.add(wing);
-
-        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.08), matGold);
-        trim.position.set(side * 0.78, 0.075, 0.14); root.add(trim);
-
-        const gMat = new THREE.MeshStandardMaterial({
-          color: 0x26e8ff, emissive: 0x16b8ff, emissiveIntensity: 1.4, roughness: 0.15, metalness: 0.4
-        });
-        const gOrb = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.24, 12), gMat);
-        gOrb.position.set(side * 0.84, 0.08, 0.12);
-        root.add(gOrb);
-
-        const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.26, 10), matBronze);
-        turret.rotation.x = Math.PI / 2; turret.position.set(side * 0.48, -0.04, 0.34);
-        root.add(turret);
-
-        genMeshes.push({ mesh: gOrb, mat: gMat, ox: side * 0.84, oz: 0.12 });
-      });
-
-      // Floating 3D Boss Health Bar directly above Dreadnought
-      const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 0.12), new THREE.MeshBasicMaterial({ color: 0x140812, side: THREE.DoubleSide }));
-      hpBg.position.set(0, 0.62, 0); root.add(hpBg);
-      const hpFillMat = new THREE.MeshBasicMaterial({ color: 0xff3b58, side: THREE.DoubleSide });
-      const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(1.50, 0.08), hpFillMat);
-      hpFill.position.set(0, 0.62, 0.01); root.add(hpFill);
-
-      root.visible = false;
-      root.userData = { hullMat, core, coreMat, shieldDome, shieldRing, shieldMat, genMeshes, hpFill, hpFillMat };
-      return root;
-    }
-
-    const bossMesh = createBossMesh();
-    arenaGroup.add(bossMesh);
-
-    const boss = {
-      active: false,
-      entering: false,
-      enterT: 0,
-      x: 0, z: -1.62,
-      vx: 1.05,
-      coreHp: 6, coreMaxHp: 6,
-      gens: [],
-      shieldUp: true,
-      fireTimer: 2.2,
-      flash: 0,
-      shieldFlash: 0
-    };
-
-    function resetBoss() {
-      boss.active = false;
-      boss.entering = false;
-      boss.enterT = 0;
-      boss.gens = [];
-      boss.shieldUp = true;
-      boss.flash = 0;
-      boss.shieldFlash = 0;
-      bossMesh.visible = false;
-      const bar = document.getElementById('boss-bar-wrap');
-      if (bar) bar.style.display = 'none';
-    }
-
-    function spawnSectorBoss() {
-      const lvl = state.levelNum;
-      const genHp = Math.min(5, 2 + Math.floor((lvl - 1) / 2));
-      const coreHp = Math.min(18, 6 + (lvl - 1) * 2);
-
-      boss.active = true;
-      boss.entering = true;
-      boss.enterT = 0;
-      boss.x = 0;
-      boss.z = -1.62;
-      boss.vx = 0.95 + Math.min(0.85, (lvl - 1) * 0.16);
-      boss.coreHp = coreHp;
-      boss.coreMaxHp = coreHp;
-      boss.shieldUp = true;
-      boss.fireTimer = 2.4;
-      boss.flash = 0;
-      boss.shieldFlash = 0;
-
-      const u = bossMesh.userData;
-      boss.gens = u.genMeshes.map((gm) => {
-        gm.mesh.visible = true;
-        gm.mat.emissiveIntensity = 1.4;
-        return { hp: genHp, maxHp: genHp, ox: gm.ox, oz: gm.oz, r: 0.19, mesh: gm.mesh, mat: gm.mat, flash: 0 };
-      });
-      u.shieldDome.visible = true;
-      u.shieldRing.visible = true;
-      bossMesh.position.set(0, 2.8, -3.2);
-      bossMesh.visible = true;
-
-      sfx.bossAlarm();
-      pulseHaptics(0.72, 180, 'both');
-      state.shake = Math.max(state.shake, 0.22);
-      spawnPopup('WARNING: DREADNOUGHT!', 0, 1.05, -0.4, '#ff5c72');
-      updateBossUI();
-      updateHUD();
-    }
-
-    function updateBossUI() {
-      const wrap = document.getElementById('boss-bar-wrap');
-      if (!boss.active) {
-        if (wrap) wrap.style.display = 'none';
-        return;
-      }
-      const totalCur = boss.coreHp + boss.gens.reduce((a, g) => a + g.hp, 0);
-      const totalMax = boss.coreMaxHp + boss.gens.reduce((a, g) => a + g.maxHp, 0);
-      const ratio = Math.max(0.001, totalCur / Math.max(1, totalMax));
-      bossMesh.userData.hpFill.scale.x = ratio;
-      bossMesh.userData.hpFill.position.x = -(1 - ratio) * 0.75;
-      bossMesh.userData.hpFillMat.color.setHex(boss.shieldUp ? 0x38f2ff : 0xff3b58);
-
-      if (wrap) {
-        wrap.style.display = renderer.xr.isPresenting ? 'none' : 'flex';
-        document.getElementById('boss-bar-label').textContent = boss.shieldUp
-          ? `DREADNOUGHT SHIELDS (${boss.gens.reduce((a, g) => a + g.hp, 0)})`
-          : `DREADNOUGHT CORE (${boss.coreHp})`;
-        document.getElementById('boss-bar-fill').style.width = `${Math.round(ratio * 100)}%`;
-      }
-    }
-
-    function damageBossGenerator(gi, dmg) {
-      const g = boss.gens[gi];
-      if (!g || g.hp <= 0) return;
-      g.hp = Math.max(0, g.hp - dmg);
-      g.flash = 0.16;
-      const gx = boss.x + g.ox, gz = boss.z + g.oz;
-      addSurge(10); state.nonBrickHits = 0;
-
-      if (g.hp <= 0) {
-        g.mesh.visible = false;
-        state.score += 750 * state.combo;
-        sfx.urnBoom(gx, gz); pulseHaptics(0.82, 135, 'both');
-        spawnMultiColorExplosion(gx, 0.34, gz);
-        spawnPopup('GENERATOR DOWN! +750', gx, 0.75, gz, '#62f7ff');
-
-        // Check if both shield generators are destroyed -> shatter Dreadnought shield!
-        if (boss.gens.every((x) => x.hp <= 0) && boss.shieldUp) {
-          boss.shieldUp = false;
-          bossMesh.userData.shieldDome.visible = false;
-          bossMesh.userData.shieldRing.visible = false;
-          state.shake = Math.max(state.shake, 0.24);
-          spawnShockwave(boss.x, boss.z + 0.24, 0x38f2ff, 6.0);
-          spawnPopup('SHIELD SHATTERED! HIT CORE!', boss.x, 0.98, boss.z + 0.2, '#ffe478');
-          maybeDropPowerup(boss.x, boss.z + 0.35, 1.0, true);
-        }
-      } else {
-        sfx.bossHit(gx, gz, false); pulseHaptics(0.46, 48, 'both');
-        spawnShards(gx, 0.34, gz, 0x38f2ff, 8);
-        spawnShockwave(gx, gz, 0x38f2ff, 2.2);
-        spawnPopup(`GEN ${g.hp}`, gx, 0.65, gz, '#7effea');
-      }
-      updateBossUI(); updateHUD();
-    }
-
-    function damageBossCore(dmg) {
-      if (!boss.active || boss.entering) return;
-      const cx = boss.x, cz = boss.z + 0.24;
-      if (boss.shieldUp) {
-        boss.shieldFlash = 0.20;
-        sfx.bossShieldDeflect(cx, cz);
-        spawnShockwave(cx, cz, 0x38f2ff, 2.4);
-        spawnPopup('DESTROY GENERATORS!', cx, 0.85, cz, '#7effea');
-        return;
-      }
-      boss.coreHp = Math.max(0, boss.coreHp - dmg);
-      boss.flash = 0.18;
-      state.nonBrickHits = 0;
-      addSurge(12);
-
-      if (boss.coreHp <= 0) {
-        const gain = 2500 * state.levelNum;
-        state.score += gain;
-        savedStats.bossesDefeated = (savedStats.bossesDefeated || 0) + 1;
-        state.shake = 0.32;
-        sfx.bossDefeat(cx, cz); pulseHaptics(1.0, 260, 'both');
-        spawnMultiColorExplosion(cx, 0.42, cz);
-        spawnMultiColorExplosion(cx - 0.6, 0.36, cz);
-        spawnMultiColorExplosion(cx + 0.6, 0.36, cz);
-        spawnPopup(`DREADNOUGHT DESTROYED! +${gain}`, cx, 0.95, cz, '#ffe680');
-        resetBoss();
-        updateHUD();
-        // Trigger immediate sector clear / endless wave advance!
-        checkLevelClear(true);
-      } else {
-        sfx.bossHit(cx, cz, true); pulseHaptics(0.62, 68, 'both');
-        spawnShards(cx, 0.34, cz, 0xffaa2b, 10);
-        spawnShockwave(cx, cz, 0xff5a28, 3.0);
-        spawnPopup(`CORE ${boss.coreHp}`, cx, 0.78, cz, '#ffcf66');
-        updateBossUI(); updateHUD();
-      }
-    }
-
-    function updateBoss(dt) {
-      if (!boss.active) return;
-      const u = bossMesh.userData;
-      if (boss.entering) {
-        boss.enterT += dt;
-        const p = Math.min(1, boss.enterT / 1.35);
-        const e = 1 - Math.pow(1 - p, 3);
-        bossMesh.position.set(0, 2.8 + (0.34 - 2.8) * e, -3.2 + (boss.z - (-3.2)) * e);
-        bossMesh.rotation.x = (1 - e) * 0.42;
-        if (p >= 1) {
-          boss.entering = false;
-          bossMesh.rotation.x = 0;
-          spawnShockwave(boss.x, boss.z, 0xff4a64, 5.0);
-        }
-      } else {
-        // Horizontal patrol sweep across far court
-        boss.x += boss.vx * dt;
-        const maxBX = HALF_W - 1.12;
-        if (boss.x < -maxBX) { boss.x = -maxBX; boss.vx = Math.abs(boss.vx); }
-        if (boss.x >  maxBX) { boss.x =  maxBX; boss.vx = -Math.abs(boss.vx); }
-        bossMesh.position.set(boss.x, 0.34 + Math.sin(elapsed * 3.2) * 0.045, boss.z);
-        bossMesh.rotation.z = Math.max(-0.14, Math.min(0.14, -boss.vx * 0.08));
-
-        // Twin Plasma Turrets periodically fire dodgeable/counter-attackable Red Danger Balls!
-        boss.fireTimer -= dt;
-        if (boss.fireTimer <= 0) {
-          boss.fireTimer = Math.max(2.0, (boss.shieldUp ? 3.5 : 2.5) - state.levelIdx * 0.22);
-          const side = Math.random() < 0.5 ? -0.48 : 0.48;
-          const ox = boss.x + side, oz = boss.z + 0.48;
-          const om = new THREE.Mesh(hazardOrbGeo, hazardOrbMat);
-          om.position.set(ox, 0.22, oz); fxGroup.add(om);
-          enemyOrbs.push({ mesh: om, x: ox, z: oz, vx: 0, vz: 1.95, reflected: false });
-          sfx.orbFire(ox, oz);
-        }
-      }
-
-      // Animate core, shield dome & hit flashes
-      u.core.rotation.y += dt * (boss.shieldUp ? 1.8 : 4.2);
-      u.core.rotation.x += dt * 1.3;
-      if (boss.shieldUp) {
-        u.shieldRing.rotation.z += dt * 2.4;
-        u.shieldRing.rotation.y += dt * 1.4;
-        u.shieldMat.opacity = 0.34 + Math.sin(elapsed * 7) * 0.08 + boss.shieldFlash * 2.2;
-      }
-      if (boss.shieldFlash > 0) boss.shieldFlash = Math.max(0, boss.shieldFlash - dt);
-      if (boss.flash > 0) {
-        boss.flash = Math.max(0, boss.flash - dt);
-        u.coreMat.emissive.setHex(0xffffff); u.coreMat.emissiveIntensity = 2.8;
-      } else {
-        u.coreMat.emissive.setHex(boss.shieldUp ? 0xff7b28 : 0xff2644);
-        u.coreMat.emissiveIntensity = (boss.shieldUp ? 1.1 : 1.75) + Math.sin(elapsed * 8) * 0.35;
-      }
-      boss.gens.forEach((g) => {
-        if (g.flash > 0) {
-          g.flash = Math.max(0, g.flash - dt);
-          g.mat.emissive.setHex(0xffffff); g.mat.emissiveIntensity = 3.0;
-        } else {
-          g.mat.emissive.setHex(0x16b8ff); g.mat.emissiveIntensity = 1.2 + Math.sin(elapsed * 6) * 0.3;
-        }
-      });
-    }
-
 
     // =========================================================================
     // RICH METALLIC CAPSULE PADDLE (Brushed Chrome + Cyan Core + Anodized Red Caps)
@@ -4591,18 +4269,20 @@
     const sparkOrbGeo = new THREE.SphereGeometry(0.044, 8, 8);
     const RAINBOW_COLORS = [0xff2e63, 0xffd43b, 0x26f08a, 0x2be0ff, 0xa855ff, 0xff7a18, 0xff4fd8, 0xfff5b8];
 
+    // Blazing Fire-Red Molten Pierce Ball (deep crimson-scarlet glow — stays fiery red under ACES Filmic!)
     const ballMatPierce = new THREE.MeshPhysicalMaterial({
-      map: texBall.map, bumpMap: texBall.bumpMap, bumpScale: 0.0045,
-      color: 0xff8b38, emissive: 0xff4500, emissiveIntensity: 1.35,
-      metalness: 0.65, roughness: 0.16, clearcoat: 1.0, clearcoatRoughness: 0.05
+      map: texFireBall, bumpMap: texBall.bumpMap, bumpScale: 0.006,
+      color: 0xff1610, emissive: 0xd90400, emissiveIntensity: 1.15,
+      metalness: 0.28, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.12
     });
+    const PIERCE_WAKE_COLORS = [0xff1c14, 0xffe826, 0xff6200, 0xff2878, 0xffd000, 0x5ef8ff, 0xff3b0d, 0xfff46e];
     const counterOrbMat = new THREE.MeshPhysicalMaterial({
       color: 0xffe066, emissive: 0xff8818, emissiveIntensity: 1.55,
       roughness: 0.12, metalness: 0.55, clearcoat: 1.0
     });
 
     // Single GPU-Instanced Shard Pool (160 tumbling 3D debris shards in ONE single draw call!)
-    const MAX_SHARDS = 160;
+    const MAX_SHARDS = 220;
     const shardGeo = new THREE.BoxGeometry(0.068, 0.052, 0.068);
     const shardInstMat = new THREE.MeshStandardMaterial({
       color: 0xffffff, emissive: 0x262626, roughness: 0.32, metalness: 0.35
@@ -4779,16 +4459,42 @@
       triggerFlashBurst(x, y + 0.28, z, accentHex || 0xff4fd8, 2.8, 0.36);
     }
 
-    function spawnTrailDot(x, y, z, colorHex) {
+    function spawnTrailDot(x, y, z, colorHex, isPierce) {
       const td = trailPool[trailPoolCursor % TRAIL_POOL_MAX];
       trailPoolCursor++;
       td.mesh.position.set(x, y, z);
-      td.mesh.scale.setScalar(colorHex === 0xff6a1a ? 1.15 : 0.92);
+      td.mesh.scale.setScalar(isPierce ? 1.28 : 0.92);
       td.mesh.visible = true;
-      td.mat.color.setHex(colorHex || currentSkinObj.trailCol);
-      td.mat.opacity = 0.68;
-      td.life = 0.22;
-      td.maxLife = 0.22;
+      td.mat.color.setHex(isPierce ? 0xffe824 : (colorHex || currentSkinObj.trailCol));
+      td.mat.opacity = isPierce ? 0.86 : 0.68;
+      td.life = isPierce ? 0.28 : 0.22;
+      td.maxLife = td.life;
+    }
+
+    function spawnPierceWakeParticles(x, y, z, vx, vz) {
+      // Multi-color fiery sparks & embers streaming behind the Fire-Red Pierce Ball (zero-GC GPU instanced!)
+      const spd = Math.max(0.5, Math.hypot(vx, vz));
+      const bx = -vx / spd, bz = -vz / spd; // Backward trail direction
+      const px = -bz, pz = bx;              // Perpendicular spread axis
+      trimShardsIfNeeded(3);
+      for (let i = 0; i < 3; i++) {
+        const col = PIERCE_WAKE_COLORS[Math.floor(Math.random() * PIERCE_WAKE_COLORS.length)];
+        const side = (Math.random() - 0.5) * 0.13;
+        const backDrift = 0.55 + Math.random() * 1.15;
+        shards.push({
+          x: x + bx * 0.06 + px * side,
+          y: y + (Math.random() - 0.5) * 0.06,
+          z: z + bz * 0.06 + pz * side,
+          rx: Math.random() * 6, ry: Math.random() * 6, rz: Math.random() * 6,
+          vx: bx * backDrift + px * side * 7.5 + (Math.random() - 0.5) * 0.45,
+          vy: 0.45 + Math.random() * 1.15,
+          vz: bz * backDrift + pz * side * 7.5 + (Math.random() - 0.5) * 0.45,
+          vrx: (Math.random() - 0.5) * 18, vry: (Math.random() - 0.5) * 18, vrz: (Math.random() - 0.5) * 18,
+          baseScale: 0.30 + Math.random() * 0.28,
+          color: col, glow: true,
+          life: 0.26 + Math.random() * 0.22
+        });
+      }
     }
 
     function maybeDropPowerup(x, z, chance, isDrone) {
@@ -4912,7 +4618,7 @@
       surgeBeams.forEach((sb) => { fxGroup.remove(sb.mesh); sb.mat.dispose(); }); surgeBeams = [];
       flashPool.forEach((f) => { f.life = 0; f.light.intensity = 0; });
       pendingExplosions = []; pendingRings = []; beaconMesh.visible = false;
-      resetDeliveryShip(); resetCountdown(); resetBoss(); setupPortalsForLevel(false);
+      resetDeliveryShip(); resetCountdown(); setupPortalsForLevel(false);
     }
 
     function createBall(docked, x, z, vx, vz, dockedPaddle, dockOffsetX) {
@@ -5030,10 +4736,7 @@
             state.score += 300; spawnPopup('BEAM COUNTER! +300', o.x, 0.65, o.z, '#ffe478');
           }
         }
-        if (boss.active && !boss.entering) {
-          boss.gens.forEach((g, gi) => { if (g.hp > 0 && Math.abs((boss.x + g.ox) - ox) <= 0.42) damageBossGenerator(gi, 2); });
-          if (Math.abs(boss.x - ox) <= 0.46) damageBossCore(2);
-        }
+
       });
       updateHUD();
     }
@@ -5219,7 +4922,7 @@
       elBest.textContent = bestVal.toLocaleString();
       document.getElementById('hud-level-lbl').textContent = state.gameMode === 'timeattack' ? 'Time' : (state.gameMode === 'endless' ? 'Wave' : 'Level');
       elLevel.textContent = state.gameMode === 'timeattack' ? `${Math.ceil(state.timeAttackLeft)}s` : state.levelNum;
-      elScarabs.textContent = boss.active ? 'BOSS' : scarabs.length;
+      elScarabs.textContent = scarabs.length;
       elCombo.textContent = `x${state.combo}`;
       elLives.textContent = state.gameMode === 'timeattack' ? '∞' : (state.lives > 0 ? '❤'.repeat(state.lives) : '—');
 
@@ -5239,7 +4942,6 @@
         if (t && t > 0) html += `<div class="pu-pill" style="border-color:${p.hex};"><span style="color:${p.hex};">●</span> ${p.label} ${Math.ceil(t)}s</div>`;
       });
       elPowerBar.innerHTML = html;
-      updateBossUI();
       updateScoreboard3D();
     }
 
@@ -5262,7 +4964,7 @@
             lb.setLabel(`S ${i + 1}`, i === state.levelIdx);
           });
           if (state.mode === 'title') {
-            paintVRModal(`ZEE GAMING WORLD • ${savedPrefs.posture.toUpperCase()}`, 'ASTRA CORE VR v6.0', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
+            paintVRModal(`ZEE GAMING WORLD • ${savedPrefs.posture.toUpperCase()}`, 'ASTRA CORE VR v6.1', `SEC ${state.levelNum}: ${LEVELS[state.levelIdx].name.toUpperCase()}`);
             vrModalPrimary.setLabel('LAUNCH SECTOR', true); vrModalSecondary.mesh.visible = false;
           } else if (state.mode === 'paused') {
             paintVRModal('ORBIT PAUSED', `SECTOR ${state.levelNum}`, LEVELS[state.levelIdx].name.toUpperCase());
@@ -5580,11 +5282,11 @@
       updateHUD();
     }
 
-    function checkLevelClear(bossJustDefeated) {
+    function checkLevelClear() {
       if (state.mode !== 'playing') return;
       if (bricks.length > 0 || scarabs.length > 0) return;
 
-      // In Time Attack mode: instant wave refill + bonus points, no boss delay!
+      // In Time Attack mode: instant wave refill + bonus points!
       if (state.gameMode === 'timeattack') {
         state.score += 1500;
         spawnPopup('WAVE CLEAR! +1500', 0, 0.9, 0, '#62ffcf');
@@ -5594,14 +5296,6 @@
         return;
       }
 
-      // In Campaign & Endless: Spawn the Sector's Orbital Dreadnought Boss once bricks & drones are cleared!
-      if (!bossJustDefeated && !boss.active) {
-        spawnSectorBoss();
-        return;
-      }
-      if (boss.active) return;
-
-      // Boss Defeated! Record stats, cumulative unlock score, medals & advance!
       const bonus = 1000 * state.levelNum; state.score += bonus;
       const levelGain = state.score - state.levelStartScore;
       const medal = computeMedal(state.levelTime, levelGain);
@@ -5627,7 +5321,7 @@
       safeSaveJSON(STATS_KEY, savedStats);
 
       state.mode = 'levelclear'; sfx.levelClear(); pulseHaptics(0.75, 180, 'both');
-      document.getElementById('clear-loop').textContent = state.loop > 1 ? `ORBITAL LOOP ${state.loop}` : 'BOSS DEFEATED • SECTOR CLEARED';
+      document.getElementById('clear-loop').textContent = state.loop > 1 ? `ORBITAL LOOP ${state.loop}` : 'SECTOR CLEARED';
       document.getElementById('clear-title').textContent = LEVELS[state.levelIdx].name.toUpperCase();
       const badge = document.getElementById('clear-medal');
       badge.textContent = `${medal} MEDAL • ${Math.round(state.levelTime)}s`;
@@ -5951,8 +5645,7 @@
       }
       if (conveyorsMoved) syncBrickInstances();
 
-      // Step Sector Dreadnought Boss AI & Turrets
-      updateBoss(dt);
+
 
       for (let ei = pendingExplosions.length - 1; ei >= 0; ei--) {
         pendingExplosions[ei].delay -= dt;
@@ -6153,32 +5846,7 @@
             }
           }
 
-          // Dreadnought Boss Ball Collisions (Generators first, then Core / Plasma Shield)
-          if (boss.active && !boss.entering) {
-            let hitGen = false;
-            for (let gi = 0; gi < boss.gens.length; gi++) {
-              const g = boss.gens[gi];
-              if (g.hp <= 0) continue;
-              const gx = boss.x + g.ox, gz = boss.z + g.oz, minR = g.r + BALL_R;
-              const dx = b.x - gx, dz = b.z - gz;
-              if (dx * dx + dz * dz <= minR * minR) {
-                const dist = Math.max(0.001, Math.hypot(dx, dz)), nx = dx / dist, nz = dz / dist;
-                b.x = gx + nx * (minR + 0.008); b.z = gz + nz * (minR + 0.008);
-                const dot = b.vx * nx + b.vz * nz; if (dot < 0) { b.vx -= 2 * dot * nx; b.vz -= 2 * dot * nz; }
-                damageBossGenerator(gi, piercing ? 2 : 1); hitGen = true; break;
-              }
-            }
-            if (!hitGen && boss.active) {
-              const cx = boss.x, cz = boss.z + 0.22, coreR = (boss.shieldUp ? 0.37 : 0.28) + BALL_R;
-              const dx = b.x - cx, dz = b.z - cz;
-              if (dx * dx + dz * dz <= coreR * coreR) {
-                const dist = Math.max(0.001, Math.hypot(dx, dz)), nx = dx / dist, nz = dz / dist;
-                b.x = cx + nx * (coreR + 0.008); b.z = cz + nz * (coreR + 0.008);
-                const dot = b.vx * nx + b.vz * nz; if (dot < 0) { b.vx -= 2 * dot * nx; b.vz -= 2 * dot * nz; }
-                damageBossCore(piercing ? 2 : 1);
-              }
-            }
-          }
+
 
           // Linked Wormhole Portal Teleportation (with 0.55s cooldown per ball!)
           if (b.portalCooldown <= 0 && portals.length === 2) {
@@ -6232,9 +5900,11 @@
         b.mesh.position.set(b.x, BALL_R + 0.015, b.z); b.shadowDisc.position.set(b.x, 0.006, b.z);
         b.mesh.rotation.x += b.vz * dt * 6.5; b.mesh.rotation.z -= b.vx * dt * 6.5;
         b.trailTimer += dt;
-        if (b.trailTimer >= 0.022) {
+        const pierceActive = state.activeEffects.PIERCE > 0;
+        if (b.trailTimer >= (pierceActive ? 0.015 : 0.022)) {
           b.trailTimer = 0;
-          spawnTrailDot(b.x, BALL_R + 0.015, b.z, state.activeEffects.PIERCE > 0 ? 0xff6a1a : currentSkinObj.trailCol);
+          spawnTrailDot(b.x, BALL_R + 0.015, b.z, currentSkinObj.trailCol, pierceActive);
+          if (pierceActive) spawnPierceWakeParticles(b.x, BALL_R + 0.015, b.z, b.vx, b.vz);
         }
         if (b.z > DRAIN_Z) { arenaGroup.remove(b.mesh); arenaGroup.remove(b.shadowDisc); balls.splice(bi, 1); }
       }
@@ -6271,22 +5941,11 @@
         o.mesh.rotation.z += dt * 3.0;
 
         if (o.reflected) {
-          // Reflected Counter-Shot damages Drones, Bricks & the Dreadnought Boss!
+          // Reflected Counter-Shot damages Drones & Bricks!
           let hitTarget = false;
           for (let i = scarabs.length - 1; i >= 0; i--) {
             if (Math.hypot(o.x - scarabs[i].x, o.z - scarabs[i].z) <= scarabs[i].r + 0.14) {
               damageScarab(i, 2); hitTarget = true; break;
-            }
-          }
-          if (!hitTarget && boss.active && !boss.entering) {
-            for (let gi = 0; gi < boss.gens.length; gi++) {
-              const g = boss.gens[gi];
-              if (g.hp > 0 && Math.hypot(o.x - (boss.x + g.ox), o.z - (boss.z + g.oz)) <= g.r + 0.14) {
-                damageBossGenerator(gi, 2); hitTarget = true; break;
-              }
-            }
-            if (!hitTarget && Math.hypot(o.x - boss.x, o.z - (boss.z + 0.22)) <= 0.42) {
-              damageBossCore(2); hitTarget = true;
             }
           }
           if (!hitTarget) {
@@ -6349,17 +6008,7 @@
             if (Math.hypot(l.x - sc.x, l.z - sc.z) <= sc.r + 0.05) { damageScarab(i, 1); hit = true; break; }
           }
         }
-        if (!hit && boss.active && !boss.entering) {
-          for (let gi = 0; gi < boss.gens.length; gi++) {
-            const g = boss.gens[gi];
-            if (g.hp > 0 && Math.hypot(l.x - (boss.x + g.ox), l.z - (boss.z + g.oz)) <= g.r + 0.06) {
-              damageBossGenerator(gi, 1); hit = true; break;
-            }
-          }
-          if (!hit && Math.hypot(l.x - boss.x, l.z - (boss.z + 0.22)) <= 0.36) {
-            damageBossCore(1); hit = true;
-          }
-        }
+
         if (hit || l.z < -HALF_L) { fxGroup.remove(l.mesh); lasers.splice(li, 1); }
       }
 
@@ -6406,6 +6055,9 @@
 
       const fewLeft = bricks.length > 0 && bricks.length <= 2;
       brickSharedMats.B.topMat.emissiveIntensity = 0.24 + Math.sin(elapsed * 5.2) * 0.14;
+      if (state.activeEffects.PIERCE > 0) {
+        ballMatPierce.emissiveIntensity = 1.08 + Math.sin(elapsed * 16) * 0.28;
+      }
       let brickVisualDirty = fewLeft;
       for (let i = 0; i < bricks.length; i++) {
         if (bricks[i].flash > 0) {
@@ -6540,8 +6192,8 @@
         td.life -= dt;
         if (td.life <= 0) { td.life = 0; td.mesh.visible = false; continue; }
         const p = Math.max(0, td.life / td.maxLife);
-        td.mesh.scale.setScalar(p * 1.1);
-        td.mat.opacity = p * 0.58;
+        td.mesh.scale.setScalar(p * (td.maxLife > 0.24 ? 1.32 : 1.08));
+        td.mat.opacity = p * (td.maxLife > 0.24 ? 0.85 : 0.58);
       }
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i]; p.life -= dt; p.mesh.position.y += p.vy * dt;
