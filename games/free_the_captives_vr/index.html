@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Free the Captives VR: Key Hunt — ZEE GAMES WORLD</title>
+  <title>Free the Captives VR v5: Key Hunt Deluxe — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0d1d24;
+      background: #0b1920;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #eef8ff;
       user-select: none;
@@ -24,23 +24,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 24%, rgba(44, 78, 74, 0.78), rgba(8, 18, 26, 0.95));
+      background: radial-gradient(circle at 50% 20%, rgba(44, 78, 74, 0.78), rgba(7, 16, 24, 0.96));
       z-index: 20;
       transition: opacity 0.35s ease;
       overflow-y: auto;
-      padding: 16px;
+      padding: 14px;
     }
     #overlay.hidden {
       opacity: 0;
       pointer-events: none;
     }
     .panel {
-      width: min(630px, 94vw);
-      padding: 24px 28px;
+      width: min(670px, 95vw);
+      padding: 22px 26px;
       border-radius: 18px;
-      background: linear-gradient(160deg, rgba(16, 36, 48, 0.94), rgba(8, 19, 27, 0.97));
+      background: linear-gradient(160deg, rgba(16, 36, 48, 0.94), rgba(8, 19, 27, 0.98));
       border: 1.5px solid rgba(56, 212, 255, 0.58);
-      box-shadow: 0 0 54px rgba(56, 212, 255, 0.24), inset 0 0 28px rgba(245, 166, 35, 0.14);
+      box-shadow: 0 0 56px rgba(56, 212, 255, 0.24), inset 0 0 28px rgba(245, 166, 35, 0.14);
       text-align: center;
       backdrop-filter: blur(12px);
     }
@@ -50,65 +50,68 @@
       text-transform: uppercase;
       color: #f5a623;
       font-weight: 800;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     h1 {
-      font-size: clamp(26px, 4.6vw, 40px);
+      font-size: clamp(26px, 4.5vw, 40px);
       letter-spacing: 0.06em;
       background: linear-gradient(180deg, #fff0b8 0%, #f5a623 55%, #c97214 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
       filter: drop-shadow(0 3px 12px rgba(245, 166, 35, 0.35));
     }
     .tagline {
-      font-size: 12px;
-      letter-spacing: 0.20em;
+      font-size: 11.5px;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #38d4ff;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .subtitle {
-      font-size: 13.5px;
+      font-size: 13px;
       color: #c8e3ee;
-      line-height: 1.5;
-      margin-bottom: 16px;
+      line-height: 1.48;
+      margin-bottom: 14px;
     }
     .controls-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 13px;
       text-align: left;
+    }
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
     }
     .option-box {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(56, 212, 255, 0.25);
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 8px 10px;
     }
     .option-label {
       font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.13em;
       color: #8ad6ec;
       margin-bottom: 6px;
       display: block;
     }
     .seg-group {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
     .seg-btn {
       flex: 1;
-      padding: 6px 6px;
+      padding: 6px 5px;
       border-radius: 8px;
       border: 1px solid rgba(56, 212, 255, 0.26);
       background: rgba(12, 28, 38, 0.78);
       color: #b8dce9;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
@@ -117,21 +120,21 @@
       background: linear-gradient(135deg, rgba(56, 212, 255, 0.38), rgba(245, 166, 35, 0.38));
       border-color: #fff0b8;
       color: #ffffff;
-      box-shadow: 0 0 10px rgba(245, 166, 35, 0.32);
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.30);
     }
 
     .level-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
       text-align: left;
     }
     .level-card {
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-radius: 10px;
       border: 1px solid rgba(56, 212, 255, 0.24);
-      background: rgba(10, 24, 34, 0.76);
+      background: rgba(10, 24, 34, 0.78);
       cursor: pointer;
       transition: all 0.16s ease;
     }
@@ -149,18 +152,18 @@
       justify-content: space-between;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: #38d4ff;
     }
-    .l-time { color: #ffd166; }
+    .l-stars { color: #ffd15c; letter-spacing: 1px; }
     .l-name {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #fff4d6;
       margin-top: 2px;
     }
     .l-meta {
-      font-size: 10.5px;
+      font-size: 10px;
       color: #9dc3d4;
       margin-top: 1px;
     }
@@ -197,21 +200,22 @@
       box-shadow: 0 6px 24px rgba(245, 166, 35, 0.38);
     }
     .vr-status {
-      margin-top: 9px;
+      margin-top: 8px;
       font-size: 12px;
       color: #8ad6ec;
       min-height: 16px;
     }
     .tips {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 9px;
+      padding-top: 9px;
       border-top: 1px solid rgba(56, 212, 255, 0.2);
-      font-size: 11.5px;
+      font-size: 11px;
       color: #aac9d6;
-      line-height: 1.55;
+      line-height: 1.52;
       text-align: left;
     }
     .tips strong { color: #fff0b8; }
+    .warn-text { color: #ff8a9e; font-weight: 700; }
 
     #desktop-bar {
       position: fixed;
@@ -219,27 +223,27 @@
       left: 50%;
       transform: translateX(-50%);
       display: none;
-      gap: 10px;
+      gap: 9px;
       align-items: center;
-      padding: 7px 16px;
+      padding: 7px 15px;
       border-radius: 999px;
-      background: rgba(12, 28, 38, 0.86);
+      background: rgba(10, 24, 34, 0.86);
       border: 1px solid rgba(56, 212, 255, 0.48);
       backdrop-filter: blur(8px);
       z-index: 10;
-      font-size: 11.5px;
+      font-size: 11px;
       letter-spacing: 0.04em;
       color: #dff5ff;
       white-space: nowrap;
     }
     #desktop-bar.visible { display: flex; }
     .mini-btn {
-      padding: 4px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid rgba(56, 212, 255, 0.45);
-      background: rgba(22, 54, 72, 0.82);
+      background: rgba(22, 54, 72, 0.84);
       color: #fff;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -251,11 +255,11 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • VR KEY HUNT</div>
+      <div class="brand">ZEE GAMES WORLD • VR KEY HUNT DELUXE v5</div>
       <h1>FREE THE CAPTIVES</h1>
-      <div class="tagline">Smash Boxes. Find Every Key. Beat the Collapse.</div>
+      <div class="tagline">Gravity Stacks • Hidden Keys • 3 Biomes • Beat the Collapse</div>
       <p class="subtitle">
-        Hidden keys are buried inside the ruin boxes with no clues — smash boxes fast before time runs out and the entire stone structure collapses! Every key you uncover flies right to you, unlocks a bird cage, and sets the captive bird free.
+        Boxes stack with real gravity on top of a <span class="warn-text">Black Foundation Row</span>. Smash wooden crates, amber chests, and stone vaults to uncover hidden keys, +5s Time Crystals, and Molten Blast Orbs — <span class="warn-text">don't hit the Black Bottom Boxes</span> or the column above collapses!
       </p>
 
       <div class="controls-grid">
@@ -267,15 +271,22 @@
           </div>
         </div>
         <div class="option-box">
-          <span class="option-label">Orb Recall Style</span>
-          <div class="seg-group" id="recall-group">
-            <button class="seg-btn active" data-val="manual">Manual (Grip)</button>
-            <button class="seg-btn" data-val="auto">Fast Auto</button>
+          <span class="option-label">Hand Control</span>
+          <div class="seg-group" id="hand-group">
+            <button class="seg-btn active" data-val="classic">Strike &amp; Recall</button>
+            <button class="seg-btn" data-val="dual">Dual Rapid</button>
+          </div>
+        </div>
+        <div class="option-box">
+          <span class="option-label">Music &amp; Audio</span>
+          <div class="seg-group" id="music-group">
+            <button class="seg-btn active" data-val="on">Music ON</button>
+            <button class="seg-btn" data-val="sfx">SFX Only</button>
           </div>
         </div>
       </div>
 
-      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Level (1 Cage → 6 Cages)</div>
+      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Level (3 Biomes • 1 to 6 Captive Birds)</div>
       <div class="level-grid" id="level-grid"></div>
 
       <div class="btn-row">
@@ -285,15 +296,16 @@
       <div id="vr-status" class="vr-status">Detecting WebXR headset support...</div>
 
       <div class="tips">
-        <strong>VR Controls:</strong> Aim <strong>Right Launcher</strong> • Tap/Hold <strong>Right Trigger</strong> to Strike boxes (hold briefly to crush tough Stone in 1 hit) • Press <strong>Grip</strong> or <strong>Left Trigger</strong> to Recall orb fast.<br />
-        <strong>Desktop Controls:</strong> Aim with <strong>Mouse</strong> • Click/Hold <strong>Left Click</strong> to Strike • <strong>Right Click / Space</strong> to Recall • <strong>M</strong> Mute.
+        <strong>VR:</strong> Aim <strong>Right Launcher</strong> &amp; tap/hold <strong>Right Trigger</strong> to Strike • In <em>Strike &amp; Recall</em>, press <strong>Grip / Left Trigger</strong> to Recall; in <em>Dual Rapid</em>, <strong>Left Trigger</strong> also fires quick cyan bolts! Press <strong>B / Y / Thumbstick</strong> anytime for the in-VR Pause Menu.<br />
+        <strong>Desktop:</strong> <strong>Mouse</strong> Aim • <strong>Click/Hold Left</strong> Strike • <strong>Right Click / Space</strong> Recall (or Dual Cyan Shot) • <strong>Esc / P</strong> Pause Menu • <strong>M</strong> Mute.
       </div>
     </div>
   </div>
 
   <div id="desktop-bar">
-    <span id="desktop-hint">CLICK/HOLD: STRIKE BOXES • RIGHT-CLICK/SPACE: RECALL ORB • FIND ALL KEYS BEFORE COLLAPSE!</span>
-    <button class="mini-btn" id="btn-audio-toggle">Audio: ON</button>
+    <span id="desktop-hint">AVOID BLACK BOTTOM BOXES! • CLICK/HOLD: STRIKE • RIGHT-CLICK/SPACE: RECALL • ESC: PAUSE</span>
+    <button class="mini-btn" id="btn-music-toggle">Music: ON</button>
+    <button class="mini-btn" id="btn-pause-toggle">Pause</button>
     <button class="mini-btn" id="btn-menu-open">Levels</button>
   </div>
 
@@ -309,124 +321,230 @@
     import * as THREE from 'three';
 
     // =========================================================================
-    // PALETTE & ESCALATING LEVEL DEFINITIONS (1 CAGE -> 6 CAGES)
+    // PALETTE, BIOMES, PERSISTENCE & 6 ESCALATING LEVELS
     // =========================================================================
     const PALETTE = {
       amber: 0xf5a623,
       solar: 0xfff0b8,
       cyan: 0x38d4ff,
       crimson: 0xff3b5c,
-      mossSlate: 0x4a5c52,
-      deepTeal: 0x162a36
+      molten: 0xff5412,
+      timeCrystal: 0x45ffe6,
+      wood: 0xb37438
     };
 
-    // Distinctive bird & key themes so every rescued bird feels alive & memorable
-    const KEY_THEMES = [
-      { name: 'GOLDEN',   hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xffc83b, wingHex: 0xfff2a6 },
-      { name: 'SAPPHIRE', hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x2ec8ff, wingHex: 0xbef5ff },
-      { name: 'EMERALD',  hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x34d978, wingHex: 0xbaffd4 },
-      { name: 'RUBY',     hex: 0xff5a7a, accent: 0xffcad6, birdHex: 0xff4c6f, wingHex: 0xffb8c7 },
-      { name: 'AMETHYST', hex: 0xc575ff, accent: 0xedd4ff, birdHex: 0xb862ff, wingHex: 0xe6c4ff },
-      { name: 'SUNBURST', hex: 0xff8a3d, accent: 0xffdfc2, birdHex: 0xff7b29, wingHex: 0xffd4ad }
+    const BIOMES = [
+      {
+        id: 'sunlit',
+        name: 'Sunlit Mossy Ruins',
+        bg: 0x263f3f,
+        fog: 0x304d4c,
+        skyStops: ['#fff7dc', '#cfe6d8', '#466866', '#1d3b42', '#0f252c'],
+        hemiSky: 0xfff1d4,
+        hemiGnd: 0x1d3f44,
+        sunColor: 0xfff0c8,
+        sunInt: 2.35,
+        cliffTint: 0x7c8474,
+        mossColor: 0x45753d,
+        shaftColor: 0xfff2c6,
+        shaftOp: 0.088,
+        mistColor: 0x2a6670,
+        torches: false,
+        storm: false
+      },
+      {
+        id: 'sunset',
+        name: 'Golden Sunset Ravine',
+        bg: 0x3b222e,
+        fog: 0x4a2a30,
+        skyStops: ['#ffe2a8', '#ff9e5e', '#9c454a', '#3d2238', '#1b1224'],
+        hemiSky: 0xffcf99,
+        hemiGnd: 0x2c1b33,
+        sunColor: 0xffa652,
+        sunInt: 2.55,
+        cliffTint: 0x99705b,
+        mossColor: 0x6e6835,
+        shaftColor: 0xffc67d,
+        shaftOp: 0.11,
+        mistColor: 0x5c3042,
+        torches: true,
+        storm: false
+      },
+      {
+        id: 'storm',
+        name: 'Torchlit Storm Temple',
+        bg: 0x0e1a26,
+        fog: 0x132333,
+        skyStops: ['#3c556e', '#243a50', '#162738', '#0d1926', '#060c14'],
+        hemiSky: 0x7aa4cc,
+        hemiGnd: 0x18131e,
+        sunColor: 0x9ec8ff,
+        sunInt: 1.55,
+        cliffTint: 0x54626e,
+        mossColor: 0x294a3f,
+        shaftColor: 0x92c8ff,
+        shaftOp: 0.065,
+        mistColor: 0x143347,
+        torches: true,
+        storm: true
+      }
     ];
 
+    // Distinct sculpted bird archetypes & matching key colors
+    const BIRD_THEMES = [
+      { name: 'GOLDEN FALCON',   short: 'GOLDEN',   hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xf5b82e, wingHex: 0xffe88c, style: 'falcon', pitch: 1.00 },
+      { name: 'SAPPHIRE JAY',    short: 'SAPPHIRE', hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x1ea8f5, wingHex: 0x9eeaff, style: 'jay',    pitch: 1.18 },
+      { name: 'EMERALD PARROT',  short: 'EMERALD',  hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x28c76f, wingHex: 0xa0ffbe, style: 'parrot', pitch: 0.88 },
+      { name: 'RUBY CARDINAL',   short: 'RUBY',     hex: 0xff5a7a, accent: 0xffcad6, birdHex: 0xe63558, wingHex: 0xff9eb2, style: 'cardinal', pitch: 1.28 },
+      { name: 'AMETHYST FINCH',  short: 'AMETHYST', hex: 0xc575ff, accent: 0xedd4ff, birdHex: 0xa64dff, wingHex: 0xdcb3ff, style: 'jay',    pitch: 1.12 },
+      { name: 'SUNBURST PHOENIX',short: 'SUNBURST', hex: 0xff8a3d, accent: 0xffdfc2, birdHex: 0xff6a1a, wingHex: 0xffc685, style: 'falcon', pitch: 0.95 }
+    ];
+
+    const STORAGE_KEY = 'zee_ftc_v5_records';
+    function loadRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
+    }
+    function saveRecords(r) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); } catch (_) {}
+    }
+    const records = loadRecords();
+
+    // Rows are listed TOP to BOTTOM. The VERY LAST row is ALWAYS 'B' (Black Foundation Boxes)!
     // Legend:
-    // '.' empty | 'A' Amber Box (1 HP) | 'S' Stone Box (2 HP, or 1 HP charged) | 'K' Locked Bird Cage
-    // Hidden keys are randomly placed inside 'A' and 'S' boxes each run with ZERO clues!
+    // 'W' = Banded Wooden Crate (1 HP)
+    // 'A' = Glowing Amber Chest (1 HP)
+    // 'S' = Cracked Stone Vault (2 HP, or 1 HP Charged)
+    // 'K' = Locked Bird Cage (needs matching hidden key)
+    // 'B' = Black Foundation Box (DO NOT HIT! Breaks support & drops column above!)
     const LEVELS = [
       {
         name: 'First Key',
+        biomeIdx: 0,
         cages: 1,
-        timeLimit: 28,
+        timeLimit: 30,
+        timeCrystals: 1,
+        blastOrbs: 0,
         rows: [
-          '. . A K A . .',
-          '. A S A S A .',
-          '. A A S A A .',
-          '. . A S A . .'
+          '. W K W .',
+          'W A S A W',
+          'A W A W A',
+          'B B B B B'
         ]
       },
       {
         name: 'Twin Cages',
+        biomeIdx: 0,
         cages: 2,
-        timeLimit: 36,
+        timeLimit: 38,
+        timeCrystals: 1,
+        blastOrbs: 1,
         rows: [
-          '. K A S A K .',
-          'A S A A A S A',
-          'A A S A S A A',
-          '. A S A S A .'
+          'W K A K W',
+          'A S W S A',
+          'W A S A W',
+          'A W A W A',
+          'B B B B B'
         ]
       },
       {
-        name: 'Three Wings',
+        name: 'Sunset Pillars',
+        biomeIdx: 1,
         cages: 3,
-        timeLimit: 45,
+        timeLimit: 48,
+        timeCrystals: 2,
+        blastOrbs: 1,
         rows: [
-          '. A K A K A .',
-          'A S A S A S A',
-          'S A A K A A S',
-          'A S A S A S A',
-          '. A A S A A .'
+          '. K W A K .',
+          'W A S W A W',
+          'A S K S A S',
+          'W A W S W A',
+          'B B B B B B'
         ]
       },
       {
-        name: 'Fourfold Ruin',
+        name: 'Amber Ravine',
+        biomeIdx: 1,
         cages: 4,
-        timeLimit: 54,
+        timeLimit: 58,
+        timeCrystals: 2,
+        blastOrbs: 1,
         rows: [
-          'K A S A S A K',
-          'A S A A A S A',
-          'S A A S A A S',
-          'A S A A A S A',
-          'K A S A S A K'
+          'K W A S W K',
+          'A S W A S A',
+          'W A K W K W',
+          'S W A S W S',
+          'A W S A W A',
+          'B B B B B B'
         ]
       },
       {
-        name: 'Canyon Aviary',
+        name: 'Storm Aviary',
+        biomeIdx: 2,
         cages: 5,
-        timeLimit: 64,
+        timeLimit: 68,
+        timeCrystals: 2,
+        blastOrbs: 2,
         rows: [
-          'A K A S A K A',
-          'S A S A S A S',
-          'K A A K A A K',
-          'S A S A S A S',
-          'A S A S A S A'
+          'W K A S A K W',
+          'A S W K W S A',
+          'S W A S A W S',
+          'K A W S W A K',
+          'W S A W A S W',
+          'B B B B B B B'
         ]
       },
       {
         name: 'Grand Collapse',
+        biomeIdx: 2,
         cages: 6,
-        timeLimit: 74,
+        timeLimit: 78,
+        timeCrystals: 3,
+        blastOrbs: 2,
         rows: [
-          'K A S K S A K',
-          'A S A A A S A',
-          'S A S A S A S',
-          'A S A A A S A',
-          'K A S K S A K'
+          'K W S K S W K',
+          'A S W A W S A',
+          'W A S W S A W',
+          'K S W K W S K',
+          'A W S A S W A',
+          'B B B B B B B'
         ]
       }
     ];
 
     const state = {
-      mode: 'menu',         // 'menu' | 'playing' | 'collapsing' | 'levelclear' | 'gameover' | 'victory'
+      mode: 'menu',         // 'menu' | 'intro' | 'countdown' | 'playing' | 'paused' | 'collapsing' | 'levelclear' | 'gameover' | 'victory'
       isVR: false,
       posture: 'standing',
-      recallMode: 'manual', // 'manual' | 'auto'
+      handMode: 'classic',  // 'classic' (Strike + Grip Recall) | 'dual' (Dual Rapid Fire)
+      musicEnabled: true,
+      audioEnabled: true,
       selectedLevel: 0,
       levelIndex: 0,
+      introPlayed: false,
+
       score: 0,
-      timeLeft: 28,
-      timeLimit: 28,
+      timeLeft: 30,
+      timeLimit: 30,
       keysFound: 0,
       birdsFreed: 0,
       totalCages: 1,
       boxesRemaining: 0,
-      audioEnabled: true,
+      moltenCharges: 0,     // 3x3 Molten Blast Orb shots remaining
+      blackHits: 0,
+
       elapsed: 0,
+      introTimer: 0,
+      countdownTimer: 0,
+      lastCountNum: 4,
       collapseTimer: 0,
       lastTickSecond: -1,
       pebbleTimer: 0,
+      boulderDropStage: 0,
+      lightningTimer: 3.5,
+      lightningFlash: 0,
+      damageFlash: 0,
 
-      // Orb state machine
+      // Right Hand Orb state machine
       orbState: 'in_hand',  // 'in_hand' | 'charging' | 'striking' | 'hovering' | 'recalling'
       charge: 0,
       isCharging: false,
@@ -439,19 +557,32 @@
       strikeTargetBlock: null,
       strikePower: 0,
       strikeProgress: 0,
-      strikeDuration: 0.18,
+      strikeDuration: 0.16,
 
       recallStart: new THREE.Vector3(),
       recallProgress: 0,
-      recallDuration: 0.17, // Extra snappy for high-tempo timed play!
+      recallDuration: 0.16,
       autoRecallDelay: 0,
 
+      // Left Hand Secondary Quick Cyan Bolt (Dual Rapid mode)
+      leftLockedBlock: null,
+      leftLockedPoint: new THREE.Vector3(0, 1.85, -4.85),
+      leftBoltActive: false,
+      leftBoltStart: new THREE.Vector3(),
+      leftBoltEnd: new THREE.Vector3(),
+      leftBoltTarget: null,
+      leftBoltProgress: 0,
+      leftBoltDur: 0.14,
+      leftCooldown: 0,
+
+      // In-VR Pause button debounce
+      prevPausePressed: false,
       hudDirty: true,
       hudTimer: 0
     };
 
     // =========================================================================
-    // PROCEDURAL WEB AUDIO ENGINE
+    // PROCEDURAL WEB AUDIO ENGINE + DYNAMIC HEARTBEAT MUSIC
     // =========================================================================
     class SoundEngine {
       constructor() {
@@ -460,6 +591,8 @@
         this.chargeOsc = null;
         this.chargeGain = null;
         this.initialized = false;
+        this.musicClock = 0;
+        this.musicStep = 0;
       }
 
       init() {
@@ -474,10 +607,10 @@
         this.startAmbience();
       }
 
-      setEnabled(enabled) {
+      setAudioEnabled(enabled) {
         state.audioEnabled = enabled;
         if (this.ambienceGain && this.ctx) {
-          this.ambienceGain.gain.setTargetAtTime(enabled ? 0.036 : 0.0, this.ctx.currentTime, 0.12);
+          this.ambienceGain.gain.setTargetAtTime(enabled ? 0.034 : 0.0, this.ctx.currentTime, 0.12);
         }
         if (!enabled) this.stopChargeHum();
       }
@@ -490,34 +623,32 @@
         let last = 0;
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
-          last = (last + 0.024 * w) / 1.024;
-          ch[i] = last * 2.0;
+          last = (last + 0.022 * w) / 1.022;
+          ch[i] = last * 2.1;
         }
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.value = 380;
+        filter.frequency.value = 370;
         filter.Q.value = 0.7;
         this.ambienceGain = this.ctx.createGain();
-        this.ambienceGain.gain.value = state.audioEnabled ? 0.036 : 0.0;
+        this.ambienceGain.gain.value = state.audioEnabled ? 0.034 : 0.0;
         src.connect(filter);
         filter.connect(this.ambienceGain);
         this.ambienceGain.connect(this.ctx.destination);
         src.start();
       }
 
-      playTone(freq, dur, type = 'sine', vol = 0.16, endFreq = null, delay = 0) {
+      playTone(freq, dur, type = 'sine', vol = 0.15, endFreq = null, delay = 0) {
         if (!state.audioEnabled || !this.ctx) return;
         const now = this.ctx.currentTime + delay;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (endFreq !== null) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(36, endFreq), now + dur);
-        }
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(32, endFreq), now + dur);
         gain.gain.setValueAtTime(0.0008, now);
         gain.gain.linearRampToValueAtTime(vol, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
@@ -525,6 +656,38 @@
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + dur + 0.02);
+      }
+
+      // Dynamic procedural adventure + heartbeat soundtrack
+      tickMusic(dt) {
+        if (!this.initialized || !state.audioEnabled || !state.musicEnabled) return;
+        if (state.mode !== 'playing') return;
+
+        const urgent = state.timeLeft <= 10.0;
+        const stepDur = urgent ? 0.175 : 0.27;
+        this.musicClock += dt;
+        if (this.musicClock < stepDur) return;
+        this.musicClock -= stepDur;
+
+        // D-minor mystical canyon pentatonic arpeggio
+        const melody = [293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 392.00, 329.63];
+        const bass   = [146.83, 146.83, 116.54, 116.54, 130.81, 130.81, 110.00, 110.00];
+        const idx = this.musicStep % melody.length;
+
+        // Plucked marimba / harp pulse
+        this.playTone(melody[idx] * (urgent ? 1.12 : 1.0), 0.18, 'triangle', urgent ? 0.055 : 0.042, melody[idx] * 0.99);
+
+        // Warm bass every 2 steps
+        if (this.musicStep % 2 === 0) {
+          this.playTone(bass[idx], 0.34, 'sine', 0.062, bass[idx] * 0.98);
+        }
+
+        // Tense heartbeat kick drum during final 10 seconds!
+        if (urgent && (this.musicStep % 4 === 0 || this.musicStep % 4 === 1)) {
+          const kickVol = this.musicStep % 4 === 0 ? 0.16 : 0.10;
+          this.playTone(95, 0.13, 'sine', kickVol, 38);
+        }
+        this.musicStep++;
       }
 
       updateChargeHum(charge) {
@@ -540,8 +703,8 @@
           this.chargeOsc.start();
         }
         const now = this.ctx.currentTime;
-        this.chargeOsc.frequency.setTargetAtTime(210 + charge * 440, now, 0.035);
-        this.chargeGain.gain.setTargetAtTime(0.03 + charge * 0.065, now, 0.035);
+        this.chargeOsc.frequency.setTargetAtTime(210 + charge * 450, now, 0.035);
+        this.chargeGain.gain.setTargetAtTime(0.028 + charge * 0.06, now, 0.035);
       }
 
       stopChargeHum() {
@@ -556,62 +719,101 @@
         }
       }
 
-      strikeFire(power) {
+      strikeFire(power, molten = false) {
         this.stopChargeHum();
-        const b = 310 + power * 240;
-        this.playTone(b, 0.14, 'sawtooth', 0.14, 120);
+        const b = 300 + power * 240;
+        this.playTone(b, 0.14, 'sawtooth', 0.14, 115);
         this.playTone(b * 2.1, 0.11, 'triangle', 0.12, b * 2.8);
+        if (molten) this.playTone(140, 0.22, 'sawtooth', 0.16, 65);
+      }
+
+      cyanSnap() {
+        this.playTone(520, 0.10, 'triangle', 0.13, 860);
+      }
+
+      woodBreak() {
+        this.playTone(195 + Math.random() * 45, 0.13, 'square', 0.13, 72);
+        this.playTone(340, 0.09, 'triangle', 0.10, 140, 0.02);
       }
 
       amberBreak() {
-        this.playTone(620 + Math.random() * 90, 0.16, 'triangle', 0.17, 1140);
-        this.playTone(1220, 0.18, 'sine', 0.11, 1780, 0.015);
+        this.playTone(620 + Math.random() * 90, 0.16, 'triangle', 0.16, 1180);
+        this.playTone(1240, 0.18, 'sine', 0.11, 1820, 0.015);
       }
 
       stoneHit(broken) {
-        this.playTone(broken ? 112 : 170, broken ? 0.24 : 0.11, 'sawtooth', 0.17, 52);
-        if (broken) this.playTone(86, 0.26, 'square', 0.10, 42, 0.03);
+        this.playTone(broken ? 110 : 172, broken ? 0.24 : 0.11, 'sawtooth', 0.16, 52);
+        if (broken) this.playTone(84, 0.26, 'square', 0.10, 42, 0.03);
+      }
+
+      blockLandThud(heavy = false) {
+        this.playTone(heavy ? 88 : 122, heavy ? 0.15 : 0.09, 'sine', heavy ? 0.17 : 0.10, 40);
+      }
+
+      blackFoundationMistake() {
+        // Alarming stone-shear + warning klaxon!
+        this.playTone(135, 0.42, 'sawtooth', 0.22, 42);
+        this.playTone(210, 0.22, 'square', 0.14, 98, 0.04);
+        this.playTone(92, 0.50, 'triangle', 0.18, 38, 0.08);
+      }
+
+      moltenBlast() {
+        this.playTone(120, 0.40, 'sawtooth', 0.22, 38);
+        this.playTone(320, 0.24, 'triangle', 0.15, 95, 0.03);
+        this.playTone(680, 0.22, 'sine', 0.12, 260, 0.04);
+      }
+
+      timeCrystalFound() {
+        [587.33, 880, 1174.66, 1567.98].forEach((n, i) => {
+          this.playTone(n, 0.25, 'sine', 0.15, n * 1.03, i * 0.05);
+        });
+      }
+
+      moltenOrbFound() {
+        [329.63, 440, 587.33, 783.99].forEach((n, i) => {
+          this.playTone(n, 0.24, 'sawtooth', 0.11, n * 1.05, i * 0.05);
+        });
       }
 
       lockedClank() {
         this.playTone(270, 0.12, 'square', 0.12, 160);
-        this.playTone(540, 0.08, 'triangle', 0.08, 390, 0.02);
       }
 
       keyFound() {
-        // Gleaming metallic chime + magical upward flourish!
-        const notes = [880, 1108.73, 1318.51, 1760];
-        notes.forEach((n, i) => {
+        [880, 1108.73, 1318.51, 1760].forEach((n, i) => {
           this.playTone(n, 0.28, 'sine', 0.16, n * 1.02, i * 0.055);
           this.playTone(n * 2, 0.18, 'triangle', 0.07, n * 2.02, i * 0.055);
         });
       }
 
-      unlockAndBirdFly() {
-        // Metallic lock click-snap + joyful bird song chirps!
-        this.playTone(460, 0.08, 'square', 0.12, 920);
-        this.playTone(1350, 0.10, 'sine', 0.14, 1880, 0.09);
-        this.playTone(1520, 0.11, 'sine', 0.14, 2180, 0.20);
-        this.playTone(1760, 0.18, 'sine', 0.15, 2480, 0.31);
+      unlockAndBirdFly(pitch = 1.0) {
+        // Padlock snap + hinged iron door creak + distinct bird song!
+        this.playTone(480, 0.08, 'square', 0.13, 960);
+        this.playTone(240, 0.18, 'sawtooth', 0.07, 340, 0.06);
+        this.playTone(1280 * pitch, 0.10, 'sine', 0.14, 1840 * pitch, 0.12);
+        this.playTone(1480 * pitch, 0.11, 'sine', 0.14, 2140 * pitch, 0.23);
+        this.playTone(1720 * pitch, 0.19, 'sine', 0.15, 2460 * pitch, 0.34);
       }
 
-      recallPull() {
-        this.playTone(290, 0.14, 'sine', 0.11, 680);
-      }
+      recallPull() { this.playTone(290, 0.13, 'sine', 0.11, 680); }
+      recallCatch() { this.playTone(580, 0.08, 'triangle', 0.11, 820); }
 
-      recallCatch() {
-        this.playTone(580, 0.08, 'triangle', 0.11, 820);
+      countdownBeep(go = false) {
+        this.playTone(go ? 880 : 440, go ? 0.32 : 0.15, 'triangle', 0.16, go ? 1320 : 440);
       }
 
       warningTick(urgent) {
         this.playTone(urgent ? 940 : 660, 0.07, 'triangle', urgent ? 0.14 : 0.08, urgent ? 720 : 520);
-        if (urgent) this.playTone(82, 0.18, 'sawtooth', 0.10, 48);
+      }
+
+      thunder() {
+        this.playTone(74, 0.95, 'sawtooth', 0.14, 34);
+        this.playTone(58, 1.15, 'triangle', 0.12, 30, 0.1);
       }
 
       collapseRumble() {
-        this.playTone(95, 1.35, 'sawtooth', 0.22, 38);
-        this.playTone(68, 1.55, 'square', 0.15, 36, 0.06);
-        this.playTone(140, 0.9, 'triangle', 0.14, 48, 0.14);
+        this.playTone(95, 1.4, 'sawtooth', 0.22, 38);
+        this.playTone(68, 1.6, 'square', 0.15, 34, 0.06);
       }
 
       levelClear() {
@@ -632,13 +834,13 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.16;
     renderer.xr.enabled = true;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x283e3e);
-    scene.fog = new THREE.FogExp2(0x334c4c, 0.032);
+    scene.background = new THREE.Color(BIOMES[0].bg);
+    scene.fog = new THREE.FogExp2(BIOMES[0].fog, 0.032);
 
     const playerRig = new THREE.Group();
     scene.add(playerRig);
@@ -652,36 +854,104 @@
         playerRig.position.set(0, state.posture === 'sitting' ? 0.36 : 0.0, 0);
       } else {
         playerRig.position.set(0, 0, 0);
-        camera.position.set(0, state.posture === 'sitting' ? 1.48 : 1.64, 0.58);
-        camera.lookAt(0, 1.84, -4.85);
+        camera.position.set(0, state.posture === 'sitting' ? 1.48 : 1.64, 0.62);
+        camera.lookAt(0, 1.72, -4.85);
       }
     }
 
     // =========================================================================
-    // PROCEDURAL TEXTURES (MATCHING SUNLIT MOSSY RUIN REFERENCE)
+    // PROCEDURAL TEXTURES (WOOD CRATE, AMBER CHEST, STONE VAULT, BLACK BASE)
     // =========================================================================
+    function createWoodCrateTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#8b572a';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Horizontal wood planks & grain
+      for (let p = 0; p < 4; p++) {
+        const py = p * 64;
+        ctx.fillStyle = p % 2 === 0 ? '#9c6432' : '#855125';
+        ctx.fillRect(0, py, 256, 62);
+        for (let i = 0; i < 40; i++) {
+          ctx.fillStyle = `rgba(45, 22, 8, ${0.08 + Math.random() * 0.14})`;
+          ctx.fillRect(0, py + Math.random() * 60, 256, 1.5 + Math.random() * 2);
+        }
+        ctx.fillStyle = '#3c210d';
+        ctx.fillRect(0, py + 61, 256, 3);
+      }
+      // Diagonal cross brace
+      ctx.strokeStyle = '#73441d';
+      ctx.lineWidth = 22;
+      ctx.beginPath(); ctx.moveTo(22, 22); ctx.lineTo(234, 234); ctx.stroke();
+
+      // Iron corner frame & rivets
+      ctx.strokeStyle = '#333b42';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(9, 9, 238, 238);
+      ctx.fillStyle = '#9aa6b0';
+      [[20,20],[236,20],[20,236],[236,236],[128,20],[128,236],[20,128],[236,128]].forEach(([x,y]) => {
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createAmberChestTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const rad = ctx.createRadialGradient(128, 128, 16, 128, 128, 148);
+      rad.addColorStop(0, '#fff9d6');
+      rad.addColorStop(0.42, '#f9b938');
+      rad.addColorStop(0.78, '#d47412');
+      rad.addColorStop(1, '#7a3706');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = 'rgba(255, 248, 210, 0.52)';
+      ctx.lineWidth = 3;
+      [[24,24,118,94],[232,24,142,108],[24,232,108,152],[232,232,150,158],[118,94,142,108],[108,152,150,158]].forEach(([x1,y1,x2,y2]) => {
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      });
+      // Ornate gold chest rim
+      ctx.strokeStyle = '#ffdf85';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, 242, 242);
+      ctx.strokeStyle = '#704208';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(16, 16, 224, 224);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
     function createCarvedStoneTexture(crackLevel = 0) {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       const g = ctx.createLinearGradient(0, 0, 256, 256);
-      g.addColorStop(0, '#6a7268');
+      g.addColorStop(0, '#6c746a');
       g.addColorStop(0.5, '#555e55');
       g.addColorStop(1, '#414a44');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
 
-      for (let i = 0; i < 1000; i++) {
+      for (let i = 0; i < 950; i++) {
         const x = Math.random() * 256, y = Math.random() * 256;
         const s = 1 + Math.random() * 3.5;
         const sh = 50 + Math.floor(Math.random() * 58);
         ctx.fillStyle = `rgb(${sh + 6},${sh + 8},${sh})`;
         ctx.fillRect(x, y, s, s);
       }
-      for (let i = 0; i < 28; i++) {
-        ctx.fillStyle = `rgba(74, 128, 66, ${0.18 + Math.random() * 0.24})`;
+      for (let i = 0; i < 24; i++) {
+        ctx.fillStyle = `rgba(74, 128, 66, ${0.16 + Math.random() * 0.22})`;
         ctx.beginPath();
-        ctx.arc(Math.random() * 256, Math.random() * 88, 6 + Math.random() * 15, 0, Math.PI * 2);
+        ctx.arc(Math.random() * 256, Math.random() * 88, 6 + Math.random() * 14, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.strokeStyle = 'rgba(255, 245, 215, 0.22)';
@@ -692,21 +962,17 @@
       ctx.strokeRect(2, 2, 252, 252);
 
       const cracks = [
-        [[128, 128], [84, 72], [38, 42]],
-        [[128, 128], [178, 92], [228, 56]],
-        [[128, 128], [146, 188], [198, 232]],
-        [[128, 128], [76, 174], [32, 214]],
-        [[84, 72], [110, 24]],
-        [[146, 188], [98, 238]]
+        [[128,128],[84,72],[38,42]], [[128,128],[178,92],[228,56]],
+        [[128,128],[146,188],[198,232]], [[128,128],[76,174],[32,214]],
+        [[84,72],[110,24]], [[146,188],[98,238]]
       ];
-      const count = crackLevel === 0 ? 2 : crackLevel === 1 ? 4 : 6;
+      const count = crackLevel === 0 ? 2 : 5;
       ctx.lineCap = 'round';
       for (let k = 0; k < count; k++) {
-        const pts = cracks[k];
-        ctx.strokeStyle = crackLevel >= 1 ? 'rgba(255, 195, 92, 0.78)' : 'rgba(14, 18, 16, 0.85)';
-        ctx.lineWidth = crackLevel >= 1 ? 4.4 : 3.0;
+        ctx.strokeStyle = crackLevel >= 1 ? 'rgba(255, 195, 92, 0.85)' : 'rgba(14, 18, 16, 0.85)';
+        ctx.lineWidth = crackLevel >= 1 ? 4.8 : 3.0;
         ctx.beginPath();
-        pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        cracks[k].forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
       }
       const tex = new THREE.CanvasTexture(c);
@@ -714,45 +980,67 @@
       return tex;
     }
 
-    function createAmberTexture() {
+    function createBlackFoundationTexture() {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      const rad = ctx.createRadialGradient(128, 128, 16, 128, 128, 148);
-      rad.addColorStop(0, '#fff8d4');
-      rad.addColorStop(0.42, '#f9b938');
-      rad.addColorStop(0.78, '#d47412');
-      rad.addColorStop(1, '#7a3706');
-      ctx.fillStyle = rad;
+      // Deep obsidian-black structural block
+      const g = ctx.createLinearGradient(0, 0, 256, 256);
+      g.addColorStop(0, '#1c1f24');
+      g.addColorStop(0.5, '#111317');
+      g.addColorStop(1, '#090b0e');
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = 'rgba(255, 248, 210, 0.48)';
-      ctx.lineWidth = 3;
-      [[20,20,118,94],[236,24,142,108],[24,232,108,152],[232,232,150,158],[118,94,142,108],[108,152,150,158]].forEach(([x1,y1,x2,y2]) => {
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-      });
-      ctx.strokeStyle = 'rgba(255, 240, 184, 0.86)';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(8, 8, 240, 240);
+
+      // Subtle heavy basalt grain
+      for (let i = 0; i < 450; i++) {
+        const v = 14 + Math.floor(Math.random() * 24);
+        ctx.fillStyle = `rgb(${v},${v},${v + 4})`;
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
+      }
+
+      // Steel border & bottom hazard chevron band so player instantly recognizes "DO NOT HIT"
+      ctx.strokeStyle = '#3a424d';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, 242, 242);
+
+      // Warning red/amber thin strip across bottom
+      ctx.fillStyle = '#241418';
+      ctx.fillRect(16, 202, 224, 34);
+      ctx.fillStyle = '#ff425e';
+      for (let x = 20; x < 236; x += 32) {
+        ctx.beginPath();
+        ctx.moveTo(x, 236); ctx.lineTo(x + 14, 236);
+        ctx.lineTo(x + 24, 202); ctx.lineTo(x + 10, 202);
+        ctx.closePath(); ctx.fill();
+      }
+
+      // Center warning X-brace
+      ctx.strokeStyle = 'rgba(255, 70, 95, 0.36)';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(52, 46); ctx.lineTo(204, 178); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(204, 46); ctx.lineTo(52, 178); ctx.stroke();
+
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    function createReticleTexture() {
+    function createReticleTexture(colorMain = '#fff0b8', colorRing = '#f5a623') {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, 256, 256);
       const g = ctx.createRadialGradient(128, 128, 10, 128, 128, 118);
       g.addColorStop(0, 'rgba(255, 248, 210, 0.72)');
-      g.addColorStop(0.4, 'rgba(245, 166, 35, 0.25)');
+      g.addColorStop(0.4, 'rgba(245, 166, 35, 0.24)');
       g.addColorStop(1, 'rgba(245, 166, 35, 0.0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#fff0b8';
+      ctx.strokeStyle = colorMain;
       ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(128, 128, 84, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#f5a623';
+      ctx.strokeStyle = colorRing;
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(128, 128, 56, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#ffffff';
@@ -765,17 +1053,21 @@
       return tex;
     }
 
+    const woodTex = createWoodCrateTexture();
+    const amberTex = createAmberChestTexture();
     const stoneTex0 = createCarvedStoneTexture(0);
     const stoneTex1 = createCarvedStoneTexture(1);
-    const amberTex = createAmberTexture();
-    const reticleTex = createReticleTexture();
+    const blackBaseTex = createBlackFoundationTexture();
+    const goldReticleTex = createReticleTexture('#fff0b8', '#f5a623');
+    const cyanReticleTex = createReticleTexture('#c8f9ff', '#38d4ff');
 
     // =========================================================================
-    // SUNLIT MOSSY RUIN CANYON ENVIRONMENT
+    // DYNAMIC 3-BIOME CANYON ENVIRONMENT + TORCHES + CRUMBLING BOULDERS
     // =========================================================================
-    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1d3f44, 1.28));
+    const hemiLight = new THREE.HemisphereLight(BIOMES[0].hemiSky, BIOMES[0].hemiGnd, 1.25);
+    scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff0c8, 2.35);
+    const sunLight = new THREE.DirectionalLight(BIOMES[0].sunColor, BIOMES[0].sunInt);
     sunLight.position.set(-2.2, 12.0, -3.5);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
@@ -792,30 +1084,23 @@
     const envGroup = new THREE.Group();
     scene.add(envGroup);
 
-    // Canyon Sky Dome
+    // Dynamic Sky Dome Canvas
     const skyC = document.createElement('canvas');
     skyC.width = 64; skyC.height = 256;
-    const sCtx = skyC.getContext('2d');
-    const sGrad = sCtx.createLinearGradient(0, 0, 0, 256);
-    sGrad.addColorStop(0.0, '#fff7dc');
-    sGrad.addColorStop(0.24, '#cfe6d8');
-    sGrad.addColorStop(0.55, '#466866');
-    sGrad.addColorStop(0.82, '#1d3b42');
-    sGrad.addColorStop(1.0, '#0f252c');
-    sCtx.fillStyle = sGrad;
-    sCtx.fillRect(0, 0, 64, 256);
+    const skyCtx = skyC.getContext('2d');
     const skyTex = new THREE.CanvasTexture(skyC);
     skyTex.colorSpace = THREE.SRGBColorSpace;
-    envGroup.add(new THREE.Mesh(
+    const skyDome = new THREE.Mesh(
       new THREE.SphereGeometry(52, 24, 16),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
-    ));
+    );
+    envGroup.add(skyDome);
 
-    const cliffStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x7a8272, roughness: 0.90, metalness: 0.05 });
-    const darkRuinMat = new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x566057, roughness: 0.92, metalness: 0.06 });
-    const mossMat = new THREE.MeshStandardMaterial({ color: 0x45753d, roughness: 0.96 });
+    const cliffStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex0, color: BIOMES[0].cliffTint, roughness: 0.90, metalness: 0.05 });
+    const darkRuinMat = new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x525c54, roughness: 0.92, metalness: 0.06 });
+    const mossMat = new THREE.MeshStandardMaterial({ color: BIOMES[0].mossColor, roughness: 0.96 });
 
-    // Player stone platform
+    // Player platform
     const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.72, 0.28, 28), darkRuinMat);
     platform.position.set(0, -0.14, 0.12);
     platform.receiveShadow = true;
@@ -828,6 +1113,25 @@
     platformTrim.rotation.x = Math.PI / 2;
     platformTrim.position.set(0, 0.01, 0.12);
     envGroup.add(platformTrim);
+
+    // Monument Pedestal Bridge supporting the Black Foundation Row!
+    const BLOCK_SIZE = 0.50;
+    const STACK_BASE_Y = 0.56; // Center Y of Row 0 (Black Foundation Boxes)
+    const PUZZLE_Z = -4.85;
+
+    const pedestalBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(5.2, 0.26, 0.85),
+      darkRuinMat
+    );
+    pedestalBeam.position.set(0, STACK_BASE_Y - BLOCK_SIZE * 0.5 - 0.13, PUZZLE_Z);
+    envGroup.add(pedestalBeam);
+
+    // Twin stone support pillars beneath the pedestal
+    const pillarL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 5.2, 0.65), cliffStoneMat);
+    pillarL.position.set(-2.1, STACK_BASE_Y - 2.95, PUZZLE_Z);
+    const pillarR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 5.2, 0.65), cliffStoneMat);
+    pillarR.position.set( 2.1, STACK_BASE_Y - 2.95, PUZZLE_Z);
+    envGroup.add(pillarL, pillarR);
 
     function addTerraceBlock(x, y, z, w, h, d, withMoss = true, rotY = 0) {
       const g = new THREE.Group();
@@ -851,9 +1155,29 @@
     addTerraceBlock( 4.6, -2.6, -5.2, 2.8, 3.0, 3.4, true, -0.22);
     addTerraceBlock( 5.0, 6.4, -10.0, 5.6, 4.8, 4.2, true, -0.08);
     addTerraceBlock( 0.0, 7.2, -13.0, 10.6, 3.2, 4.0, true, 0);
-    addTerraceBlock(-2.5, -2.8, -6.8, 1.8, 2.6, 1.8, true, 0.25);
-    addTerraceBlock( 2.3, -3.1, -6.4, 2.0, 2.8, 2.0, true, -0.18);
-    addTerraceBlock( 0.2, -4.0, -8.5, 3.2, 2.5, 2.6, true, 0.08);
+
+    // Canyon Wall Braziers / Torches (lit in Sunset & Storm Biomes)
+    const torches = [];
+    [[-3.6, 1.6, -4.4], [3.6, 1.6, -4.4], [-3.8, 3.1, -6.8], [3.8, 3.1, -6.8]].forEach(([x, y, z]) => {
+      const tg = new THREE.Group();
+      const bowl = new THREE.Mesh(
+        new THREE.ConeGeometry(0.24, 0.34, 8),
+        new THREE.MeshStandardMaterial({ color: 0x383c42, metalness: 0.8, roughness: 0.4 })
+      );
+      bowl.rotation.x = Math.PI;
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.14, 0.38, 8),
+        new THREE.MeshBasicMaterial({ color: 0xff9a36, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
+      );
+      flame.position.y = 0.26;
+      const light = new THREE.PointLight(0xff8424, 2.0, 8.5);
+      light.position.y = 0.35;
+      tg.add(bowl, flame, light);
+      tg.position.set(x, y, z);
+      tg.visible = false;
+      envGroup.add(tg);
+      torches.push({ group: tg, flame, light, phase: Math.random() * 10 });
+    });
 
     const vineMat = new THREE.MeshStandardMaterial({ color: 0x3b6e34, roughness: 0.9 });
     const vines = [];
@@ -865,16 +1189,14 @@
       vines.push(v);
     });
 
-    const mistFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(58, 58),
-      new THREE.MeshBasicMaterial({ color: 0x2a6670, transparent: true, opacity: 0.65 })
-    );
+    const mistFloorMat = new THREE.MeshBasicMaterial({ color: BIOMES[0].mistColor, transparent: true, opacity: 0.65 });
+    const mistFloor = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), mistFloorMat);
     mistFloor.rotation.x = -Math.PI / 2;
     mistFloor.position.y = -4.8;
     envGroup.add(mistFloor);
 
     const shaftMat = new THREE.MeshBasicMaterial({
-      color: 0xfff2c6, transparent: true, opacity: 0.085, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      color: BIOMES[0].shaftColor, transparent: true, opacity: BIOMES[0].shaftOp, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
     });
     const sunShaft = new THREE.Mesh(new THREE.ConeGeometry(3.7, 13.8, 24, 1, true), shaftMat);
     sunShaft.position.set(-0.8, 4.9, -5.3);
@@ -882,8 +1204,8 @@
     envGroup.add(sunShaft);
 
     const moteGeo = new THREE.BufferGeometry();
-    const motePos = new Float32Array(120 * 3);
-    for (let i = 0; i < 120; i++) {
+    const motePos = new Float32Array(130 * 3);
+    for (let i = 0; i < 130; i++) {
       motePos[i * 3] = (Math.random() - 0.5) * 10.5;
       motePos[i * 3 + 1] = -0.6 + Math.random() * 6.4;
       motePos[i * 3 + 2] = -0.8 - Math.random() * 9.0;
@@ -895,8 +1217,63 @@
     );
     scene.add(motes);
 
+    // Falling scenic boulders for progressive crumbling!
+    const crumblingBoulders = [];
+    function spawnCrumblingBoulder(side) {
+      const m = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.35 + Math.random() * 0.25, 0),
+        cliffStoneMat
+      );
+      m.position.set(side * (3.6 + Math.random() * 1.4), 4.6 + Math.random() * 1.5, -5.2 - Math.random() * 2.5);
+      scene.add(m);
+      crumblingBoulders.push({
+        mesh: m,
+        vel: new THREE.Vector3(-side * (0.4 + Math.random() * 0.6), -0.5, (Math.random() - 0.5) * 0.6),
+        rot: new THREE.Vector3(Math.random() * 4, Math.random() * 4, Math.random() * 4),
+        life: 0
+      });
+    }
+
+    function applyBiome(biomeIdx) {
+      const b = BIOMES[biomeIdx % BIOMES.length];
+      scene.background.setHex(b.bg);
+      scene.fog.color.setHex(b.fog);
+
+      const g = skyCtx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, b.skyStops[0]);
+      g.addColorStop(0.24, b.skyStops[1]);
+      g.addColorStop(0.55, b.skyStops[2]);
+      g.addColorStop(0.82, b.skyStops[3]);
+      g.addColorStop(1.0, b.skyStops[4]);
+      skyCtx.fillStyle = g;
+      skyCtx.fillRect(0, 0, 64, 256);
+      skyTex.needsUpdate = true;
+
+      hemiLight.color.setHex(b.hemiSky);
+      hemiLight.groundColor.setHex(b.hemiGnd);
+      sunLight.color.setHex(b.sunColor);
+      sunLight.intensity = b.sunInt;
+      cliffStoneMat.color.setHex(b.cliffTint);
+      mossMat.color.setHex(b.mossColor);
+      shaftMat.color.setHex(b.shaftColor);
+      shaftMat.opacity = b.shaftOp;
+      mistFloorMat.color.setHex(b.mistColor);
+
+      torches.forEach(t => { t.group.visible = b.torches; });
+    }
+    applyBiome(0);
+
+    // Subtle red camera vignette when hitting a Black Foundation Box
+    const damageFlashMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.6, 1.0),
+      new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, depthTest: false, depthWrite: false })
+    );
+    damageFlashMesh.position.set(0, 0, -0.35);
+    damageFlashMesh.renderOrder = 30;
+    camera.add(damageFlashMesh);
+
     // =========================================================================
-    // WORLD-SPACE ANGLED DUAL HUD PANELS
+    // WORLD-SPACE DUAL HUD PANELS, 3D INTRO/COUNTDOWN BANNER & IN-VR PAUSE MENU
     // =========================================================================
     function createHudPanel(w, h, pos, rotY) {
       const canvas = document.createElement('canvas');
@@ -914,8 +1291,8 @@
       return { canvas, ctx, tex, mesh };
     }
 
-    const leftHud = createHudPanel(1.70, 1.02, new THREE.Vector3(-2.46, 2.08, -3.10), 0.38);
-    const rightHud = createHudPanel(1.70, 1.02, new THREE.Vector3(2.46, 2.08, -3.10), -0.38);
+    const leftHud = createHudPanel(1.70, 1.02, new THREE.Vector3(-2.52, 2.08, -3.10), 0.38);
+    const rightHud = createHudPanel(1.70, 1.02, new THREE.Vector3(2.52, 2.08, -3.10), -0.38);
 
     function drawTechHudFrame(ctx, w, h, borderColor) {
       ctx.clearRect(0, 0, w, h);
@@ -925,8 +1302,8 @@
       ctx.lineTo(w - 6, h - cut); ctx.lineTo(w - cut, h - 6); ctx.lineTo(cut, h - 6);
       ctx.lineTo(6, h - cut); ctx.lineTo(6, cut); ctx.closePath();
       const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, 'rgba(16, 40, 54, 0.80)');
-      bg.addColorStop(1, 'rgba(10, 26, 36, 0.86)');
+      bg.addColorStop(0, 'rgba(16, 40, 54, 0.82)');
+      bg.addColorStop(1, 'rgba(10, 26, 36, 0.88)');
       ctx.fillStyle = bg; ctx.fill();
       ctx.strokeStyle = borderColor; ctx.lineWidth = 4.5; ctx.stroke();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.5;
@@ -935,61 +1312,68 @@
 
     function updateHUD() {
       const lvl = LEVELS[state.levelIndex];
+      const biome = BIOMES[lvl.biomeIdx];
       const urgent = state.timeLeft <= 10.0 && state.mode === 'playing';
       const timeRatio = Math.max(0, state.timeLeft / Math.max(1, state.timeLimit));
 
       // --- LEFT HUD ---
       const lc = leftHud.ctx;
-      drawTechHudFrame(lc, 580, 350, urgent ? '#ff4d6a' : 'rgba(56, 212, 255, 0.92)');
+      drawTechHudFrame(lc, 580, 350, urgent ? '#ff4d6a' : state.moltenCharges > 0 ? '#ff6a1a' : 'rgba(56, 212, 255, 0.92)');
       lc.fillStyle = '#e8f7ff';
-      lc.font = '800 26px Segoe UI, sans-serif';
-      lc.fillText(`LEVEL ${state.levelIndex + 1}: ${lvl.name.toUpperCase()}`, 32, 58);
+      lc.font = '800 25px Segoe UI, sans-serif';
+      lc.fillText(`LVL ${state.levelIndex + 1}: ${lvl.name.toUpperCase()}`, 32, 56);
+
+      lc.fillStyle = '#8ad6ec';
+      lc.font = '600 17px Segoe UI, sans-serif';
+      lc.fillText(biome.name.toUpperCase(), 32, 82);
 
       lc.strokeStyle = 'rgba(56, 212, 255, 0.45)';
       lc.lineWidth = 2;
-      lc.beginPath(); lc.moveTo(32, 74); lc.lineTo(546, 74); lc.stroke();
+      lc.beginPath(); lc.moveTo(32, 94); lc.lineTo(546, 94); lc.stroke();
 
       lc.fillStyle = '#ffd152';
-      lc.font = '900 30px Segoe UI, sans-serif';
-      lc.fillText(`KEYS FOUND:   ${state.keysFound} / ${state.totalCages}`, 32, 128);
+      lc.font = '900 29px Segoe UI, sans-serif';
+      lc.fillText(`KEYS FOUND:   ${state.keysFound} / ${state.totalCages}`, 32, 144);
 
       lc.fillStyle = '#5cffb0';
-      lc.font = '900 30px Segoe UI, sans-serif';
-      lc.fillText(`BIRDS FREED:  ${state.birdsFreed} / ${state.totalCages}`, 32, 178);
+      lc.font = '900 29px Segoe UI, sans-serif';
+      lc.fillText(`BIRDS FREED:  ${state.birdsFreed} / ${state.totalCages}`, 32, 192);
 
       lc.fillStyle = '#bfe6f5';
-      lc.font = '700 23px Segoe UI, sans-serif';
-      lc.fillText(`BOXES LEFT:   ${state.boxesRemaining}`, 32, 228);
+      lc.font = '700 22px Segoe UI, sans-serif';
+      lc.fillText(`BOXES LEFT:   ${state.boxesRemaining}`, 32, 238);
 
       lc.fillStyle = '#9dd8ec';
-      lc.font = '700 21px Segoe UI, sans-serif';
-      lc.fillText('TARGET:', 32, 274);
-      lc.fillStyle = state.targetLabel.includes('LOCKED') ? '#ff96a8' : '#fff0b8';
-      lc.font = '800 22px Segoe UI, sans-serif';
-      lc.fillText(state.targetLabel, 132, 274);
-
-      const inHand = (state.orbState === 'in_hand' || state.orbState === 'charging') ? 1 : 0;
-      lc.fillStyle = inHand ? '#38d4ff' : '#ffd166';
+      lc.font = '700 20px Segoe UI, sans-serif';
+      lc.fillText('TARGET:', 32, 278);
+      lc.fillStyle = state.targetLabel.includes('BLACK') || state.targetLabel.includes('LOCKED') ? '#ff7a8f' : '#fff0b8';
       lc.font = '800 21px Segoe UI, sans-serif';
-      lc.fillText(inHand ? 'ORB READY IN HAND' : 'PRESS GRIP TO RECALL ORB', 32, 316);
+      lc.fillText(state.targetLabel, 126, 278);
+
+      if (state.moltenCharges > 0) {
+        lc.fillStyle = '#ff8a3d';
+        lc.font = '900 22px Segoe UI, sans-serif';
+        lc.fillText(`MOLTEN BLAST READY (x${state.moltenCharges})!`, 32, 318);
+      } else {
+        const inHand = (state.orbState === 'in_hand' || state.orbState === 'charging') ? 1 : 0;
+        lc.fillStyle = inHand ? '#38d4ff' : '#ffd166';
+        lc.font = '800 20px Segoe UI, sans-serif';
+        lc.fillText(state.handMode === 'dual' ? 'DUAL RAPID ACTIVE (BOTH HANDS)' : (inHand ? 'ORB READY IN HAND' : 'PRESS GRIP TO RECALL ORB'), 32, 318);
+      }
       leftHud.tex.needsUpdate = true;
 
-      // --- RIGHT HUD (COLLAPSE COUNTDOWN TIMER) ---
+      // --- RIGHT HUD ---
       const rc = rightHud.ctx;
-      const borderCol = urgent ? '#ff3b5c' : (state.orbState === 'hovering' && state.recallMode === 'manual') ? '#fff0b8' : 'rgba(56, 212, 255, 0.92)';
-      drawTechHudFrame(rc, 580, 350, borderCol);
-
+      drawTechHudFrame(rc, 580, 350, urgent ? '#ff3b5c' : 'rgba(56, 212, 255, 0.92)');
       rc.textAlign = 'right';
       rc.fillStyle = urgent ? '#ff6b81' : '#9dd8ec';
       rc.font = '800 23px Segoe UI, sans-serif';
-      rc.fillText(urgent ? '!! STRUCTURE COLLAPSING !!' : 'STRUCTURE COLLAPSE IN', 546, 56);
+      rc.fillText(urgent ? '!! TEMPLE COLLAPSING !!' : 'STRUCTURE COLLAPSE IN', 546, 56);
 
-      // Giant readable countdown timer
       rc.fillStyle = urgent ? '#ff4d6a' : timeRatio < 0.45 ? '#ffd152' : '#ffffff';
       rc.font = '900 72px Segoe UI, sans-serif';
       rc.fillText(`${Math.max(0, state.timeLeft).toFixed(1)}s`, 546, 134);
 
-      // Structure stability bar
       const bx = 46, by = 152, bw = 500, bh = 22;
       rc.fillStyle = 'rgba(10, 22, 30, 0.9)';
       rc.fillRect(bx, by, bw, bh);
@@ -1003,74 +1387,210 @@
       rc.lineWidth = 2;
       rc.strokeRect(bx, by, bw, bh);
 
-      // Strike power meter
       const pct = Math.round(state.charge * 100);
       rc.fillStyle = '#bfe6f5';
-      rc.font = '700 22px Segoe UI, sans-serif';
+      rc.font = '700 21px Segoe UI, sans-serif';
       rc.fillText(`STRIKE POWER: ${pct}%`, 546, 214);
       rc.fillStyle = 'rgba(10, 22, 30, 0.85)';
       rc.fillRect(196, 226, 350, 14);
-      rc.fillStyle = pct >= 55 ? '#fff0b8' : '#38d4ff';
+      rc.fillStyle = state.moltenCharges > 0 ? '#ff6a1a' : pct >= 55 ? '#fff0b8' : '#38d4ff';
       rc.fillRect(196, 226, 350 * state.charge, 14);
 
       rc.fillStyle = '#ffffff';
       rc.font = '900 38px Segoe UI, sans-serif';
-      rc.fillText(`SCORE: ${state.score.toLocaleString()}`, 546, 296);
+      rc.fillText(`SCORE: ${state.score.toLocaleString()}`, 546, 294);
 
-      rc.fillStyle = '#8ad6ec';
+      rc.fillStyle = '#ff94a8';
       rc.font = '700 17px Segoe UI, sans-serif';
-      rc.fillText('ZEE GAMES WORLD • VR', 546, 326);
+      rc.fillText('AVOID BLACK BOTTOM FOUNDATION BOXES', 546, 326);
       rc.textAlign = 'left';
 
       rightHud.tex.needsUpdate = true;
       state.hudDirty = false;
     }
 
-    // =========================================================================
-    // WORLD-SPACE MODAL (LEVEL CLEAR / COLLAPSE / VICTORY)
-    // =========================================================================
+    // 3D Floating Center Banner (Animated Intro Logo + 3-2-1-GO! Countdown)
+    const bannerCanvas = document.createElement('canvas');
+    bannerCanvas.width = 768; bannerCanvas.height = 320;
+    const bannerCtx = bannerCanvas.getContext('2d');
+    const bannerTex = new THREE.CanvasTexture(bannerCanvas);
+    bannerTex.colorSpace = THREE.SRGBColorSpace;
+    const bannerMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.4, 1.0),
+      new THREE.MeshBasicMaterial({ map: bannerTex, transparent: true, depthWrite: false, depthTest: false })
+    );
+    bannerMesh.position.set(0, 1.92, -2.5);
+    bannerMesh.renderOrder = 22;
+    bannerMesh.visible = false;
+    scene.add(bannerMesh);
+
+    function drawBanner(mainText, subText = '', mainColor = '#fff0b8', size = 110) {
+      bannerCtx.clearRect(0, 0, 768, 320);
+      bannerCtx.textAlign = 'center';
+      bannerCtx.lineWidth = 10;
+      bannerCtx.strokeStyle = 'rgba(10, 22, 30, 0.92)';
+      bannerCtx.font = `900 ${size}px Segoe UI, sans-serif`;
+      bannerCtx.strokeText(mainText, 384, 175);
+      bannerCtx.fillStyle = mainColor;
+      bannerCtx.fillText(mainText, 384, 175);
+      if (subText) {
+        bannerCtx.font = '800 30px Segoe UI, sans-serif';
+        bannerCtx.strokeText(subText, 384, 238);
+        bannerCtx.fillStyle = '#38d4ff';
+        bannerCtx.fillText(subText, 384, 238);
+      }
+      bannerCtx.textAlign = 'left';
+      bannerTex.needsUpdate = true;
+    }
+
+    // World-Space End-of-Level Modal
     const worldModal = new THREE.Group();
     worldModal.position.set(0, 1.76, -2.35);
     worldModal.visible = false;
     scene.add(worldModal);
 
     const modalCanvas = document.createElement('canvas');
-    modalCanvas.width = 680; modalCanvas.height = 370;
+    modalCanvas.width = 680; modalCanvas.height = 390;
     const modalCtx = modalCanvas.getContext('2d');
     const modalTex = new THREE.CanvasTexture(modalCanvas);
     modalTex.colorSpace = THREE.SRGBColorSpace;
     worldModal.add(new THREE.Mesh(
-      new THREE.PlaneGeometry(1.96, 1.07),
+      new THREE.PlaneGeometry(1.96, 1.12),
       new THREE.MeshBasicMaterial({ map: modalTex, transparent: true })
     ));
 
-    function showWorldModal(title, line1, line2, btnText, borderHex = '#f5a623') {
-      drawTechHudFrame(modalCtx, 680, 370, borderHex);
+    function showWorldModal(title, starsStr, line1, line2, btnText, borderHex = '#f5a623') {
+      drawTechHudFrame(modalCtx, 680, 390, borderHex);
       modalCtx.textAlign = 'center';
       modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff7a8f' : '#fff0b8';
-      modalCtx.font = '900 42px Segoe UI, sans-serif';
-      modalCtx.fillText(title, 340, 88);
+      modalCtx.font = '900 40px Segoe UI, sans-serif';
+      modalCtx.fillText(title, 340, 82);
+
+      if (starsStr) {
+        modalCtx.fillStyle = '#ffd15c';
+        modalCtx.font = '900 44px Segoe UI, sans-serif';
+        modalCtx.fillText(starsStr, 340, 140);
+      }
 
       modalCtx.fillStyle = '#ffffff';
-      modalCtx.font = '700 26px Segoe UI, sans-serif';
-      modalCtx.fillText(line1, 340, 152);
+      modalCtx.font = '700 25px Segoe UI, sans-serif';
+      modalCtx.fillText(line1, 340, 192);
 
       modalCtx.fillStyle = '#9fe2ff';
-      modalCtx.font = '600 22px Segoe UI, sans-serif';
-      modalCtx.fillText(line2, 340, 198);
+      modalCtx.font = '600 21px Segoe UI, sans-serif';
+      modalCtx.fillText(line2, 340, 232);
 
       modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff4d6a' : '#f5a623';
-      modalCtx.fillRect(195, 244, 290, 68);
+      modalCtx.fillRect(195, 268, 290, 68);
       modalCtx.strokeStyle = '#fff0b8';
       modalCtx.lineWidth = 3;
-      modalCtx.strokeRect(195, 244, 290, 68);
+      modalCtx.strokeRect(195, 268, 290, 68);
       modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ffffff' : '#181004';
       modalCtx.font = '900 25px Segoe UI, sans-serif';
-      modalCtx.fillText(btnText, 340, 287);
+      modalCtx.fillText(btnText, 340, 311);
       modalCtx.textAlign = 'left';
 
       modalTex.needsUpdate = true;
       worldModal.visible = true;
+    }
+
+    // In-VR Floating Interactive Pause Menu (Never leave VR to restart/switch levels!)
+    const pauseMenuGroup = new THREE.Group();
+    pauseMenuGroup.position.set(0, 1.72, -2.15);
+    pauseMenuGroup.visible = false;
+    scene.add(pauseMenuGroup);
+
+    const pauseButtons = [];
+    const pauseBgC = document.createElement('canvas');
+    pauseBgC.width = 520; pauseBgC.height = 480;
+    const pbCtx = pauseBgC.getContext('2d');
+    drawTechHudFrame(pbCtx, 520, 480, '#38d4ff');
+    pbCtx.textAlign = 'center';
+    pbCtx.fillStyle = '#fff0b8';
+    pbCtx.font = '900 34px Segoe UI, sans-serif';
+    pbCtx.fillText('VR PAUSE MENU', 260, 62);
+    pbCtx.textAlign = 'left';
+    const pauseBgTex = new THREE.CanvasTexture(pauseBgC);
+    pauseBgTex.colorSpace = THREE.SRGBColorSpace;
+    pauseMenuGroup.add(new THREE.Mesh(
+      new THREE.PlaneGeometry(1.45, 1.34),
+      new THREE.MeshBasicMaterial({ map: pauseBgTex, transparent: true })
+    ));
+
+    function addVRMenuBtn(label, y, actionId) {
+      const c = document.createElement('canvas');
+      c.width = 380; c.height = 76;
+      const ctx = c.getContext('2d');
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.06, 0.21),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+      );
+      mesh.position.set(0, y, 0.02);
+      const btnObj = { mesh, ctx, tex, label, actionId, hovered: false };
+      mesh.userData.vrBtn = btnObj;
+      drawVRMenuBtn(btnObj);
+      pauseMenuGroup.add(mesh);
+      pauseButtons.push(btnObj);
+      return btnObj;
+    }
+
+    function drawVRMenuBtn(b) {
+      const ctx = b.ctx;
+      ctx.clearRect(0, 0, 380, 76);
+      ctx.fillStyle = b.hovered ? 'rgba(245, 166, 35, 0.85)' : 'rgba(20, 52, 72, 0.88)';
+      ctx.fillRect(4, 4, 372, 68);
+      ctx.strokeStyle = b.hovered ? '#ffffff' : '#38d4ff';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(4, 4, 372, 68);
+      ctx.fillStyle = b.hovered ? '#161004' : '#ffffff';
+      ctx.font = '800 24px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.label, 190, 47);
+      ctx.textAlign = 'left';
+      b.tex.needsUpdate = true;
+    }
+
+    addVRMenuBtn('RESUME GAME',    0.34, 'resume');
+    addVRMenuBtn('RESTART LEVEL',  0.09, 'restart');
+    addVRMenuBtn('NEXT LEVEL',    -0.16, 'next');
+    const vrHandBtn  = addVRMenuBtn('MODE: STRIKE & RECALL', -0.41, 'toggle_hand');
+    const vrMusicBtn = addVRMenuBtn('MUSIC: ON',             -0.66, 'toggle_music');
+
+    function togglePauseMenu(forceState = null) {
+      if (state.mode !== 'playing' && state.mode !== 'paused') return;
+      const open = forceState !== null ? forceState : (state.mode !== 'paused');
+      if (open) {
+        state.mode = 'paused';
+        sfx.stopChargeHum();
+        state.isCharging = false;
+        vrHandBtn.label = state.handMode === 'dual' ? 'MODE: DUAL RAPID' : 'MODE: STRIKE & RECALL';
+        vrMusicBtn.label = state.musicEnabled ? 'MUSIC: ON' : 'MUSIC: OFF';
+        drawVRMenuBtn(vrHandBtn);
+        drawVRMenuBtn(vrMusicBtn);
+        pauseMenuGroup.visible = true;
+      } else {
+        state.mode = 'playing';
+        pauseMenuGroup.visible = false;
+      }
+    }
+
+    function executeVRMenuAction(actionId) {
+      if (actionId === 'resume') togglePauseMenu(false);
+      else if (actionId === 'restart') { pauseMenuGroup.visible = false; startLevel(state.levelIndex, false, false); }
+      else if (actionId === 'next') { pauseMenuGroup.visible = false; startLevel((state.levelIndex + 1) % LEVELS.length, false, false); }
+      else if (actionId === 'toggle_hand') {
+        state.handMode = state.handMode === 'classic' ? 'dual' : 'classic';
+        vrHandBtn.label = state.handMode === 'dual' ? 'MODE: DUAL RAPID' : 'MODE: STRIKE & RECALL';
+        drawVRMenuBtn(vrHandBtn);
+        state.hudDirty = true;
+      } else if (actionId === 'toggle_music') {
+        state.musicEnabled = !state.musicEnabled;
+        vrMusicBtn.label = state.musicEnabled ? 'MUSIC: ON' : 'MUSIC: OFF';
+        drawVRMenuBtn(vrMusicBtn);
+        document.getElementById('btn-music-toggle').textContent = `Music: ${state.musicEnabled ? 'ON' : 'OFF'}`;
+      }
     }
 
     // =========================================================================
@@ -1148,7 +1668,7 @@
     playerRig.add(leftGauntlet.root, rightLauncher.root);
 
     // =========================================================================
-    // ORB, LASER SIGHT, RECALL BEAM & LOCK-ON RETICLE
+    // ORBS, LASER BEAMS, RECALL TETHER & RETICLES
     // =========================================================================
     const orbGroup = new THREE.Group();
     const orbCore = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -1164,6 +1684,14 @@
     orbGroup.add(orbCore, orbInnerGlow, orbOuterRing, orbLight);
     scene.add(orbGroup);
 
+    // Secondary Cyan Snap-Bolt for Dual Rapid mode
+    const leftBoltMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.075, 14, 14),
+      new THREE.MeshBasicMaterial({ color: PALETTE.cyan })
+    );
+    leftBoltMesh.visible = false;
+    scene.add(leftBoltMesh);
+
     const ORB_TRAIL_LEN = 14;
     const orbTrailPts = Array.from({ length: ORB_TRAIL_LEN }, () => new THREE.Vector3());
     const orbTrailGeo = new THREE.BufferGeometry();
@@ -1174,14 +1702,20 @@
     );
     scene.add(orbTrailLine);
 
-    const aimBeamGeo = new THREE.CylinderGeometry(0.007, 0.011, 1, 8, 1, true);
-    aimBeamGeo.translate(0, 0.5, 0);
-    aimBeamGeo.rotateX(Math.PI / 2);
-    const aimBeamMesh = new THREE.Mesh(
-      aimBeamGeo,
-      new THREE.MeshBasicMaterial({ color: PALETTE.solar, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
-    );
-    scene.add(aimBeamMesh);
+    function createBeam(colorHex) {
+      const geo = new THREE.CylinderGeometry(0.007, 0.011, 1, 8, 1, true);
+      geo.translate(0, 0.5, 0);
+      geo.rotateX(Math.PI / 2);
+      const m = new THREE.Mesh(
+        geo,
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      scene.add(m);
+      return m;
+    }
+    const aimBeamMesh = createBeam(PALETTE.solar);
+    const leftAimBeamMesh = createBeam(PALETTE.cyan);
+    leftAimBeamMesh.visible = false;
 
     const RECALL_SEGS = 16;
     const recallGeo = new THREE.BufferGeometry();
@@ -1195,19 +1729,19 @@
 
     const reticleGroup = new THREE.Group();
     const reticleSprite = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.46, 0.46),
-      new THREE.MeshBasicMaterial({ map: reticleTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })
+      new THREE.PlaneGeometry(0.45, 0.45),
+      new THREE.MeshBasicMaterial({ map: goldReticleTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })
     );
     reticleSprite.renderOrder = 10;
     reticleGroup.add(reticleSprite);
 
     const tagCanvas = document.createElement('canvas');
-    tagCanvas.width = 320; tagCanvas.height = 92;
+    tagCanvas.width = 330; tagCanvas.height = 92;
     const tagCtx = tagCanvas.getContext('2d');
     const tagTex = new THREE.CanvasTexture(tagCanvas);
     tagTex.colorSpace = THREE.SRGBColorSpace;
     const tagMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.76, 0.22),
+      new THREE.PlaneGeometry(0.76, 0.21),
       new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, depthWrite: false, depthTest: false })
     );
     tagMesh.position.set(0.58, 0.08, 0.01);
@@ -1216,22 +1750,30 @@
     reticleGroup.visible = false;
     scene.add(reticleGroup);
 
+    const leftReticle = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.38, 0.38),
+      new THREE.MeshBasicMaterial({ map: cyanReticleTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })
+    );
+    leftReticle.renderOrder = 10;
+    leftReticle.visible = false;
+    scene.add(leftReticle);
+
     let lastTagKey = '';
     function updateReticleTag(title, sub, border = '#f5a623') {
       const k = `${title}|${sub}|${border}`;
       if (k === lastTagKey) return;
       lastTagKey = k;
-      tagCtx.clearRect(0, 0, 320, 92);
-      tagCtx.fillStyle = 'rgba(18, 28, 34, 0.84)';
-      tagCtx.fillRect(4, 4, 312, 84);
+      tagCtx.clearRect(0, 0, 330, 92);
+      tagCtx.fillStyle = 'rgba(18, 28, 34, 0.86)';
+      tagCtx.fillRect(4, 4, 322, 84);
       tagCtx.strokeStyle = border;
       tagCtx.lineWidth = 3;
-      tagCtx.strokeRect(4, 4, 312, 84);
+      tagCtx.strokeRect(4, 4, 322, 84);
       tagCtx.fillStyle = '#fff0b8';
-      tagCtx.font = '800 21px Segoe UI, sans-serif';
+      tagCtx.font = '800 20px Segoe UI, sans-serif';
       tagCtx.fillText(title, 16, 36);
       tagCtx.fillStyle = border === '#ff3b5c' ? '#ff8fa3' : '#ffd57a';
-      tagCtx.font = '700 20px Segoe UI, sans-serif';
+      tagCtx.font = '700 19px Segoe UI, sans-serif';
       tagCtx.fillText(sub, 16, 70);
       tagTex.needsUpdate = true;
     }
@@ -1241,6 +1783,7 @@
     // =========================================================================
     let leftGamepad = null;
     let rightGamepad = null;
+    let hoveredVRBtn = null;
 
     function triggerHaptics(hand, intensity = 0.7, duration = 60) {
       const gp = hand === 'left' ? leftGamepad : rightGamepad;
@@ -1279,9 +1822,15 @@
 
       ctrl.addEventListener('selectstart', () => {
         sfx.init();
+        if (state.mode === 'intro') { finishIntro(); return; }
+        if (state.mode === 'paused') {
+          if (hoveredVRBtn) executeVRMenuAction(hoveredVRBtn.actionId);
+          return;
+        }
         if (worldModal.visible) { handleModalContinue(); return; }
         if (ctrl.userData.handedness === 'left') {
-          startOrbRecall();
+          if (state.handMode === 'dual') fireLeftCyanBolt();
+          else startOrbRecall();
         } else {
           beginCharge();
         }
@@ -1293,6 +1842,7 @@
 
       ctrl.addEventListener('squeezestart', () => {
         sfx.init();
+        if (state.mode === 'paused') { togglePauseMenu(false); return; }
         if (worldModal.visible) { handleModalContinue(); return; }
         startOrbRecall();
       });
@@ -1300,29 +1850,49 @@
     setupVRController(0);
     setupVRController(1);
 
+    function pollVRPauseButtons() {
+      if (!state.isVR) return;
+      let pressed = false;
+      [leftGamepad, rightGamepad].forEach(gp => {
+        if (!gp || !gp.buttons) return;
+        // Quest B/Y/A/X or Thumbstick press (buttons 3, 4, 5)
+        for (let i = 3; i < Math.min(gp.buttons.length, 6); i++) {
+          if (gp.buttons[i] && gp.buttons[i].pressed) pressed = true;
+        }
+      });
+      if (pressed && !state.prevPausePressed) {
+        if (state.mode === 'playing' || state.mode === 'paused') togglePauseMenu();
+      }
+      state.prevPausePressed = pressed;
+    }
+
     // =========================================================================
-    // 3D ORNATE KEY, SCULPTED 3D BIRD, SHARDS & POPUPS
+    // SHARDS, POPUPS, ORNATE KEYS, LUCKY PICKUPS & DISTINCT 3D BIRDS
     // =========================================================================
     const shards = [];
     const shardGeo = new THREE.OctahedronGeometry(0.068, 0);
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 200; i++) {
       const m = new THREE.Mesh(
         shardGeo,
-        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.22, metalness: 0.28, transparent: true, opacity: 1 })
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.25, metalness: 0.25, transparent: true, opacity: 1 })
       );
       m.visible = false;
       scene.add(m);
       shards.push({ mesh: m, active: false, vel: new THREE.Vector3(), rotVel: new THREE.Vector3(), life: 0, maxLife: 0.8 });
     }
 
-    function spawnShards(pos, colorHex, count = 14, emissiveIntensity = 0.85, speed = 4.6) {
+    function spawnShards(pos, colorHex, count = 14, emissiveIntensity = 0.85, speed = 4.6, flatPlanks = false) {
       let n = 0;
       for (let i = 0; i < shards.length && n < count; i++) {
         const s = shards[i];
         if (s.active) continue;
         s.active = true; s.life = 0; s.maxLife = 0.55 + Math.random() * 0.55;
         s.mesh.visible = true; s.mesh.position.copy(pos);
-        s.mesh.scale.setScalar(0.55 + Math.random() * 0.95);
+        if (flatPlanks) {
+          s.mesh.scale.set(1.6 + Math.random() * 0.8, 0.3, 0.55);
+        } else {
+          s.mesh.scale.setScalar(0.55 + Math.random() * 0.95);
+        }
         s.mesh.material.color.setHex(colorHex);
         s.mesh.material.emissive.setHex(colorHex);
         s.mesh.material.emissiveIntensity = emissiveIntensity;
@@ -1336,144 +1906,108 @@
     const popups = [];
     function spawnPopup(pos, text, color = '#fff0b8') {
       const c = document.createElement('canvas');
-      c.width = 340; c.height = 96;
+      c.width = 360; c.height = 96;
       const ctx = c.getContext('2d');
-      ctx.font = '900 40px Segoe UI, sans-serif';
+      ctx.font = '900 38px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 7;
-      ctx.strokeStyle = 'rgba(10, 20, 26, 0.92)';
-      ctx.strokeText(text, 170, 62);
+      ctx.strokeStyle = 'rgba(10, 20, 26, 0.94)';
+      ctx.strokeText(text, 180, 62);
       ctx.fillStyle = color;
-      ctx.fillText(text, 170, 62);
+      ctx.fillText(text, 180, 62);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
-      sprite.position.copy(pos).add(new THREE.Vector3(0, 0.12, 0.25));
-      sprite.scale.set(0.95, 0.27, 1);
+      sprite.position.copy(pos).add(new THREE.Vector3(0, 0.14, 0.25));
+      sprite.scale.set(0.98, 0.26, 1);
       sprite.renderOrder = 16;
       scene.add(sprite);
-      popups.push({ sprite, tex, life: 0, maxLife: 1.25 });
+      popups.push({ sprite, tex, life: 0, maxLife: 1.3 });
     }
 
-    // Build a gleaming 3D Ornate Key that showcases right in front of the player!
     function createOrnateKeyMesh(theme) {
       const g = new THREE.Group();
       const keyMat = new THREE.MeshStandardMaterial({
-        color: theme.hex,
-        emissive: theme.hex,
-        emissiveIntensity: 0.72,
-        metalness: 0.90,
-        roughness: 0.18
+        color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.72, metalness: 0.90, roughness: 0.18
       });
-
-      // Ornate bow (ring handle)
       const bow = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 24), keyMat);
       bow.position.set(-0.15, 0, 0);
-      const innerJewel = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.042, 0),
-        new THREE.MeshBasicMaterial({ color: theme.accent })
-      );
-      innerJewel.position.set(-0.15, 0, 0);
-
-      // Collar & cylindrical shaft
+      const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), new THREE.MeshBasicMaterial({ color: theme.accent }));
+      jewel.position.set(-0.15, 0, 0);
       const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.032, 12), keyMat);
-      collar.rotation.z = Math.PI / 2;
-      collar.position.set(-0.055, 0, 0);
-
+      collar.rotation.z = Math.PI / 2; collar.position.set(-0.055, 0, 0);
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.26, 12), keyMat);
-      shaft.rotation.z = Math.PI / 2;
-      shaft.position.set(0.075, 0, 0);
-
-      // Key teeth (bits)
-      const tooth1 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.075, 0.022), keyMat);
-      tooth1.position.set(0.13, -0.042, 0);
-      const tooth2 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.058, 0.022), keyMat);
-      tooth2.position.set(0.18, -0.034, 0);
-
-      // Radiant halo & point light so the key pops dramatically in front of the player
+      shaft.rotation.z = Math.PI / 2; shaft.position.set(0.075, 0, 0);
+      const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.075, 0.022), keyMat); t1.position.set(0.13, -0.042, 0);
+      const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.058, 0.022), keyMat); t2.position.set(0.18, -0.034, 0);
       const halo = new THREE.Mesh(
         new THREE.SphereGeometry(0.24, 16, 16),
-        new THREE.MeshBasicMaterial({
-          color: theme.accent, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false
-        })
+        new THREE.MeshBasicMaterial({ color: theme.accent, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })
       );
       const light = new THREE.PointLight(theme.hex, 1.8, 3.0);
-
-      g.add(bow, innerJewel, collar, shaft, tooth1, tooth2, halo, light);
+      g.add(bow, jewel, collar, shaft, t1, t2, halo, light);
       return g;
     }
 
-    // Build a lively sculpted 3D Captive Bird (body, head, beak, tail, animated flapping wings)
+    // Distinct Sculpted 3D Birds (Falcon, Jay, Parrot, Cardinal)
     function createCaptiveBird(theme) {
       const g = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({
-        color: theme.birdHex,
-        emissive: theme.birdHex,
-        emissiveIntensity: 0.55,
-        roughness: 0.28
-      });
-      const bellyMat = new THREE.MeshStandardMaterial({
-        color: theme.accent,
-        emissive: theme.birdHex,
-        emissiveIntensity: 0.35,
-        roughness: 0.3
-      });
-      const beakMat = new THREE.MeshStandardMaterial({ color: 0xff922b, roughness: 0.35 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: theme.birdHex, emissive: theme.birdHex, emissiveIntensity: 0.52, roughness: 0.28 });
+      const bellyMat = new THREE.MeshStandardMaterial({ color: theme.accent, emissive: theme.birdHex, emissiveIntensity: 0.32, roughness: 0.3 });
+      const beakMat = new THREE.MeshStandardMaterial({ color: theme.style === 'parrot' ? 0x2b2d30 : 0xff922b, roughness: 0.35 });
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111820 });
 
-      // Plump bird torso
-      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 14), bodyMat);
-      torso.scale.set(0.95, 0.92, 1.32);
+      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.074, 14, 14), bodyMat);
+      torso.scale.set(0.92, 0.90, theme.style === 'falcon' ? 1.48 : 1.28);
       g.add(torso);
 
-      // Head & crest feather
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), bellyMat);
-      head.position.set(0, 0.072, 0.068);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.054, 12, 12), theme.style === 'cardinal' ? bodyMat : bellyMat);
+      head.position.set(0, 0.068, 0.066);
       g.add(head);
 
-      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 6), bodyMat);
-      crest.position.set(0, 0.132, 0.052);
-      crest.rotation.x = -0.35;
-      g.add(crest);
+      // Tailored crest silhouette per species
+      if (theme.style === 'cardinal' || theme.style === 'jay') {
+        const crest = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.075, 6), bodyMat);
+        crest.position.set(0, 0.132, 0.052);
+        crest.rotation.x = theme.style === 'cardinal' ? -0.15 : -0.45;
+        g.add(crest);
+      } else if (theme.style === 'parrot') {
+        [-0.018, 0, 0.018].forEach(ox => {
+          const pl = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.065, 5), bellyMat);
+          pl.position.set(ox, 0.125, 0.045); pl.rotation.x = -0.35; g.add(pl);
+        });
+      }
 
-      // Beak
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.055, 6), beakMat);
-      beak.rotation.x = Math.PI / 2;
-      beak.position.set(0, 0.068, 0.135);
+      const beak = new THREE.Mesh(
+        new THREE.ConeGeometry(theme.style === 'parrot' ? 0.024 : 0.017, theme.style === 'falcon' ? 0.062 : 0.050, 6),
+        beakMat
+      );
+      beak.rotation.x = theme.style === 'parrot' ? Math.PI * 0.62 : Math.PI * 0.5;
+      beak.position.set(0, 0.064, 0.13);
       g.add(beak);
 
-      // Eyes
-      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), eyeMat);
-      eyeL.position.set(-0.036, 0.082, 0.105);
-      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), eyeMat);
-      eyeR.position.set(0.036, 0.082, 0.105);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), eyeMat); eyeL.position.set(-0.035, 0.078, 0.102);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), eyeMat); eyeR.position.set( 0.035, 0.078, 0.102);
       g.add(eyeL, eyeR);
 
-      // Tail fan
-      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.012, 0.11), bodyMat);
-      tail.position.set(0, 0.01, -0.125);
-      tail.rotation.x = 0.25;
+      const tail = new THREE.Mesh(
+        new THREE.BoxGeometry(theme.style === 'falcon' ? 0.10 : 0.075, 0.012, theme.style === 'parrot' ? 0.16 : 0.11),
+        bodyMat
+      );
+      tail.position.set(0, 0.008, -0.135);
+      tail.rotation.x = 0.22;
       g.add(tail);
 
-      // Articulated Wings (pivoted at shoulders for natural flapping!)
       const wingMat = new THREE.MeshStandardMaterial({
-        color: theme.wingHex,
-        emissive: theme.birdHex,
-        emissiveIntensity: 0.48,
-        roughness: 0.25,
-        side: THREE.DoubleSide
+        color: theme.wingHex, emissive: theme.birdHex, emissiveIntensity: 0.45, roughness: 0.25, side: THREE.DoubleSide
       });
-
-      const wingPivotL = new THREE.Group();
-      wingPivotL.position.set(-0.068, 0.025, 0.01);
-      const wingMeshL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.095), wingMat);
-      wingMeshL.position.set(-0.085, 0, -0.01);
+      const span = theme.style === 'falcon' ? 0.21 : 0.175;
+      const wingPivotL = new THREE.Group(); wingPivotL.position.set(-0.066, 0.024, 0.01);
+      const wingMeshL = new THREE.Mesh(new THREE.BoxGeometry(span, 0.012, 0.095), wingMat); wingMeshL.position.set(-span * 0.5, 0, -0.01);
       wingPivotL.add(wingMeshL);
 
-      const wingPivotR = new THREE.Group();
-      wingPivotR.position.set(0.068, 0.025, 0.01);
-      const wingMeshR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.095), wingMat);
-      wingMeshR.position.set(0.085, 0, -0.01);
+      const wingPivotR = new THREE.Group(); wingPivotR.position.set( 0.066, 0.024, 0.01);
+      const wingMeshR = new THREE.Mesh(new THREE.BoxGeometry(span, 0.012, 0.095), wingMat); wingMeshR.position.set( span * 0.5, 0, -0.01);
       wingPivotR.add(wingMeshR);
 
       g.add(wingPivotL, wingPivotR);
@@ -1481,8 +2015,10 @@
       return g;
     }
 
-    // Active flying keys & freed flying birds
+    // Active flying keys, flying pickups (+5s Time Crystal / Molten Orb), unlocking cages, freed birds
     const activeKeys = [];
+    const activePickups = [];
+    const unlockingCages = [];
     const freedBirds = [];
 
     function spawnFoundKeySequence(startPos, targetCageBlock) {
@@ -1491,116 +2027,149 @@
       keyMesh.position.copy(startPos);
       scene.add(keyMesh);
 
-      // Compute showcase position right in front of the player's eyes!
       const camPos = new THREE.Vector3();
       const camDir = new THREE.Vector3();
       camera.getWorldPosition(camPos);
       camera.getWorldDirection(camDir);
-      // Flatten Y slightly so key sits comfortably at chest/eye level
       camDir.y = THREE.MathUtils.clamp(camDir.y, -0.22, 0.18);
       camDir.normalize();
       const showcasePos = camPos.clone().addScaledVector(camDir, 1.08);
       showcasePos.y -= 0.08;
 
       activeKeys.push({
-        mesh: keyMesh,
-        theme,
-        targetCage: targetCageBlock,
-        phase: 'to_player', // 'to_player' -> 'showcase' -> 'to_cage'
-        timer: 0,
-        startPos: startPos.clone(),
-        showcasePos,
-        sparkClock: 0
+        mesh: keyMesh, theme, targetCage: targetCageBlock,
+        phase: 'to_player', timer: 0, startPos: startPos.clone(), showcasePos, sparkClock: 0
       });
 
       sfx.keyFound();
       triggerHaptics('left', 0.85, 110);
       triggerHaptics('right', 0.85, 110);
       spawnShards(startPos, theme.hex, 20, 1.35, 5.2);
-      spawnPopup(startPos, `${theme.name} KEY FOUND!`, '#fff0b8');
+      spawnPopup(startPos, `${theme.short} KEY FOUND!`, '#fff0b8');
     }
 
-    function unlockCageAndReleaseBird(cageBlk) {
-      if (!cageBlk.alive) return;
-      cageBlk.alive = false;
-      blockGroup.remove(cageBlk.mesh);
-      state.birdsFreed++;
-      state.score += 750;
-      sfx.unlockAndBirdFly();
-
-      const worldPos = new THREE.Vector3();
-      cageBlk.mesh.getWorldPosition(worldPos);
-
-      spawnShards(worldPos, 0x7b8994, 12, 0.2, 4.6);
-      spawnShards(worldPos, cageBlk.theme.hex, 20, 1.4, 5.4);
-      spawnPopup(worldPos, 'BIRD FREED! +750', '#5cffb0');
-
-      const bird = cageBlk.mesh.userData.bird;
-      if (bird) {
-        scene.add(bird);
-        bird.position.copy(worldPos);
-        bird.scale.setScalar(1.15);
-        freedBirds.push({
-          mesh: bird,
-          startPos: worldPos.clone(),
-          age: 0,
-          swirlDir: Math.random() < 0.5 ? 1 : -1,
-          swirlRadius: 0.75 + Math.random() * 0.7,
-          sparkClock: 0,
-          prevPos: worldPos.clone()
+    function spawnLuckyPickup(startPos, pickupKind) {
+      if (pickupKind === 'time') {
+        const g = new THREE.Group();
+        const c1 = new THREE.Mesh(
+          new THREE.ConeGeometry(0.11, 0.15, 6),
+          new THREE.MeshStandardMaterial({ color: PALETTE.timeCrystal, emissive: PALETTE.timeCrystal, emissiveIntensity: 1.3 })
+        );
+        c1.position.y = 0.075; c1.rotation.x = Math.PI;
+        const c2 = c1.clone(); c2.position.y = -0.075; c2.rotation.x = 0;
+        g.add(c1, c2);
+        g.position.copy(startPos);
+        scene.add(g);
+        activePickups.push({
+          mesh: g, kind: 'time', startPos: startPos.clone(),
+          targetPos: rightHud.mesh.position.clone(), timer: 0, dur: 0.72
         });
+        sfx.timeCrystalFound();
+        spawnPopup(startPos, '+5.0s TIME CRYSTAL!', '#45ffe6');
+      } else if (pickupKind === 'molten') {
+        const m = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.13, 1),
+          new THREE.MeshStandardMaterial({ color: 0xffd066, emissive: PALETTE.molten, emissiveIntensity: 1.5 })
+        );
+        m.position.copy(startPos);
+        scene.add(m);
+        const target = new THREE.Vector3();
+        rightLauncher.muzzle.getWorldPosition(target);
+        activePickups.push({
+          mesh: m, kind: 'molten', startPos: startPos.clone(),
+          targetPos: target, timer: 0, dur: 0.62
+        });
+        sfx.moltenOrbFound();
+        spawnPopup(startPos, 'MOLTEN BLAST ORB (x2)!', '#ff8a3d');
+      }
+    }
+
+    function startCageUnlockAnimation(cageBlk) {
+      if (!cageBlk.alive || cageBlk.unlocking) return;
+      cageBlk.unlocking = true;
+      sfx.unlockAndBirdFly(cageBlk.theme.pitch);
+
+      // Pop padlock off!
+      const lock = cageBlk.mesh.userData.lockGroup;
+      if (lock) {
+        const lockWp = new THREE.Vector3();
+        lock.getWorldPosition(lockWp);
+        lock.visible = false;
+        spawnShards(lockWp, cageBlk.theme.hex, 14, 1.4, 4.4);
       }
 
-      state.hudDirty = true;
-      checkLevelWin();
+      const wp = new THREE.Vector3();
+      cageBlk.mesh.getWorldPosition(wp);
+      spawnPopup(wp, `${cageBlk.theme.name} FREE!`, '#5cffb0');
+
+      unlockingCages.push({
+        cageBlk,
+        doorPivot: cageBlk.mesh.userData.doorPivot,
+        timer: 0,
+        birdLaunched: false
+      });
     }
 
     // =========================================================================
-    // MONUMENT STRUCTURE: BOXES, LOCKED BIRD CAGES & COLLAPSE PHYSICS
+    // GRAVITY-STACKED MONUMENT + BLACK FOUNDATION ROW PHYSICS
     // =========================================================================
-    const BLOCK_SIZE = 0.52;
-    const BLOCK_GAP = 0.05;
-    const PUZZLE_Z = -4.85;
-
     const blocks = [];
     const blockGroup = new THREE.Group();
     scene.add(blockGroup);
+
+    const GRAVITY = 15.5;
+    let numColsGlobal = 5;
 
     function buildLockedCageGroup(theme) {
       const g = new THREE.Group();
       const barMat = new THREE.MeshStandardMaterial({ color: 0x3b444c, metalness: 0.86, roughness: 0.30 });
       const half = BLOCK_SIZE * 0.47;
 
-      const plateGeo = new THREE.BoxGeometry(BLOCK_SIZE * 0.96, 0.055, BLOCK_SIZE * 0.96);
+      const plateGeo = new THREE.BoxGeometry(BLOCK_SIZE * 0.96, 0.052, BLOCK_SIZE * 0.96);
       const topP = new THREE.Mesh(plateGeo, barMat); topP.position.y = half;
       const botP = new THREE.Mesh(plateGeo, barMat); botP.position.y = -half;
       g.add(topP, botP);
 
-      const barGeo = new THREE.CylinderGeometry(0.016, 0.016, BLOCK_SIZE * 0.94, 6);
+      const barGeo = new THREE.CylinderGeometry(0.015, 0.015, BLOCK_SIZE * 0.94, 6);
+      // Back & side fixed bars
       [-half, -half * 0.34, half * 0.34, half].forEach(ox => {
-        [-half, half].forEach(oz => {
-          const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, oz); g.add(b);
-        });
+        const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, -half); g.add(b);
       });
       [-half * 0.34, half * 0.34].forEach(oz => {
         [-half, half].forEach(ox => {
           const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, oz); g.add(b);
         });
       });
+      // Left & right front corner posts
+      const postL = new THREE.Mesh(barGeo, barMat); postL.position.set(-half, 0, half);
+      const postR = new THREE.Mesh(barGeo, barMat); postR.position.set( half, 0, half);
+      g.add(postL, postR);
 
-      // Ornate Padlock on front of cage (color-matched to its hidden key!)
+      // Hinged Front Cage Door (swings wide open when unlocked!)
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(-half, 0, half);
+      const doorTop = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_SIZE * 0.92, 0.032, 0.028), barMat);
+      doorTop.position.set(half, half * 0.82, 0);
+      const doorBot = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_SIZE * 0.92, 0.032, 0.028), barMat);
+      doorBot.position.set(half, -half * 0.82, 0);
+      const dBar1 = new THREE.Mesh(barGeo, barMat); dBar1.position.set(half * 0.58, 0, 0);
+      const dBar2 = new THREE.Mesh(barGeo, barMat); dBar2.position.set(half * 1.42, 0, 0);
+      doorPivot.add(doorTop, doorBot, dBar1, dBar2);
+      g.add(doorPivot);
+
+      // Front Padlock attached to door
       const lockGroup = new THREE.Group();
       const lockMat = new THREE.MeshStandardMaterial({
-        color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.55, metalness: 0.85, roughness: 0.22
+        color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.62, metalness: 0.86, roughness: 0.22
       });
-      const lockBody = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.045), lockMat);
-      const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 8, 16, Math.PI), lockMat);
-      shackle.position.y = 0.055;
-      const keyhole = new THREE.Mesh(new THREE.CircleGeometry(0.016, 8), new THREE.MeshBasicMaterial({ color: 0x101418 }));
-      keyhole.position.z = 0.025;
+      const lockBody = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.044), lockMat);
+      const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.011, 8, 16, Math.PI), lockMat);
+      shackle.position.y = 0.052;
+      const keyhole = new THREE.Mesh(new THREE.CircleGeometry(0.015, 8), new THREE.MeshBasicMaterial({ color: 0x101418 }));
+      keyhole.position.z = 0.024;
       lockGroup.add(lockBody, shackle, keyhole);
-      lockGroup.position.set(0, -0.02, BLOCK_SIZE * 0.50);
-      g.add(lockGroup);
+      lockGroup.position.set(half, -0.02, 0.03);
+      doorPivot.add(lockGroup);
 
       const hitBox = new THREE.Mesh(
         new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE),
@@ -1609,28 +2178,93 @@
       g.add(hitBox);
 
       const bird = createCaptiveBird(theme);
-      bird.position.set(0, -0.04, 0);
+      bird.position.set(0, -0.05, 0);
       g.add(bird);
 
-      g.userData = { bird, lockGroup, hitBox };
+      g.userData = { bird, doorPivot, lockGroup, hitBox };
       return g;
     }
 
     function clearLevel() {
       while (blockGroup.children.length) blockGroup.remove(blockGroup.children[0]);
       blocks.length = 0;
-      activeKeys.forEach(k => scene.remove(k.mesh));
-      activeKeys.length = 0;
+      activeKeys.forEach(k => scene.remove(k.mesh)); activeKeys.length = 0;
+      activePickups.forEach(p => scene.remove(p.mesh)); activePickups.length = 0;
+      unlockingCages.length = 0;
+      crumblingBoulders.forEach(b => scene.remove(b.mesh)); crumblingBoulders.length = 0;
       blockGroup.position.set(0, 0, 0);
-      blockGroup.rotation.set(0, 0, 0);
+    }
+
+    function createStackBlock(ch, colIdx, slotY, cageList, breakableList) {
+      const boxGeo = new THREE.BoxGeometry(BLOCK_SIZE * 0.97, BLOCK_SIZE * 0.97, BLOCK_SIZE * 0.97);
+      const xStep = BLOCK_SIZE + 0.02;
+      const x = (colIdx - (numColsGlobal - 1) * 0.5) * xStep;
+      const y = STACK_BASE_Y + slotY * BLOCK_SIZE;
+      const z = PUZZLE_Z;
+
+      let mesh, hitMesh, kind, hp, label, colorHex, theme = null;
+      if (ch === 'B') {
+        kind = 'black'; hp = 1; label = 'BLACK FOUNDATION (AVOID!)'; colorHex = 0x22262e;
+        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
+          map: blackBaseTex, color: 0x262a32, roughness: 0.55, metalness: 0.45
+        }));
+        hitMesh = mesh;
+      } else if (ch === 'W') {
+        kind = 'wood'; hp = 1; label = 'WOODEN CRATE'; colorHex = PALETTE.wood;
+        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82, metalness: 0.08 }));
+        hitMesh = mesh;
+      } else if (ch === 'A') {
+        kind = 'amber'; hp = 1; label = 'AMBER CHEST'; colorHex = PALETTE.amber;
+        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
+          map: amberTex, color: 0xffc456, emissive: 0xd86e08, emissiveIntensity: 0.62, roughness: 0.16, transparent: true, opacity: 0.94
+        }));
+        hitMesh = mesh;
+      } else if (ch === 'S') {
+        kind = 'stone'; hp = 2; label = 'STONE VAULT'; colorHex = 0x7e877c;
+        mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x80877a, roughness: 0.90 }));
+        hitMesh = mesh;
+      } else if (ch === 'K') {
+        kind = 'cage'; hp = 999;
+        theme = BIRD_THEMES[cageList.length % BIRD_THEMES.length];
+        label = `LOCKED ${theme.short} CAGE`;
+        colorHex = theme.hex;
+        mesh = buildLockedCageGroup(theme);
+        hitMesh = mesh.userData.hitBox;
+        state.totalCages++;
+      } else {
+        return null;
+      }
+
+      mesh.position.set(x, y, z);
+      blockGroup.add(mesh);
+
+      const blk = {
+        mesh, hitMesh, kind, hp, maxHp: hp, label, colorHex, theme,
+        col: colIdx,
+        alive: true,
+        unlocking: false,
+        velY: 0,
+        tiltZ: 0,
+        targetTiltZ: 0,
+        bobPhase: Math.random() * Math.PI * 2,
+        hiddenKeyTargetCage: null,
+        hiddenPickup: null, // 'time' | 'molten' | null
+        fallVel: new THREE.Vector3(),
+        fallRot: new THREE.Vector3()
+      };
+      hitMesh.userData.blockRef = blk;
+      blocks.push(blk);
+
+      if (kind === 'cage' && cageList) cageList.push(blk);
+      else if ((kind === 'wood' || kind === 'amber' || kind === 'stone') && breakableList) breakableList.push(blk);
+      return blk;
     }
 
     function buildLevel(idx) {
       clearLevel();
       state.levelIndex = idx % LEVELS.length;
       const lvl = LEVELS[state.levelIndex];
-      const step = BLOCK_SIZE + BLOCK_GAP;
-      const boxGeo = new THREE.BoxGeometry(BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+      applyBiome(lvl.biomeIdx);
 
       state.timeLimit = lvl.timeLimit;
       state.timeLeft = lvl.timeLimit;
@@ -1638,86 +2272,141 @@
       state.birdsFreed = 0;
       state.totalCages = 0;
       state.boxesRemaining = 0;
+      state.moltenCharges = 0;
+      state.blackHits = 0;
       state.lastTickSecond = -1;
       state.collapseTimer = 0;
+      state.boulderDropStage = 0;
 
-      const totalH = (lvl.rows.length - 1) * step;
-      const centerY = 1.94;
-      const cageBlocks = [];
-      const breakableBoxes = [];
+      const numRows = lvl.rows.length;
+      numColsGlobal = lvl.rows[numRows - 1].trim().split(/\s+/).length;
+      pedestalBeam.scale.x = Math.max(0.85, (numColsGlobal * BLOCK_SIZE + 0.8) / 5.2);
 
-      lvl.rows.forEach((rowStr, rIdx) => {
+      const cageList = [];
+      const breakableList = [];
+
+      // Build from BOTTOM row (slotY = 0, Black Boxes) upward so columns stack cleanly!
+      for (let rFromBottom = 0; rFromBottom < numRows; rFromBottom++) {
+        const rowStr = lvl.rows[numRows - 1 - rFromBottom];
         const tokens = rowStr.trim().split(/\s+/);
-        const startX = -((tokens.length - 1) * step) * 0.5;
-        const y = centerY + totalH * 0.5 - rIdx * step;
-
         tokens.forEach((ch, cIdx) => {
           if (ch === '.') return;
-          const x = startX + cIdx * step;
-          const z = PUZZLE_Z + ((rIdx + cIdx) % 2 === 0 ? 0.03 : -0.04);
+          createStackBlock(ch, cIdx, rFromBottom, cageList, breakableList);
+        });
+      }
 
-          let mesh, hitMesh, kind, hp, label, colorHex, theme = null;
-          if (ch === 'A') {
-            kind = 'amber'; hp = 1; label = 'AMBER BOX'; colorHex = PALETTE.amber;
-            mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
-              map: amberTex, color: 0xffc456, emissive: 0xd86e08, emissiveIntensity: 0.65, roughness: 0.15, transparent: true, opacity: 0.92
-            }));
-            hitMesh = mesh;
-          } else if (ch === 'S') {
-            kind = 'stone'; hp = 2; label = 'STONE BOX'; colorHex = 0x7e877c;
-            mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ map: stoneTex0, color: 0x80877a, roughness: 0.90 }));
-            hitMesh = mesh;
-          } else if (ch === 'K') {
-            kind = 'cage'; hp = 999;
-            theme = KEY_THEMES[cageBlocks.length % KEY_THEMES.length];
-            label = `LOCKED ${theme.name} CAGE`;
-            colorHex = theme.hex;
-            mesh = buildLockedCageGroup(theme);
-            hitMesh = mesh.userData.hitBox;
-            state.totalCages++;
-          } else {
-            return;
+      // Pure luck Fisher-Yates shuffle on non-black breakable boxes:
+      // 1) Hide Keys (zero hints!)
+      // 2) Hide +5s Time Crystals
+      // 3) Hide Molten Blast Orbs
+      for (let i = breakableList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [breakableList[i], breakableList[j]] = [breakableList[j], breakableList[i]];
+      }
+
+      let cursor = 0;
+      cageList.forEach(cageBlk => {
+        if (breakableList[cursor]) {
+          breakableList[cursor].hiddenKeyTargetCage = cageBlk;
+          cursor++;
+        }
+      });
+      for (let t = 0; t < (lvl.timeCrystals || 0) && cursor < breakableList.length; t++, cursor++) {
+        breakableList[cursor].hiddenPickup = 'time';
+      }
+      for (let m = 0; m < (lvl.blastOrbs || 0) && cursor < breakableList.length; m++, cursor++) {
+        breakableList[cursor].hiddenPickup = 'molten';
+      }
+
+      state.boxesRemaining = breakableList.length;
+      state.hudDirty = true;
+    }
+
+    // Real-time per-column gravity physics! Every block falls & bounces smoothly onto the block below it.
+    function stepStackGravityPhysics(dt) {
+      for (let c = 0; c < numColsGlobal; c++) {
+        // Gather all living blocks in column c, sorted bottom-to-top by current Y
+        const colBlocks = blocks.filter(b => b.alive && b.col === c);
+        colBlocks.sort((a, b) => a.mesh.position.y - b.mesh.position.y);
+
+        // Floor Y is STACK_BASE_Y (top of pedestal).
+        // If a Black Foundation Box was broken, the remaining stack drops all the way down to STACK_BASE_Y!
+        for (let i = 0; i < colBlocks.length; i++) {
+          const blk = colBlocks[i];
+          const supportY = i === 0
+            ? STACK_BASE_Y
+            : colBlocks[i - 1].mesh.position.y + BLOCK_SIZE;
+
+          if (blk.mesh.position.y > supportY + 0.002 || blk.velY !== 0) {
+            blk.velY -= GRAVITY * dt;
+            blk.mesh.position.y += blk.velY * dt;
+
+            if (blk.mesh.position.y <= supportY) {
+              const impactSpeed = Math.abs(blk.velY);
+              blk.mesh.position.y = supportY;
+              if (impactSpeed > 1.9) {
+                // Realistic physical micro-bounce & landing thud + dust puff!
+                blk.velY = impactSpeed * 0.22;
+                sfx.blockLandThud(impactSpeed > 4.2);
+                const wp = new THREE.Vector3();
+                blk.mesh.getWorldPosition(wp);
+                wp.y -= BLOCK_SIZE * 0.45;
+                spawnShards(wp, 0x8b9488, 3, 0.05, 1.8);
+              } else {
+                blk.velY = 0;
+              }
+            }
           }
 
-          mesh.position.set(x, y, z);
-          blockGroup.add(mesh);
-
-          const blk = {
-            mesh, hitMesh, kind, hp, maxHp: hp, label, colorHex, theme,
-            alive: true,
-            basePos: new THREE.Vector3(x, y, z),
-            bobPhase: Math.random() * Math.PI * 2,
-            hiddenKeyTargetCage: null,
-            // Collapse physics fields
-            fallVel: new THREE.Vector3(),
-            fallRot: new THREE.Vector3()
-          };
-          hitMesh.userData.blockRef = blk;
-          blocks.push(blk);
-
-          if (kind === 'cage') cageBlocks.push(blk);
-          else breakableBoxes.push(blk);
-        });
-      });
-
-      // Pure randomized luck placement: Fisher-Yates shuffle breakable boxes and hide 1 key per cage!
-      // NO visual or audio hints are added to key-bearing boxes!
-      for (let i = breakableBoxes.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [breakableBoxes[i], breakableBoxes[j]] = [breakableBoxes[j], breakableBoxes[i]];
+          // Smoothly relax any impact tilt
+          blk.tiltZ = THREE.MathUtils.lerp(blk.tiltZ, blk.targetTiltZ, 1 - Math.exp(-8 * dt));
+          blk.targetTiltZ = THREE.MathUtils.lerp(blk.targetTiltZ, 0, 1 - Math.exp(-4 * dt));
+          blk.mesh.rotation.z = blk.tiltZ;
+        }
       }
-      cageBlocks.forEach((cageBlk, i) => {
-        if (breakableBoxes[i]) {
-          breakableBoxes[i].hiddenKeyTargetCage = cageBlk;
+    }
+
+    // Triggered when the player accidentally breaks a BLACK Foundation Box on the bottom row!
+    function handleBlackFoundationBroken(blackBlk) {
+      state.blackHits++;
+      state.timeLeft = Math.max(1.0, state.timeLeft - 5.0);
+      state.damageFlash = 0.55;
+      sfx.blackFoundationMistake();
+      triggerHaptics('left', 1.0, 220);
+      triggerHaptics('right', 1.0, 220);
+
+      const wp = new THREE.Vector3();
+      blackBlk.mesh.getWorldPosition(wp);
+      spawnShards(wp, 0x1a1e24, 18, 0.2, 5.2);
+      spawnShards(wp, PALETTE.crimson, 10, 1.2, 4.4);
+      spawnPopup(wp, 'FOUNDATION BROKEN! -5.0s', '#ff4d6a');
+
+      // Every box stacked above this black box in the same column immediately drops down with a jolt!
+      const col = blackBlk.col;
+      let highestY = STACK_BASE_Y;
+      blocks.forEach(b => {
+        if (b.alive && b.col === col) {
+          b.velY = -1.6; // Instant downward jolt so the top row visibly slams downward!
+          b.targetTiltZ = (Math.random() - 0.5) * 0.28;
+          if (b.mesh.position.y > highestY) highestY = b.mesh.position.y;
         }
       });
 
-      state.boxesRemaining = breakableBoxes.length;
+      // Plus, loose ceiling stone rubble drops from high above onto the top of that shaken column!
+      const rubble = createStackBlock('S', col, 0, null, null);
+      if (rubble) {
+        rubble.mesh.position.y = Math.max(highestY + BLOCK_SIZE * 2.2, 4.4);
+        rubble.velY = -2.2;
+        state.boxesRemaining++;
+      }
+
+      // Drop a scenic canyon boulder to amplify the physical quake
+      spawnCrumblingBoulder(Math.random() < 0.5 ? -1 : 1);
       state.hudDirty = true;
     }
 
     // =========================================================================
-    // AIMING, FORWARD STRIKE & SNAPPY RECALL
+    // AIMING, FORWARD STRIKE, MOLTEN BLAST & DUAL RAPID LEFT SHOT
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const aimOrigin = new THREE.Vector3();
@@ -1725,66 +2414,80 @@
     const tmpQuat = new THREE.Quaternion();
     const tmpVec = new THREE.Vector3();
 
-    function getLauncherRay() {
-      rightLauncher.muzzle.getWorldPosition(aimOrigin);
-      rightLauncher.muzzle.getWorldQuaternion(tmpQuat);
+    function raycastFromObject(obj3d) {
+      obj3d.getWorldPosition(aimOrigin);
+      obj3d.getWorldQuaternion(tmpQuat);
       aimDir.set(0, 0, -1).applyQuaternion(tmpQuat).normalize();
-    }
 
-    function updateTargeting() {
-      getLauncherRay();
+      // Check VR pause buttons when paused
+      if (state.mode === 'paused') {
+        raycaster.set(aimOrigin, aimDir);
+        const hits = raycaster.intersectObjects(pauseButtons.map(b => b.mesh), false);
+        let newHover = hits.length > 0 ? hits[0].object.userData.vrBtn : null;
+        if (newHover !== hoveredVRBtn) {
+          if (hoveredVRBtn) { hoveredVRBtn.hovered = false; drawVRMenuBtn(hoveredVRBtn); }
+          hoveredVRBtn = newHover;
+          if (hoveredVRBtn) { hoveredVRBtn.hovered = true; drawVRMenuBtn(hoveredVRBtn); }
+        }
+        return {
+          origin: aimOrigin.clone(),
+          block: null,
+          point: hits.length > 0 ? hits[0].point.clone() : aimOrigin.clone().addScaledVector(aimDir, 3.0)
+        };
+      }
 
       const activeMeshes = [];
-      for (let i = 0; i < blocks.length; i++) {
-        if (blocks[i].alive) activeMeshes.push(blocks[i].hitMesh);
-      }
+      for (const b of blocks) if (b.alive && !b.unlocking) activeMeshes.push(b.hitMesh);
 
       raycaster.set(aimOrigin, aimDir);
       const hits = raycaster.intersectObjects(activeMeshes, false);
 
       let chosen = null;
       let hitPt = aimOrigin.clone().addScaledVector(aimDir, 5.4);
-
       if (hits.length > 0) {
         chosen = hits[0].object.userData.blockRef;
         hitPt = hits[0].point.clone();
       } else {
-        // Gentle magnetic snap onto nearest breakable box so aiming in VR feels snappy
-        let bestDot = 0.992;
+        // Gentle magnetic snap onto non-black breakable crates (never auto-snaps onto Black Boxes!)
+        let bestDot = 0.993;
         for (const b of blocks) {
-          if (!b.alive || b.kind === 'cage') continue;
-          const worldB = new THREE.Vector3();
-          b.mesh.getWorldPosition(worldB);
-          tmpVec.copy(worldB).sub(aimOrigin).normalize();
+          if (!b.alive || b.unlocking || b.kind === 'cage' || b.kind === 'black') continue;
+          const wb = new THREE.Vector3();
+          b.mesh.getWorldPosition(wb);
+          tmpVec.copy(wb).sub(aimOrigin).normalize();
           const d = aimDir.dot(tmpVec);
           if (d > bestDot) {
-            bestDot = d;
-            chosen = b;
-            hitPt = worldB.add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.52));
+            bestDot = d; chosen = b; hitPt = wb.add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.5));
           }
         }
       }
+      return { origin: aimOrigin.clone(), block: chosen, point: hitPt };
+    }
 
+    function updateTargeting() {
+      const rightRes = raycastFromObject(rightLauncher.muzzle);
       const prevLabel = state.targetLabel;
-      state.lockedBlock = chosen;
-      state.lockedPoint.copy(hitPt);
+      state.lockedBlock = rightRes.block;
+      state.lockedPoint.copy(rightRes.point);
 
-      const showAim = state.mode === 'playing' && (state.orbState === 'in_hand' || state.orbState === 'charging');
+      const showAim = (state.mode === 'playing' && (state.orbState === 'in_hand' || state.orbState === 'charging')) || state.mode === 'paused';
 
-      if (chosen) {
-        state.targetLabel = chosen.label;
+      if (state.mode === 'playing' && rightRes.block) {
+        state.targetLabel = rightRes.block.label;
         reticleGroup.visible = showAim;
         const wp = new THREE.Vector3();
-        chosen.mesh.getWorldPosition(wp);
-        reticleGroup.position.copy(wp).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.56));
+        rightRes.block.mesh.getWorldPosition(wp);
+        reticleGroup.position.copy(wp).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.55));
         reticleGroup.lookAt(camera.getWorldPosition(tmpVec));
 
-        if (chosen.kind === 'cage') {
+        if (rightRes.block.kind === 'black') {
+          updateReticleTag('DANGER: BLACK BASE', 'DO NOT HIT! (-5s)', '#ff3b5c');
+        } else if (rightRes.block.kind === 'cage') {
           updateReticleTag('CAGE LOCKED', 'FIND HIDDEN KEY!', '#ff3b5c');
-        } else if (chosen.kind === 'stone') {
-          updateReticleTag('STONE BOX', chosen.hp > 1 ? 'CHARGE OR 2 HITS' : '1 HIT LEFT', '#f5a623');
+        } else if (rightRes.block.kind === 'stone') {
+          updateReticleTag('STONE VAULT', rightRes.block.hp > 1 ? 'CHARGE OR 2 HITS' : '1 HIT LEFT', '#f5a623');
         } else {
-          updateReticleTag('AMBER BOX', 'STRIKE TO SEARCH', '#f5a623');
+          updateReticleTag(rightRes.block.label, state.moltenCharges > 0 ? '3x3 MOLTEN BLAST!' : 'STRIKE TO SEARCH', state.moltenCharges > 0 ? '#ff6a1a' : '#f5a623');
         }
       } else {
         state.targetLabel = 'NONE';
@@ -1795,13 +2498,38 @@
 
       aimBeamMesh.visible = showAim;
       if (showAim) {
-        const dist = aimOrigin.distanceTo(state.lockedPoint);
-        aimBeamMesh.position.copy(aimOrigin);
+        const dist = rightRes.origin.distanceTo(state.lockedPoint);
+        aimBeamMesh.position.copy(rightRes.origin);
         aimBeamMesh.lookAt(state.lockedPoint);
         const thick = 1.0 + state.charge * 1.3;
         aimBeamMesh.scale.set(thick, thick, dist);
-        aimBeamMesh.material.color.setHex(chosen && chosen.kind === 'cage' ? PALETTE.crimson : PALETTE.solar);
-        aimBeamMesh.material.opacity = chosen ? (0.56 + state.charge * 0.36) : 0.24;
+        const beamCol = state.mode === 'paused' ? PALETTE.cyan
+          : (rightRes.block && (rightRes.block.kind === 'black' || rightRes.block.kind === 'cage')) ? PALETTE.crimson
+          : state.moltenCharges > 0 ? PALETTE.molten : PALETTE.solar;
+        aimBeamMesh.material.color.setHex(beamCol);
+        aimBeamMesh.material.opacity = rightRes.block || state.mode === 'paused' ? (0.58 + state.charge * 0.35) : 0.24;
+      }
+
+      // Dual Rapid Left Hand Cyan Laser Sight
+      const showLeft = state.mode === 'playing' && state.handMode === 'dual' && state.isVR;
+      if (showLeft) {
+        const leftRes = raycastFromObject(leftGauntlet.orbSocket);
+        state.leftLockedBlock = leftRes.block;
+        state.leftLockedPoint.copy(leftRes.point);
+        leftAimBeamMesh.visible = true;
+        leftAimBeamMesh.position.copy(leftRes.origin);
+        leftAimBeamMesh.lookAt(leftRes.point);
+        leftAimBeamMesh.scale.set(0.9, 0.9, leftRes.origin.distanceTo(leftRes.point));
+        leftReticle.visible = !!leftRes.block;
+        if (leftRes.block) {
+          const wp = new THREE.Vector3();
+          leftRes.block.mesh.getWorldPosition(wp);
+          leftReticle.position.copy(wp).add(new THREE.Vector3(0, 0, BLOCK_SIZE * 0.56));
+          leftReticle.lookAt(camera.getWorldPosition(tmpVec));
+        }
+      } else {
+        leftAimBeamMesh.visible = false;
+        leftReticle.visible = false;
       }
     }
 
@@ -1817,7 +2545,8 @@
     function releaseStrike() {
       if (!state.isCharging || state.orbState !== 'charging') return;
       state.isCharging = false;
-      sfx.strikeFire(state.charge);
+      const isMolten = state.moltenCharges > 0;
+      sfx.strikeFire(state.charge, isMolten);
       triggerHaptics('right', 0.65 + state.charge * 0.35, 65);
 
       state.strikePower = state.charge;
@@ -1829,66 +2558,110 @@
       state.strikeTargetBlock = state.lockedBlock;
 
       const dist = state.strikeStart.distanceTo(state.strikeEnd);
-      const speed = 22.0 + state.charge * 12.0;
-      state.strikeDuration = THREE.MathUtils.clamp(dist / speed, 0.10, 0.24);
+      const speed = 23.0 + state.charge * 12.0;
+      state.strikeDuration = THREE.MathUtils.clamp(dist / speed, 0.09, 0.22);
 
-      orbInnerGlow.material.color.setHex(PALETTE.amber);
+      orbInnerGlow.material.color.setHex(isMolten ? PALETTE.molten : PALETTE.amber);
       orbOuterRing.material.color.setHex(PALETTE.solar);
-      orbLight.color.setHex(PALETTE.amber);
-      orbTrailLine.material.color.setHex(PALETTE.solar);
+      orbLight.color.setHex(isMolten ? PALETTE.molten : PALETTE.amber);
+      orbTrailLine.material.color.setHex(isMolten ? PALETTE.molten : PALETTE.solar);
 
       state.charge = 0;
       state.hudDirty = true;
     }
 
-    function applyForwardStrikeImpact(blk, pos, power) {
-      if (!blk || !blk.alive) {
-        spawnShards(pos, PALETTE.cyan, 6, 0.7, 2.2);
-        return;
-      }
+    function fireLeftCyanBolt() {
+      if (state.mode !== 'playing' || state.leftBoltActive || state.leftCooldown > 0) return;
+      const origin = new THREE.Vector3();
+      leftGauntlet.orbSocket.getWorldPosition(origin);
+
+      // In desktop Dual Rapid, aim at cursor's locked target; in VR aim with left hand
+      const tgtBlk = state.isVR ? state.leftLockedBlock : state.lockedBlock;
+      const tgtPt  = state.isVR ? state.leftLockedPoint.clone() : state.lockedPoint.clone();
+
+      state.leftBoltActive = true;
+      state.leftBoltStart.copy(origin);
+      state.leftBoltEnd.copy(tgtPt);
+      state.leftBoltTarget = tgtBlk;
+      state.leftBoltProgress = 0;
+      state.leftBoltDur = THREE.MathUtils.clamp(origin.distanceTo(tgtPt) / 26.0, 0.09, 0.20);
+      state.leftCooldown = 0.24;
+      leftBoltMesh.position.copy(origin);
+      leftBoltMesh.visible = true;
+      sfx.cyanSnap();
+      triggerHaptics('left', 0.55, 45);
+    }
+
+    function damageSingleBlock(blk, dmg, allowMoltenBlast = false) {
+      if (!blk || !blk.alive || blk.unlocking) return;
+
+      const wp = new THREE.Vector3();
+      blk.mesh.getWorldPosition(wp);
 
       if (blk.kind === 'cage') {
         sfx.lockedClank();
-        spawnShards(pos, blk.theme.hex, 8, 0.9, 3.0);
-        spawnPopup(pos, 'LOCKED! FIND KEY!', '#ff7a8f');
+        spawnShards(wp, blk.theme.hex, 8, 0.9, 3.0);
+        spawnPopup(wp, 'LOCKED! FIND KEY!', '#ff7a8f');
         return;
       }
 
-      // Forward Strike damages box!
-      const dmg = power >= 0.55 ? 2 : 1;
+      if (blk.kind === 'black') {
+        blk.alive = false;
+        blockGroup.remove(blk.mesh);
+        handleBlackFoundationBroken(blk);
+        return;
+      }
+
       blk.hp -= dmg;
-
-      const worldPos = new THREE.Vector3();
-      blk.mesh.getWorldPosition(worldPos);
-
       if (blk.hp > 0) {
         blk.mesh.material.map = stoneTex1;
         blk.mesh.material.needsUpdate = true;
         sfx.stoneHit(false);
-        spawnShards(worldPos, 0x8a9285, 8, 0.25, 3.5);
-        spawnPopup(worldPos, 'CRACKED!', '#d8e4e8');
+        spawnShards(wp, 0x8a9285, 8, 0.25, 3.5);
+        spawnPopup(wp, 'CRACKED!', '#d8e4e8');
         return;
       }
 
-      // Box shattered!
+      // Destroy regular box!
       blk.alive = false;
       blockGroup.remove(blk.mesh);
       state.boxesRemaining = Math.max(0, state.boxesRemaining - 1);
       state.score += blk.kind === 'stone' ? 150 : 100;
 
-      if (blk.kind === 'stone') {
+      if (blk.kind === 'wood') {
+        sfx.woodBreak();
+        spawnShards(wp, PALETTE.wood, 14, 0.12, 4.8, true);
+      } else if (blk.kind === 'stone') {
         sfx.stoneHit(true);
-        spawnShards(worldPos, 0x70786c, 14, 0.15, 4.6);
+        spawnShards(wp, 0x70786c, 14, 0.15, 4.6);
       } else {
         sfx.amberBreak();
-        spawnShards(worldPos, PALETTE.amber, 14, 0.95, 4.6);
+        spawnShards(wp, PALETTE.amber, 15, 0.95, 4.8);
       }
 
-      // Did this box hide a key?!
+      // Reveal hidden key or lucky surprise!
       if (blk.hiddenKeyTargetCage) {
         state.keysFound++;
         state.score += 500;
-        spawnFoundKeySequence(worldPos, blk.hiddenKeyTargetCage);
+        spawnFoundKeySequence(wp, blk.hiddenKeyTargetCage);
+      } else if (blk.hiddenPickup) {
+        spawnLuckyPickup(wp, blk.hiddenPickup);
+      }
+
+      // If Molten Blast Orb was active on this primary Strike, detonate a 3x3 shockwave!
+      // Smartly spares Black Foundation Boxes so the power-up feels purely awesome!
+      if (allowMoltenBlast && state.moltenCharges > 0) {
+        state.moltenCharges--;
+        sfx.moltenBlast();
+        spawnShards(wp, PALETTE.molten, 26, 1.45, 6.4);
+        spawnPopup(wp, 'MOLTEN 3x3 BLAST!', '#ff8a3d');
+        const radius = BLOCK_SIZE * 1.55;
+        const neighbors = blocks.filter(other =>
+          other.alive && !other.unlocking && other !== blk &&
+          other.kind !== 'cage' && other.kind !== 'black' &&
+          other.mesh.position.distanceTo(blk.mesh.position) <= radius
+        );
+        neighbors.forEach(nb => damageSingleBlock(nb, 2, false));
       }
 
       state.hudDirty = true;
@@ -1905,7 +2678,7 @@
       orbLight.color.setHex(PALETTE.cyan);
       orbTrailLine.material.color.setHex(PALETTE.cyan);
       sfx.recallPull();
-      triggerHaptics('left', 0.45, 50);
+      triggerHaptics('left', 0.45, 45);
       state.hudDirty = true;
     }
 
@@ -1921,17 +2694,15 @@
       triggerHaptics('right', 1.0, 350);
 
       aimBeamMesh.visible = false;
+      leftAimBeamMesh.visible = false;
       reticleGroup.visible = false;
+      leftReticle.visible = false;
       recallBeamLine.visible = false;
 
-      // Give every remaining block & cage chaotic gravity collapse velocities!
       blocks.forEach(blk => {
         if (!blk.alive) return;
-        blk.fallVel.set((Math.random() - 0.5) * 2.4, 0.4 + Math.random() * 1.4, (Math.random() - 0.5) * 1.8);
-        blk.fallRot.set((Math.random() - 0.5) * 5.0, (Math.random() - 0.5) * 5.0, (Math.random() - 0.5) * 5.0);
-        const wp = new THREE.Vector3();
-        blk.mesh.getWorldPosition(wp);
-        spawnShards(wp, 0x6f786d, 4, 0.1, 3.8);
+        blk.fallVel.set((Math.random() - 0.5) * 2.6, 0.5 + Math.random() * 1.5, (Math.random() - 0.5) * 2.0);
+        blk.fallRot.set((Math.random() - 0.5) * 5.2, (Math.random() - 0.5) * 5.2, (Math.random() - 0.5) * 5.2);
       });
       state.hudDirty = true;
     }
@@ -1943,17 +2714,35 @@
         state.isCharging = false;
         state.charge = 0;
         aimBeamMesh.visible = false;
+        leftAimBeamMesh.visible = false;
         reticleGroup.visible = false;
+        leftReticle.visible = false;
         recallBeamLine.visible = false;
+
+        const ratio = state.timeLeft / Math.max(1, state.timeLimit);
+        let stars = 1;
+        if (ratio >= 0.25 && state.blackHits <= 1) stars = 2;
+        if (ratio >= 0.42 && state.blackHits === 0) stars = 3;
 
         const timeBonus = Math.round(state.timeLeft * 50);
         state.score += timeBonus;
+
+        const prev = records[state.levelIndex] || { stars: 0, bestLeft: 0 };
+        records[state.levelIndex] = {
+          stars: Math.max(prev.stars || 0, stars),
+          bestLeft: Math.max(prev.bestLeft || 0, Number(state.timeLeft.toFixed(1)))
+        };
+        saveRecords(records);
+        renderLevelCards();
+
+        const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
         const isLast = state.levelIndex >= LEVELS.length - 1;
         state.mode = isLast ? 'victory' : 'levelclear';
         showWorldModal(
           isLast ? 'ALL BIRDS LIBERATED!' : `LEVEL ${state.levelIndex + 1} CLEARED!`,
+          starStr,
           `Time Left: ${state.timeLeft.toFixed(1)}s (+${timeBonus})  •  Score: ${state.score.toLocaleString()}`,
-          isLast ? 'You rescued every captive bird across all 6 levels!' : `Next: Level ${state.levelIndex + 2} — ${LEVELS[state.levelIndex + 1].cages} Captive Birds!`,
+          isLast ? 'You conquered every biome in ZEE GAMES WORLD!' : `Next: Level ${state.levelIndex + 2} — ${LEVELS[state.levelIndex + 1].name} (${LEVELS[state.levelIndex + 1].cages} Cages)`,
           isLast ? 'PLAY AGAIN' : 'NEXT LEVEL',
           '#5cffb0'
         );
@@ -1961,29 +2750,32 @@
     }
 
     // =========================================================================
-    // ANIMATION UPDATES: ORB, KEYS (TO PLAYER -> TO CAGE), BIRDS, COLLAPSE
+    // UPDATES: ORBS, KEYS, PICKUPS, ANIMATED CAGE DOORS, BIRDS & CRUMBLING
     // =========================================================================
-    function updateOrbAndBeams(dt) {
+    function updateOrbsAndBeams(dt) {
       const palmPos = new THREE.Vector3();
       leftGauntlet.orbSocket.getWorldPosition(palmPos);
       const muzzlePos = new THREE.Vector3();
       rightLauncher.muzzle.getWorldPosition(muzzlePos);
 
+      const isMolten = state.moltenCharges > 0;
+
       if (state.orbState === 'in_hand') {
         orbGroup.position.lerp(palmPos, 1 - Math.exp(-26 * dt));
-        orbInnerGlow.material.color.setHex(PALETTE.cyan);
-        orbOuterRing.material.color.setHex(PALETTE.cyan);
-        orbLight.color.setHex(PALETTE.cyan);
-        orbTrailLine.material.color.setHex(PALETTE.cyan);
+        const col = isMolten ? PALETTE.molten : PALETTE.cyan;
+        orbInnerGlow.material.color.setHex(col);
+        orbOuterRing.material.color.setHex(isMolten ? PALETTE.solar : PALETTE.cyan);
+        orbLight.color.setHex(col);
+        orbTrailLine.material.color.setHex(col);
         recallBeamLine.visible = false;
       } else if (state.orbState === 'charging') {
-        state.charge = Math.min(1.0, state.charge + dt * 1.45);
+        state.charge = Math.min(1.0, state.charge + dt * 1.5);
         sfx.updateChargeHum(state.charge);
         const blendPos = palmPos.clone().lerp(muzzlePos, 0.35 + state.charge * 0.45);
         orbGroup.position.lerp(blendPos, 1 - Math.exp(-20 * dt));
-        orbInnerGlow.material.color.lerpColors(new THREE.Color(PALETTE.cyan), new THREE.Color(PALETTE.solar), state.charge);
+        orbInnerGlow.material.color.lerpColors(new THREE.Color(isMolten ? PALETTE.molten : PALETTE.cyan), new THREE.Color(PALETTE.solar), state.charge);
         orbOuterRing.material.color.setHex(PALETTE.solar);
-        orbLight.color.setHex(PALETTE.amber);
+        orbLight.color.setHex(isMolten ? PALETTE.molten : PALETTE.amber);
         updateRecallTether(palmPos, orbGroup.position, 0.035);
         recallBeamLine.visible = true;
         state.hudDirty = true;
@@ -1995,10 +2787,15 @@
         orbGroup.position.lerpVectors(state.strikeStart, state.strikeEnd, eased);
 
         if (t >= 1) {
-          applyForwardStrikeImpact(state.strikeTargetBlock, state.strikeEnd, state.strikePower);
+          const dmg = state.strikePower >= 0.55 ? 2 : 1;
+          if (state.strikeTargetBlock && state.strikeTargetBlock.alive) {
+            damageSingleBlock(state.strikeTargetBlock, dmg, true);
+          } else {
+            spawnShards(state.strikeEnd, PALETTE.cyan, 6, 0.7, 2.2);
+          }
           orbGroup.position.copy(state.strikeEnd).add(new THREE.Vector3(0, 0.04, 0.34));
           state.orbState = 'hovering';
-          state.autoRecallDelay = 0.06;
+          state.autoRecallDelay = 0.04;
           orbInnerGlow.material.color.setHex(PALETTE.cyan);
           orbOuterRing.material.color.setHex(PALETTE.cyan);
           orbLight.color.setHex(PALETTE.cyan);
@@ -2008,7 +2805,7 @@
         orbGroup.position.y += Math.sin(state.elapsed * 5.0) * 0.0014;
         updateRecallTether(palmPos, orbGroup.position, 0.025);
         recallBeamLine.visible = true;
-        if (state.recallMode === 'auto') {
+        if (state.handMode === 'dual') {
           state.autoRecallDelay -= dt;
           if (state.autoRecallDelay <= 0) startOrbRecall();
         }
@@ -2016,7 +2813,6 @@
         state.recallProgress += dt / state.recallDuration;
         const t = Math.min(1, state.recallProgress);
         const eased = t * t * (3 - 2 * t);
-        // Non-destructive fast return directly back to Left Gauntlet
         orbGroup.position.lerpVectors(state.recallStart, palmPos, eased);
         orbGroup.position.x -= Math.sin(t * Math.PI) * 0.22;
         orbGroup.position.y += Math.sin(t * Math.PI) * 0.10;
@@ -2028,13 +2824,31 @@
           state.orbState = 'in_hand';
           recallBeamLine.visible = false;
           sfx.recallCatch();
-          triggerHaptics('left', 0.65, 45);
+          triggerHaptics('left', 0.60, 40);
           state.hudDirty = true;
+        }
+      }
+
+      // Secondary Left Hand Cyan Snap Bolt (Dual Rapid mode)
+      if (state.leftCooldown > 0) state.leftCooldown -= dt;
+      if (state.leftBoltActive) {
+        state.leftBoltProgress += dt / state.leftBoltDur;
+        const lt = Math.min(1, state.leftBoltProgress);
+        leftBoltMesh.position.lerpVectors(state.leftBoltStart, state.leftBoltEnd, lt);
+        if (lt >= 1) {
+          state.leftBoltActive = false;
+          leftBoltMesh.visible = false;
+          if (state.leftBoltTarget && state.leftBoltTarget.alive) {
+            damageSingleBlock(state.leftBoltTarget, 1, false);
+          } else {
+            spawnShards(state.leftBoltEnd, PALETTE.cyan, 6, 0.9, 2.5);
+          }
         }
       }
 
       const sphereScale = 0.72 + state.charge * 0.85 + Math.sin(state.elapsed * 10) * 0.04;
       rightLauncher.chargeSphere.scale.setScalar(sphereScale);
+      rightLauncher.chargeSphere.material.color.setHex(isMolten ? PALETTE.molten : PALETTE.solar);
       rightLauncher.chargeSphere.material.opacity = 0.26 + state.charge * 0.56;
       rightLauncher.chargeRing.rotation.z += dt * (2.5 + state.charge * 12);
       rightLauncher.launcherLight.intensity = 1.0 + state.charge * 2.6;
@@ -2063,7 +2877,7 @@
       attr.needsUpdate = true;
     }
 
-    function updateActiveKeys(dt) {
+    function updateActiveKeysAndPickups(dt) {
       for (let i = activeKeys.length - 1; i >= 0; i--) {
         const k = activeKeys[i];
         k.timer += dt;
@@ -2074,51 +2888,102 @@
         }
 
         if (k.phase === 'to_player') {
-          // Fly dramatically out of the smashed box right up in front of the player!
-          const dur = 0.52;
-          const t = Math.min(1, k.timer / dur);
+          const t = Math.min(1, k.timer / 0.50);
           const eased = 1 - Math.pow(1 - t, 3);
           k.mesh.position.lerpVectors(k.startPos, k.showcasePos, eased);
-          k.mesh.position.y += Math.sin(t * Math.PI) * 0.25;
+          k.mesh.position.y += Math.sin(t * Math.PI) * 0.24;
           k.mesh.rotation.y += dt * 7.5;
           k.mesh.scale.setScalar(0.65 + eased * 0.55);
-
-          if (t >= 1) {
-            k.phase = 'showcase';
-            k.timer = 0;
-            spawnShards(k.mesh.position, k.theme.accent, 10, 1.4, 2.2);
-          }
+          if (t >= 1) { k.phase = 'showcase'; k.timer = 0; spawnShards(k.mesh.position, k.theme.accent, 10, 1.4, 2.2); }
         } else if (k.phase === 'showcase') {
-          // Hover and spin proudly right in front of the player's eyes!
-          const dur = 0.72;
           k.mesh.position.copy(k.showcasePos);
           k.mesh.position.y += Math.sin(k.timer * 8) * 0.03;
           k.mesh.rotation.y += dt * 5.2;
           k.mesh.rotation.z = Math.sin(k.timer * 6) * 0.18;
-
-          if (k.timer >= dur) {
-            k.phase = 'to_cage';
-            k.timer = 0;
-            k.startPos.copy(k.mesh.position);
-          }
+          if (k.timer >= 0.70) { k.phase = 'to_cage'; k.timer = 0; k.startPos.copy(k.mesh.position); }
         } else if (k.phase === 'to_cage') {
-          // Dart straight from the player to the matching locked cage's padlock!
-          const dur = 0.48;
-          const t = Math.min(1, k.timer / dur);
+          const t = Math.min(1, k.timer / 0.45);
           const eased = t * t * (3 - 2 * t);
           const cagePos = new THREE.Vector3();
           k.targetCage.mesh.getWorldPosition(cagePos);
-          cagePos.z += BLOCK_SIZE * 0.45;
+          cagePos.z += BLOCK_SIZE * 0.48;
           k.mesh.position.lerpVectors(k.startPos, cagePos, eased);
-          k.mesh.position.y += Math.sin(t * Math.PI) * 0.28;
+          k.mesh.position.y += Math.sin(t * Math.PI) * 0.26;
           k.mesh.rotation.y += dt * 11;
           k.mesh.scale.setScalar(1.2 - eased * 0.35);
-
           if (t >= 1) {
             scene.remove(k.mesh);
             activeKeys.splice(i, 1);
-            unlockCageAndReleaseBird(k.targetCage);
+            startCageUnlockAnimation(k.targetCage);
           }
+        }
+      }
+
+      // Flying Lucky Pickups (+5s Time Crystals & Molten Blast Orbs)
+      for (let i = activePickups.length - 1; i >= 0; i--) {
+        const p = activePickups[i];
+        p.timer += dt;
+        const t = Math.min(1, p.timer / p.dur);
+        const eased = t * t * (3 - 2 * t);
+        if (p.kind === 'molten') rightLauncher.muzzle.getWorldPosition(p.targetPos);
+        p.mesh.position.lerpVectors(p.startPos, p.targetPos, eased);
+        p.mesh.position.y += Math.sin(t * Math.PI) * 0.32;
+        p.mesh.rotation.y += dt * 8;
+        if (t >= 1) {
+          scene.remove(p.mesh);
+          activePickups.splice(i, 1);
+          if (p.kind === 'time') {
+            state.timeLeft = Math.min(state.timeLimit + 10, state.timeLeft + 5.0);
+            spawnShards(rightHud.mesh.position, PALETTE.timeCrystal, 12, 1.4, 3.2);
+          } else if (p.kind === 'molten') {
+            state.moltenCharges += 2;
+            triggerHaptics('right', 0.8, 90);
+          }
+          state.hudDirty = true;
+        }
+      }
+    }
+
+    function updateUnlockingCages(dt) {
+      for (let i = unlockingCages.length - 1; i >= 0; i--) {
+        const u = unlockingCages[i];
+        u.timer += dt;
+
+        // 0.0 -> 0.32s: Hinged iron cage door swings wide open!
+        const openT = Math.min(1, u.timer / 0.32);
+        const easedOpen = 1 - Math.pow(1 - openT, 2.5);
+        if (u.doorPivot) u.doorPivot.rotation.y = -easedOpen * 2.15;
+
+        // 0.25s: Bird hops forward out of the open gate and takes flight!
+        if (!u.birdLaunched && u.timer >= 0.24) {
+          u.birdLaunched = true;
+          const bird = u.cageBlk.mesh.userData.bird;
+          if (bird) {
+            const wp = new THREE.Vector3();
+            bird.getWorldPosition(wp);
+            scene.add(bird);
+            bird.position.copy(wp);
+            bird.scale.setScalar(1.18);
+            spawnShards(wp, u.cageBlk.theme.wingHex, 14, 1.3, 3.8);
+            freedBirds.push({
+              mesh: bird, startPos: wp.clone(), prevPos: wp.clone(),
+              age: 0, swirlDir: Math.random() < 0.5 ? 1 : -1, swirlRadius: 0.85 + Math.random() * 0.65, sparkClock: 0
+            });
+          }
+          state.birdsFreed++;
+          state.score += 750;
+          state.hudDirty = true;
+          checkLevelWin();
+        }
+
+        // 0.65s: Empty cage dissolves cleanly so stacked boxes above it drop with gravity!
+        if (u.timer >= 0.65) {
+          const wp = new THREE.Vector3();
+          u.cageBlk.mesh.getWorldPosition(wp);
+          spawnShards(wp, u.cageBlk.theme.hex, 12, 1.0, 3.6);
+          u.cageBlk.alive = false;
+          blockGroup.remove(u.cageBlk.mesh);
+          unlockingCages.splice(i, 1);
         }
       }
     }
@@ -2130,20 +2995,16 @@
         const t = b.age;
         b.prevPos.copy(b.mesh.position);
 
-        // Swoop out forward slightly, then spiral up and soar away into the sunlit canyon sky!
-        const ang = t * 2.6 * b.swirlDir;
-        b.mesh.position.x = b.startPos.x + Math.sin(ang) * b.swirlRadius * Math.min(1.4, t * 1.15);
-        b.mesh.position.y = b.startPos.y + t * 2.55 + Math.sin(t * 7) * 0.14;
-        b.mesh.position.z = b.startPos.z + Math.sin(Math.min(Math.PI, t * 1.4)) * 1.15 - t * 0.9;
+        // Swoop forward out of the open door past the player, then climb high into the sky!
+        const ang = t * 2.5 * b.swirlDir;
+        b.mesh.position.x = b.startPos.x + Math.sin(ang) * b.swirlRadius * Math.min(1.5, t * 1.2);
+        b.mesh.position.y = b.startPos.y + t * 2.45 + Math.sin(t * 7) * 0.14;
+        b.mesh.position.z = b.startPos.z + Math.sin(Math.min(Math.PI, t * 1.45)) * 1.85 - t * 0.75;
 
-        // Face flight direction naturally
         const vel = tmpVec.copy(b.mesh.position).sub(b.prevPos);
-        if (vel.lengthSq() > 0.00001) {
-          b.mesh.lookAt(b.mesh.position.clone().add(vel));
-        }
+        if (vel.lengthSq() > 0.00001) b.mesh.lookAt(b.mesh.position.clone().add(vel));
 
-        // Energetic wing flapping!
-        const flap = Math.sin(t * 28) * 0.95;
+        const flap = Math.sin(t * 29) * 0.96;
         b.mesh.userData.wingPivotL.rotation.z = flap;
         b.mesh.userData.wingPivotR.rotation.z = -flap;
 
@@ -2152,88 +3013,161 @@
           b.sparkClock = 0;
           spawnShards(b.mesh.position, b.mesh.userData.theme.hex, 2, 1.35, 1.3);
         }
-
-        if (t > 4.6) {
-          scene.remove(b.mesh);
-          freedBirds.splice(i, 1);
-        }
+        if (t > 4.8) { scene.remove(b.mesh); freedBirds.splice(i, 1); }
       }
     }
 
-    function updateTimerAndTremor(dt) {
+    function updateTimerAndCrumble(dt) {
+      // Progressive scenic boulders falling
+      for (let i = crumblingBoulders.length - 1; i >= 0; i--) {
+        const cb = crumblingBoulders[i];
+        cb.life += dt;
+        cb.vel.y -= 10.5 * dt;
+        cb.mesh.position.addScaledVector(cb.vel, dt);
+        cb.mesh.rotation.x += cb.rot.x * dt;
+        cb.mesh.rotation.y += cb.rot.y * dt;
+        if (cb.life > 3.2) { scene.remove(cb.mesh); crumblingBoulders.splice(i, 1); }
+      }
+
+      // Storm biome lightning & torch flicker
+      const curBiome = BIOMES[LEVELS[state.levelIndex].biomeIdx];
+      if (curBiome.torches) {
+        torches.forEach(t => {
+          const fl = 0.85 + Math.sin(state.elapsed * 18 + t.phase) * 0.18 + Math.random() * 0.1;
+          t.flame.scale.set(1, fl, 1);
+          t.light.intensity = 1.8 * fl;
+        });
+      }
+      if (curBiome.storm) {
+        state.lightningTimer -= dt;
+        if (state.lightningTimer <= 0) {
+          state.lightningTimer = 4.5 + Math.random() * 6.5;
+          state.lightningFlash = 0.45;
+          sfx.thunder();
+        }
+        if (state.lightningFlash > 0) {
+          state.lightningFlash = Math.max(0, state.lightningFlash - dt);
+          sunLight.intensity = curBiome.sunInt + (state.lightningFlash / 0.45) * 4.5;
+        } else {
+          sunLight.intensity = curBiome.sunInt;
+        }
+      }
+
       if (state.mode === 'playing') {
-        // Pause timer loss if all keys are already found and last key is mid-flight to unlock final cage!
         if (state.keysFound < state.totalCages) {
           state.timeLeft = Math.max(0, state.timeLeft - dt);
         }
-
         const ratio = state.timeLeft / Math.max(1, state.timeLimit);
 
-        // Progressive structure instability & falling canyon pebbles as time runs out!
+        // Progressive temple crumbling milestones!
+        if (ratio < 0.50 && state.boulderDropStage < 1) {
+          state.boulderDropStage = 1;
+          spawnCrumblingBoulder(-1);
+        }
+        if (ratio < 0.25 && state.boulderDropStage < 2) {
+          state.boulderDropStage = 2;
+          spawnCrumblingBoulder(1);
+          spawnCrumblingBoulder(-1);
+        }
+
         let shakeAmp = 0;
         if (state.timeLeft <= 10.0) {
-          shakeAmp = 0.045 * (1 - state.timeLeft / 10.0) + 0.015;
-        } else if (ratio < 0.45) {
-          shakeAmp = 0.012;
+          shakeAmp = 0.048 * (1 - state.timeLeft / 10.0) + 0.014;
+          // Shift sun shaft warmer/tenser during final 10s
+          shaftMat.color.lerp(new THREE.Color(0xff9c4a), dt * 1.2);
+        } else if (ratio < 0.50) {
+          shakeAmp = 0.010;
         }
 
         if (shakeAmp > 0) {
-          blockGroup.position.set(
-            (Math.random() - 0.5) * shakeAmp,
-            (Math.random() - 0.5) * shakeAmp,
-            0
-          );
+          blockGroup.position.set((Math.random() - 0.5) * shakeAmp, (Math.random() - 0.5) * shakeAmp, 0);
           state.pebbleTimer -= dt;
           if (state.pebbleTimer <= 0) {
-            state.pebbleTimer = state.timeLeft <= 10.0 ? 0.14 : 0.45;
+            state.pebbleTimer = state.timeLeft <= 10.0 ? 0.12 : 0.42;
             spawnShards(
-              new THREE.Vector3((Math.random() - 0.5) * 4.2, 4.4, PUZZLE_Z + (Math.random() - 0.5) * 1.4),
-              0x6d7569, 3, 0.05, 1.6
+              new THREE.Vector3((Math.random() - 0.5) * 4.4, 4.6, PUZZLE_Z + (Math.random() - 0.5) * 1.4),
+              0x6d7569, 3, 0.05, 1.8
             );
           }
         } else {
           blockGroup.position.set(0, 0, 0);
         }
 
-        // Countdown audio warning ticks during final 10 seconds
         const sec = Math.ceil(state.timeLeft);
         if (sec <= 10 && sec > 0 && sec !== state.lastTickSecond && state.keysFound < state.totalCages) {
           state.lastTickSecond = sec;
           sfx.warningTick(sec <= 5);
-          if (sec <= 5) {
-            triggerHaptics('left', 0.35, 45);
-            triggerHaptics('right', 0.35, 45);
-          }
+          if (sec <= 5) { triggerHaptics('left', 0.35, 45); triggerHaptics('right', 0.35, 45); }
         }
 
         state.hudDirty = true;
-
-        if (state.timeLeft <= 0 && state.keysFound < state.totalCages) {
-          triggerStructureCollapse();
-        }
+        if (state.timeLeft <= 0 && state.keysFound < state.totalCages) triggerStructureCollapse();
       } else if (state.mode === 'collapsing') {
         state.collapseTimer += dt;
         blockGroup.position.set((Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.08, 0);
-
         for (const blk of blocks) {
           if (!blk.alive) continue;
-          blk.fallVel.y -= 11.5 * dt;
+          blk.fallVel.y -= 11.8 * dt;
           blk.mesh.position.addScaledVector(blk.fallVel, dt);
           blk.mesh.rotation.x += blk.fallRot.x * dt;
           blk.mesh.rotation.y += blk.fallRot.y * dt;
           blk.mesh.rotation.z += blk.fallRot.z * dt;
         }
-
         if (state.collapseTimer >= 1.65) {
           state.mode = 'gameover';
           blockGroup.position.set(0, 0, 0);
           showWorldModal(
             'STRUCTURE COLLAPSED!',
+            '',
             `Birds Freed: ${state.birdsFreed} / ${state.totalCages}   •   Keys Found: ${state.keysFound} / ${state.totalCages}`,
-            'Time ran out! Smash faster to find every hidden key!',
+            'Watch out for Black Foundation Boxes and smash fast!',
             'TRY AGAIN',
             '#ff3b5c'
           );
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3D INTRO & 3-2-1-GO COUNTDOWN FLOW
+    // =========================================================================
+    function startIntroThenCountdown() {
+      state.introPlayed = true;
+      state.mode = 'intro';
+      state.introTimer = 0;
+      bannerMesh.visible = true;
+      drawBanner('ZEE GAMES WORLD', 'FREE THE CAPTIVES • VR', '#ffd152', 66);
+      sfx.levelClear();
+    }
+
+    function finishIntro() {
+      state.mode = 'countdown';
+      state.countdownTimer = 2.85;
+      state.lastCountNum = 4;
+      bannerMesh.visible = true;
+    }
+
+    function updateIntroAndCountdown(dt) {
+      if (state.mode === 'intro') {
+        state.introTimer += dt;
+        const s = 0.72 + Math.min(0.32, state.introTimer * 0.25) + Math.sin(state.introTimer * 5) * 0.02;
+        bannerMesh.scale.setScalar(s);
+        if (state.introTimer >= 2.8) finishIntro();
+      } else if (state.mode === 'countdown') {
+        state.countdownTimer -= dt;
+        const n = Math.ceil(state.countdownTimer);
+        if (n !== state.lastCountNum && n >= 1) {
+          state.lastCountNum = n;
+          drawBanner(`${n}`, 'AVOID BLACK BOTTOM BOXES!', '#fff0b8', 138);
+          sfx.countdownBeep(false);
+          bannerMesh.scale.setScalar(1.25);
+        }
+        bannerMesh.scale.lerp(new THREE.Vector3(1, 1, 1), 1 - Math.exp(-9 * dt));
+        if (state.countdownTimer <= 0) {
+          drawBanner('GO!', 'FIND EVERY HIDDEN KEY!', '#5cffb0', 132);
+          sfx.countdownBeep(true);
+          state.mode = 'playing';
+          setTimeout(() => { if (state.mode === 'playing') bannerMesh.visible = false; }, 650);
         }
       }
     }
@@ -2244,7 +3178,7 @@
     const mouseNorm = new THREE.Vector2(0, 0);
     const desktopRay = new THREE.Raycaster();
     const aimPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -PUZZLE_Z);
-    const desktopAimPt = new THREE.Vector3(0, 1.9, PUZZLE_Z);
+    const desktopAimPt = new THREE.Vector3(0, 1.8, PUZZLE_Z);
 
     window.addEventListener('pointermove', (e) => {
       if (state.isVR) return;
@@ -2258,9 +3192,15 @@
       if (state.isVR || state.mode === 'menu') return;
       if (e.target.closest('#desktop-bar')) return;
       sfx.init();
+      if (state.mode === 'intro') { finishIntro(); return; }
+      if (state.mode === 'paused') {
+        if (hoveredVRBtn) executeVRMenuAction(hoveredVRBtn.actionId);
+        return;
+      }
       if (worldModal.visible) { handleModalContinue(); return; }
       if (e.button === 2) {
-        startOrbRecall();
+        if (state.handMode === 'dual') fireLeftCyanBolt();
+        else startOrbRecall();
       } else if (e.button === 0) {
         if (state.orbState === 'in_hand') beginCharge();
         else if (state.orbState === 'hovering') startOrbRecall();
@@ -2274,20 +3214,25 @@
 
     window.addEventListener('keydown', (e) => {
       if (state.mode === 'menu') return;
-      if (e.code === 'Space') {
+      if (e.code === 'Escape' || e.code === 'KeyP') {
+        togglePauseMenu();
+      } else if (e.code === 'Space') {
         e.preventDefault();
         sfx.init();
-        if (worldModal.visible) handleModalContinue();
+        if (state.mode === 'intro') finishIntro();
+        else if (worldModal.visible) handleModalContinue();
+        else if (state.handMode === 'dual') fireLeftCyanBolt();
         else startOrbRecall();
       } else if (e.code === 'KeyM') {
-        toggleAudioUI();
+        toggleMusicDesktop();
       }
     });
 
     function updateDesktopHands() {
       if (state.isVR) return;
       desktopRay.setFromCamera(mouseNorm, camera);
-      desktopRay.ray.intersectPlane(aimPlane, desktopAimPt);
+      const plane = state.mode === 'paused' ? new THREE.Plane(new THREE.Vector3(0, 0, 1), 2.15) : aimPlane;
+      desktopRay.ray.intersectPlane(plane, desktopAimPt);
       rightLauncher.root.position.set(0.38, 1.32, 0.02);
       rightLauncher.root.lookAt(desktopAimPt);
       leftGauntlet.root.position.set(-0.38, 1.30, 0.04);
@@ -2301,12 +3246,14 @@
     function renderLevelCards() {
       levelGridEl.innerHTML = '';
       LEVELS.forEach((lvl, idx) => {
+        const rec = records[idx] || { stars: 0, bestLeft: 0 };
+        const stars = rec.stars > 0 ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
         const card = document.createElement('div');
         card.className = `level-card${idx === state.selectedLevel ? ' active' : ''}`;
         card.innerHTML = `
-          <div class="l-top"><span>LEVEL ${idx + 1}</span><span class="l-time">${lvl.timeLimit}s</span></div>
+          <div class="l-top"><span>LVL ${idx + 1} • ${lvl.timeLimit}s</span><span class="l-stars">${stars}</span></div>
           <div class="l-name">${lvl.name}</div>
-          <div class="l-meta">${lvl.cages} ${lvl.cages === 1 ? 'Cage & Key' : 'Cages & Keys'}</div>
+          <div class="l-meta">${lvl.cages} ${lvl.cages === 1 ? 'Bird' : 'Birds'} • ${BIOMES[lvl.biomeIdx].name.split(' ')[0]}</div>
         `;
         card.addEventListener('click', () => {
           state.selectedLevel = idx;
@@ -2319,13 +3266,13 @@
     }
     renderLevelCards();
 
-    function startLevel(idx, resetScore = false) {
+    function startLevel(idx, resetScore = false, playIntro = false) {
       if (resetScore) state.score = 0;
       state.charge = 0;
       state.isCharging = false;
       state.orbState = 'in_hand';
-      state.mode = 'playing';
       worldModal.visible = false;
+      pauseMenuGroup.visible = false;
       recallBeamLine.visible = false;
 
       buildLevel(idx);
@@ -2334,16 +3281,15 @@
       orbGroup.position.copy(palm);
       orbTrailPts.forEach(p => p.copy(palm));
       updateHUD();
+
+      if (playIntro && !state.introPlayed) startIntroThenCountdown();
+      else finishIntro();
     }
 
     function handleModalContinue() {
-      if (state.mode === 'levelclear') {
-        startLevel(state.levelIndex + 1, false);
-      } else if (state.mode === 'gameover') {
-        startLevel(state.levelIndex, false);
-      } else if (state.mode === 'victory') {
-        startLevel(0, true);
-      }
+      if (state.mode === 'levelclear') startLevel(state.levelIndex + 1, false, false);
+      else if (state.mode === 'gameover') startLevel(state.levelIndex, false, false);
+      else if (state.mode === 'victory') startLevel(0, true, false);
     }
 
     function wireSegGroup(id, onChange) {
@@ -2357,23 +3303,30 @@
       });
     }
     wireSegGroup('posture-group', v => { state.posture = v; applyPostureOffset(); });
-    wireSegGroup('recall-group', v => { state.recallMode = v; state.hudDirty = true; });
+    wireSegGroup('hand-group', v => { state.handMode = v; state.hudDirty = true; });
+    wireSegGroup('music-group', v => {
+      state.musicEnabled = (v === 'on');
+      document.getElementById('btn-music-toggle').textContent = `Music: ${state.musicEnabled ? 'ON' : 'OFF'}`;
+    });
 
     const overlayEl = document.getElementById('overlay');
     const desktopBar = document.getElementById('desktop-bar');
     const vrBtn = document.getElementById('btn-enter-vr');
     const vrStatusEl = document.getElementById('vr-status');
 
-    function toggleAudioUI() {
-      sfx.setEnabled(!state.audioEnabled);
-      document.getElementById('btn-audio-toggle').textContent = `Audio: ${state.audioEnabled ? 'ON' : 'OFF'}`;
+    function toggleMusicDesktop() {
+      state.musicEnabled = !state.musicEnabled;
+      document.getElementById('btn-music-toggle').textContent = `Music: ${state.musicEnabled ? 'ON' : 'OFF'}`;
     }
-    document.getElementById('btn-audio-toggle').addEventListener('click', toggleAudioUI);
+    document.getElementById('btn-music-toggle').addEventListener('click', toggleMusicDesktop);
+    document.getElementById('btn-pause-toggle').addEventListener('click', () => togglePauseMenu());
     document.getElementById('btn-menu-open').addEventListener('click', () => {
       sfx.stopChargeHum();
       state.isCharging = false;
       state.mode = 'menu';
       worldModal.visible = false;
+      pauseMenuGroup.visible = false;
+      bannerMesh.visible = false;
       overlayEl.classList.remove('hidden');
       desktopBar.classList.remove('visible');
     });
@@ -2384,7 +3337,7 @@
       overlayEl.classList.add('hidden');
       desktopBar.classList.add('visible');
       applyPostureOffset();
-      startLevel(state.selectedLevel, true);
+      startLevel(state.selectedLevel, true, true);
     });
 
     async function checkVRSupport() {
@@ -2399,7 +3352,7 @@
         if (ok) {
           vrBtn.textContent = 'Enter VR';
           vrBtn.disabled = false;
-          vrStatusEl.textContent = 'Meta Quest / WebXR VR Ready! Pick a level and click Enter VR.';
+          vrStatusEl.textContent = 'Meta Quest / WebXR VR Ready! Pick any level and click Enter VR.';
         } else {
           vrBtn.textContent = 'VR Headset Not Detected';
           vrBtn.disabled = true;
@@ -2423,6 +3376,8 @@
           state.isVR = false;
           state.mode = 'menu';
           sfx.stopChargeHum();
+          pauseMenuGroup.visible = false;
+          bannerMesh.visible = false;
           playerRig.add(leftGauntlet.root, rightLauncher.root);
           overlayEl.classList.remove('hidden');
           applyPostureOffset();
@@ -2433,7 +3388,7 @@
         overlayEl.classList.add('hidden');
         desktopBar.classList.remove('visible');
         applyPostureOffset();
-        startLevel(state.selectedLevel, true);
+        startLevel(state.selectedLevel, true, true);
       } catch (err) {
         vrStatusEl.textContent = `Could not start VR session: ${err.message}`;
       }
@@ -2448,21 +3403,24 @@
       lastTime = now;
       state.elapsed += dt;
 
+      pollVRPauseButtons();
+      sfx.tickMusic(dt);
+
       motes.rotation.y = Math.sin(state.elapsed * 0.14) * 0.08;
       vines.forEach(v => { v.rotation.z = Math.sin(state.elapsed * 1.1 + v.userData.phase) * 0.04; });
 
-      // Animate caged birds hopping & fluttering nervously inside locked cages
-      if (state.mode !== 'collapsing') {
+      // Animate caged birds hopping inside locked cages
+      if (state.mode !== 'collapsing' && state.mode !== 'paused') {
         for (const blk of blocks) {
-          if (!blk.alive) continue;
+          if (!blk.alive || blk.unlocking) continue;
           if (blk.kind === 'cage' && blk.mesh.userData.bird) {
             const bird = blk.mesh.userData.bird;
-            const panicSpeed = state.timeLeft <= 10 ? 22 : 11;
-            bird.position.y = -0.04 + Math.abs(Math.sin(state.elapsed * 3.8 + blk.bobPhase)) * 0.032;
+            const panic = state.timeLeft <= 10 ? 22 : 11;
+            bird.position.y = -0.05 + Math.abs(Math.sin(state.elapsed * 3.8 + blk.bobPhase)) * 0.03;
             bird.rotation.y = Math.sin(state.elapsed * 2.2 + blk.bobPhase) * 0.55;
-            const flap = Math.sin(state.elapsed * panicSpeed + blk.bobPhase) * 0.52;
-            bird.userData.wingPivotL.rotation.z = flap;
-            bird.userData.wingPivotR.rotation.z = -flap;
+            const fl = Math.sin(state.elapsed * panic + blk.bobPhase) * 0.52;
+            bird.userData.wingPivotL.rotation.z = fl;
+            bird.userData.wingPivotR.rotation.z = -fl;
           }
         }
       }
@@ -2472,13 +3430,13 @@
         if (!s.active) continue;
         s.life += dt;
         if (s.life >= s.maxLife) { s.active = false; s.mesh.visible = false; continue; }
-        s.vel.y -= 8.5 * dt;
+        s.vel.y -= 8.8 * dt;
         s.mesh.position.addScaledVector(s.vel, dt);
         s.mesh.rotation.x += s.rotVel.x * dt;
         s.mesh.rotation.y += s.rotVel.y * dt;
         const rem = 1 - s.life / s.maxLife;
         s.mesh.material.opacity = rem;
-        s.mesh.scale.setScalar(Math.max(0.05, rem));
+        s.mesh.scale.multiplyScalar(0.985);
       }
 
       // Floating 3D popups
@@ -2492,19 +3450,36 @@
         }
       }
 
+      if (state.damageFlash > 0) {
+        state.damageFlash = Math.max(0, state.damageFlash - dt);
+        damageFlashMesh.material.opacity = (state.damageFlash / 0.55) * 0.38;
+      } else {
+        damageFlashMesh.material.opacity = 0;
+      }
+
       if (reticleGroup.visible) {
         reticleSprite.rotation.z -= dt * (1.4 + state.charge * 4.5);
         reticleSprite.scale.setScalar(1.0 - state.charge * 0.16 + Math.sin(state.elapsed * 8) * 0.03);
       }
+      if (leftReticle.visible) leftReticle.rotation.z += dt * 2.2;
 
-      updateActiveKeys(dt);
-      updateFreedBirds(dt);
-      updateTimerAndTremor(dt);
+      updateIntroAndCountdown(dt);
+
+      if (state.mode !== 'paused') {
+        updateActiveKeysAndPickups(dt);
+        updateUnlockingCages(dt);
+        updateFreedBirds(dt);
+        updateTimerAndCrumble(dt);
+      }
 
       if (state.mode === 'playing') {
+        stepStackGravityPhysics(dt);
         updateDesktopHands();
         updateTargeting();
-        updateOrbAndBeams(dt);
+        updateOrbsAndBeams(dt);
+      } else if (state.mode === 'paused') {
+        updateDesktopHands();
+        updateTargeting();
       }
 
       state.hudTimer += dt;
