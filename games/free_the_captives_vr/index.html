@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>3D Alchemy Pour &amp; Sort VR v3: Precision Lip-Pour — ZEE GAMES WORLD</title>
+  <title>3D Alchemy Pour &amp; Sort VR v4: Downward Lip-Pour — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -246,7 +246,7 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIQUID VR v3</div>
+      <div class="brand">ZEE GAMES WORLD • LIQUID VR v4</div>
       <h1>3D ALCHEMY POUR</h1>
       <div class="tagline">Gravity-Leveled Sloshing Liquid • Continuous Pour Streams</div>
       <p class="subtitle">
@@ -786,16 +786,22 @@
       m.visible = false; scene.add(m);
       droplets.push({ mesh: m, active: false, vel: new THREE.Vector3(), life: 0, maxLife: 0.45 });
     }
-    function spawnDroplets(pos, colorHex, count = 4, speed = 1.1) {
+    function spawnDroplets(pos, colorHex, count = 4, speed = 1.1, isPourSplash = false) {
       let n = 0;
       for (const d of droplets) {
         if (d.active) continue;
-        d.active = true; d.life = 0; d.maxLife = 0.28 + Math.random() * 0.28;
+        d.active = true; d.life = 0;
+        d.maxLife = isPourSplash ? (0.12 + Math.random() * 0.10) : (0.28 + Math.random() * 0.28);
         d.mesh.visible = true; d.mesh.position.copy(pos);
-        d.mesh.scale.setScalar(0.55 + Math.random() * 0.85);
+        d.mesh.scale.setScalar(isPourSplash ? (0.35 + Math.random() * 0.35) : (0.55 + Math.random() * 0.85));
         d.mesh.material.color.setHex(colorHex);
         d.mesh.material.opacity = 0.92;
-        d.vel.set((Math.random() - 0.5) * speed, 0.35 + Math.random() * speed * 0.75, (Math.random() - 0.5) * speed);
+        if (isPourSplash) {
+          // Tiny micro-beads staying inside the receiving bottle (never shooting up like a fountain!)
+          d.vel.set((Math.random() - 0.5) * 0.16, 0.04 + Math.random() * 0.08, (Math.random() - 0.5) * 0.16);
+        } else {
+          d.vel.set((Math.random() - 0.5) * speed, 0.35 + Math.random() * speed * 0.75, (Math.random() - 0.5) * speed);
+        }
         if (++n >= count) break;
       }
     }
@@ -930,6 +936,7 @@
       uniform float uSurfaceWorldY;
       uniform float uFillUnits;    // Continuous 0.0 -> 4.0
       uniform float uMixMode;      // 0.0 = layered sort, 1.0 = unified mixed elixir
+      uniform float uColorFlip;    // 0.0 upright -> 1.0 tilted past horizontal (top layer at spout!)
       uniform vec2  uWobble;       // Real-time slosh tilt slope (x, z)
       uniform vec3  uPivotWorld;
       uniform vec3  uCol0;
@@ -974,9 +981,10 @@
 
         float span = max(0.015, surfaceY - uMinWorldY);
         float hNorm = clamp((vWorldPos.y - uMinWorldY) / span, 0.0, 1.0);
-        // Subtle swirling wave along layer borders when sloshing
-        float waveShift = sin(rel.x * 38.0 + uTime * 2.8) * 0.045 * (0.25 + length(uWobble) * 3.0);
-        float unitH = clamp(hNorm * uFillUnits + waveShift, 0.0, 4.0);
+        // When tilted downward past 90°, the spout is at the bottom (hNorm=0) so flip color order smoothly!
+        float colorNorm = mix(hNorm, 1.0 - hNorm, uColorFlip);
+        float waveShift = sin(rel.x * 38.0 + uTime * 2.8) * 0.035 * (0.25 + length(uWobble) * 2.5);
+        float unitH = clamp(colorNorm * uFillUnits + waveShift, 0.0, 4.0);
 
         vec3 baseCol = getLayerColor(unitH);
         vec3 viewDir = normalize(cameraPosition - vWorldPos);
@@ -1040,6 +1048,7 @@
           uSurfaceWorldY: { value: 0 },
           uFillUnits:     { value: 0 },
           uMixMode:       { value: 0 },
+          uColorFlip:     { value: 0 },
           uWobble:        { value: new THREE.Vector2(0, 0) },
           uPivotWorld:    { value: new THREE.Vector3() },
           uCol0:          { value: new THREE.Color(0xffb82e) },
@@ -1124,38 +1133,40 @@
     const _side = new THREE.Vector3(), _upRef = new THREE.Vector3(0, 1, 0), _binorm = new THREE.Vector3();
 
     function samplePourPath(t, fromWorld, mouthWorld, toWorld, outVec) {
-      // Smooth 2-stage gravity stream:
-      // Stage 1 (0..0.38): Parabolic lip arc directly into center of receiving bottle's mouth
-      // Stage 2 (0.38..1): Straight vertical plunge down the center of the neck onto the rising liquid surface
-      if (!mouthWorld || fromWorld.y <= mouthWorld.y + 0.005) {
-        const ctrlX = THREE.MathUtils.lerp(fromWorld.x, toWorld.x, 0.65);
-        const ctrlY = Math.max(fromWorld.y - 0.008, toWorld.y + 0.05);
-        const ctrlZ = THREE.MathUtils.lerp(fromWorld.z, toWorld.z, 0.65);
+      // Strictly downward gravity stream: leaves tilted spout slightly downward, enters center of neck,
+      // and plunges straight down onto the rising liquid surface (NEVER arcs upward!).
+      const topY = Math.max(fromWorld.y, (mouthWorld ? mouthWorld.y + 0.012 : toWorld.y + 0.04));
+      const botY = Math.min(toWorld.y, topY - 0.02);
+      if (!mouthWorld) {
+        const ctrlX = THREE.MathUtils.lerp(fromWorld.x, toWorld.x, 0.72);
+        const ctrlY = THREE.MathUtils.lerp(topY, botY, 0.28);
+        const ctrlZ = THREE.MathUtils.lerp(fromWorld.z, toWorld.z, 0.72);
         const omt = 1 - t;
         outVec.set(
           omt * omt * fromWorld.x + 2 * omt * t * ctrlX + t * t * toWorld.x,
-          omt * omt * fromWorld.y + 2 * omt * t * ctrlY + t * t * toWorld.y,
+          omt * omt * topY + 2 * omt * t * ctrlY + t * t * botY,
           omt * omt * fromWorld.z + 2 * omt * t * ctrlZ + t * t * toWorld.z
         );
         return;
       }
-      const split = 0.36;
+      const midY = Math.min(topY - 0.008, Math.max(mouthWorld.y, botY + 0.01));
+      const split = 0.24;
       if (t <= split) {
         const u = t / split;
         const omu = 1 - u;
         const ctrlX = mouthWorld.x;
-        const ctrlY = fromWorld.y - 0.006;
+        const ctrlY = THREE.MathUtils.lerp(topY, midY, 0.35);
         const ctrlZ = mouthWorld.z;
         outVec.set(
           omu * omu * fromWorld.x + 2 * omu * u * ctrlX + u * u * mouthWorld.x,
-          omu * omu * fromWorld.y + 2 * omu * u * ctrlY + u * u * mouthWorld.y,
+          omu * omu * topY + 2 * omu * u * ctrlY + u * u * midY,
           omu * omu * fromWorld.z + 2 * omu * u * ctrlZ + u * u * mouthWorld.z
         );
       } else {
         const u = (t - split) / (1 - split);
         outVec.set(
           mouthWorld.x,
-          THREE.MathUtils.lerp(mouthWorld.y, toWorld.y, u),
+          THREE.MathUtils.lerp(midY, botY, u),
           mouthWorld.z
         );
       }
@@ -1436,28 +1447,28 @@
       }
       f.lipPourWorldPos = lipLowestPt;
 
-      // 3. Map continuous visualFill (0.0 -> 4.0) into physical world-space liquid height!
+      // 3. Map continuous visualFill (0.0 -> 4.0) into real physical world-space liquid height!
       const flaskUp = new THREE.Vector3(0, 1, 0).applyQuaternion(f.root.quaternion);
-      const tiltAmt = THREE.MathUtils.clamp(1.0 - flaskUp.y, 0.0, 1.0); // 0 upright -> 1 sideways
+      const tiltAmt = THREE.MathUtils.clamp(1.0 - flaskUp.y, 0.0, 1.6); // 0 upright, 1 horizontal (90°), >1 neck pointing DOWN!
       const fillFrac = THREE.MathUtils.clamp(f.visualFill / FLASK_CAP, 0.0, 1.0);
 
-      // Upright: 4 units fills up to base of neck (minWY + 0.140).
-      // Tilted: liquid flows smoothly toward lipLowestY so it literally meets the stream at the spout!
+      // Upright: 4 units fills up to base of neck (minWY + 0.142).
+      // Tilted downward (>90°): minWY IS right at the spout, so liquid naturally pools at the neck & drains downward!
       const uprightTopY = minWY + 0.142;
-      const tiltedTopY  = Math.min(maxWY - 0.004, lipLowestY + 0.004);
-      const effectiveTopY = THREE.MathUtils.lerp(uprightTopY, tiltedTopY, THREE.MathUtils.smoothstep(tiltAmt, 0.06, 0.55));
-      let surfaceWY = THREE.MathUtils.lerp(minWY + 0.005, effectiveTopY, fillFrac);
-      if (isActivelyPouringOut && fillFrac > 0.02) {
-        // Pull surface gently toward the pouring spout while actively pouring!
-        surfaceWY = Math.max(surfaceWY, lipLowestY - 0.004);
-      }
+      const tiltedTopY  = minWY + (maxWY - minWY) * 0.80;
+      const effectiveTopY = THREE.MathUtils.lerp(uprightTopY, tiltedTopY, THREE.MathUtils.smoothstep(tiltAmt, 0.15, 0.95));
+      const surfaceWY = THREE.MathUtils.lerp(minWY + 0.005, effectiveTopY, fillFrac);
       f.lastSurfaceWorldY = surfaceWY;
+
+      // Smoothly flip layer color order when neck tilts downward so the top color always meets the pouring spout!
+      const colorFlip = THREE.MathUtils.smoothstep(-flaskUp.y, -0.10, 0.18);
 
       const u = f.liquidMat.uniforms;
       u.uTime.value = state.elapsed;
       u.uMinWorldY.value = minWY;
       u.uSurfaceWorldY.value = surfaceWY;
       u.uFillUnits.value = f.visualFill;
+      u.uColorFlip.value = colorFlip;
       u.uWobble.value.set(f.wobbleX, f.wobbleZ);
       u.uPivotWorld.value.copy(curPos);
     }
@@ -1645,9 +1656,9 @@
       const lipOffX = xLoc * c - yLoc * s;
       const lipOffY = xLoc * s + yLoc * c;
 
-      // Anchor pouring lip almost dead-center directly above the second flask's brass rim!
-      const spoutX = dstHomePos.x + sideSign * 0.018;
-      const spoutY = dstHomePos.y + 0.226 + 0.072; // 7.2cm clearance directly on top of dst mouth
+      // Anchor pouring lip dead-center just 1.8 cm directly above the second flask's brass rim!
+      const spoutX = dstHomePos.x + sideSign * 0.008;
+      const spoutY = dstHomePos.y + 0.226 + 0.018;
       const spoutZ = dstHomePos.z;
       outPos.set(spoutX - lipOffX, spoutY - lipOffY, spoutZ);
       return theta;
@@ -1666,9 +1677,9 @@
       lab.selectedFlask = null;
 
       const sideSign = src.homePos.x <= dst.homePos.x ? -1 : 1;
-      const startTiltRad = 1.16; // ~66.5° start of pour
-      const endTiltRad   = 1.44; // ~82.5° finish of pour
-      const liftPos = new THREE.Vector3(src.homePos.x, dst.homePos.y + 0.30, src.homePos.z);
+      const startTiltRad = 1.75; // ~100° (neck angled DOWNWARD 10° below horizontal!)
+      const endTiltRad   = 2.16; // ~124° (neck angled DOWNWARD 34° below horizontal!)
+      const liftPos = new THREE.Vector3(src.homePos.x, dst.homePos.y + 0.24, src.homePos.z);
       const startPourRootPos = new THREE.Vector3();
       computeRootPosForSpoutAboveDst(dst.homePos, sideSign, startTiltRad, startPourRootPos);
 
@@ -1766,7 +1777,7 @@
           updateFlaskShaderPhysics(ap.dst, dt, false);
 
           const dstMouthPt = new THREE.Vector3(ap.dst.homePos.x, ap.dst.homePos.y + 0.226, ap.dst.homePos.z);
-          const dstSurfPt  = new THREE.Vector3(ap.dst.homePos.x, Math.max(ap.dst.lastSurfaceWorldY, BENCH_Y + 0.03), ap.dst.homePos.z);
+          const dstSurfPt  = new THREE.Vector3(ap.dst.homePos.x, THREE.MathUtils.clamp(ap.dst.lastSurfaceWorldY, BENCH_Y + 0.028, dstMouthPt.y - 0.04), ap.dst.homePos.z);
           streamFrom  = ap.src.lipPourWorldPos.clone();
           streamMouth = dstMouthPt;
           streamTo    = dstSurfPt;
@@ -1777,7 +1788,7 @@
           ap.dropClock -= dt;
           if (ap.dropClock <= 0) {
             ap.dropClock = 0.065;
-            spawnDroplets(dstSurfPt, ELIXIRS[ap.colorKey].hex, 3, 0.75);
+            spawnDroplets(dstSurfPt, ELIXIRS[ap.colorKey].hex, 2, 0.16, true);
           }
 
           if (p >= 1) {
@@ -1890,7 +1901,7 @@
             updateFlaskShaderPhysics(dst, dt, false);
 
             const dstMouth = new THREE.Vector3(dst.homePos.x, dst.homePos.y + 0.226, dst.homePos.z);
-            const dstSurf  = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
+            const dstSurf  = new THREE.Vector3(dst.homePos.x, THREE.MathUtils.clamp(dst.lastSurfaceWorldY, BENCH_Y + 0.028, dstMouth.y - 0.04), dst.homePos.z);
             streamFrom  = f.lipPourWorldPos.clone();
             streamMouth = dstMouth;
             streamTo    = dstSurf;
@@ -1899,7 +1910,7 @@
             anyStreaming = true;
             streamFillFrac = dst.visualFill / FLASK_CAP;
 
-            if (Math.random() < 0.45) spawnDroplets(dstSurf, ELIXIRS[colKey].hex, 2, 0.7);
+            if (Math.random() < 0.35) spawnDroplets(dstSurf, ELIXIRS[colKey].hex, 1, 0.16, true);
             triggerHaptics(gear.handId, 0.16, 20);
 
             if (f.wristUnitProgress >= 1.0) {
@@ -1938,7 +1949,7 @@
           dst.targetRing.material.opacity = 0.85;
           const sideSign = f.homePos.x <= dst.homePos.x ? -1 : 1;
           const desiredRootPos = new THREE.Vector3();
-          const targetTheta = computeRootPosForSpoutAboveDst(dst.homePos, sideSign, 1.24, desiredRootPos);
+          const targetTheta = computeRootPosForSpoutAboveDst(dst.homePos, sideSign, 1.88, desiredRootPos);
           f.root.position.lerp(desiredRootPos, 1 - Math.exp(-14 * dt));
           f.root.rotation.z = THREE.MathUtils.lerp(f.root.rotation.z, targetTheta, 1 - Math.exp(-12 * dt));
 
@@ -1960,14 +1971,14 @@
           updateFlaskShaderPhysics(dst, dt, false);
 
           const dstMouth = new THREE.Vector3(dst.homePos.x, dst.homePos.y + 0.226, dst.homePos.z);
-          const dstSurf  = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
+          const dstSurf  = new THREE.Vector3(dst.homePos.x, THREE.MathUtils.clamp(dst.lastSurfaceWorldY, BENCH_Y + 0.028, dstMouth.y - 0.04), dst.homePos.z);
           streamFrom  = f.lipPourWorldPos.clone();
           streamMouth = dstMouth;
           streamTo    = dstSurf;
           streamColor = colKey;
           anyStreaming = true;
           streamFillFrac = dst.visualFill / FLASK_CAP;
-          if (Math.random() < 0.45) spawnDroplets(dstSurf, ELIXIRS[colKey].hex, 2, 0.7);
+          if (Math.random() < 0.35) spawnDroplets(dstSurf, ELIXIRS[colKey].hex, 1, 0.16, true);
 
           if (f.wristUnitProgress >= 1.0) {
             if (f.role !== 'source') f.layers.pop();
@@ -1997,9 +2008,11 @@
       }
       sfx.updateContinuousPour(anyStreaming, streamFillFrac, dt);
 
-      // 4. Rest/hover animations & shader physics for all resting bottles
+      // 4. Rest/hover animations & shader physics for resting bottles (skip already-updated active pour pair!)
       lab.flasks.forEach(f => {
-        const isMoving = f.heldByHand || f === lab.desktopDragFlask || (lab.activeAutoPour && lab.activeAutoPour.src === f);
+        const isAutoSrc = lab.activeAutoPour && lab.activeAutoPour.src === f;
+        const isAutoDst = lab.activeAutoPour && lab.activeAutoPour.dst === f && lab.activeAutoPour.phase === 'pouring';
+        const isMoving  = f.heldByHand || f === lab.desktopDragFlask || isAutoSrc;
         if (!isMoving) {
           const isSel = (f === lab.selectedFlask);
           const isHov = (f === lab.hoveredFlask);
@@ -2010,7 +2023,9 @@
           f.root.quaternion.slerp(new THREE.Quaternion(), 1 - Math.exp(-14 * dt));
           f.socketRing.material.color.setHex(f.sealed ? 0xffd152 : isSel ? 0x5cffb0 : isHov ? 0xfff0b8 : 0x38d4ff);
         }
-        updateFlaskShaderPhysics(f, dt, false);
+        if (!(isAutoSrc && lab.activeAutoPour.phase === 'pouring') && !isAutoDst) {
+          updateFlaskShaderPhysics(f, dt, false);
+        }
       });
 
       if (lab.cage && !lab.cage.userData.unlocked && lab.cage.userData.bird) {
