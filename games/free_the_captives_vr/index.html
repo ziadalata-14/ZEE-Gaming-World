@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>3D Alchemy Pour &amp; Sort VR v5: Clean Hands &amp; True Pour — ZEE GAMES WORLD</title>
+  <title>3D Alchemy Pour &amp; Sort VR v6: Fixed Downward Pour — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -246,7 +246,7 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIQUID VR v5</div>
+      <div class="brand">ZEE GAMES WORLD • LIQUID VR v6</div>
       <h1>3D ALCHEMY POUR</h1>
       <div class="tagline">Gravity-Leveled Sloshing Liquid • Continuous Pour Streams</div>
       <p class="subtitle">
@@ -1132,15 +1132,14 @@
     const _side = new THREE.Vector3(), _upRef = new THREE.Vector3(0, 1, 0), _binorm = new THREE.Vector3();
 
     function samplePourPath(t, fromWorld, mouthWorld, toWorld, outVec) {
-      // Pure strictly-descending gravity stream from spout directly down into the receiving liquid!
-      const startY = fromWorld.y;
-      const endY   = Math.min(toWorld.y, startY - 0.015);
-      // Gravity fall curve: y(t) strictly decreases as t goes 0 -> 1
-      const fallY = startY - (startY - endY) * (t * t * 0.65 + t * 0.35);
+      // Guaranteed downward gravity stream:
+      // Always forces topY > botY so t=0 is the spout (top) and t=1 is the liquid surface (bottom).
+      const topY = Math.max(fromWorld.y, toWorld.y + 0.02);
+      const botY = Math.min(toWorld.y, topY - 0.02);
+      const fallY = topY - (topY - botY) * (t * t * 0.55 + t * 0.45);
       const targetX = mouthWorld ? mouthWorld.x : toWorld.x;
       const targetZ = mouthWorld ? mouthWorld.z : toWorld.z;
-      // Horizontal position glides rapidly into the center of the bottle neck, then drops straight down
-      const horizT = Math.min(1, t * 2.2);
+      const horizT = Math.min(1, t * 2.5);
       const easedH = 1 - (1 - horizT) * (1 - horizT);
       outVec.set(
         THREE.MathUtils.lerp(fromWorld.x, targetX, easedH),
@@ -1170,7 +1169,7 @@
 
         // Stream tapers slightly as gravity accelerates it, pulsing gently!
         const pulse = 1.0 + Math.sin(t * 16 - state.elapsed * 24) * 0.14;
-        const rad = (0.0115 - t * 0.0032) * pulse * THREE.MathUtils.clamp(flowStrength, 0.55, 1.25);
+        const rad = (0.0145 - t * 0.0035) * pulse * THREE.MathUtils.clamp(flowStrength, 0.65, 1.30);
 
         for (let j = 0; j <= STREAM_RADIAL; j++) {
           const ang = (j / STREAM_RADIAL) * Math.PI * 2;
