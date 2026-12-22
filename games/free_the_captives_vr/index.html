@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>3D Alchemy Pour &amp; Sort VR v2: Real Shader Liquid — ZEE GAMES WORLD</title>
+  <title>3D Alchemy Pour &amp; Sort VR v3: Precision Lip-Pour — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -246,7 +246,7 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIQUID VR v2</div>
+      <div class="brand">ZEE GAMES WORLD • LIQUID VR v3</div>
       <h1>3D ALCHEMY POUR</h1>
       <div class="tagline">Gravity-Leveled Sloshing Liquid • Continuous Pour Streams</div>
       <p class="subtitle">
@@ -1123,35 +1123,55 @@
     const _pCur = new THREE.Vector3(), _pNext = new THREE.Vector3(), _tan = new THREE.Vector3();
     const _side = new THREE.Vector3(), _upRef = new THREE.Vector3(0, 1, 0), _binorm = new THREE.Vector3();
 
-    function updateStreamTube(fromWorld, toWorld, elixirKey, flowStrength = 1.0) {
+    function samplePourPath(t, fromWorld, mouthWorld, toWorld, outVec) {
+      // Smooth 2-stage gravity stream:
+      // Stage 1 (0..0.38): Parabolic lip arc directly into center of receiving bottle's mouth
+      // Stage 2 (0.38..1): Straight vertical plunge down the center of the neck onto the rising liquid surface
+      if (!mouthWorld || fromWorld.y <= mouthWorld.y + 0.005) {
+        const ctrlX = THREE.MathUtils.lerp(fromWorld.x, toWorld.x, 0.65);
+        const ctrlY = Math.max(fromWorld.y - 0.008, toWorld.y + 0.05);
+        const ctrlZ = THREE.MathUtils.lerp(fromWorld.z, toWorld.z, 0.65);
+        const omt = 1 - t;
+        outVec.set(
+          omt * omt * fromWorld.x + 2 * omt * t * ctrlX + t * t * toWorld.x,
+          omt * omt * fromWorld.y + 2 * omt * t * ctrlY + t * t * toWorld.y,
+          omt * omt * fromWorld.z + 2 * omt * t * ctrlZ + t * t * toWorld.z
+        );
+        return;
+      }
+      const split = 0.36;
+      if (t <= split) {
+        const u = t / split;
+        const omu = 1 - u;
+        const ctrlX = mouthWorld.x;
+        const ctrlY = fromWorld.y - 0.006;
+        const ctrlZ = mouthWorld.z;
+        outVec.set(
+          omu * omu * fromWorld.x + 2 * omu * u * ctrlX + u * u * mouthWorld.x,
+          omu * omu * fromWorld.y + 2 * omu * u * ctrlY + u * u * mouthWorld.y,
+          omu * omu * fromWorld.z + 2 * omu * u * ctrlZ + u * u * mouthWorld.z
+        );
+      } else {
+        const u = (t - split) / (1 - split);
+        outVec.set(
+          mouthWorld.x,
+          THREE.MathUtils.lerp(mouthWorld.y, toWorld.y, u),
+          mouthWorld.z
+        );
+      }
+    }
+
+    function updateStreamTube(fromWorld, toWorld, elixirKey, flowStrength = 1.0, mouthWorld = null) {
       const info = ELIXIRS[elixirKey] || ELIXIRS.A;
       streamShaderMat.uniforms.uColor.value.setHex(info.hex);
       streamShaderMat.uniforms.uTime.value = state.elapsed;
       streamMesh.visible = true;
 
-      // Natural parabolic pouring arc (horizontal lip velocity curving smoothly down under gravity!)
-      const ctrl = new THREE.Vector3(
-        THREE.MathUtils.lerp(fromWorld.x, toWorld.x, 0.65),
-        Math.max(fromWorld.y - 0.01, toWorld.y + 0.06),
-        THREE.MathUtils.lerp(fromWorld.z, toWorld.z, 0.65)
-      );
-
       const posAttr = streamMeshGeo.attributes.position;
       for (let i = 0; i <= STREAM_STEPS; i++) {
         const t = i / STREAM_STEPS;
-        const omt = 1 - t;
-        _pCur.set(
-          omt * omt * fromWorld.x + 2 * omt * t * ctrl.x + t * t * toWorld.x,
-          omt * omt * fromWorld.y + 2 * omt * t * ctrl.y + t * t * toWorld.y,
-          omt * omt * fromWorld.z + 2 * omt * t * ctrl.z + t * t * toWorld.z
-        );
-        const t2 = Math.min(1, t + 0.02);
-        const omt2 = 1 - t2;
-        _pNext.set(
-          omt2 * omt2 * fromWorld.x + 2 * omt2 * t2 * ctrl.x + t2 * t2 * toWorld.x,
-          omt2 * omt2 * fromWorld.y + 2 * omt2 * t2 * ctrl.y + t2 * t2 * toWorld.y,
-          omt2 * omt2 * fromWorld.z + 2 * omt2 * t2 * ctrl.z + t2 * t2 * toWorld.z
-        );
+        samplePourPath(t, fromWorld, mouthWorld, toWorld, _pCur);
+        samplePourPath(Math.min(1, t + 0.02), fromWorld, mouthWorld, toWorld, _pNext);
         _tan.subVectors(_pNext, _pCur);
         if (_tan.lengthSq() < 1e-8) _tan.set(0, -1, 0);
         else _tan.normalize();
@@ -1614,6 +1634,25 @@
       state.hudDirty = true;
     }
 
+    // Compute exact root position so the bottle's pouring spout lip sits RIGHT ON TOP of dst's mouth!
+    // sideSign = -1 means src approaches from LEFT and tilts CLOCKWISE (theta < 0) to pour RIGHT.
+    // sideSign = +1 means src approaches from RIGHT and tilts COUNTER-CLOCKWISE (theta > 0) to pour LEFT.
+    function computeRootPosForSpoutAboveDst(dstHomePos, sideSign, tiltAngleRad, outPos) {
+      const theta = sideSign * tiltAngleRad;
+      const xLoc = -sideSign * 0.033;
+      const yLoc = 0.226;
+      const c = Math.cos(theta), s = Math.sin(theta);
+      const lipOffX = xLoc * c - yLoc * s;
+      const lipOffY = xLoc * s + yLoc * c;
+
+      // Anchor pouring lip almost dead-center directly above the second flask's brass rim!
+      const spoutX = dstHomePos.x + sideSign * 0.018;
+      const spoutY = dstHomePos.y + 0.226 + 0.072; // 7.2cm clearance directly on top of dst mouth
+      const spoutZ = dstHomePos.z;
+      outPos.set(spoutX - lipOffX, spoutY - lipOffY, spoutZ);
+      return theta;
+    }
+
     function beginAutoPour(src, dst) {
       const check = canPour(src, dst);
       if (!check.ok) {
@@ -1627,8 +1666,11 @@
       lab.selectedFlask = null;
 
       const sideSign = src.homePos.x <= dst.homePos.x ? -1 : 1;
-      // Hover slightly to the side & above target bottle mouth so tilted lip sits RIGHT over target neck!
-      const pourHoverPos = new THREE.Vector3(dst.homePos.x + sideSign * 0.185, dst.homePos.y + 0.285, dst.homePos.z);
+      const startTiltRad = 1.16; // ~66.5° start of pour
+      const endTiltRad   = 1.44; // ~82.5° finish of pour
+      const liftPos = new THREE.Vector3(src.homePos.x, dst.homePos.y + 0.30, src.homePos.z);
+      const startPourRootPos = new THREE.Vector3();
+      computeRootPosForSpoutAboveDst(dst.homePos, sideSign, startTiltRad, startPourRootPos);
 
       dst.pouringInColor = check.colorKey;
       syncFlaskColorsAndSeal(dst, false);
@@ -1640,10 +1682,15 @@
         startSrcFill: src.layers.length,
         startDstFill: dst.layers.length,
         sideSign,
-        pourHoverPos,
-        phase: 'move_in', // 'move_in' -> 'pouring' -> 'return'
+        startTiltRad,
+        endTiltRad,
+        liftPos,
+        startPourRootPos,
+        returnStartPos: new THREE.Vector3(),
+        returnStartRotZ: 0,
+        phase: 'lift', // 'lift' -> 'move_over' -> 'pouring' -> 'return'
         timer: 0,
-        pourDuration: 0.48 + check.amount * 0.34,
+        pourDuration: 0.52 + check.amount * 0.34,
         dropClock: 0
       };
       sfx.glassPick();
@@ -1671,23 +1718,30 @@
     function updateAllFlasksAndPouring(dt) {
       let anyStreaming = false;
       let streamFillFrac = 0.5;
-      let streamFrom = null, streamTo = null, streamColor = 'A', streamStrength = 1.0;
+      let streamFrom = null, streamTo = null, streamMouth = null, streamColor = 'A', streamStrength = 1.0;
 
       // Reset target mouth highlight rings
       lab.flasks.forEach(f => { f.targetRing.material.opacity = 0; });
 
-      // 1. CONTINUOUS ANIMATED 2-TAP AUTO-POUR!
+      // 1. CONTINUOUS ANIMATED 2-TAP AUTO-POUR (LIFT -> MOVE RIGHT ON TOP -> LIP-PIVOT POUR -> RETURN!)
       if (lab.activeAutoPour) {
         const ap = lab.activeAutoPour;
         ap.timer += dt;
-        const targetTilt = -ap.sideSign * 1.18; // ~68 degrees!
 
-        if (ap.phase === 'move_in') {
-          const t = Math.min(1, ap.timer / 0.34);
+        if (ap.phase === 'lift') {
+          const t = Math.min(1, ap.timer / 0.18);
+          const eased = 1 - Math.pow(1 - t, 2.2);
+          ap.src.root.position.lerpVectors(ap.src.homePos, ap.liftPos, eased);
+          ap.src.root.rotation.z = 0;
+          ap.dst.targetRing.material.opacity = 0.35 * eased;
+          if (t >= 1) { ap.phase = 'move_over'; ap.timer = 0; }
+        } else if (ap.phase === 'move_over') {
+          const t = Math.min(1, ap.timer / 0.28);
           const eased = t * t * (3 - 2 * t);
-          ap.src.root.position.lerpVectors(ap.src.homePos, ap.pourHoverPos, eased);
-          ap.src.root.rotation.z = eased * targetTilt;
-          ap.dst.targetRing.material.opacity = 0.55 * eased;
+          ap.src.root.position.lerpVectors(ap.liftPos, ap.startPourRootPos, eased);
+          // Smoothly rotate TOWARD dst (theta = sideSign * tiltRad!) so spout arrives directly above dst mouth!
+          ap.src.root.rotation.z = ap.sideSign * (eased * ap.startTiltRad);
+          ap.dst.targetRing.material.opacity = 0.35 + 0.45 * eased;
           if (t >= 1) { ap.phase = 'pouring'; ap.timer = 0; }
         } else if (ap.phase === 'pouring') {
           const p = Math.min(1, ap.timer / ap.pourDuration);
@@ -1696,20 +1750,26 @@
           // SILKY CONTINUOUS DRAIN & FILL (ZERO POPPING!)
           ap.src.visualFill = ap.src.role === 'source' ? FLASK_CAP : Math.max(0, ap.startSrcFill - transferred);
           ap.dst.visualFill = Math.min(FLASK_CAP, ap.startDstFill + transferred);
-          // Tilt slightly deeper as bottle empties!
-          ap.src.root.rotation.z = targetTilt * (1.0 + p * 0.16);
+
+          // Pivot bottle naturally around its pouring lip RIGHT ON TOP of the second flask!
+          const curTiltRad = THREE.MathUtils.lerp(ap.startTiltRad, ap.endTiltRad, p);
+          const theta = computeRootPosForSpoutAboveDst(ap.dst.homePos, ap.sideSign, curTiltRad, ap.src.root.position);
+          ap.src.root.rotation.z = theta;
+
           // Excite live ripple slosh inside the filling bottle!
           ap.dst.wobbleVelX += Math.sin(state.elapsed * 24) * 1.4 * dt;
           ap.dst.wobbleVelZ += Math.cos(state.elapsed * 21) * 1.4 * dt;
-          ap.dst.targetRing.material.opacity = 0.72;
+          ap.dst.targetRing.material.opacity = 0.78;
 
           // Update shaders before sampling exact lip & live liquid surface!
           updateFlaskShaderPhysics(ap.src, dt, true);
           updateFlaskShaderPhysics(ap.dst, dt, false);
 
-          const dstSurfPt = new THREE.Vector3(ap.dst.homePos.x, Math.max(ap.dst.lastSurfaceWorldY, BENCH_Y + 0.03), ap.dst.homePos.z);
-          streamFrom = ap.src.lipPourWorldPos.clone();
-          streamTo   = dstSurfPt;
+          const dstMouthPt = new THREE.Vector3(ap.dst.homePos.x, ap.dst.homePos.y + 0.226, ap.dst.homePos.z);
+          const dstSurfPt  = new THREE.Vector3(ap.dst.homePos.x, Math.max(ap.dst.lastSurfaceWorldY, BENCH_Y + 0.03), ap.dst.homePos.z);
+          streamFrom  = ap.src.lipPourWorldPos.clone();
+          streamMouth = dstMouthPt;
+          streamTo    = dstSurfPt;
           streamColor = ap.colorKey;
           anyStreaming = true;
           streamFillFrac = ap.dst.visualFill / FLASK_CAP;
@@ -1721,7 +1781,6 @@
           }
 
           if (p >= 1) {
-            // Commit final logical layers cleanly
             for (let k = 0; k < ap.amount; k++) {
               if (ap.src.role !== 'source') ap.src.layers.pop();
               ap.dst.layers.push(ap.colorKey);
@@ -1731,14 +1790,22 @@
             ap.dst.pouringInColor = null;
             syncFlaskColorsAndSeal(ap.src, true);
             syncFlaskColorsAndSeal(ap.dst, true);
-            ap.phase = 'return'; ap.timer = 0;
+            ap.returnStartPos.copy(ap.src.root.position);
+            ap.returnStartRotZ = ap.src.root.rotation.z;
+            ap.phase = 'return_lift'; ap.timer = 0;
             checkLevelVictory();
           }
-        } else if (ap.phase === 'return') {
-          const t = Math.min(1, ap.timer / 0.34);
+        } else if (ap.phase === 'return_lift') {
+          const t = Math.min(1, ap.timer / 0.22);
           const eased = t * t * (3 - 2 * t);
-          ap.src.root.position.lerpVectors(ap.pourHoverPos, ap.src.homePos, eased);
-          ap.src.root.rotation.z = (1 - eased) * (targetTilt * 1.16);
+          ap.src.root.position.lerpVectors(ap.returnStartPos, ap.liftPos, eased);
+          ap.src.root.rotation.z = THREE.MathUtils.lerp(ap.returnStartRotZ, 0, eased);
+          if (t >= 1) { ap.phase = 'return_down'; ap.timer = 0; }
+        } else if (ap.phase === 'return_down') {
+          const t = Math.min(1, ap.timer / 0.20);
+          const eased = t * t * (3 - 2 * t);
+          ap.src.root.position.lerpVectors(ap.liftPos, ap.src.homePos, eased);
+          ap.src.root.rotation.z = 0;
           if (t >= 1) {
             ap.src.root.position.copy(ap.src.homePos);
             ap.src.root.rotation.set(0, 0, 0);
@@ -1822,9 +1889,11 @@
             updateFlaskShaderPhysics(f, dt, true);
             updateFlaskShaderPhysics(dst, dt, false);
 
-            const dstSurf = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
-            streamFrom = f.lipPourWorldPos.clone();
-            streamTo = dstSurf;
+            const dstMouth = new THREE.Vector3(dst.homePos.x, dst.homePos.y + 0.226, dst.homePos.z);
+            const dstSurf  = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
+            streamFrom  = f.lipPourWorldPos.clone();
+            streamMouth = dstMouth;
+            streamTo    = dstSurf;
             streamColor = colKey;
             streamStrength = THREE.MathUtils.clamp(pourRate * 0.7, 0.7, 1.25);
             anyStreaming = true;
@@ -1859,7 +1928,7 @@
         }
       });
 
-      // 3. CONTINUOUS DESKTOP CLICK-&-DRAG BOTTLE POURING!
+      // 3. CONTINUOUS DESKTOP CLICK-&-DRAG BOTTLE POURING (LOCKS SPOUT RIGHT ON TOP OF TARGET FLASK!)
       if (!state.isVR && lab.desktopDragFlask && state.screen === 'playing') {
         const f = lab.desktopDragFlask;
         const targetMatch = findBestPourTargetFor(f);
@@ -1867,8 +1936,11 @@
           const dst = targetMatch.flask;
           const colKey = targetMatch.check.colorKey;
           dst.targetRing.material.opacity = 0.85;
-          const sideSign = f.root.position.x <= dst.homePos.x ? -1 : 1;
-          f.root.rotation.z = THREE.MathUtils.lerp(f.root.rotation.z, -sideSign * 1.18, 1 - Math.exp(-10 * dt));
+          const sideSign = f.homePos.x <= dst.homePos.x ? -1 : 1;
+          const desiredRootPos = new THREE.Vector3();
+          const targetTheta = computeRootPosForSpoutAboveDst(dst.homePos, sideSign, 1.24, desiredRootPos);
+          f.root.position.lerp(desiredRootPos, 1 - Math.exp(-14 * dt));
+          f.root.rotation.z = THREE.MathUtils.lerp(f.root.rotation.z, targetTheta, 1 - Math.exp(-12 * dt));
 
           if (f.wristPourTarget !== dst) {
             f.wristPourTarget = dst; f.wristPourColor = colKey; f.wristUnitProgress = 0; f.wristHistorySaved = false;
@@ -1887,9 +1959,11 @@
           updateFlaskShaderPhysics(f, dt, true);
           updateFlaskShaderPhysics(dst, dt, false);
 
-          const dstSurf = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
-          streamFrom = f.lipPourWorldPos.clone();
-          streamTo = dstSurf;
+          const dstMouth = new THREE.Vector3(dst.homePos.x, dst.homePos.y + 0.226, dst.homePos.z);
+          const dstSurf  = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
+          streamFrom  = f.lipPourWorldPos.clone();
+          streamMouth = dstMouth;
+          streamTo    = dstSurf;
           streamColor = colKey;
           anyStreaming = true;
           streamFillFrac = dst.visualFill / FLASK_CAP;
@@ -1916,7 +1990,7 @@
 
       // Render or hide continuous 3D curved liquid stream + continuous audio!
       if (anyStreaming && streamFrom && streamTo) {
-        updateStreamTube(streamFrom, streamTo, streamColor, streamStrength);
+        updateStreamTube(streamFrom, streamTo, streamColor, streamStrength, streamMouth);
       } else {
         streamMesh.visible = false;
         splashRing.visible = false;
