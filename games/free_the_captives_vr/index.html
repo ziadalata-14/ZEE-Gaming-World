@@ -209,6 +209,9 @@
             <button class="jog-btn" data-jog="left">← Left (A)</button>
             <button class="jog-btn" data-jog="back">↓ Back (S)</button>
             <button class="jog-btn" data-jog="right">→ Right (D)</button>
+            <button class="jog-btn" data-jog="pitchUp">⤴ Pitch+ (T)</button>
+            <button class="jog-btn" data-jog="pitchLevel">⊥ Level (0)</button>
+            <button class="jog-btn" data-jog="pitchDn">⤵ Pitch- (G)</button>
             <button class="jog-btn" data-jog="rollL">↺ Roll (R)</button>
             <button class="jog-btn" data-jog="home">⌂ Home</button>
             <button class="jog-btn" data-jog="rollR">↻ Roll (F)</button>
@@ -259,10 +262,11 @@
   <div id="hud-bottom">
     <div class="panel key-hints">
       <strong>Desktop:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &bull;
-      <kbd>Q</kbd>/<kbd>E</kbd> Up/Down &bull; <kbd>Space</kbd> Grip &bull;
-      <kbd>R</kbd>/<kbd>F</kbd> Roll &bull; <kbd>N</kbd> Spawn Part &bull; Drag to Orbit<br />
-      <strong>VR Headset:</strong> Hold <em>Right Grip</em> to steer arm &bull; <em>Right Trigger</em> to clamp &bull;
-      <em>Right Stick</em> Wrist Roll &bull; <em>Left Trigger</em> Spawn Part
+      <kbd>Q</kbd>/<kbd>E</kbd> Up/Down &bull; <kbd>T</kbd>/<kbd>G</kbd> Pitch &bull; <kbd>0</kbd> Level &bull;
+      <kbd>R</kbd>/<kbd>F</kbd> Roll &bull; <kbd>Space</kbd> Grip &bull; <kbd>N</kbd> Spawn<br />
+      <strong>VR:</strong> <em>Right Grip</em> Move &bull; <em>Right Trigger</em> Clamp &bull;
+      <em>Right Stick</em> Wrist Pitch (Y) &amp; Roll (X) &bull; <em>Stick Click / B</em> Level Pitch &bull;
+      <em>Left Grip</em> Hand-Tilt Pitch &bull; <em>Left Stick Y</em> Height &bull; <em>Left Trigger</em> Spawn
     </div>
   </div>
 
@@ -753,7 +757,7 @@
     boardScreen.position.set(-0.42, BENCH_Y + 0.52, -0.408);
     workshop.add(boardScreen);
 
-    function updateDiegeticBoard(stackCount, targetCount, score, level, statusText, statusColor = '#34d399') {
+    function updateDiegeticBoard(stackCount, targetCount, score, level, statusText, statusColor = '#34d399', pitchDeg = 0) {
       const ctx = boardCtx;
       ctx.fillStyle = '#091019';
       ctx.fillRect(0, 0, 512, 256);
@@ -762,24 +766,28 @@
       ctx.strokeRect(8, 8, 496, 240);
 
       ctx.fillStyle = '#2ea8ff';
-      ctx.font = 'bold 26px monospace';
-      ctx.fillText(`ROBOSTACK VR  //  LVL ${level}`, 26, 48);
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(`ROBOSTACK VR  //  LVL ${level}`, 24, 44);
 
       ctx.fillStyle = '#93a7bf';
-      ctx.font = 'bold 20px monospace';
-      ctx.fillText('STACK HEIGHT', 26, 98);
-      ctx.fillText('SCORE', 280, 98);
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText('STACK', 24, 88);
+      ctx.fillText('SCORE', 195, 88);
+      ctx.fillText('PITCH', 360, 88);
 
       ctx.fillStyle = '#34d399';
-      ctx.font = 'bold 54px monospace';
-      ctx.fillText(`${stackCount}/${targetCount}`, 26, 158);
+      ctx.font = 'bold 48px monospace';
+      ctx.fillText(`${stackCount}/${targetCount}`, 24, 146);
 
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(`${score}`, 280, 158);
+      ctx.fillText(`${score}`, 195, 146);
+
+      ctx.fillStyle = Math.abs(pitchDeg) < 2 ? '#38bdf8' : '#f59e0b';
+      ctx.fillText(`${pitchDeg > 0 ? '+' : ''}${pitchDeg}°`, 356, 146);
 
       ctx.fillStyle = statusColor;
-      ctx.font = 'bold 22px monospace';
-      ctx.fillText(`STATUS: ${statusText}`, 26, 220);
+      ctx.font = 'bold 21px monospace';
+      ctx.fillText(`STATUS: ${statusText}`, 24, 214);
       boardTex.needsUpdate = true;
     }
 
@@ -809,7 +817,7 @@
     const BASE_TO_SHOULDER_Y = 0.145;
     const L1 = 0.185; // Lower arm link length (Shoulder J2 -> Elbow J3)
     const L2 = 0.175; // Forearm link length (Elbow J3 -> Wrist J4)
-    const WRIST_TO_TIP = 0.152; // Vertical wrist + gripper jaw center distance
+    const WRIST_TO_TIP = 0.150; // Wrist pivot to gripper jaw center distance
 
     const robotRoot = new THREE.Group();
     robotRoot.position.copy(ROBOT_BASE_POS);
@@ -1100,33 +1108,45 @@
     const targetJoints = { ...joints };
     let gripperClosed = false;
 
-    // IK End-effector world target (start right over the supply area)
+    // IK End-effector world target & controllable Wrist Pitch angle
+    // wristPitchOffset = 0 -> straight down; negative -> pitched forward (up to -90° horizontal); positive -> tilted back (+70°)
     const ikTarget = new THREE.Vector3(0.04, BENCH_Y + 0.19, 0.16);
+    let wristPitchOffset = 0.0;
+    const WRIST_PITCH_MIN = -Math.PI * 0.5;   // -90° (horizontal forward reach)
+    const WRIST_PITCH_MAX = THREE.MathUtils.degToRad(70); // +70° (tilted back)
+
     const IK_BOUNDS = {
       minX: -0.34, maxX: 0.38,
       minY: BENCH_Y + 0.035, maxY: BENCH_Y + 0.42,
       minZ: -0.02, maxZ: 0.34
     };
 
-    function solveIK(worldTarget) {
+    function clampWristPitch() {
+      wristPitchOffset = THREE.MathUtils.clamp(wristPitchOffset, WRIST_PITCH_MIN, WRIST_PITCH_MAX);
+    }
+
+    function solveIK(worldTarget, pitchAngle = wristPitchOffset) {
       // Transform desired graspPoint into robotBase space
       const local = worldTarget.clone().sub(ROBOT_BASE_POS);
 
-      // Desired wrist pivot (J4) sits vertically WRIST_TO_TIP above graspPoint
       const wx = local.x;
       const wz = local.z;
-      const wy = local.y + WRIST_TO_TIP - BASE_TO_SHOULDER_Y;
-
       // J1 Base Yaw: +Z is forward when j1 = 0
       const j1 = Math.atan2(wx, wz);
 
-      // Planar distance in the arm vertical plane
-      let r = Math.hypot(wx, wz);
-      let y = wy;
+      // Desired graspPoint in arm radial-vertical plane relative to shoulder
+      const rTip = Math.hypot(wx, wz);
+      const yTip = local.y - BASE_TO_SHOULDER_Y;
 
-      // Clamp reach to safe envelope so arm never hyper-extends or singularities
+      // Offset from J4 wrist pivot to graspPoint given total pitch (j2 + j3 + j4 = pitchAngle)
+      // Keeps the gripper jaws anchored on the target point while tilting the wrist!
+      let r = rTip + WRIST_TO_TIP * Math.sin(pitchAngle);
+      let y = yTip + WRIST_TO_TIP * Math.cos(pitchAngle);
+
+      // Clamp reach to safe envelope so arm never hyper-extends or hits singularities
       const maxReach = (L1 + L2) * 0.96;
-      const minReach = 0.075;
+      const minReach = 0.06;
+      if (r < 0.02) r = 0.02;
       let dist = Math.hypot(r, y);
       if (dist > maxReach) {
         const scale = maxReach / dist;
@@ -1144,29 +1164,22 @@
 
       const cosAlpha = THREE.MathUtils.clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
       const alpha = Math.acos(cosAlpha);
-      const phi = Math.atan2(y, r); // angle from horizontal +r
+      const phi = Math.atan2(y, r);
 
-      // Shoulder angle from vertical +Y towards +Z:
-      // Lower arm starts pointing straight UP (+Y) when j2 = 0, tilts forward (+Z) as j2 > 0
       const shoulderAngleFromHoriz = phi + alpha;
       const j2 = Math.PI / 2 - shoulderAngleFromHoriz;
 
-      // Forearm starts pointing +Z (90° forward of +Y) when j3 = 0, pitches DOWN as j3 > 0
-      // World pitch of forearm from +Y = j2 + (Math.PI/2) + j3
-      // Wait: geometrically, interior angle between lower arm and forearm is interiorElbow.
-      // When lower arm is vertical (0), straight up continuation is 0, forearm at j3=0 is +90° (+Z).
-      // Actual bend from lower arm backward vector = interiorElbow => deflection = Math.PI - interiorElbow
       const deflection = Math.PI - interiorElbow;
       const j3 = deflection - Math.PI / 2;
 
-      // Keep wrist pointing straight DOWN vertically: total pitch (j2 + j3 + j4) = 0
-      const j4 = -(j2 + j3);
+      // Apply user-controlled wrist pitch angle on top of auto-leveling
+      const j4 = pitchAngle - (j2 + j3);
 
       return {
         j1: THREE.MathUtils.clamp(j1, -2.6, 2.6),
-        j2: THREE.MathUtils.clamp(j2, -1.0, 1.35),
-        j3: THREE.MathUtils.clamp(j3, -0.5, 2.4),
-        j4: THREE.MathUtils.clamp(j4, -1.6, 1.6)
+        j2: THREE.MathUtils.clamp(j2, -1.15, 1.4),
+        j3: THREE.MathUtils.clamp(j3, -1.55, 2.4),
+        j4: THREE.MathUtils.clamp(j4, -2.45, 2.2)
       };
     }
 
@@ -1581,7 +1594,8 @@
           ? 'LEVEL COMPLETE!'
           : 'READY TO STACK';
       const statusColor = heldPart ? '#38bdf8' : stackHeight >= lvl.target ? '#34d399' : '#f59e0b';
-      updateDiegeticBoard(stackHeight, lvl.target, totalScore, lvl.level, statusText, statusColor);
+      const pitchDeg = Math.round(THREE.MathUtils.radToDeg(controlMode === "ik" ? wristPitchOffset : (joints.j2 + joints.j3 + joints.j4)));
+      updateDiegeticBoard(stackHeight, lvl.target, totalScore, lvl.level, statusText, statusColor, pitchDeg);
     }
 
     let toastTimer = null;
@@ -1601,9 +1615,21 @@
       clutchActive: false,
       ctrlStartPos: new THREE.Vector3(),
       ikStartPos: new THREE.Vector3(),
+      pitchClutchActive: false,
+      leftStartPitch: 0,
+      wristStartPitch: 0,
+      levelPressedPrev: false,
       rightSource: null,
       leftSource: null
     };
+
+    const _vrEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+    const _vrQuat = new THREE.Quaternion();
+    function getControllerPitch(ctrl) {
+      ctrl.getWorldQuaternion(_vrQuat);
+      _vrEuler.setFromQuaternion(_vrQuat, 'YXZ');
+      return _vrEuler.x;
+    }
 
     // Visual controller pointer spheres
     function setupVRControllers() {
@@ -1639,7 +1665,15 @@
 
         ctrl.addEventListener('squeezestart', () => {
           const src = ctrl.userData.inputSource;
-          if (src?.handedness !== 'left') {
+          if (src?.handedness === 'left') {
+            // Left Grip = Direct hand-tilt control for Wrist Pitch (J4)
+            controlMode = 'ik';
+            vrState.pitchClutchActive = true;
+            vrState.leftStartPitch = getControllerPitch(ctrl);
+            vrState.wristStartPitch = wristPitchOffset;
+            triggerHaptics(src, 0.25, 25);
+          } else {
+            // Right Grip = 3D position clutch for end-effector
             controlMode = 'ik';
             vrState.clutchActive = true;
             ctrl.getWorldPosition(vrState.ctrlStartPos);
@@ -1649,7 +1683,9 @@
         });
         ctrl.addEventListener('squeezeend', () => {
           const src = ctrl.userData.inputSource;
-          if (src?.handedness !== 'left') {
+          if (src?.handedness === 'left') {
+            vrState.pitchClutchActive = false;
+          } else {
             vrState.clutchActive = false;
           }
         });
@@ -1674,10 +1710,35 @@
 
     function updateVRInput(dt) {
       if (!renderer.xr.isPresenting) return;
+      let levelBtnDown = false;
+
       for (const ctrl of vrControllers) {
         const src = ctrl.userData.inputSource;
         if (!src) continue;
-        if (src.handedness === 'right' || (!vrState.rightSource && ctrl === vrControllers[0])) {
+        const axes = src.gamepad?.axes;
+        const btns = src.gamepad?.buttons;
+
+        // Stick click (btn 3) or B/Y button (btn 5) on either controller re-levels wrist pitch to 0°
+        if (btns && ((btns[3] && btns[3].pressed) || (btns[5] && btns[5].pressed))) {
+          levelBtnDown = true;
+        }
+
+        if (src.handedness === 'left') {
+          // Left Grip held: tilt left hand up/down to pitch wrist directly
+          if (vrState.pitchClutchActive) {
+            const deltaPitch = getControllerPitch(ctrl) - vrState.leftStartPitch;
+            wristPitchOffset = vrState.wristStartPitch - deltaPitch * 1.25;
+            clampWristPitch();
+          }
+          // Left Thumbstick Y = fine vertical height adjustment
+          if (axes && axes.length >= 4) {
+            const lsy = Math.abs(axes[3]) > 0.15 ? axes[3] : 0;
+            if (lsy !== 0) {
+              ikTarget.y -= lsy * 0.25 * dt;
+              clampIKTarget();
+            }
+          }
+        } else if (src.handedness === 'right' || (!vrState.rightSource && ctrl === vrControllers[0])) {
           if (vrState.clutchActive) {
             const curPos = new THREE.Vector3();
             ctrl.getWorldPosition(curPos);
@@ -1685,19 +1746,28 @@
             ikTarget.copy(vrState.ikStartPos).addScaledVector(delta, 1.15);
             clampIKTarget();
           }
-          // Right thumbstick: X = wrist roll, Y = fine vertical height
-          const axes = src.gamepad?.axes;
+          // Right Thumbstick: X = Wrist Roll (J5), Y = Wrist Pitch (J4)!
           if (axes && axes.length >= 4) {
             const sx = Math.abs(axes[2]) > 0.15 ? axes[2] : 0;
             const sy = Math.abs(axes[3]) > 0.15 ? axes[3] : 0;
-            targetJoints.j5 = THREE.MathUtils.clamp(targetJoints.j5 - sx * 2.2 * dt, -Math.PI, Math.PI);
-            if (!vrState.clutchActive && sy !== 0) {
-              ikTarget.y -= sy * 0.25 * dt;
-              clampIKTarget();
+            if (sx !== 0) {
+              targetJoints.j5 = THREE.MathUtils.clamp(targetJoints.j5 - sx * 2.2 * dt, -Math.PI, Math.PI);
+            }
+            if (sy !== 0) {
+              // Push stick forward (sy < 0) -> pitch gripper forward (-); pull back (sy > 0) -> tilt back (+)
+              wristPitchOffset += sy * 1.65 * dt;
+              clampWristPitch();
             }
           }
         }
       }
+
+      // Edge-triggered auto-level wrist pitch to 0° (straight down)
+      if (levelBtnDown && !vrState.levelPressedPrev) {
+        wristPitchOffset = 0.0;
+        triggerHaptics(vrState.rightSource || vrState.leftSource, 0.35, 35);
+      }
+      vrState.levelPressedPrev = levelBtnDown;
     }
 
     // =========================================================================
@@ -1717,6 +1787,9 @@
         showToast('Spawned new part on supply mat');
       } else if (k === 'KeyX') {
         setupLevel(currentLevelIdx);
+      } else if (k === 'Digit0' || k === 'Numpad0') {
+        wristPitchOffset = 0.0;
+        showToast('Wrist Pitch leveled to 0°');
       }
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -1778,6 +1851,14 @@
         btn.onclick = () => {
           ikTarget.set(0.02, BENCH_Y + 0.22, 0.16);
           targetJoints.j5 = 0;
+          wristPitchOffset = 0.0;
+        };
+        return;
+      }
+      if (action === 'pitchLevel') {
+        btn.onclick = () => {
+          wristPitchOffset = 0.0;
+          showToast('Wrist Pitch leveled to 0°');
         };
         return;
       }
@@ -1830,6 +1911,9 @@
       if (keys['KeyD'] || keys['ArrowRight'] || activeJogs.has('right')) ikTarget.x += speed * dt;
       if (keys['KeyQ'] || keys['ShiftLeft'] || activeJogs.has('up')) ikTarget.y += speed * dt;
       if (keys['KeyE'] || keys['ControlLeft'] || activeJogs.has('down')) ikTarget.y -= speed * dt;
+      const pitchSpeed = 1.6;
+      if (keys['KeyT'] || activeJogs.has('pitchUp')) { wristPitchOffset -= pitchSpeed * dt; clampWristPitch(); }
+      if (keys['KeyG'] || activeJogs.has('pitchDn')) { wristPitchOffset += pitchSpeed * dt; clampWristPitch(); }
       if (keys['KeyR'] || activeJogs.has('rollL')) targetJoints.j5 += rollSpeed * dt;
       if (keys['KeyF'] || activeJogs.has('rollR')) targetJoints.j5 -= rollSpeed * dt;
       targetJoints.j5 = THREE.MathUtils.clamp(targetJoints.j5, -Math.PI, Math.PI);
