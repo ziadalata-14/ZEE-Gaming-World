@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>3D Alchemy Pour &amp; Sort VR v6: Fixed Downward Pour — ZEE GAMES WORLD</title>
+  <title>3D Alchemy Pour &amp; Sort VR v7: Direct Lip-to-Liquid Stream — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -246,7 +246,7 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIQUID VR v6</div>
+      <div class="brand">ZEE GAMES WORLD • LIQUID VR v7</div>
       <h1>3D ALCHEMY POUR</h1>
       <div class="tagline">Gravity-Leveled Sloshing Liquid • Continuous Pour Streams</div>
       <p class="subtitle">
@@ -669,7 +669,7 @@
       drawTechHudFrame(hudCtx, 780, 175, isMix ? '#42e887' : '#38d4ff');
 
       hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 29px Segoe UI, sans-serif';
-      hudCtx.fillText(`TRIAL ${state.levelIndex + 1}/6: ${lvl.name.toUpperCase()}`, 28, 56);
+      hudCtx.fillText(`TRIAL ${state.levelIndex + 1}/6: ${lvl.name.toUpperCase()}  (v7)`, 28, 56);
 
       hudCtx.fillStyle = isMix ? '#5cffb0' : '#7aeaff';
       hudCtx.font = '800 23px Segoe UI, sans-serif';
@@ -1059,63 +1059,47 @@
       });
     }
 
-    // === CONTINUOUS VOLUMETRIC 3D CURVED LIQUID POUR STREAM (RIBBON TUBE + FLOW SHADER) ===
-    const STREAM_STEPS = 24;
-    const STREAM_RADIAL = 10;
-    const streamVerts = new Float32Array((STREAM_STEPS + 1) * (STREAM_RADIAL + 1) * 3);
-    const streamUVs   = new Float32Array((STREAM_STEPS + 1) * (STREAM_RADIAL + 1) * 2);
-    const streamIdx   = [];
-    for (let i = 0; i <= STREAM_STEPS; i++) {
-      for (let j = 0; j <= STREAM_RADIAL; j++) {
-        const idx = (i * (STREAM_RADIAL + 1) + j);
-        streamUVs[idx * 2]     = j / STREAM_RADIAL;
-        streamUVs[idx * 2 + 1] = i / STREAM_STEPS;
-        if (i < STREAM_STEPS && j < STREAM_RADIAL) {
-          const a = i * (STREAM_RADIAL + 1) + j;
-          const b = a + 1;
-          const c = a + (STREAM_RADIAL + 1);
-          const d = c + 1;
-          streamIdx.push(a, c, b, b, c, d);
-        }
+    // === DIRECT RIM-TO-LIQUID 3D POUR STREAM (EXACT SPOUT-TO-SURFACE LOCK!) ===
+    function createStreamFlowTexture() {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#d8d8d8';
+      ctx.fillRect(0, 0, 64, 256);
+      // Soft glowing liquid highlight bands that scroll downward along the stream
+      for (let y = 0; y < 256; y += 32) {
+        const g = ctx.createLinearGradient(0, y, 0, y + 32);
+        g.addColorStop(0.0, 'rgba(255,255,255,0.18)');
+        g.addColorStop(0.45, 'rgba(255,255,255,0.95)');
+        g.addColorStop(1.0, 'rgba(255,255,255,0.18)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, y, 64, 32);
       }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 2.5);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
-    const streamMeshGeo = new THREE.BufferGeometry();
-    streamMeshGeo.setAttribute('position', new THREE.BufferAttribute(streamVerts, 3));
-    streamMeshGeo.setAttribute('uv', new THREE.BufferAttribute(streamUVs, 2));
-    streamMeshGeo.setIndex(streamIdx);
 
-    const streamShaderMat = new THREE.ShaderMaterial({
+    const streamFlowTex = createStreamFlowTexture();
+    // Tapered cylinder: thicker (0.0115m) at spout (z=0, v=0), slightly narrower (0.008m) at liquid impact (z=1, v=1)
+    const directStreamGeo = new THREE.CylinderGeometry(0.0080, 0.0115, 1, 14, 1, true);
+    directStreamGeo.translate(0, 0.5, 0);
+    directStreamGeo.rotateX(Math.PI / 2);
+
+    const directStreamMat = new THREE.MeshStandardMaterial({
+      map: streamFlowTex,
+      color: 0xffb82e,
+      emissive: 0xffb82e,
+      emissiveIntensity: 1.05,
+      roughness: 0.14,
       transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      uniforms: {
-        uTime:  { value: 0 },
-        uColor: { value: new THREE.Color(0xffb82e) }
-      },
-      vertexShader: /* glsl */`
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */`
-        uniform float uTime;
-        uniform vec3 uColor;
-        varying vec2 vUv;
-        void main() {
-          float flow1 = sin(vUv.y * 28.0 - uTime * 22.0) * 0.5 + 0.5;
-          float flow2 = sin(vUv.y * 54.0 - uTime * 34.0 + vUv.x * 6.283) * 0.5 + 0.5;
-          float core = 0.72 + flow1 * 0.28 + flow2 * 0.18;
-          vec3 col = mix(uColor * core, vec3(1.0, 0.98, 0.92), flow1 * 0.32);
-          float endFade = smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
-          gl_FragColor = vec4(col, 0.92 * endFade);
-        }
-      `
+      opacity: 0.92,
+      side: THREE.DoubleSide
     });
-    const streamMesh = new THREE.Mesh(streamMeshGeo, streamShaderMat);
+    const streamMesh = new THREE.Mesh(directStreamGeo, directStreamMat);
     streamMesh.visible = false;
-    streamMesh.frustumCulled = false;
     streamMesh.renderOrder = 8;
     scene.add(streamMesh);
 
@@ -1128,62 +1112,34 @@
     splashRing.visible = false;
     scene.add(splashRing);
 
-    const _pCur = new THREE.Vector3(), _pNext = new THREE.Vector3(), _tan = new THREE.Vector3();
-    const _side = new THREE.Vector3(), _upRef = new THREE.Vector3(0, 1, 0), _binorm = new THREE.Vector3();
-
-    function samplePourPath(t, fromWorld, mouthWorld, toWorld, outVec) {
-      // Guaranteed downward gravity stream:
-      // Always forces topY > botY so t=0 is the spout (top) and t=1 is the liquid surface (bottom).
-      const topY = Math.max(fromWorld.y, toWorld.y + 0.02);
-      const botY = Math.min(toWorld.y, topY - 0.02);
-      const fallY = topY - (topY - botY) * (t * t * 0.55 + t * 0.45);
-      const targetX = mouthWorld ? mouthWorld.x : toWorld.x;
-      const targetZ = mouthWorld ? mouthWorld.z : toWorld.z;
-      const horizT = Math.min(1, t * 2.5);
-      const easedH = 1 - (1 - horizT) * (1 - horizT);
-      outVec.set(
-        THREE.MathUtils.lerp(fromWorld.x, targetX, easedH),
-        fallY,
-        THREE.MathUtils.lerp(fromWorld.z, targetZ, easedH)
-      );
-    }
-
-    function updateStreamTube(fromWorld, toWorld, elixirKey, flowStrength = 1.0, mouthWorld = null) {
+    function updateStreamTube(fromWorld, toWorld, elixirKey, flowStrength = 1.0) {
       const info = ELIXIRS[elixirKey] || ELIXIRS.A;
-      streamShaderMat.uniforms.uColor.value.setHex(info.hex);
-      streamShaderMat.uniforms.uTime.value = state.elapsed;
-      streamMesh.visible = true;
+      const startPt = fromWorld.clone();
+      const endPt   = toWorld.clone();
 
-      const posAttr = streamMeshGeo.attributes.position;
-      for (let i = 0; i <= STREAM_STEPS; i++) {
-        const t = i / STREAM_STEPS;
-        samplePourPath(t, fromWorld, mouthWorld, toWorld, _pCur);
-        samplePourPath(Math.min(1, t + 0.02), fromWorld, mouthWorld, toWorld, _pNext);
-        _tan.subVectors(_pNext, _pCur);
-        if (_tan.lengthSq() < 1e-8) _tan.set(0, -1, 0);
-        else _tan.normalize();
-
-        _upRef.set(Math.abs(_tan.y) > 0.9 ? 1 : 0, Math.abs(_tan.y) > 0.9 ? 0 : 1, 0);
-        _side.crossVectors(_tan, _upRef).normalize();
-        _binorm.crossVectors(_tan, _side).normalize();
-
-        // Stream tapers slightly as gravity accelerates it, pulsing gently!
-        const pulse = 1.0 + Math.sin(t * 16 - state.elapsed * 24) * 0.14;
-        const rad = (0.0145 - t * 0.0035) * pulse * THREE.MathUtils.clamp(flowStrength, 0.65, 1.30);
-
-        for (let j = 0; j <= STREAM_RADIAL; j++) {
-          const ang = (j / STREAM_RADIAL) * Math.PI * 2;
-          const ca = Math.cos(ang) * rad, sa = Math.sin(ang) * rad;
-          const idx = i * (STREAM_RADIAL + 1) + j;
-          posAttr.setXYZ(idx, _pCur.x + _side.x * ca + _binorm.x * sa, _pCur.y + _side.y * ca + _binorm.y * sa, _pCur.z + _side.z * ca + _binorm.z * sa);
-        }
+      // Guarantee startPt is strictly above endPt (never draws upward or in the sky!)
+      if (startPt.y <= endPt.y + 0.01) {
+        streamMesh.visible = false;
+        splashRing.visible = false;
+        return;
       }
-      posAttr.needsUpdate = true;
+
+      directStreamMat.color.setHex(info.hex);
+      directStreamMat.emissive.setHex(info.hex);
+      // Scroll texture strictly DOWNWARD from spout (z=0) to liquid surface (z=1)
+      streamFlowTex.offset.y = -((state.elapsed * 3.2) % 1.0);
+
+      const dist = startPt.distanceTo(endPt);
+      const thick = THREE.MathUtils.clamp(flowStrength, 0.72, 1.25) * (1.0 + Math.sin(state.elapsed * 22) * 0.08);
+      streamMesh.visible = true;
+      streamMesh.position.copy(startPt);
+      streamMesh.lookAt(endPt);
+      streamMesh.scale.set(thick, thick, dist);
 
       splashRing.visible = true;
-      splashRing.position.copy(toWorld);
+      splashRing.position.copy(endPt);
       splashRing.material.color.setHex(info.hex);
-      const sp = 0.75 + ((state.elapsed * 4.5) % 1.0) * 0.85;
+      const sp = 0.75 + ((state.elapsed * 4.5) % 1.0) * 0.75;
       splashRing.scale.setScalar(sp);
     }
 
@@ -1687,14 +1643,14 @@
     function findBestPourTargetFor(heldFlask) {
       // Search around the bottle's pouring lip (and center) with a generous ergonomic capture cone!
       const lipPos = heldFlask.lipPourWorldPos || heldFlask.mouthNode.getWorldPosition(new THREE.Vector3());
-      let bestDst = null, bestScore = 0.25;
+      let bestDst = null, bestScore = 0.19;
       for (const other of lab.flasks) {
         if (other === heldFlask || other.heldByHand) continue;
         const chk = canPour(heldFlask, other);
         if (!chk.ok) continue;
         const dMouth = new THREE.Vector3(); other.mouthNode.getWorldPosition(dMouth);
         const dxz = Math.hypot(lipPos.x - dMouth.x, lipPos.z - dMouth.z);
-        if (dxz < bestScore && lipPos.y >= dMouth.y - 0.08 && lipPos.y <= dMouth.y + 0.45) {
+        if (dxz < bestScore && lipPos.y >= dMouth.y - 0.05 && lipPos.y <= dMouth.y + 0.18) {
           bestScore = dxz;
           bestDst = { flask: other, check: chk };
         }
@@ -1753,7 +1709,7 @@
           updateFlaskShaderPhysics(ap.dst, dt, false);
 
           const dstMouthPt = new THREE.Vector3(ap.dst.homePos.x, ap.dst.homePos.y + 0.226, ap.dst.homePos.z);
-          const dstSurfPt  = new THREE.Vector3(ap.dst.homePos.x, THREE.MathUtils.clamp(ap.dst.lastSurfaceWorldY, BENCH_Y + 0.028, dstMouthPt.y - 0.04), ap.dst.homePos.z);
+          const dstSurfPt  = new THREE.Vector3(ap.dst.homePos.x, THREE.MathUtils.clamp(ap.dst.lastSurfaceWorldY, BENCH_Y + 0.022, BENCH_Y + 0.165), ap.dst.homePos.z);
           streamFrom  = ap.src.lipPourWorldPos.clone();
           streamMouth = dstMouthPt;
           streamTo    = dstSurfPt;
@@ -1880,7 +1836,7 @@
             updateFlaskShaderPhysics(dst, dt, false);
 
             const dstMouth = new THREE.Vector3(dst.homePos.x, dst.homePos.y + 0.226, dst.homePos.z);
-            const dstSurf  = new THREE.Vector3(dst.homePos.x, THREE.MathUtils.clamp(dst.lastSurfaceWorldY, BENCH_Y + 0.028, dstMouth.y - 0.04), dst.homePos.z);
+            const dstSurf  = new THREE.Vector3(dst.homePos.x, THREE.MathUtils.clamp(dst.lastSurfaceWorldY, BENCH_Y + 0.022, BENCH_Y + 0.165), dst.homePos.z);
             streamFrom  = f.lipPourWorldPos.clone();
             streamMouth = dstMouth;
             streamTo    = dstSurf;
@@ -1950,7 +1906,7 @@
           updateFlaskShaderPhysics(dst, dt, false);
 
           const dstMouth = new THREE.Vector3(dst.homePos.x, dst.homePos.y + 0.226, dst.homePos.z);
-          const dstSurf  = new THREE.Vector3(dst.homePos.x, THREE.MathUtils.clamp(dst.lastSurfaceWorldY, BENCH_Y + 0.028, dstMouth.y - 0.04), dst.homePos.z);
+          const dstSurf  = new THREE.Vector3(dst.homePos.x, THREE.MathUtils.clamp(dst.lastSurfaceWorldY, BENCH_Y + 0.022, BENCH_Y + 0.165), dst.homePos.z);
           streamFrom  = f.lipPourWorldPos.clone();
           streamMouth = dstMouth;
           streamTo    = dstSurf;
@@ -1980,7 +1936,7 @@
 
       // Render or hide continuous 3D curved liquid stream (ONLY when spout is higher than liquid surface!)
       if (anyStreaming && streamFrom && streamTo && streamFrom.y > streamTo.y + 0.015) {
-        updateStreamTube(streamFrom, streamTo, streamColor, streamStrength, streamMouth);
+        updateStreamTube(streamFrom, streamTo, streamColor, streamStrength);
       } else {
         streamMesh.visible = false;
         splashRing.visible = false;
