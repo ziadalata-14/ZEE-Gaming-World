@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>3D Alchemy Pour &amp; Sort VR v4: Downward Lip-Pour — ZEE GAMES WORLD</title>
+  <title>3D Alchemy Pour &amp; Sort VR v5: Clean Hands &amp; True Pour — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -246,7 +246,7 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIQUID VR v4</div>
+      <div class="brand">ZEE GAMES WORLD • LIQUID VR v5</div>
       <h1>3D ALCHEMY POUR</h1>
       <div class="tagline">Gravity-Leveled Sloshing Liquid • Continuous Pour Streams</div>
       <p class="subtitle">
@@ -766,12 +766,11 @@
       const tip = new THREE.Object3D(); tip.position.set(0, 0.01, -0.068);
       g.add(palm, ring, tip);
 
-      const bGeo = new THREE.CylinderGeometry(0.003, 0.005, 1, 8, 1, true);
-      bGeo.translate(0, 0.5, 0); bGeo.rotateX(Math.PI / 2);
-      const beam = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false }));
-      const dot  = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      beam.visible = false; dot.visible = false;
-      scene.add(beam, dot);
+      // Remote strings/beams eliminated completely for a clean, immersive hand-only VR view!
+      const beam = { visible: false, position: new THREE.Vector3(), lookAt: () => {}, scale: new THREE.Vector3() };
+      const dot  = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+      dot.visible = false;
+      scene.add(dot);
 
       return { handId, root: g, ring, tip, beam, dot, gamepad: null, connected: false, heldFlask: null };
     }
@@ -1133,43 +1132,21 @@
     const _side = new THREE.Vector3(), _upRef = new THREE.Vector3(0, 1, 0), _binorm = new THREE.Vector3();
 
     function samplePourPath(t, fromWorld, mouthWorld, toWorld, outVec) {
-      // Strictly downward gravity stream: leaves tilted spout slightly downward, enters center of neck,
-      // and plunges straight down onto the rising liquid surface (NEVER arcs upward!).
-      const topY = Math.max(fromWorld.y, (mouthWorld ? mouthWorld.y + 0.012 : toWorld.y + 0.04));
-      const botY = Math.min(toWorld.y, topY - 0.02);
-      if (!mouthWorld) {
-        const ctrlX = THREE.MathUtils.lerp(fromWorld.x, toWorld.x, 0.72);
-        const ctrlY = THREE.MathUtils.lerp(topY, botY, 0.28);
-        const ctrlZ = THREE.MathUtils.lerp(fromWorld.z, toWorld.z, 0.72);
-        const omt = 1 - t;
-        outVec.set(
-          omt * omt * fromWorld.x + 2 * omt * t * ctrlX + t * t * toWorld.x,
-          omt * omt * topY + 2 * omt * t * ctrlY + t * t * botY,
-          omt * omt * fromWorld.z + 2 * omt * t * ctrlZ + t * t * toWorld.z
-        );
-        return;
-      }
-      const midY = Math.min(topY - 0.008, Math.max(mouthWorld.y, botY + 0.01));
-      const split = 0.24;
-      if (t <= split) {
-        const u = t / split;
-        const omu = 1 - u;
-        const ctrlX = mouthWorld.x;
-        const ctrlY = THREE.MathUtils.lerp(topY, midY, 0.35);
-        const ctrlZ = mouthWorld.z;
-        outVec.set(
-          omu * omu * fromWorld.x + 2 * omu * u * ctrlX + u * u * mouthWorld.x,
-          omu * omu * topY + 2 * omu * u * ctrlY + u * u * midY,
-          omu * omu * fromWorld.z + 2 * omu * u * ctrlZ + u * u * mouthWorld.z
-        );
-      } else {
-        const u = (t - split) / (1 - split);
-        outVec.set(
-          mouthWorld.x,
-          THREE.MathUtils.lerp(midY, botY, u),
-          mouthWorld.z
-        );
-      }
+      // Pure strictly-descending gravity stream from spout directly down into the receiving liquid!
+      const startY = fromWorld.y;
+      const endY   = Math.min(toWorld.y, startY - 0.015);
+      // Gravity fall curve: y(t) strictly decreases as t goes 0 -> 1
+      const fallY = startY - (startY - endY) * (t * t * 0.65 + t * 0.35);
+      const targetX = mouthWorld ? mouthWorld.x : toWorld.x;
+      const targetZ = mouthWorld ? mouthWorld.z : toWorld.z;
+      // Horizontal position glides rapidly into the center of the bottle neck, then drops straight down
+      const horizT = Math.min(1, t * 2.2);
+      const easedH = 1 - (1 - horizT) * (1 - horizT);
+      outVec.set(
+        THREE.MathUtils.lerp(fromWorld.x, targetX, easedH),
+        fallY,
+        THREE.MathUtils.lerp(fromWorld.z, targetZ, easedH)
+      );
     }
 
     function updateStreamTube(fromWorld, toWorld, elixirKey, flowStrength = 1.0, mouthWorld = null) {
@@ -1831,10 +1808,13 @@
         const f = gear.heldFlask;
         if (!f || state.screen !== 'playing') return;
 
+        // Anchor the bottle's middle belly directly inside the player's VR palm/controller!
         const hp = new THREE.Vector3(), hq = new THREE.Quaternion();
-        gear.tip.getWorldPosition(hp);
+        gear.root.getWorldPosition(hp);
         gear.root.getWorldQuaternion(hq);
-        f.root.position.lerp(hp.clone().add(new THREE.Vector3(0, -0.09, 0)), 1 - Math.exp(-26 * dt));
+        const bellyOffset = new THREE.Vector3(0, -0.105, -0.03).applyQuaternion(hq);
+        const targetPos = hp.clone().add(bellyOffset);
+        f.root.position.lerp(targetPos, 1 - Math.exp(-26 * dt));
         f.root.quaternion.slerp(hq, 1 - Math.exp(-24 * dt));
         updateFlaskShaderPhysics(f, dt, false);
 
@@ -1999,8 +1979,8 @@
         }
       }
 
-      // Render or hide continuous 3D curved liquid stream + continuous audio!
-      if (anyStreaming && streamFrom && streamTo) {
+      // Render or hide continuous 3D curved liquid stream (ONLY when spout is higher than liquid surface!)
+      if (anyStreaming && streamFrom && streamTo && streamFrom.y > streamTo.y + 0.015) {
         updateStreamTube(streamFrom, streamTo, streamColor, streamStrength, streamMouth);
       } else {
         streamMesh.visible = false;
