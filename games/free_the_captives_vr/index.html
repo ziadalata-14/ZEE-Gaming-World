@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Free the Captives VR v8: Slingshot &amp; Tabletop — ZEE GAMES WORLD</title>
+  <title>Untangle 3D VR: Spatial Knot Sanctuary — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0d1d24;
+      background: #0b1b22;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #eef8ff;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
     }
-    canvas { display: block; width: 100%; height: 100%; cursor: grab; }
-    canvas:active { cursor: grabbing; }
+    canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 
     #overlay {
       position: fixed;
@@ -37,7 +36,7 @@
       pointer-events: none;
     }
     .panel {
-      width: min(690px, 95vw);
+      width: min(670px, 95vw);
       padding: 24px 28px;
       border-radius: 18px;
       background: linear-gradient(160deg, rgba(16, 36, 48, 0.95), rgba(8, 19, 27, 0.98));
@@ -55,7 +54,7 @@
       margin-bottom: 4px;
     }
     h1 {
-      font-size: clamp(26px, 4.5vw, 40px);
+      font-size: clamp(28px, 4.8vw, 42px);
       letter-spacing: 0.06em;
       background: linear-gradient(180deg, #fff0b8 0%, #f5a623 55%, #c97214 100%);
       -webkit-background-clip: text;
@@ -66,7 +65,7 @@
     }
     .tagline {
       font-size: 12px;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.20em;
       text-transform: uppercase;
       color: #38d4ff;
       font-weight: 700;
@@ -75,7 +74,7 @@
     .subtitle {
       font-size: 13.5px;
       color: #c8e3ee;
-      line-height: 1.48;
+      line-height: 1.5;
       margin-bottom: 16px;
     }
     .controls-grid {
@@ -119,58 +118,49 @@
       box-shadow: 0 0 10px rgba(245, 166, 35, 0.30);
     }
 
-    .mode-grid {
+    .level-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 15px;
       text-align: left;
     }
-    @media (max-width: 580px) {
-      .mode-grid { grid-template-columns: 1fr; }
-    }
-    .mode-card {
-      padding: 14px 15px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(56, 212, 255, 0.30);
-      background: rgba(10, 24, 34, 0.84);
+    .level-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 212, 255, 0.26);
+      background: rgba(10, 24, 34, 0.80);
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
-    .mode-card:hover {
-      border-color: rgba(245, 166, 35, 0.75);
-      transform: translateY(-2px);
+    .level-card:hover {
+      border-color: rgba(245, 166, 35, 0.70);
+      background: rgba(20, 46, 62, 0.88);
     }
-    .mode-card.active {
+    .level-card.active {
       border-color: #fff0b8;
-      background: linear-gradient(155deg, rgba(56, 212, 255, 0.26), rgba(245, 166, 35, 0.30));
-      box-shadow: 0 0 18px rgba(245, 166, 35, 0.34);
+      background: linear-gradient(135deg, rgba(56, 212, 255, 0.26), rgba(245, 166, 35, 0.28));
+      box-shadow: 0 0 12px rgba(245, 166, 35, 0.30);
     }
-    .m-badge {
-      display: inline-block;
+    .l-top {
+      display: flex;
+      justify-content: space-between;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.11em;
+      letter-spacing: 0.08em;
       color: #38d4ff;
-      text-transform: uppercase;
-      margin-bottom: 4px;
     }
-    .m-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff4d6;
-      margin-bottom: 6px;
-    }
-    .m-desc {
-      font-size: 12px;
-      color: #b7d7e6;
-      line-height: 1.46;
-    }
-    .m-meta {
-      margin-top: 8px;
-      font-size: 11px;
+    .l-stars { color: #ffd15c; letter-spacing: 1px; }
+    .l-name {
+      font-size: 12.5px;
       font-weight: 700;
-      color: #ffd15c;
+      color: #fff4d6;
+      margin-top: 2px;
+    }
+    .l-meta {
+      font-size: 10px;
+      color: #9dc3d4;
+      margin-top: 1px;
     }
 
     .btn-row {
@@ -215,7 +205,7 @@
       border-top: 1px solid rgba(56, 212, 255, 0.2);
       font-size: 11.5px;
       color: #aac9d6;
-      line-height: 1.52;
+      line-height: 1.54;
       text-align: left;
     }
     .tips strong { color: #fff0b8; }
@@ -251,23 +241,17 @@
       text-transform: uppercase;
       cursor: pointer;
     }
-    .mini-btn.active {
-      background: linear-gradient(135deg, #f5a623, #d97a10);
-      color: #161004;
-      border-color: #fff0b8;
-    }
     .mini-btn:hover { background: rgba(56, 212, 255, 0.35); }
-    .mini-btn.active:hover { background: #ffc04d; }
   </style>
 </head>
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • VR NATIVE EDITION v8</div>
-      <h1>FREE THE CAPTIVES</h1>
-      <div class="tagline">Two True Hand-Driven 3D VR Experiences</div>
+      <div class="brand">ZEE GAMES WORLD • VR SPATIAL KNOT PUZZLE</div>
+      <h1>UNTANGLE 3D</h1>
+      <div class="tagline">Clear Every Red Crossing • Free the Captive Bird</div>
       <p class="subtitle">
-        Pick either VR-native game below — switch between both anytime inside VR using the floating console panel without taking off your headset.
+        A floating 3D web of luminous ropes seals the captive bird inside the central rune cage. Red ropes are tangled or piercing the cage—grab &amp; swap glowing Anchor Orbs in 3D space until every single rope turns pure cyan and gold!
       </p>
 
       <div class="controls-grid">
@@ -279,7 +263,7 @@
           </div>
         </div>
         <div class="option-box">
-          <span class="option-label">Audio &amp; Effects</span>
+          <span class="option-label">Sound &amp; Chimes</span>
           <div class="seg-group" id="audio-group">
             <button class="seg-btn active" data-val="on">Audio ON</button>
             <button class="seg-btn" data-val="off">Muted</button>
@@ -287,21 +271,8 @@
         </div>
       </div>
 
-      <div class="option-label" style="text-align:left; margin-bottom:6px;">Choose Which Game to Play</div>
-      <div class="mode-grid" id="mode-grid">
-        <div class="mode-card active" data-mode="slingshot">
-          <div class="m-badge">Game 1 • 3D Rigid-Body Physics</div>
-          <div class="m-title">Two-Handed VR Slingshot</div>
-          <div class="m-desc">Hold the carved slingshot in your left hand, pull back the pouch with your right hand to aim a live 3D arc, and topple a genuine 3D stone &amp; wood ruin fortress to free all 3 Captive Birds!</div>
-          <div class="m-meta">5 Stone Orbs • Real 3D Collapses • Explosive Solar Cores</div>
-        </div>
-        <div class="mode-card" data-mode="tabletop">
-          <div class="m-badge">Game 2 • Hands-On 3D Miniature</div>
-          <div class="m-title">3D Tabletop Ruin Tower</div>
-          <div class="m-desc">A 4-sided ancient temple floats right in front of your hands! Spin the tower 360° to inspect all four faces, push in the stone bridge, flip the diverter, lift the gate, and pull the pin to roll the Golden Key around the tower into the Bird Cage!</div>
-          <div class="m-meta">360° Spinnable 3D Tower • Physical Pins &amp; Gates</div>
-        </div>
-      </div>
+      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Starting Knot (6 Verified Solvable 3D Constellations)</div>
+      <div class="level-grid" id="level-grid"></div>
 
       <div class="btn-row">
         <button id="btn-enter-vr" class="action-btn btn-vr" disabled>Checking VR...</button>
@@ -310,77 +281,153 @@
       <div id="vr-status" class="vr-status">Detecting WebXR headset support...</div>
 
       <div class="tips">
-        <strong>VR Slingshot:</strong> Left hand holds the Slingshot • Hold <strong>Right Trigger / Grip</strong> and pull back to stretch bands &amp; aim the 3D arc • <strong>Release</strong> to smash the fortress!<br />
-        <strong>VR Tabletop Tower:</strong> Hold <strong>Left Grip</strong> &amp; move hand (or tap the turntable arrows) to spin the 3D tower 360° • Reach in or point with <strong>Right Hand + Trigger</strong> to pull pins, push bridges, and flip gates!<br />
-        <strong>Desktop:</strong> <em>Slingshot:</em> Click &amp; drag down/sideways to pull bands, release to fire • <em>Tabletop:</em> Right-click drag (or <strong>A / D</strong>) to spin 360°, Left-click mechanisms • <strong>R</strong> Reset.
+        <strong>VR Controls:</strong> Reach directly into any glowing Anchor Orb—or aim either hand ray—and <strong>Hold Trigger to drag &amp; drop</strong> it onto another socket to move/swap (or simply <strong>Tap Orb A → Tap Orb B</strong> to swap!). Hold <strong>Grip (either hand)</strong> and move to spin the 3D knot freely.<br />
+        <strong>Desktop Controls:</strong> <strong>Left-Click &amp; Drag</strong> (or <strong>Click → Click</strong>) orbs to move/swap • <strong>Right-Click Drag</strong> or <strong>WASD / Arrows</strong> to orbit 360° • <strong>Z</strong> Undo • <strong>R</strong> Reset.
       </div>
     </div>
   </div>
 
   <div id="desktop-bar">
-    <button class="mini-btn active" id="bar-sling">1. VR Slingshot</button>
-    <button class="mini-btn" id="bar-table">2. 3D Tabletop Tower</button>
-    <button class="mini-btn" id="bar-spin-l" style="display:none;">⟲ Spin Left (A)</button>
-    <button class="mini-btn" id="bar-spin-r" style="display:none;">Spin Right (D) ⟳</button>
+    <span>DRAG OR 2-CLICK ORBS TO SWAP • RIGHT-DRAG / WASD: SPIN 360°</span>
+    <button class="mini-btn" id="bar-undo">Undo (Z)</button>
     <button class="mini-btn" id="bar-reset">Reset (R)</button>
+    <button class="mini-btn" id="bar-next">Next Level</button>
     <button class="mini-btn" id="bar-menu">Menu</button>
   </div>
 
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
       }
     }
   </script>
 
   <script type="module">
     import * as THREE from 'three';
-    import * as CANNON from 'cannon-es';
 
     // =========================================================================
-    // PALETTE, BIRD THEMES & GLOBAL STATE
+    // CONSTANTS, PERSISTENCE & 6 MATHEMATICALLY VERIFIED 3D KNOT LEVELS
     // =========================================================================
     const PALETTE = {
+      clearCyan: 0x38e2ff,
+      clearGold: 0xffd66b,
+      tangleRed: 0xff2f55,
+      cageRed: 0xff4590,
       amber: 0xf5a623,
-      solar: 0xfff0b8,
-      cyan: 0x38d4ff,
-      crimson: 0xff3b5c,
-      emerald: 0x34d978,
-      wood: 0xa66a32
+      solar: 0xfff0b8
     };
 
     const BIRD_THEMES = [
-      { name: 'GOLDEN FALCON',  hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xf5b82e, wingHex: 0xffe88c, pitch: 1.00 },
-      { name: 'SAPPHIRE JAY',   hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x1ea8f5, wingHex: 0x9eeaff, pitch: 1.18 },
-      { name: 'EMERALD PARROT', hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x28c76f, wingHex: 0xa0ffbe, pitch: 0.90 }
+      { name: 'GOLDEN FALCON',   hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xf5b82e, wingHex: 0xffe88c, pitch: 1.00 },
+      { name: 'SAPPHIRE JAY',    hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x1ea8f5, wingHex: 0x9eeaff, pitch: 1.18 },
+      { name: 'EMERALD PARROT',  hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x28c76f, wingHex: 0xa0ffbe, pitch: 0.90 },
+      { name: 'RUBY CARDINAL',   hex: 0xff5a7a, accent: 0xffcad6, birdHex: 0xe63558, wingHex: 0xff9eb2, pitch: 1.26 },
+      { name: 'AMETHYST FINCH',  hex: 0xc575ff, accent: 0xedd4ff, birdHex: 0xa64dff, wingHex: 0xdcb3ff, pitch: 1.12 },
+      { name: 'SUNBURST PHOENIX',hex: 0xff8a3d, accent: 0xffdfc2, birdHex: 0xff6a1a, wingHex: 0xffc685, pitch: 0.96 }
+    ];
+
+    const STORAGE_KEY = 'zee_untangle_3d_v1_records';
+    function loadRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
+    }
+    function saveRecords(r) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); } catch (_) {}
+    }
+    const records = loadRecords();
+
+    // Constellation geometry helpers (matches Python verification verbatim!)
+    const R = 0.44;
+    const CAGE_CLEARANCE = 0.215;
+    const ROPE_CLEARANCE = 0.145;
+
+    function ringPts(n, y, rad, phase = 0) {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const a = phase + (2 * Math.PI * i) / n;
+        out.push([Math.cos(a) * rad, y, Math.sin(a) * rad]);
+      }
+      return out;
+    }
+
+    const cD = R / Math.sqrt(3);
+    const LEVELS = [
+      {
+        name: 'Diamond Seal',
+        par: 3,
+        sockets: [[0, R, 0], [0, -R, 0], ...ringPts(4, 0, R, Math.PI / 4)],
+        edges: [[2,3],[3,4],[4,5],[5,2],[0,2],[0,3],[1,4],[1,5]],
+        initPerm: [0, 1, 2, 5, 3, 4]
+      },
+      {
+        name: 'Prism Web',
+        par: 4,
+        sockets: [...ringPts(3, R * 0.50, R * 0.86, 0), ...ringPts(3, -R * 0.50, R * 0.86, 0), [0, R, 0], [0, -R, 0]],
+        edges: [[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]],
+        initPerm: [4, 7, 1, 3, 0, 5]
+      },
+      {
+        name: 'Cube Sanctum',
+        par: 5,
+        sockets: [
+          [-cD, cD, cD], [cD, cD, cD], [cD, cD, -cD], [-cD, cD, -cD],
+          [-cD,-cD, cD], [cD,-cD, cD], [cD,-cD, -cD], [-cD,-cD, -cD]
+        ],
+        edges: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
+        initPerm: [0, 1, 2, 4, 6, 5, 3, 7]
+      },
+      {
+        name: 'Twin Rings',
+        par: 6,
+        sockets: [...ringPts(4, R * 0.49, R * 0.87, 0), ...ringPts(4, -R * 0.49, R * 0.87, Math.PI / 4)],
+        edges: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,4],[1,5],[2,5],[2,6],[3,7]],
+        initPerm: [1, 7, 0, 3, 5, 2, 6, 4]
+      },
+      {
+        name: 'Star Crown',
+        par: 8,
+        sockets: [...ringPts(5, R * 0.46, R * 0.88, 0), ...ringPts(5, -R * 0.46, R * 0.88, 0)],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,0],
+          [5,6],[6,7],[7,8],[8,9],[9,5],
+          [0,5],[1,6],[2,7],[3,8],[4,9]
+        ],
+        initPerm: [3, 8, 2, 7, 4, 5, 6, 9, 1, 0]
+      },
+      {
+        name: 'Grand Knot',
+        par: 10,
+        sockets: [...ringPts(6, R * 0.44, R * 0.90, 0), ...ringPts(6, -R * 0.44, R * 0.90, 0)],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,5],[5,0],
+          [6,7],[7,8],[8,9],[9,10],[10,11],[11,6],
+          [0,6],[1,7],[2,8],[3,9],[4,10],[5,11]
+        ],
+        initPerm: [7, 4, 10, 3, 11, 1, 6, 9, 5, 8, 2, 0]
+      }
     ];
 
     const state = {
-      screen: 'menu',         // 'menu' | 'playing' | 'won' | 'failed'
-      activeMode: 'slingshot',// 'slingshot' | 'tabletop'
+      screen: 'menu',       // 'menu' | 'playing' | 'won'
       isVR: false,
       posture: 'standing',
       audioEnabled: true,
+      selectedLevel: 0,
+      levelIndex: 0,
+      moves: 0,
+      history: [],
+      tangleCount: 0,
+      cageHitCount: 0,
+      ropeHitCount: 0,
+      prevTangleCount: 0,
       elapsed: 0,
-      damageFlash: 0,
       hudDirty: true,
       hudTimer: 0,
-      solvedModes: { slingshot: false, tabletop: false },
-
-      // Mode 1 (Slingshot) counters
-      orbsLeft: 5,
-      birdsFreed: 0,
-      totalBirds: 3,
-      slingStatus: 'PULL BACK RIGHT HAND TO AIM',
-
-      // Mode 2 (Tabletop) counters
-      tableStatus: 'SPIN TOWER 360° & PREPARE THE PATH'
+      statusHint: 'GRAB & DRAG OR 2-TAP ORBS TO SWAP'
     };
 
     // =========================================================================
-    // PROCEDURAL WEB AUDIO ENGINE
+    // PROCEDURAL WEB AUDIO ENGINE (CALM ZEN HARP + KNOT SPARK CHIMES)
     // =========================================================================
     class SoundEngine {
       constructor() { this.ctx = null; this.initialized = false; }
@@ -401,185 +448,110 @@
         const gain = this.ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(32, endFreq), now + dur);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
         gain.gain.setValueAtTime(0.0008, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + dur + 0.02);
       }
-      bandCreak(tension) { this.playTone(140 + tension * 180, 0.045, 'triangle', 0.06, 160 + tension * 210); }
-      slingLaunch(power) {
-        this.playTone(180 + power * 140, 0.18, 'triangle', 0.18, 95);
-        this.playTone(360 + power * 260, 0.12, 'sine', 0.12, 140, 0.02);
+      orbGrab() {
+        this.playTone(440, 0.11, 'sine', 0.12, 620);
+        this.playTone(880, 0.09, 'triangle', 0.06, 980, 0.015);
       }
-      woodHit(strength) {
-        const v = Math.min(0.18, 0.04 + strength * 0.025);
-        this.playTone(170 + Math.random() * 50, 0.10, 'square', v, 75);
+      orbSnap(improved) {
+        if (improved) {
+          this.playTone(587.33, 0.16, 'triangle', 0.13, 880);
+          this.playTone(1174.66, 0.22, 'sine', 0.09, 1318.5, 0.04);
+        } else {
+          this.playTone(340, 0.12, 'triangle', 0.11, 290);
+        }
       }
-      stoneHit(strength) {
-        const v = Math.min(0.18, 0.04 + strength * 0.022);
-        this.playTone(115 + Math.random() * 35, 0.12, 'sawtooth', v, 48);
-      }
-      solarBoom() {
-        this.playTone(110, 0.48, 'sawtooth', 0.24, 34);
-        this.playTone(260, 0.32, 'triangle', 0.16, 70, 0.03);
-        this.playTone(620, 0.24, 'sine', 0.11, 210, 0.05);
-      }
-      pinPull() {
-        this.playTone(340, 0.09, 'triangle', 0.14, 640);
-        this.playTone(540, 0.07, 'sine', 0.09, 780, 0.04);
-      }
-      gateMechanism() {
-        this.playTone(210, 0.14, 'sawtooth', 0.11, 310);
-        this.playTone(420, 0.10, 'triangle', 0.10, 560, 0.05);
-      }
-      turntableTick() { this.playTone(310, 0.03, 'triangle', 0.05, 240); }
-      birdFree(pitch = 1.0) {
-        this.playTone(520, 0.09, 'square', 0.12, 1020);
-        this.playTone(1280 * pitch, 0.10, 'sine', 0.15, 1860 * pitch, 0.10);
-        this.playTone(1520 * pitch, 0.11, 'sine', 0.15, 2180 * pitch, 0.21);
-        this.playTone(1760 * pitch, 0.22, 'sine', 0.16, 2500 * pitch, 0.32);
-      }
-      fanfare() {
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
-          this.playTone(n, 0.42, 'triangle', 0.14, n, i * 0.08);
+      orbSelect() { this.playTone(523.25, 0.10, 'sine', 0.11, 659.25); }
+      undoSound() { this.playTone(420, 0.12, 'triangle', 0.10, 310); }
+      uiClick()   { this.playTone(680, 0.07, 'triangle', 0.10, 920); }
+      solveFanfare(pitch = 1.0) {
+        // Ascending harp glissando + joyful bird song!
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+        notes.forEach((n, i) => {
+          this.playTone(n, 0.45, 'triangle', 0.14, n * 1.01, i * 0.065);
+          this.playTone(n * 2, 0.30, 'sine', 0.06, n * 2.02, i * 0.065);
         });
+        this.playTone(1300 * pitch, 0.10, 'sine', 0.14, 1880 * pitch, 0.35);
+        this.playTone(1540 * pitch, 0.11, 'sine', 0.14, 2180 * pitch, 0.46);
+        this.playTone(1780 * pitch, 0.20, 'sine', 0.15, 2500 * pitch, 0.58);
       }
-      failDrop() {
-        this.playTone(180, 0.45, 'sawtooth', 0.18, 52);
-        this.playTone(120, 0.55, 'square', 0.12, 42, 0.08);
-      }
-      uiClick() { this.playTone(680, 0.07, 'triangle', 0.11, 920); }
     }
     const sfx = new SoundEngine();
 
     // =========================================================================
-    // RENDERER, SCENE, CAMERA & RIG
+    // RENDERER, SCENE, CAMERA & PLAYER RIG
     // =========================================================================
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.xr.enabled = true;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x284240);
-    scene.fog = new THREE.FogExp2(0x324f4d, 0.026);
+    scene.background = new THREE.Color(0x1f3638);
+    scene.fog = new THREE.FogExp2(0x284344, 0.032);
 
     const playerRig = new THREE.Group();
     scene.add(playerRig);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.04, 90);
-    camera.position.set(0, 1.66, 0.55);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.04, 80);
+    camera.position.set(0, 1.38, 0.36);
     playerRig.add(camera);
 
-    function applyCameraForMode() {
+    const KNOT_WORLD_POS = new THREE.Vector3(0, 1.32, -0.82);
+
+    function applyPostureOffset() {
       if (state.isVR) {
-        playerRig.position.set(0, state.posture === 'sitting' ? 0.34 : 0.0, 0);
+        playerRig.position.set(0, state.posture === 'sitting' ? 0.28 : 0.0, 0);
       } else {
         playerRig.position.set(0, 0, 0);
-        if (state.activeMode === 'tabletop') {
-          // Close-up intimate view right over the 3D miniature tabletop tower!
-          camera.position.set(0, 1.38, 0.42);
-          camera.lookAt(0, 1.12, -0.78);
-        } else {
-          // Clear panoramic view over the slingshot toward the 3D fortress!
-          camera.position.set(0, state.posture === 'sitting' ? 1.54 : 1.72, 0.65);
-          camera.lookAt(0, 1.55, -6.2);
-        }
+        camera.position.set(0, 1.38, 0.36);
+        camera.lookAt(KNOT_WORLD_POS);
       }
     }
 
     // =========================================================================
-    // PROCEDURAL TEXTURES
+    // SUNLIT MOSSY RUIN SANCTUARY ENVIRONMENT
     // =========================================================================
-    function createCarvedStoneTexture(tint = '#636c61') {
+    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1b3b42, 1.32));
+    const sunLight = new THREE.DirectionalLight(0xfff1c9, 2.25);
+    sunLight.position.set(-2.4, 11.0, 2.2);
+    scene.add(sunLight);
+
+    const centerGlow = new THREE.PointLight(PALETTE.clearCyan, 1.4, 5.5);
+    centerGlow.position.copy(KNOT_WORLD_POS);
+    scene.add(centerGlow);
+
+    function createCarvedStoneTexture() {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = tint; ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 850; i++) {
-        const s = 1 + Math.random() * 3.5;
-        const sh = 55 + Math.floor(Math.random() * 55);
+      ctx.fillStyle = '#5e665c'; ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 800; i++) {
+        const sh = 50 + Math.floor(Math.random() * 54);
         ctx.fillStyle = `rgb(${sh + 6},${sh + 8},${sh})`;
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, s, s);
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2.5, 2.5);
       }
       for (let i = 0; i < 20; i++) {
-        ctx.fillStyle = `rgba(74, 128, 66, ${0.18 + Math.random() * 0.22})`;
+        ctx.fillStyle = `rgba(74, 128, 66, ${0.16 + Math.random() * 0.22})`;
         ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 88, 6 + Math.random() * 14, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.strokeStyle = 'rgba(255, 245, 215, 0.24)'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 240, 240);
+      ctx.strokeStyle = 'rgba(255, 245, 215, 0.22)'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 240, 240);
       ctx.strokeStyle = 'rgba(18, 22, 20, 0.62)'; ctx.lineWidth = 8; ctx.strokeRect(2, 2, 252, 252);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
-
-    function createWoodTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#8b572a'; ctx.fillRect(0, 0, 256, 256);
-      for (let p = 0; p < 4; p++) {
-        ctx.fillStyle = p % 2 === 0 ? '#9e6634' : '#855125';
-        ctx.fillRect(0, p * 64, 256, 62);
-        for (let g = 0; g < 22; g++) {
-          ctx.fillStyle = 'rgba(42,20,6,0.12)';
-          ctx.fillRect(0, p * 64 + Math.random() * 60, 256, 2);
-        }
-        ctx.fillStyle = '#3c210d'; ctx.fillRect(0, p * 64 + 61, 256, 3);
-      }
-      ctx.strokeStyle = '#384047'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function createAmberTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      const rad = ctx.createRadialGradient(128, 128, 14, 128, 128, 148);
-      rad.addColorStop(0, '#fff9d6'); rad.addColorStop(0.45, '#f9b938'); rad.addColorStop(1, '#994708');
-      ctx.fillStyle = rad; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 240, 240);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function createBlackHazardTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#14171c'; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#3e4652'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
-      ctx.fillStyle = '#ff425e';
-      for (let x = 20; x < 236; x += 32) {
-        ctx.beginPath(); ctx.moveTo(x, 236); ctx.lineTo(x + 14, 236); ctx.lineTo(x + 24, 202); ctx.lineTo(x + 10, 202); ctx.closePath(); ctx.fill();
-      }
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
     const stoneTex = createCarvedStoneTexture();
-    const woodTex  = createWoodTexture();
-    const amberTex = createAmberTexture();
-    const blackTex = createBlackHazardTexture();
-
-    // =========================================================================
-    // SUNLIT MOSSY CANYON SANCTUARY ENVIRONMENT
-    // =========================================================================
-    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1e3f44, 1.32));
-    const sunLight = new THREE.DirectionalLight(0xfff1c9, 2.35);
-    sunLight.position.set(-2.5, 12.0, 2.5);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
-    sunLight.shadow.camera.left = -6; sunLight.shadow.camera.right = 6;
-    sunLight.shadow.camera.top = 6; sunLight.shadow.camera.bottom = -4;
-    scene.add(sunLight);
-
-    const warmGlow = new THREE.PointLight(PALETTE.amber, 1.4, 14);
-    warmGlow.position.set(0, 2.6, -4.5);
-    scene.add(warmGlow);
+    const cliffMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x778072, roughness: 0.90 });
+    const darkStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x4c5750, roughness: 0.92 });
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x45753d, roughness: 0.96 });
 
     const envGroup = new THREE.Group();
     scene.add(envGroup);
@@ -588,252 +560,240 @@
     const sCtx = skyC.getContext('2d');
     const sGrad = sCtx.createLinearGradient(0, 0, 0, 256);
     sGrad.addColorStop(0.0, '#fff7dc'); sGrad.addColorStop(0.24, '#cfe6d8');
-    sGrad.addColorStop(0.55, '#466866'); sGrad.addColorStop(0.82, '#1d3b42'); sGrad.addColorStop(1.0, '#0f252c');
+    sGrad.addColorStop(0.55, '#3e5e60'); sGrad.addColorStop(0.82, '#18333a'); sGrad.addColorStop(1.0, '#0d2026');
     sCtx.fillStyle = sGrad; sCtx.fillRect(0, 0, 64, 256);
     const skyTex = new THREE.CanvasTexture(skyC); skyTex.colorSpace = THREE.SRGBColorSpace;
-    envGroup.add(new THREE.Mesh(new THREE.SphereGeometry(56, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
+    envGroup.add(new THREE.Mesh(new THREE.SphereGeometry(52, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
 
-    const cliffMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x7e8776, roughness: 0.90 });
-    const darkStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x525d55, roughness: 0.92 });
-    const mossMat = new THREE.MeshStandardMaterial({ color: 0x46783e, roughness: 0.96 });
-
-    // Player standing platform
-    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.72, 0.28, 28), darkStoneMat);
-    platform.position.set(0, -0.14, 0.12);
-    platform.receiveShadow = true;
+    // Player stone platform + ancient pedestal directly under the floating 3D knot
+    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.28, 28), darkStoneMat);
+    platform.position.set(0, -0.14, -0.15);
     envGroup.add(platform);
 
-    const platformTrim = new THREE.Mesh(
-      new THREE.TorusGeometry(1.49, 0.028, 10, 48),
-      new THREE.MeshStandardMaterial({ color: 0xdca54a, metalness: 0.72, roughness: 0.3, emissive: 0x442a08 })
+    const altarCol = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.72, 16), darkStoneMat);
+    altarCol.position.set(0, 0.36, KNOT_WORLD_POS.z);
+    const altarRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.27, 0.018, 10, 32),
+      new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0x8f5608, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.25 })
     );
-    platformTrim.rotation.x = Math.PI / 2; platformTrim.position.set(0, 0.01, 0.12);
-    envGroup.add(platformTrim);
+    altarRing.rotation.x = Math.PI / 2; altarRing.position.set(0, 0.73, KNOT_WORLD_POS.z);
+    envGroup.add(altarCol, altarRing);
 
     function addCliff(x, y, z, w, h, d, rotY = 0) {
       const g = new THREE.Group();
       g.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cliffMat));
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.98, 0.20, d * 0.98), mossMat);
-      cap.position.y = h * 0.5 + 0.09; g.add(cap);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.98, 0.18, d * 0.98), mossMat);
+      cap.position.y = h * 0.5 + 0.08; g.add(cap);
       g.position.set(x, y, z); g.rotation.y = rotY;
       envGroup.add(g);
     }
-    addCliff(-7.2, 1.4, -4.5, 3.6, 5.8, 5.0, 0.16);
-    addCliff(-8.0, 4.8, -8.5, 4.5, 4.8, 5.5, 0.12);
-    addCliff( 7.2, 1.4, -4.5, 3.6, 5.8, 5.0, -0.16);
-    addCliff( 8.0, 4.8, -8.5, 4.5, 4.8, 5.5, -0.12);
-    addCliff( 0.0, 7.6, -15.5, 12.6, 3.6, 4.5, 0);
+    addCliff(-5.8, 1.2, -4.0, 3.2, 5.4, 4.4, 0.18);
+    addCliff(-6.5, 4.6, -6.8, 4.2, 4.4, 5.2, 0.12);
+    addCliff( 5.8, 1.2, -4.0, 3.2, 5.4, 4.4, -0.18);
+    addCliff( 6.5, 4.6, -6.8, 4.2, 4.4, 5.2, -0.12);
+    addCliff( 0.0, 7.0, -13.0, 10.6, 3.2, 4.0, 0);
 
     const sunShaft = new THREE.Mesh(
-      new THREE.ConeGeometry(4.2, 15.0, 24, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xfff2c6, transparent: true, opacity: 0.075, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+      new THREE.ConeGeometry(3.4, 13.0, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfff2c6, transparent: true, opacity: 0.072, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
     );
-    sunShaft.position.set(-1.0, 5.2, -6.4); sunShaft.rotation.z = -0.18;
+    sunShaft.position.set(-0.6, 4.8, -3.5); sunShaft.rotation.z = -0.18;
     envGroup.add(sunShaft);
 
-    const mistFloor = new THREE.Mesh(new THREE.PlaneGeometry(68, 68), new THREE.MeshBasicMaterial({ color: 0x2a6670, transparent: true, opacity: 0.65 }));
-    mistFloor.rotation.x = -Math.PI / 2; mistFloor.position.y = -4.8;
+    const mistFloor = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), new THREE.MeshBasicMaterial({ color: 0x265e68, transparent: true, opacity: 0.65 }));
+    mistFloor.rotation.x = -Math.PI / 2; mistFloor.position.y = -4.6;
     envGroup.add(mistFloor);
 
     const moteGeo = new THREE.BufferGeometry();
-    const motePos = new Float32Array(120 * 3);
-    for (let i = 0; i < 120; i++) {
-      motePos[i * 3] = (Math.random() - 0.5) * 12.0;
-      motePos[i * 3 + 1] = 0.2 + Math.random() * 5.8;
-      motePos[i * 3 + 2] = -0.5 - Math.random() * 10.5;
+    const motePos = new Float32Array(110 * 3);
+    for (let i = 0; i < 110; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 9.0;
+      motePos[i * 3 + 1] = 0.2 + Math.random() * 5.2;
+      motePos[i * 3 + 2] = -0.4 - Math.random() * 7.5;
     }
     moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.045, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.04, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
     scene.add(motes);
 
-    const damageFlashMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.6, 1.0),
-      new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, depthTest: false, depthWrite: false })
-    );
-    damageFlashMesh.position.set(0, 0, -0.35); damageFlashMesh.renderOrder = 30;
-    camera.add(damageFlashMesh);
-
     // =========================================================================
-    // WORLD-SPACE HUD + IN-VR FLOATING SWITCHER DOCK + WIN/FAIL MODAL
+    // WORLD-SPACE HUD + IN-VR FLOATING CONTROL DOCK + WIN MODAL
     // =========================================================================
     function drawTechHudFrame(ctx, w, h, borderColor) {
       ctx.clearRect(0, 0, w, h);
-      const cut = 24;
+      const cut = 22;
       ctx.beginPath();
-      ctx.moveTo(cut, 6); ctx.lineTo(w - cut, 6); ctx.lineTo(w - 6, cut);
-      ctx.lineTo(w - 6, h - cut); ctx.lineTo(w - cut, h - 6); ctx.lineTo(cut, h - 6);
-      ctx.lineTo(6, h - cut); ctx.lineTo(6, cut); ctx.closePath();
+      ctx.moveTo(cut, 5); ctx.lineTo(w - cut, 5); ctx.lineTo(w - 5, cut);
+      ctx.lineTo(w - 5, h - cut); ctx.lineTo(w - cut, h - 5); ctx.lineTo(cut, h - 5);
+      ctx.lineTo(5, h - cut); ctx.lineTo(5, cut); ctx.closePath();
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       bg.addColorStop(0, 'rgba(16, 40, 54, 0.85)'); bg.addColorStop(1, 'rgba(10, 26, 36, 0.92)');
       ctx.fillStyle = bg; ctx.fill();
-      ctx.strokeStyle = borderColor; ctx.lineWidth = 4.5; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.5; ctx.strokeRect(16, 16, w - 32, h - 32);
+      ctx.strokeStyle = borderColor; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.5; ctx.strokeRect(14, 14, w - 28, h - 28);
     }
 
-    const hudCanvas = document.createElement('canvas'); hudCanvas.width = 760; hudCanvas.height = 170;
-    const hudCtx = hudCanvas.getContext('2d');
-    const hudTex = new THREE.CanvasTexture(hudCanvas); hudTex.colorSpace = THREE.SRGBColorSpace;
+    const hudC = document.createElement('canvas'); hudC.width = 780; hudC.height = 175;
+    const hudCtx = hudC.getContext('2d');
+    const hudTex = new THREE.CanvasTexture(hudC); hudTex.colorSpace = THREE.SRGBColorSpace;
     const hudMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.35, 0.53),
+      new THREE.PlaneGeometry(1.32, 0.30),
       new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthWrite: false })
     );
-    hudMesh.position.set(0, 2.85, -3.5);
+    hudMesh.position.set(0, 2.02, -1.22);
     scene.add(hudMesh);
 
     function updateHUD() {
-      drawTechHudFrame(hudCtx, 760, 170, 'rgba(56, 212, 255, 0.92)');
-      if (state.activeMode === 'slingshot') {
-        hudMesh.position.set(0, 3.15, -4.0);
-        hudMesh.scale.setScalar(1.0);
-        hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 30px Segoe UI, sans-serif';
-        hudCtx.fillText('VR SLINGSHOT RESCUE', 34, 58);
+      const lvl = LEVELS[state.levelIndex];
+      const clear = state.tangleCount === 0;
+      drawTechHudFrame(hudCtx, 780, 175, clear ? '#5cffb0' : '#ff4d6a');
 
-        hudCtx.fillStyle = '#5cffb0'; hudCtx.font = '800 26px Segoe UI, sans-serif';
-        hudCtx.fillText(`BIRDS FREED: ${state.birdsFreed} / ${state.totalBirds}`, 34, 102);
+      hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 30px Segoe UI, sans-serif';
+      hudCtx.fillText(`LEVEL ${state.levelIndex + 1}: ${lvl.name.toUpperCase()}`, 30, 58);
 
-        hudCtx.fillStyle = '#8ad6ec'; hudCtx.font = '700 20px Segoe UI, sans-serif';
-        hudCtx.fillText(state.slingStatus, 34, 140);
+      hudCtx.fillStyle = clear ? '#5cffb0' : '#ff6b86';
+      hudCtx.font = '900 28px Segoe UI, sans-serif';
+      hudCtx.fillText(clear ? 'ALL ROPES UNTANGLED!' : `RED TANGLES: ${state.tangleCount}  (CAGE: ${state.cageHitCount} • ROPES: ${state.ropeHitCount})`, 30, 106);
 
-        hudCtx.textAlign = 'right';
-        hudCtx.fillStyle = state.orbsLeft <= 1 ? '#ff6b81' : '#ffd152';
-        hudCtx.font = '900 42px Segoe UI, sans-serif';
-        hudCtx.fillText(`ORBS: ${state.orbsLeft}`, 726, 76);
-        hudCtx.fillStyle = '#c8ecfa'; hudCtx.font = '700 20px Segoe UI, sans-serif';
-        hudCtx.fillText('HIT SOLAR CORES FOR BIG BLASTS!', 726, 134);
-        hudCtx.textAlign = 'left';
-      } else {
-        // Position HUD closer & neatly above the close-up miniature tower!
-        hudMesh.position.set(0, 1.98, -1.35);
-        hudMesh.scale.setScalar(0.56);
-        hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 30px Segoe UI, sans-serif';
-        hudCtx.fillText('3D TABLETOP RUIN TOWER', 34, 58);
+      hudCtx.fillStyle = '#8ad6ec'; hudCtx.font = '700 20px Segoe UI, sans-serif';
+      hudCtx.fillText(state.statusHint, 30, 145);
 
-        hudCtx.fillStyle = '#5cffb0'; hudCtx.font = '800 24px Segoe UI, sans-serif';
-        hudCtx.fillText(state.tableStatus, 34, 102);
+      hudCtx.textAlign = 'right';
+      hudCtx.fillStyle = '#ffd15c'; hudCtx.font = '900 38px Segoe UI, sans-serif';
+      hudCtx.fillText(`MOVES: ${state.moves}`, 748, 72);
+      hudCtx.fillStyle = '#bfe6f5'; hudCtx.font = '700 21px Segoe UI, sans-serif';
+      hudCtx.fillText(`PAR: ${lvl.par} SWAPS`, 748, 114);
+      hudCtx.textAlign = 'left';
 
-        hudCtx.fillStyle = '#9fe2ff'; hudCtx.font = '700 20px Segoe UI, sans-serif';
-        hudCtx.fillText('SPIN 360° • CLOSE BRIDGE • FLIP DIVERTER • LIFT GATE • PULL PIN', 34, 140);
-      }
       hudTex.needsUpdate = true;
       state.hudDirty = false;
     }
 
-    // Floating In-VR Mode Switcher Dock (repositions neatly for each mode!)
+    // Floating In-VR Control Dock right beneath the knot sculpture!
     const dockGroup = new THREE.Group();
+    dockGroup.position.set(0, 0.68, -0.78);
+    dockGroup.rotation.x = -0.48;
     scene.add(dockGroup);
+
     const dockButtons = [];
     const DOCK_SPECS = [
-      { id: 'slingshot', label: '1. VR SLINGSHOT',     x: -0.74 },
-      { id: 'tabletop',  label: '2. 3D TABLETOP TOWER',x:  0.06 },
-      { id: 'reset',     label: 'RESET',               x:  0.76 }
+      { id: 'spin_l', label: '⟲ SPIN',  x: -0.44, w: 0.19 },
+      { id: 'spin_r', label: 'SPIN ⟳',  x: -0.23, w: 0.19 },
+      { id: 'undo',   label: 'UNDO',    x:  0.00, w: 0.19 },
+      { id: 'reset',  label: 'RESET',   x:  0.22, w: 0.19 },
+      { id: 'next',   label: 'NEXT LVL',x:  0.45, w: 0.22 }
     ];
 
     function drawDockBtn(b) {
       const ctx = b.ctx;
-      const isActive = b.id === state.activeMode;
-      const isSolved = state.solvedModes[b.id];
-      ctx.clearRect(0, 0, 320, 84);
-      ctx.fillStyle = b.hovered ? 'rgba(255, 210, 92, 0.94)' : isActive ? 'rgba(245, 166, 35, 0.84)' : 'rgba(14, 38, 52, 0.90)';
-      ctx.fillRect(4, 4, 312, 76);
-      ctx.strokeStyle = b.hovered ? '#ffffff' : isSolved ? '#5cffb0' : '#38d4ff';
-      ctx.lineWidth = 4; ctx.strokeRect(4, 4, 312, 76);
-      ctx.fillStyle = (b.hovered || isActive) ? '#140f04' : '#eef8ff';
-      ctx.font = '800 23px Segoe UI, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(isSolved ? `★ ${b.label}` : b.label, 160, 50);
-      ctx.textAlign = 'left';
+      ctx.clearRect(0, 0, 220, 74);
+      ctx.fillStyle = b.hovered ? 'rgba(255, 210, 92, 0.94)' : 'rgba(14, 38, 52, 0.90)';
+      ctx.fillRect(3, 3, 214, 68);
+      ctx.strokeStyle = b.hovered ? '#ffffff' : '#38d4ff';
+      ctx.lineWidth = 4; ctx.strokeRect(3, 3, 214, 68);
+      ctx.fillStyle = b.hovered ? '#140f04' : '#eef8ff';
+      ctx.font = '800 24px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(b.label, 110, 46); ctx.textAlign = 'left';
       b.tex.needsUpdate = true;
     }
 
     DOCK_SPECS.forEach(sp => {
-      const c = document.createElement('canvas'); c.width = 320; c.height = 84;
+      const c = document.createElement('canvas'); c.width = 220; c.height = 74;
       const ctx = c.getContext('2d');
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      const w = sp.id === 'reset' ? 0.48 : 0.74;
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.19), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-      mesh.position.set(sp.x, 0, 0);
-      const bObj = { id: sp.id, label: sp.label, mesh, ctx, tex, hovered: false };
-      mesh.userData.dockBtn = bObj;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(sp.w, 0.072), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      m.position.set(sp.x, 0, 0);
+      const bObj = { ...sp, mesh: m, ctx, tex, hovered: false };
+      m.userData.dockBtn = bObj;
       drawDockBtn(bObj);
-      dockGroup.add(mesh);
+      dockGroup.add(m);
       dockButtons.push(bObj);
     });
 
-    function positionDockForMode() {
-      if (state.activeMode === 'tabletop') {
-        dockGroup.position.set(0, 0.56, -1.18);
-        dockGroup.rotation.set(-0.42, 0, 0);
-        dockGroup.scale.setScalar(0.62);
-      } else {
-        dockGroup.position.set(0, 0.44, -2.15);
-        dockGroup.rotation.set(-0.36, 0, 0);
-        dockGroup.scale.setScalar(1.0);
-      }
-      dockButtons.forEach(drawDockBtn);
-      document.getElementById('bar-sling').classList.toggle('active', state.activeMode === 'slingshot');
-      document.getElementById('bar-table').classList.toggle('active', state.activeMode === 'tabletop');
-      document.getElementById('bar-spin-l').style.display = state.activeMode === 'tabletop' ? 'inline-block' : 'none';
-      document.getElementById('bar-spin-r').style.display = state.activeMode === 'tabletop' ? 'inline-block' : 'none';
-    }
-
-    // World-Space Win / Fail Modal
+    // World-Space Level Win Modal
     const worldModal = new THREE.Group();
+    worldModal.position.set(0, 1.48, -1.08);
     worldModal.visible = false;
     scene.add(worldModal);
+
     const modalC = document.createElement('canvas'); modalC.width = 680; modalC.height = 360;
     const modalCtx = modalC.getContext('2d');
     const modalTex = new THREE.CanvasTexture(modalC); modalTex.colorSpace = THREE.SRGBColorSpace;
-    const modalPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.93), new THREE.MeshBasicMaterial({ map: modalTex, transparent: true }));
+    const modalPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.52), new THREE.MeshBasicMaterial({ map: modalTex, transparent: true }));
     modalPlane.userData.isModal = true;
     worldModal.add(modalPlane);
 
-    function showModal(title, line1, line2, btnText, borderHex, onAction) {
-      drawTechHudFrame(modalCtx, 680, 360, borderHex);
+    function showWinModal(title, starsStr, line1, line2, btnText, onNext) {
+      drawTechHudFrame(modalCtx, 680, 360, '#5cffb0');
       modalCtx.textAlign = 'center';
-      modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff7a8f' : '#fff0b8';
-      modalCtx.font = '900 40px Segoe UI, sans-serif';
-      modalCtx.fillText(title, 340, 86);
+      modalCtx.fillStyle = '#fff0b8'; modalCtx.font = '900 40px Segoe UI, sans-serif';
+      modalCtx.fillText(title, 340, 80);
+      modalCtx.fillStyle = '#ffd15c'; modalCtx.font = '900 44px Segoe UI, sans-serif';
+      modalCtx.fillText(starsStr, 340, 138);
       modalCtx.fillStyle = '#ffffff'; modalCtx.font = '700 24px Segoe UI, sans-serif';
-      modalCtx.fillText(line1, 340, 148);
+      modalCtx.fillText(line1, 340, 186);
       modalCtx.fillStyle = '#9fe2ff'; modalCtx.font = '600 20px Segoe UI, sans-serif';
-      modalCtx.fillText(line2, 340, 192);
-      modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff4d6a' : '#f5a623';
-      modalCtx.fillRect(190, 238, 300, 68);
-      modalCtx.strokeStyle = '#fff0b8'; modalCtx.lineWidth = 3; modalCtx.strokeRect(190, 238, 300, 68);
-      modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ffffff' : '#181004';
-      modalCtx.font = '900 24px Segoe UI, sans-serif';
-      modalCtx.fillText(btnText, 340, 281);
+      modalCtx.fillText(line2, 340, 222);
+      modalCtx.fillStyle = '#f5a623'; modalCtx.fillRect(190, 254, 300, 68);
+      modalCtx.strokeStyle = '#fff0b8'; modalCtx.lineWidth = 3; modalCtx.strokeRect(190, 254, 300, 68);
+      modalCtx.fillStyle = '#181004'; modalCtx.font = '900 24px Segoe UI, sans-serif';
+      modalCtx.fillText(btnText, 340, 297);
       modalCtx.textAlign = 'left';
       modalTex.needsUpdate = true;
-
-      if (state.activeMode === 'tabletop') {
-        worldModal.position.set(0, 1.48, -1.15);
-        worldModal.scale.setScalar(0.55);
-      } else {
-        worldModal.position.set(0, 1.85, -2.35);
-        worldModal.scale.setScalar(1.0);
-      }
-      worldModal.userData.nextAction = onAction;
+      worldModal.userData.nextAction = onNext;
       worldModal.visible = true;
     }
 
     // =========================================================================
-    // SHARED VFX: SHARDS, POPUPS, ORNATE KEY, SCULPTED 3D BIRDS & HINGED CAGES
+    // DUAL HANDS (DIRECT TOUCH SPHERE + SUBTLE POINTER RAY FOR SEATED COMFORT)
+    // =========================================================================
+    function buildHandGear(handId, colorHex) {
+      const g = new THREE.Group();
+      const armor = new THREE.MeshStandardMaterial({ color: 0x243440, metalness: 0.72, roughness: 0.3 });
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.024, 0.075), armor);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.044, 0.005, 8, 24),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92 })
+      );
+      ring.position.set(0, 0.01, -0.048);
+      const pinchTip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.018, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfff8d4, transparent: true, opacity: 0.88 })
+      );
+      pinchTip.position.set(0, 0.01, -0.068);
+      const tip = new THREE.Object3D(); tip.position.copy(pinchTip.position);
+      g.add(palm, ring, pinchTip, tip);
+
+      const bGeo = new THREE.CylinderGeometry(0.003, 0.005, 1, 8, 1, true);
+      bGeo.translate(0, 0.5, 0); bGeo.rotateX(Math.PI / 2);
+      const beam = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const dot  = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      beam.visible = false; dot.visible = false;
+      scene.add(beam, dot);
+
+      return { handId, root: g, ring, pinchTip, tip, beam, dot, gamepad: null, connected: false };
+    }
+
+    const leftGear  = buildHandGear('left',  PALETTE.amber);
+    const rightGear = buildHandGear('right', PALETTE.clearCyan);
+    playerRig.add(leftGear.root, rightGear.root);
+
+    // =========================================================================
+    // SCULPTED 3D BIRD, CENTRAL HINGED CAGE & SHARDS VFX
     // =========================================================================
     const shards = [];
-    const shardGeo = new THREE.OctahedronGeometry(0.055, 0);
-    for (let i = 0; i < 240; i++) {
-      const m = new THREE.Mesh(shardGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.25, transparent: true }));
+    const shardGeo = new THREE.OctahedronGeometry(0.032, 0);
+    for (let i = 0; i < 200; i++) {
+      const m = new THREE.Mesh(shardGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.2, transparent: true }));
       m.visible = false; scene.add(m);
       shards.push({ mesh: m, active: false, vel: new THREE.Vector3(), rotVel: new THREE.Vector3(), life: 0, maxLife: 0.8 });
     }
-    function spawnShards(pos, colorHex, count = 14, em = 0.8, speed = 4.6, scale = 1.0) {
+    function spawnShards(pos, colorHex, count = 12, em = 1.0, speed = 2.6) {
       let n = 0;
       for (const s of shards) {
         if (s.active) continue;
-        s.active = true; s.life = 0; s.maxLife = 0.55 + Math.random() * 0.5;
+        s.active = true; s.life = 0; s.maxLife = 0.55 + Math.random() * 0.45;
         s.mesh.visible = true; s.mesh.position.copy(pos);
-        s.mesh.scale.setScalar((0.5 + Math.random() * 0.85) * scale);
+        s.mesh.scale.setScalar(0.55 + Math.random() * 0.85);
         s.mesh.material.color.setHex(colorHex);
         s.mesh.material.emissive.setHex(colorHex);
         s.mesh.material.emissiveIntensity = em;
@@ -844,25 +804,10 @@
       }
     }
 
-    const popups = [];
-    function spawnPopup(pos, text, color = '#fff0b8', scale = 1.0) {
-      const c = document.createElement('canvas'); c.width = 360; c.height = 96;
-      const ctx = c.getContext('2d');
-      ctx.font = '900 35px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-      ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(10, 20, 26, 0.94)';
-      ctx.strokeText(text, 180, 62); ctx.fillStyle = color; ctx.fillText(text, 180, 62);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
-      sp.position.copy(pos).add(new THREE.Vector3(0, 0.15 * scale, 0.18 * scale));
-      sp.scale.set(0.95 * scale, 0.26 * scale, 1); sp.renderOrder = 18;
-      scene.add(sp);
-      popups.push({ sp, tex, life: 0, maxLife: 1.3 });
-    }
-
-    function createBird(theme, scale = 1.0) {
+    function createBird(theme, scale = 0.54) {
       const g = new THREE.Group();
-      const bMat = new THREE.MeshStandardMaterial({ color: theme.birdHex, emissive: theme.birdHex, emissiveIntensity: 0.5, roughness: 0.28 });
-      const aMat = new THREE.MeshStandardMaterial({ color: theme.accent, emissive: theme.birdHex, emissiveIntensity: 0.3, roughness: 0.3 });
+      const bMat = new THREE.MeshStandardMaterial({ color: theme.birdHex, emissive: theme.birdHex, emissiveIntensity: 0.55, roughness: 0.28 });
+      const aMat = new THREE.MeshStandardMaterial({ color: theme.accent, emissive: theme.birdHex, emissiveIntensity: 0.35, roughness: 0.3 });
       const torso = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), bMat); torso.scale.set(0.92, 0.9, 1.32);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), aMat); head.position.set(0, 0.066, 0.064);
       const crest = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 6), bMat); crest.position.set(0, 0.125, 0.05); crest.rotation.x = -0.3;
@@ -880,17 +825,17 @@
       return g;
     }
 
-    function createHingedCage(theme, size = 0.50) {
+    function createCentralCage(theme) {
+      const size = 0.25;
       const g = new THREE.Group();
-      const barMat = new THREE.MeshStandardMaterial({ color: 0x3b444c, metalness: 0.86, roughness: 0.30 });
+      const barMat = new THREE.MeshStandardMaterial({ color: 0x3b444c, metalness: 0.86, roughness: 0.28 });
       const half = size * 0.47;
-      const plateGeo = new THREE.BoxGeometry(size * 0.96, size * 0.09, size * 0.96);
+      const plateGeo = new THREE.BoxGeometry(size * 0.96, 0.024, size * 0.96);
       const topP = new THREE.Mesh(plateGeo, barMat); topP.position.y = half;
       const botP = new THREE.Mesh(plateGeo, barMat); botP.position.y = -half;
       g.add(topP, botP);
 
-      const barR = size * 0.026;
-      const barGeo = new THREE.CylinderGeometry(barR, barR, size * 0.94, 6);
+      const barGeo = new THREE.CylinderGeometry(0.0065, 0.0065, size * 0.94, 6);
       [-half, -half * 0.34, half * 0.34, half].forEach(ox => {
         const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, -half); g.add(b);
       });
@@ -905,1166 +850,562 @@
 
       const doorPivot = new THREE.Group();
       doorPivot.position.set(-half, 0, half);
-      const dTop = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, size * 0.055, size * 0.05), barMat); dTop.position.set(half, half * 0.82, 0);
-      const dBot = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, size * 0.055, size * 0.05), barMat); dBot.position.set(half, -half * 0.82, 0);
+      const dTop = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, 0.015, 0.015), barMat); dTop.position.set(half, half * 0.82, 0);
+      const dBot = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, 0.015, 0.015), barMat); dBot.position.set(half, -half * 0.82, 0);
       const dB1 = new THREE.Mesh(barGeo, barMat); dB1.position.set(half * 0.58, 0, 0);
       const dB2 = new THREE.Mesh(barGeo, barMat); dB2.position.set(half * 1.42, 0, 0);
       doorPivot.add(dTop, dBot, dB1, dB2);
 
-      const lockGroup = new THREE.Group();
-      const lMat = new THREE.MeshStandardMaterial({ color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.65, metalness: 0.85, roughness: 0.2 });
-      lockGroup.add(new THREE.Mesh(new THREE.BoxGeometry(size * 0.22, size * 0.22, size * 0.08), lMat));
-      const sh = new THREE.Mesh(new THREE.TorusGeometry(size * 0.068, size * 0.02, 8, 16, Math.PI), lMat); sh.position.y = size * 0.10; lockGroup.add(sh);
-      lockGroup.position.set(half, -size * 0.04, size * 0.055);
-      doorPivot.add(lockGroup);
+      const lockMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, 0.055, 0.022),
+        new THREE.MeshStandardMaterial({ color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.8, metalness: 0.85, roughness: 0.2 })
+      );
+      lockMesh.position.set(half, -0.01, 0.018);
+      doorPivot.add(lockMesh);
       g.add(doorPivot);
 
-      const bird = createBird(theme, size / 0.50);
-      bird.position.set(0, -size * 0.10, 0);
+      // Translucent spherical Keep-Out Energy Barrier around the Bird Cage (pulses crimson when ropes pierce it!)
+      const shieldMat = new THREE.MeshBasicMaterial({
+        color: PALETTE.clearCyan, transparent: true, opacity: 0.14, wireframe: true, blending: THREE.AdditiveBlending
+      });
+      const shield = new THREE.Mesh(new THREE.IcosahedronGeometry(CAGE_CLEARANCE, 1), shieldMat);
+      g.add(shield);
+
+      const bird = createBird(theme, 0.56);
+      bird.position.set(0, -0.025, 0);
       g.add(bird);
-      g.userData = { bird, doorPivot, lockGroup, theme, unlocked: false };
+      g.userData = { bird, doorPivot, lockMesh, shield, shieldMat, theme, unlocked: false };
       return g;
     }
 
     const freedBirds = [];
-    function releaseBirdFromCage(cageMesh, worldScale = 1.0) {
-      if (!cageMesh || cageMesh.userData.unlocked) return;
-      cageMesh.userData.unlocked = true;
-      const theme = cageMesh.userData.theme;
-      sfx.birdFree(theme.pitch);
-
-      if (cageMesh.userData.lockGroup) cageMesh.userData.lockGroup.visible = false;
-      if (cageMesh.userData.doorPivot) cageMesh.userData.doorPivot.rotation.y = -2.25;
-
-      const wp = new THREE.Vector3();
-      cageMesh.getWorldPosition(wp);
-      spawnShards(wp, theme.hex, 20, 1.4, 4.2 * worldScale, worldScale);
-      spawnPopup(wp, `${theme.name} FREE!`, '#5cffb0', worldScale);
-
-      const bird = cageMesh.userData.bird;
-      if (bird) {
-        scene.add(bird);
-        bird.position.copy(wp);
-        bird.scale.setScalar(1.15 * worldScale);
-        freedBirds.push({
-          mesh: bird, startPos: wp.clone(), prevPos: wp.clone(),
-          age: 0, dir: Math.random() < 0.5 ? 1 : -1, scale: worldScale, sparkClock: 0
-        });
-      }
-    }
 
     // =========================================================================
-    // HANDS: SLINGSHOT FORK (LEFT), PINCH POUCH (RIGHT) + TABLETOP GAUNTLETS
+    // 3D SPATIAL KNOT ENGINE (EXACT 3D SEGMENT DISTANCE + SPARKS + SWAPPING)
     // =========================================================================
-    function buildSlingshotFork() {
-      const g = new THREE.Group();
-      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xb87a3d, roughness: 0.72 });
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6b44c, metalness: 0.85, roughness: 0.25, emissive: 0x3b2404 });
-
-      // Grip handle
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.025, 0.16, 12), woodMat);
-      handle.position.set(0, -0.06, 0);
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 8, 18), goldMat);
-      collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.02, 0);
-
-      // Left & Right Y-fork arms
-      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.16, 10), woodMat);
-      armL.position.set(-0.058, 0.085, 0); armL.rotation.z = 0.48;
-      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.16, 10), woodMat);
-      armR.position.set( 0.058, 0.085, 0); armR.rotation.z = -0.48;
-
-      // Glowing golden fork tips where elastic bands anchor!
-      const tipL = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 12), goldMat);
-      tipL.position.set(-0.095, 0.155, 0);
-      const tipR = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 12), goldMat);
-      tipR.position.set( 0.095, 0.155, 0);
-
-      const anchorL = new THREE.Object3D(); anchorL.position.copy(tipL.position);
-      const anchorR = new THREE.Object3D(); anchorR.position.copy(tipR.position);
-      const centerAnchor = new THREE.Object3D(); centerAnchor.position.set(0, 0.155, 0);
-
-      g.add(handle, collar, armL, armR, tipL, tipR, anchorL, anchorR, centerAnchor);
-      return { root: g, anchorL, anchorR, centerAnchor };
-    }
-
-    function buildTabletopHand(colorHex) {
-      const g = new THREE.Group();
-      const armor = new THREE.MeshStandardMaterial({ color: 0x243440, metalness: 0.72, roughness: 0.3 });
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.026, 0.082), armor);
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.048, 0.005, 8, 24),
-        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92 })
-      );
-      ring.position.set(0, 0.01, -0.055);
-      const touchSphere = new THREE.Mesh(
-        new THREE.SphereGeometry(0.022, 12, 12),
-        new THREE.MeshBasicMaterial({ color: 0xfff8d4, transparent: true, opacity: 0.85 })
-      );
-      touchSphere.position.set(0, 0.01, -0.075);
-      const tip = new THREE.Object3D(); tip.position.set(0, 0.01, -0.075);
-      g.add(palm, ring, touchSphere, tip);
-      return { root: g, ring, touchSphere, tip };
-    }
-
-    const slingshotFork = buildSlingshotFork();
-    const leftHandMesh  = buildTabletopHand(PALETTE.amber);
-    const rightHandMesh = buildTabletopHand(PALETTE.cyan);
-
-    // Controller container groups (in VR attached to XR controllers; on Desktop positioned smoothly)
-    const leftCtrlGroup  = new THREE.Group();
-    const rightCtrlGroup = new THREE.Group();
-    playerRig.add(leftCtrlGroup, rightCtrlGroup);
-
-    leftCtrlGroup.add(slingshotFork.root, leftHandMesh.root);
-    rightCtrlGroup.add(rightHandMesh.root);
-
-    // Dual pointer rays (for UI dock & Tabletop mode)
-    function createRayVisual(colorHex) {
-      const geo = new THREE.CylinderGeometry(0.004, 0.006, 1, 8, 1, true);
-      geo.translate(0, 0.5, 0); geo.rotateX(Math.PI / 2);
-      const beam = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false }));
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfff8d4 }));
-      beam.visible = false; dot.visible = false;
-      scene.add(beam, dot);
-      return { beam, dot };
-    }
-    const leftRayVis  = createRayVisual(PALETTE.amber);
-    const rightRayVis = createRayVisual(PALETTE.cyan);
-
-    // =========================================================================
-    // MODE 1: TWO-HANDED VR SLINGSHOT DEMOLITION (REAL CANNON-ES 3D PHYSICS!)
-    // =========================================================================
-    const slingGroup = new THREE.Group();
-    scene.add(slingGroup);
-
-    const sling = {
-      world: null,
-      bodies: [],         // { body, mesh, kind, startY, broken }
-      projectiles: [],    // { body, mesh, age }
-      cages: [],          // { body, mesh, startY, freed }
-      solarCores: [],     // { body, mesh, exploded }
-      isDrawing: false,
-      pouchPos: new THREE.Vector3(),
-      launchVel: new THREE.Vector3(),
-      lastTensionNotch: 0,
-      desktopPullX: 0,
-      desktopPullY: 0,
-      settleCheckTimer: 0
-    };
-
-    // Glowing Elastic Slingshot Bands + Loaded Pouch Stone Orb + 3D Dotted Trajectory Arc
-    function createBandMesh() {
-      const g = new THREE.CylinderGeometry(0.009, 0.009, 1, 8);
-      g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2);
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0xd87a08, emissiveIntensity: 0.85, roughness: 0.3 }));
-      slingGroup.add(m);
-      return m;
-    }
-    const bandL = createBandMesh();
-    const bandR = createBandMesh();
-
-    const pouchOrbMesh = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.062, 1),
-      new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffe494, emissive: 0xe68a12, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.3 })
-    );
-    slingGroup.add(pouchOrbMesh);
-
-    const ARC_DOTS = 26;
-    const arcDots = [];
-    for (let i = 0; i < ARC_DOTS; i++) {
-      const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.036 * (1 - i / (ARC_DOTS * 1.4)), 10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.92 * (1 - i / (ARC_DOTS * 1.05)) })
-      );
-      dot.visible = false;
-      slingGroup.add(dot);
-      arcDots.push(dot);
-    }
-
-    function clearSlingshotWorld() {
-      sling.bodies.forEach(b => slingGroup.remove(b.mesh));
-      sling.projectiles.forEach(p => slingGroup.remove(p.mesh));
-      sling.bodies = [];
-      sling.projectiles = [];
-      sling.cages = [];
-      sling.solarCores = [];
-      sling.isDrawing = false;
-      arcDots.forEach(d => d.visible = false);
-      if (sling.staticStage) { slingGroup.remove(sling.staticStage); sling.staticStage = null; }
-      sling.world = null;
-    }
-
-    function buildSlingshotFortress() {
-      clearSlingshotWorld();
-      state.orbsLeft = 5;
-      state.birdsFreed = 0;
-      state.totalBirds = 3;
-      state.slingStatus = state.isVR ? 'PULL BACK WITH RIGHT HAND & RELEASE' : 'CLICK & DRAG DOWN TO PULL SLINGSHOT';
-
-      const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.81, 0) });
-      world.allowSleep = true;
-      world.broadphase = new CANNON.SAPBroadphase(world);
-      world.solver.iterations = 14;
-      sling.world = world;
-
-      const matDefault = new CANNON.Material('default');
-      const contactMat = new CANNON.ContactMaterial(matDefault, matDefault, { friction: 0.52, restitution: 0.18 });
-      world.addContactMaterial(contactMat);
-      world.defaultContactMaterial = contactMat;
-
-      // Fortress Sanctuary Stone Stage at Z = -6.2, Top surface Y = 0.0
-      const FZ = -6.2;
-      const stageGroup = new THREE.Group();
-      const stageTop = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.6, 3.6), darkStoneMat);
-      stageTop.position.set(0, -0.3, FZ); stageTop.receiveShadow = true;
-      const stageRim = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.08, 3.7), mossMat);
-      stageRim.position.set(0, -0.02, FZ);
-      const stageBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.6, 2.8), cliffMat);
-      stageBase.position.set(0, -2.8, FZ);
-      stageGroup.add(stageTop, stageRim, stageBase);
-      slingGroup.add(stageGroup);
-      sling.staticStage = stageGroup;
-
-      const groundBody = new CANNON.Body({
-        mass: 0,
-        shape: new CANNON.Box(new CANNON.Vec3(3.3, 0.3, 1.8)),
-        position: new CANNON.Vec3(0, -0.3, FZ),
-        material: matDefault
-      });
-      world.addBody(groundBody);
-
-      // Helper to add a sleeping rigid-body fortress block (zero jitter on spawn!)
-      function addFortressBox(w, h, d, x, y, z, mass, kind) {
-        let mat;
-        if (kind === 'wood') mat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
-        else if (kind === 'stone') mat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x7b8679, roughness: 0.88 });
-        else if (kind === 'amber') mat = new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffd066, emissive: 0xd96e08, emissiveIntensity: 0.55, roughness: 0.18 });
-        else mat = new THREE.MeshStandardMaterial({ map: blackTex, roughness: 0.5, metalness: 0.45 });
-
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        mesh.castShadow = true; mesh.receiveShadow = true;
-        mesh.position.set(x, y, z);
-        slingGroup.add(mesh);
-
-        const body = new CANNON.Body({
-          mass,
-          shape: new CANNON.Box(new CANNON.Vec3(w * 0.5, h * 0.5, d * 0.5)),
-          position: new CANNON.Vec3(x, y, z),
-          material: matDefault,
-          sleepSpeedLimit: 0.16,
-          sleepTimeLimit: 0.35
-        });
-        body.sleep();
-        world.addBody(body);
-
-        const rec = { body, mesh, kind, startY: y, lastSound: 0 };
-        body.addEventListener('collide', (ev) => {
-          const v = Math.abs(ev.contact.getImpactVelocityAlongNormal());
-          if (v > 2.2 && state.elapsed - rec.lastSound > 0.18) {
-            rec.lastSound = state.elapsed;
-            if (kind === 'wood') sfx.woodHit(v);
-            else sfx.stoneHit(v);
-          }
-        });
-        sling.bodies.push(rec);
-        return rec;
-      }
-
-      function addFortressCage(x, y, z, themeIdx) {
-        const size = 0.54;
-        const mesh = createHingedCage(BIRD_THEMES[themeIdx], size);
-        mesh.position.set(x, y, z);
-        slingGroup.add(mesh);
-
-        const body = new CANNON.Body({
-          mass: 1.6,
-          shape: new CANNON.Box(new CANNON.Vec3(size * 0.5, size * 0.5, size * 0.5)),
-          position: new CANNON.Vec3(x, y, z),
-          material: matDefault,
-          sleepSpeedLimit: 0.16,
-          sleepTimeLimit: 0.35
-        });
-        body.sleep();
-        world.addBody(body);
-
-        const cageRec = { body, mesh, startY: y, freed: false };
-        body.addEventListener('collide', (ev) => {
-          if (cageRec.freed) return;
-          const v = Math.abs(ev.contact.getImpactVelocityAlongNormal());
-          if (v > 2.6) {
-            freeSlingshotCage(cageRec);
-          }
-        });
-        sling.bodies.push({ body, mesh, kind: 'cage' });
-        sling.cages.push(cageRec);
-        return cageRec;
-      }
-
-      function addSolarCore(x, y, z) {
-        const r = 0.24;
-        const g = new THREE.Group();
-        const core = new THREE.Mesh(
-          new THREE.IcosahedronGeometry(r, 1),
-          new THREE.MeshStandardMaterial({ color: 0xffdf7a, emissive: 0xff5a00, emissiveIntensity: 1.5, roughness: 0.12 })
-        );
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.25, 0.018, 8, 20), new THREE.MeshBasicMaterial({ color: 0xfff0b8, blending: THREE.AdditiveBlending }));
-        g.add(core, ring);
-        g.position.set(x, y, z);
-        slingGroup.add(g);
-
-        const body = new CANNON.Body({
-          mass: 1.2,
-          shape: new CANNON.Sphere(r),
-          position: new CANNON.Vec3(x, y, z),
-          material: matDefault,
-          sleepSpeedLimit: 0.16,
-          sleepTimeLimit: 0.35
-        });
-        body.sleep();
-        world.addBody(body);
-
-        const sRec = { body, mesh: g, ring, exploded: false };
-        body.addEventListener('collide', (ev) => {
-          if (sRec.exploded) return;
-          const v = Math.abs(ev.contact.getImpactVelocityAlongNormal());
-          if (v > 1.7) detonateSolarCore(sRec);
-        });
-        sling.bodies.push({ body, mesh: g, kind: 'solar' });
-        sling.solarCores.push(sRec);
-      }
-
-      // === BUILD GRAND 3-TOWER RUIN FORTRESS (EXACT STACKING MATH, ZERO OVERLAP!) ===
-      // 1. LEFT TOWER (x = -1.65)
-      addFortressBox(0.26, 1.04, 0.42, -2.08, 0.52, FZ, 2.0, 'wood');
-      addFortressBox(0.26, 1.04, 0.42, -1.22, 0.52, FZ, 2.0, 'wood');
-      addFortressBox(1.36, 0.22, 0.56, -1.65, 1.15, FZ, 2.6, 'stone'); // top at 1.26
-      addFortressBox(0.24, 0.86, 0.38, -2.02, 1.69, FZ, 1.5, 'amber');
-      addFortressBox(0.24, 0.86, 0.38, -1.28, 1.69, FZ, 1.5, 'amber');
-      addFortressBox(1.18, 0.20, 0.52, -1.65, 2.22, FZ, 2.0, 'wood');  // top at 2.32
-      addFortressCage(-1.65, 2.59, FZ, 1);                             // Sapphire Jay on Left Tower!
-      addSolarCore(-1.65, 0.24, FZ);                                   // Explosive Solar Core inside Left Arch!
-
-      // 2. CENTER SANCTUARY KEEP (x = 0.0, slightly deeper for rich 3D depth!)
-      const CZ = FZ - 0.35;
-      addFortressBox(0.30, 1.20, 0.46, -0.58, 0.60, CZ, 2.8, 'stone');
-      addFortressBox(0.30, 1.20, 0.46,  0.58, 0.60, CZ, 2.8, 'stone');
-      addFortressBox(1.70, 0.24, 0.62,  0.00, 1.32, CZ, 3.2, 'stone'); // top at 1.44
-      // Lower central Golden Falcon Cage tucked under the grand stone arch!
-      addFortressBox(0.24, 0.96, 0.40, -0.48, 1.92, CZ, 1.8, 'wood');
-      addFortressBox(0.24, 0.96, 0.40,  0.48, 1.92, CZ, 1.8, 'wood');
-      addFortressBox(1.42, 0.22, 0.56,  0.00, 2.51, CZ, 2.4, 'wood');  // top at 2.62
-      addFortressCage(0.00, 2.89, CZ, 0);                              // Golden Falcon at Fortress Crown!
-      addFortressBox(0.42, 0.42, 0.42,  0.00, 0.21, CZ, 1.6, 'amber'); // Glowing Amber Keystone!
-      addSolarCore(0.00, 1.68, CZ);                                    // Second Solar Core on Mid-Tier!
-
-      // 3. RIGHT TOWER (x = +1.65)
-      addFortressBox(0.26, 1.04, 0.42,  1.22, 0.52, FZ, 2.0, 'wood');
-      addFortressBox(0.26, 1.04, 0.42,  2.08, 0.52, FZ, 2.0, 'wood');
-      addFortressBox(1.36, 0.22, 0.56,  1.65, 1.15, FZ, 2.6, 'stone'); // top at 1.26
-      addFortressBox(0.24, 0.86, 0.38,  1.28, 1.69, FZ, 1.5, 'amber');
-      addFortressBox(0.24, 0.86, 0.38,  2.02, 1.69, FZ, 1.5, 'amber');
-      addFortressBox(1.18, 0.20, 0.52,  1.65, 2.22, FZ, 2.0, 'wood');  // top at 2.32
-      addFortressCage(1.65, 2.59, FZ, 2);                              // Emerald Parrot on Right Tower!
-      addFortressBox(0.42, 0.42, 0.42,  1.65, 0.21, FZ, 1.4, 'wood');
-
-      // Connecting overhead wooden bridges linking all 3 towers for epic domino collapses!
-      addFortressBox(0.92, 0.14, 0.36, -0.82, 1.48, FZ - 0.16, 1.1, 'wood');
-      addFortressBox(0.92, 0.14, 0.36,  0.82, 1.48, FZ - 0.16, 1.1, 'wood');
-
-      state.hudDirty = true;
-    }
-
-    function detonateSolarCore(sRec) {
-      if (sRec.exploded || !sling.world) return;
-      sRec.exploded = true;
-      const pos = new THREE.Vector3(sRec.body.position.x, sRec.body.position.y, sRec.body.position.z);
-      sfx.solarBoom();
-      triggerHaptics('left', 0.9, 140); triggerHaptics('right', 0.9, 140);
-      spawnShards(pos, 0xff7b1a, 32, 1.5, 7.8, 1.2);
-      spawnPopup(pos, 'SOLAR BLAST!', '#fff0b8');
-
-      // Remove solar core body & mesh
-      sling.world.removeBody(sRec.body);
-      slingGroup.remove(sRec.mesh);
-      sRec.mesh.visible = false;
-
-      // Apply explosive 3D radial impulse to every rigid body within 2.9m!
-      sling.bodies.forEach(rec => {
-        if (!rec.body || rec.body === sRec.body || rec.body.mass === 0) return;
-        const bp = new THREE.Vector3(rec.body.position.x, rec.body.position.y, rec.body.position.z);
-        const diff = bp.sub(pos);
-        const dist = diff.length();
-        if (dist > 0.01 && dist < 2.95) {
-          rec.body.wakeUp();
-          const strength = (1 - dist / 2.95) * 16.5;
-          diff.normalize();
-          rec.body.applyImpulse(new CANNON.Vec3(diff.x * strength, (diff.y + 0.55) * strength, diff.z * strength));
-        }
-      });
-
-      // Any cage right inside blast radius pops free!
-      sling.cages.forEach(c => {
-        if (c.freed) return;
-        const cp = new THREE.Vector3(c.body.position.x, c.body.position.y, c.body.position.z);
-        if (cp.distanceTo(pos) < 1.9) freeSlingshotCage(c);
-      });
-    }
-
-    function freeSlingshotCage(cageRec) {
-      if (cageRec.freed) return;
-      cageRec.freed = true;
-      state.birdsFreed++;
-      releaseBirdFromCage(cageRec.mesh, 1.0);
-      state.hudDirty = true;
-
-      if (state.birdsFreed >= state.totalBirds && state.screen === 'playing') {
-        state.screen = 'won';
-        state.solvedModes.slingshot = true;
-        positionDockForMode();
-        sfx.fanfare();
-        setTimeout(() => {
-          if (state.screen === 'won' && state.activeMode === 'slingshot') {
-            showModal(
-              'FORTRESS LIBERATED!',
-              `All 3 Birds Freed with ${state.orbsLeft} ${state.orbsLeft === 1 ? 'Orb' : 'Orbs'} left!`,
-              'Want to try the Hands-On 3D Tabletop Ruin Tower next?',
-              'TRY 3D TABLETOP',
-              '#5cffb0',
-              () => switchMode('tabletop')
-            );
-          }
-        }, 1050);
-      }
-    }
-
-    function fireSlingshotOrb() {
-      if (!sling.isDrawing || state.screen !== 'playing' || state.orbsLeft <= 0 || !sling.world) return;
-      sling.isDrawing = false;
-      arcDots.forEach(d => d.visible = false);
-
-      const speed = sling.launchVel.length();
-      if (speed < 2.5) return; // Cancelled tiny pull
-
-      state.orbsLeft--;
-      sfx.slingLaunch(Math.min(1, speed / 18));
-      triggerHaptics('left', 0.85, 90); triggerHaptics('right', 0.9, 100);
-
-      const radius = 0.19;
-      const mesh = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(radius, 1),
-        new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffe494, emissive: 0xe68a12, emissiveIntensity: 0.72, roughness: 0.22, metalness: 0.35 })
-      );
-      mesh.castShadow = true;
-      mesh.position.copy(sling.pouchPos);
-      slingGroup.add(mesh);
-
-      const body = new CANNON.Body({
-        mass: 4.8,
-        shape: new CANNON.Sphere(radius),
-        position: new CANNON.Vec3(sling.pouchPos.x, sling.pouchPos.y, sling.pouchPos.z),
-        velocity: new CANNON.Vec3(sling.launchVel.x, sling.launchVel.y, sling.launchVel.z),
-        linearDamping: 0.04
-      });
-      sling.world.addBody(body);
-      sling.projectiles.push({ body, mesh, age: 0 });
-      sling.settleCheckTimer = 3.8;
-      state.hudDirty = true;
-    }
-
-    function updateSlingshotVisualsAndPhysics(dt) {
-      if (!sling.world) return;
-
-      // Position Slingshot Fork (Desktop vs VR)
-      if (!state.isVR) {
-        leftCtrlGroup.position.set(0, 1.32, -0.15);
-        leftCtrlGroup.rotation.set(0, 0, 0);
-      }
-
-      const aL = new THREE.Vector3(), aR = new THREE.Vector3(), aC = new THREE.Vector3();
-      slingshotFork.anchorL.getWorldPosition(aL);
-      slingshotFork.anchorR.getWorldPosition(aR);
-      slingshotFork.centerAnchor.getWorldPosition(aC);
-
-      if (sling.isDrawing) {
-        if (state.isVR) {
-          const rPos = new THREE.Vector3();
-          rightHandMesh.tip.getWorldPosition(rPos);
-          // Clamp pull distance to 0.72m max so physics stay clean & controlled
-          const pullVec = rPos.clone().sub(aC);
-          if (pullVec.length() > 0.72) pullVec.setLength(0.72);
-          sling.pouchPos.copy(aC).add(pullVec);
-          const launchDir = aC.clone().sub(sling.pouchPos);
-          const dist = launchDir.length();
-          sling.launchVel.copy(launchDir).multiplyScalar(28.5);
-          const notch = Math.floor(dist * 14);
-          if (notch !== sling.lastTensionNotch) {
-            sling.lastTensionNotch = notch;
-            sfx.bandCreak(Math.min(1, dist / 0.65));
-            triggerHaptics('right', 0.25 + dist * 0.6, 25);
-          }
-        } else {
-          // Desktop: smooth 3D pull-back mapped from mouse drag!
-          const px = THREE.MathUtils.clamp(-sling.desktopPullX * 0.52, -0.45, 0.45);
-          const py = THREE.MathUtils.clamp(-sling.desktopPullY * 0.36 - 0.10, -0.42, 0.14);
-          const pz = THREE.MathUtils.clamp(0.18 + Math.max(0, sling.desktopPullY) * 0.45, 0.18, 0.68);
-          sling.pouchPos.copy(aC).add(new THREE.Vector3(px, py, pz));
-          sling.launchVel.copy(aC).sub(sling.pouchPos).multiplyScalar(27.5);
-          sling.launchVel.y += 2.6; // Comfortable natural arc lift for desktop
-        }
-
-        // Update Live 3D Parabolic Trajectory Arc!
-        const g = -9.81;
-        for (let i = 0; i < ARC_DOTS; i++) {
-          const t = (i + 1) * 0.048;
-          const x = sling.pouchPos.x + sling.launchVel.x * t;
-          const y = sling.pouchPos.y + sling.launchVel.y * t + 0.5 * g * t * t;
-          const z = sling.pouchPos.z + sling.launchVel.z * t;
-          arcDots[i].position.set(x, y, z);
-          arcDots[i].visible = (y > -0.2);
-        }
-      } else {
-        sling.pouchPos.copy(aC).add(new THREE.Vector3(0, 0, 0.06));
-        arcDots.forEach(d => d.visible = false);
-      }
-
-      // Stretch Elastic Bands from Left/Right Fork Tips to Pouch!
-      const showPouch = state.orbsLeft > 0 && state.screen === 'playing';
-      pouchOrbMesh.visible = showPouch;
-      pouchOrbMesh.position.copy(sling.pouchPos);
-
-      [[bandL, aL], [bandR, aR]].forEach(([bm, anchor]) => {
-        bm.visible = true;
-        bm.position.copy(anchor);
-        bm.lookAt(sling.pouchPos);
-        const len = Math.max(0.01, anchor.distanceTo(sling.pouchPos));
-        const thin = Math.max(0.45, 1.15 - len * 0.75);
-        bm.scale.set(thin, thin, len);
-      });
-
-      // Step Real 3D Cannon-ES Physics World!
-      sling.world.step(1 / 60, dt, 3);
-
-      // Sync meshes with rigid bodies
-      sling.bodies.forEach(rec => {
-        if (!rec.mesh.visible) return;
-        rec.mesh.position.copy(rec.body.position);
-        rec.mesh.quaternion.copy(rec.body.quaternion);
-      });
-
-      sling.solarCores.forEach(sc => {
-        if (!sc.exploded && sc.ring) { sc.ring.rotation.x += dt * 2.5; sc.ring.rotation.y += dt * 3.0; }
-      });
-
-      // Check if any Bird Cage tumbled down or fell off its tower!
-      sling.cages.forEach(c => {
-        if (c.freed) return;
-        if (c.body.position.y < c.startY - 0.58 || c.body.position.y < 0.0) {
-          freeSlingshotCage(c);
-        } else if (c.mesh.userData.bird) {
-          const b = c.mesh.userData.bird;
-          b.rotation.y = Math.sin(state.elapsed * 2.2) * 0.45;
-          const fl = Math.sin(state.elapsed * 12) * 0.4;
-          b.userData.wL.rotation.z = fl; b.userData.wR.rotation.z = -fl;
-        }
-      });
-
-      // Sync & clean up projectiles
-      for (let i = sling.projectiles.length - 1; i >= 0; i--) {
-        const p = sling.projectiles[i];
-        p.age += dt;
-        p.mesh.position.copy(p.body.position);
-        p.mesh.quaternion.copy(p.body.quaternion);
-        if (p.age > 8.5 || p.body.position.y < -6.0) {
-          sling.world.removeBody(p.body);
-          slingGroup.remove(p.mesh);
-          sling.projectiles.splice(i, 1);
-        }
-      }
-
-      // Check Out-Of-Orbs loss condition once final shot settles
-      if (state.screen === 'playing' && state.orbsLeft === 0 && !sling.isDrawing) {
-        sling.settleCheckTimer -= dt;
-        if (sling.settleCheckTimer <= 0 && state.birdsFreed < state.totalBirds) {
-          state.screen = 'failed';
-          sfx.failDrop();
-          showModal(
-            'OUT OF STONE ORBS!',
-            `Freed ${state.birdsFreed} / ${state.totalBirds} Birds`,
-            'Tip: Aim for the glowing orange Solar Cores to topple entire towers!',
-            'RETRY FORTRESS',
-            '#ff3b5c',
-            () => loadMode('slingshot')
-          );
-        }
-      }
-    }
-
-    // =========================================================================
-    // MODE 2: CLOSE-UP 3D TABLETOP DIORAMA ("HANDS-ON RUIN TOWER")
-    // =========================================================================
-    const tabletopRoot = new THREE.Group();
-    scene.add(tabletopRoot);
-
-    const tt = {
-      towerPivot: null,
-      turntableBase: null,
-      spinLeftBtn: null,
-      spinRightBtn: null,
-      targetYaw: 0,
-      currentYaw: 0,
-      isSpinningGrab: false,
-      spinGrabHand: null,
-      spinStartHandX: 0,
-      spinStartYaw: 0,
-      lastTickAngle: 0,
-
-      // 3D Spiral Track & Interactive Mechanisms (All 4 Sides of the Tower!)
-      waypoints: [],      // Local Vector3 points wrapping around Front -> Right -> Back -> Left -> Lower Front!
-      segLengths: [],
-      totalLen: 1,
-      keyOrb: null,
-      keyS: 0.03,         // Normalized arc-length position along the 4-sided spiral track (0.0 -> 1.0)
-      keySpeed: 0,
-      keyFalling: false,
-      keyFallPos: new THREE.Vector3(),
-      keyFallVel: new THREE.Vector3(),
-
-      mechanisms: [],     // Interactive pins, bridge, diverter, gate, hazard pin!
-      blackBoulder: null,
-      blackDropped: false,
+    const knotPivot = new THREE.Group();
+    knotPivot.position.copy(KNOT_WORLD_POS);
+    scene.add(knotPivot);
+
+    const knot = {
+      sockets: [],        // { id, pos: THREE.Vector3, mesh, mat, orb: null }
+      orbs: [],           // { id, socketId, pos: THREE.Vector3, targetPos: THREE.Vector3, mesh, coreMat, ring, halo }
+      ropes: [],          // { u, v, mesh, mat, tangled, cageHit }
+      sparkPool: [],      // Glowing 3D red spark markers at exact rope crossing points!
       cage: null,
-      hoveredMech: null
+      targetYaw: 0,
+      targetPitch: 0,
+      curYaw: 0,
+      curPitch: 0,
+
+      // Interaction states
+      selectedOrb: null,  // For effortless 2-Tap Swap!
+      dragOrb: null,      // For direct 3D Grab & Drag!
+      dragHand: null,     // 'left' | 'right' | 'mouse'
+      dragStartWorld: new THREE.Vector3(),
+      dragMoved: 0,
+      dragPlane: new THREE.Plane(),
+      hoveredSocket: null,
+      hoveredOrb: null,
+
+      // 360° Free Orbit Grab
+      orbitGrab: false,
+      orbitHand: null,
+      orbitStartX: 0,
+      orbitStartY: 0,
+      orbitStartYaw: 0,
+      orbitStartPitch: 0,
+
+      ropesDissolving: false,
+      dissolveTimer: 0
     };
 
-    function clearTabletop() {
-      while (tabletopRoot.children.length) tabletopRoot.remove(tabletopRoot.children[0]);
-      tt.towerPivot = null;
-      tt.mechanisms = [];
-      tt.waypoints = [];
-      tt.segLengths = [];
-      tt.hoveredMech = null;
-      tt.isSpinningGrab = false;
-      tt.keyFalling = false;
-      tt.blackDropped = false;
+    // Pre-allocate 28 glowing 3D Crossing Spark markers inside knotPivot
+    const sparkGeo = new THREE.OctahedronGeometry(0.026, 0);
+    for (let i = 0; i < 28; i++) {
+      const sm = new THREE.Mesh(
+        sparkGeo,
+        new THREE.MeshBasicMaterial({ color: 0xff3b5c, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending })
+      );
+      sm.visible = false;
+      knot.sparkPool.push(sm);
     }
 
-    function sampleSpiralPoint(sNorm) {
-      const targetDist = THREE.MathUtils.clamp(sNorm, 0, 1) * tt.totalLen;
-      let acc = 0;
-      for (let i = 0; i < tt.segLengths.length; i++) {
-        const len = tt.segLengths[i];
-        if (acc + len >= targetDist || i === tt.segLengths.length - 1) {
-          const localT = len > 0.0001 ? (targetDist - acc) / len : 0;
-          const pA = tt.waypoints[i];
-          const pB = tt.waypoints[i + 1];
-          const pos = new THREE.Vector3().lerpVectors(pA, pB, localT);
-          const dir = new THREE.Vector3().subVectors(pB, pA).normalize();
-          return { pos, dir };
-        }
-        acc += len;
-      }
-      return { pos: tt.waypoints[0].clone(), dir: new THREE.Vector3(1, 0, 0) };
+    // Exact 3D Segment-to-Point distance (Local Space inside knotPivot)
+    const _ab = new THREE.Vector3(), _ap = new THREE.Vector3(), _cp = new THREE.Vector3();
+    function segToOriginDist(a, b, outClosest) {
+      _ab.subVectors(b, a);
+      const denom = _ab.lengthSq();
+      const t = denom > 1e-8 ? THREE.MathUtils.clamp(-a.dot(_ab) / denom, 0, 1) : 0;
+      outClosest.copy(a).addScaledVector(_ab, t);
+      return outClosest.length();
     }
 
-    function buildTabletopDiorama() {
-      clearTabletop();
-      // Place floating 3D miniature right at waist/chest height in front of player!
-      tabletopRoot.position.set(0, 1.08, -0.78);
-      state.tableStatus = 'SPIN TOWER 360° • SOLVE ALL 4 SIDES';
-
-      // Static floating base shadow & golden turntable arrows right under the tower
-      const pedestalGlow = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.48, 0.54, 0.055, 32),
-        darkStoneMat
-      );
-      pedestalGlow.position.y = -0.44;
-      tabletopRoot.add(pedestalGlow);
-
-      // Spinnable Tower Pivot!
-      const pivot = new THREE.Group();
-      tabletopRoot.add(pivot);
-      tt.towerPivot = pivot;
-      tt.targetYaw = 0;
-      tt.currentYaw = 0;
-      tt.lastTickAngle = 0;
-
-      // Glowing Golden Turntable Ring (grab directly in VR to spin 360°!)
-      const turnRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.49, 0.022, 10, 36),
-        new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0x8f5608, emissiveIntensity: 0.55, metalness: 0.8, roughness: 0.25 })
-      );
-      turnRing.rotation.x = Math.PI / 2; turnRing.position.y = -0.41;
-      turnRing.userData.isTurntable = true;
-      pivot.add(turnRing);
-      tt.turntableBase = turnRing;
-
-      // Left / Right Spin Arrow Buttons right on the front rim of the pedestal (easy 1-click rotation in VR!)
-      function makeSpinArrow(label, x, dirSign) {
-        const c = document.createElement('canvas'); c.width = 160; c.height = 64;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = 'rgba(14, 38, 52, 0.90)'; ctx.fillRect(2, 2, 156, 60);
-        ctx.strokeStyle = '#ffd152'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 156, 60);
-        ctx.fillStyle = '#fff0b8'; ctx.font = '900 24px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(label, 80, 40);
-        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.088), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-        m.position.set(x, -0.37, 0.52);
-        m.rotation.x = -0.25;
-        m.userData.spinArrowDir = dirSign;
-        tabletopRoot.add(m);
-        return m;
+    // Exact 3D Segment-to-Segment closest distance (Ericson algorithm)
+    const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _r = new THREE.Vector3();
+    const _c1 = new THREE.Vector3(), _c2 = new THREE.Vector3();
+    function segToSegDist(p1, q1, p2, q2, outMid) {
+      _d1.subVectors(q1, p1);
+      _d2.subVectors(q2, p2);
+      _r.subVectors(p1, p2);
+      const a = _d1.lengthSq(), e = _d2.lengthSq(), f = _d2.dot(_r);
+      const EPS = 1e-8;
+      let s = 0, t = 0;
+      if (a <= EPS && e <= EPS) {
+        outMid.addVectors(p1, p2).multiplyScalar(0.5);
+        return p1.distanceTo(p2);
       }
-      tt.spinLeftBtn  = makeSpinArrow('⟲ SPIN', -0.28,  1);
-      tt.spinRightBtn = makeSpinArrow('SPIN ⟳',  0.28, -1);
-
-      // Core 4-Sided Ancient Ruin Tower Body (sculpted stone + mossy crown + corner columns!)
-      const towerW = 0.54;
-      const coreMesh = new THREE.Mesh(new THREE.BoxGeometry(towerW, 0.84, towerW), cliffMat);
-      coreMesh.position.y = 0.02;
-      pivot.add(coreMesh);
-
-      const crownCap = new THREE.Mesh(new THREE.BoxGeometry(towerW + 0.04, 0.06, towerW + 0.04), mossMat);
-      crownCap.position.y = 0.47;
-      pivot.add(crownCap);
-
-      // 4 decorative corner stone pillars + miniature torches!
-      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx, sz]) => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.88, 0.08), darkStoneMat);
-        col.position.set(sx * 0.27, 0.02, sz * 0.27);
-        pivot.add(col);
-        const flame = new THREE.Mesh(
-          new THREE.ConeGeometry(0.026, 0.065, 6),
-          new THREE.MeshBasicMaterial({ color: 0xffa638, blending: THREE.AdditiveBlending })
-        );
-        flame.position.set(sx * 0.27, 0.52, sz * 0.27);
-        pivot.add(flame);
-      });
-
-      // === 4-SIDED 3D SPIRAL STONE TRACK WAYPOINTS ===
-      // Wraps smoothly around Front (+Z) -> Right (+X) -> Back (-Z) -> Left (-X) -> Lower Front Cage!
-      const R = 0.345; // Exterior track radial distance from tower center
-      tt.waypoints = [
-        new THREE.Vector3(-0.24,  0.41,  R),  // 0: Start (Top-Left of FRONT face)
-        new THREE.Vector3( R,     0.31,  R),  // 1: Front-Right Corner
-        new THREE.Vector3( R,     0.17, -R),  // 2: Back-Right Corner (RIGHT face)
-        new THREE.Vector3(-R,     0.03, -R),  // 3: Back-Left Corner (BACK face)
-        new THREE.Vector3(-R,    -0.11,  R),  // 4: Front-Left Corner (LEFT face)
-        new THREE.Vector3( 0.06, -0.21,  R)   // 5: Lower FRONT Bird Cage Alcove!
-      ];
-
-      tt.segLengths = [];
-      tt.totalLen = 0;
-      for (let i = 0; i < tt.waypoints.length - 1; i++) {
-        const len = tt.waypoints[i].distanceTo(tt.waypoints[i + 1]);
-        tt.segLengths.push(len);
-        tt.totalLen += len;
-
-        // Build physical 3D stone ledge under each segment (leaving a visible gap on Right Face Segment 1 for the Retracted Bridge!)
-        const pA = tt.waypoints[i], pB = tt.waypoints[i + 1];
-        const buildLedge = (a, b) => {
-          const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
-          const l = a.distanceTo(b);
-          const ledge = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.032, l + 0.04), darkStoneMat);
-          ledge.position.copy(mid);
-          ledge.position.y -= 0.052;
-          ledge.lookAt(b.x, b.y - 0.052, b.z);
-          pivot.add(ledge);
-        };
-
-        if (i === 1) {
-          // Right Face split with a real visible CHASM GAP in the middle (filled by the pushable Bridge!)
-          const gA = new THREE.Vector3().lerpVectors(pA, pB, 0.33);
-          const gB = new THREE.Vector3().lerpVectors(pA, pB, 0.67);
-          buildLedge(pA, gA);
-          buildLedge(gB, pB);
+      if (a <= EPS) {
+        s = 0; t = THREE.MathUtils.clamp(f / e, 0, 1);
+      } else {
+        const c = _d1.dot(_r);
+        if (e <= EPS) {
+          t = 0; s = THREE.MathUtils.clamp(-c / a, 0, 1);
         } else {
-          buildLedge(pA, pB);
+          const b = _d1.dot(_d2);
+          const denom = a * e - b * b;
+          s = denom !== 0 ? THREE.MathUtils.clamp((b * f - c * e) / denom, 0, 1) : 0;
+          t = (b * s + f) / e;
+          if (t < 0) { t = 0; s = THREE.MathUtils.clamp(-c / a, 0, 1); }
+          else if (t > 1) { t = 1; s = THREE.MathUtils.clamp((b - c) / a, 0, 1); }
         }
       }
+      _c1.copy(p1).addScaledVector(_d1, s);
+      _c2.copy(p2).addScaledVector(_d2, t);
+      outMid.addVectors(_c1, _c2).multiplyScalar(0.5);
+      return _c1.distanceTo(_c2);
+    }
 
-      // Face Indicator Plaques ("FRONT", "RIGHT", "BACK", "LEFT") subtly etched on tower top!
-      function addFaceLabel(txt, x, z, rotY) {
-        const c = document.createElement('canvas'); c.width = 180; c.height = 48;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = 'rgba(10,24,34,0.75)'; ctx.fillRect(0, 0, 180, 48);
-        ctx.fillStyle = '#8ad6ec'; ctx.font = '800 22px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(txt, 90, 32);
-        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.064), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-        m.position.set(x, 0.455, z); m.rotation.y = rotY;
-        pivot.add(m);
-      }
-      addFaceLabel('FRONT', 0,  0.275, 0);
-      addFaceLabel('RIGHT', 0.275, 0, Math.PI / 2);
-      addFaceLabel('BACK',  0, -0.275, Math.PI);
-      addFaceLabel('LEFT', -0.275, 0, -Math.PI / 2);
+    function clearKnot() {
+      while (knotPivot.children.length) knotPivot.remove(knotPivot.children[0]);
+      knot.sockets = [];
+      knot.orbs = [];
+      knot.ropes = [];
+      knot.cage = null;
+      knot.selectedOrb = null;
+      knot.dragOrb = null;
+      knot.dragHand = null;
+      knot.hoveredOrb = null;
+      knot.hoveredSocket = null;
+      knot.ropesDissolving = false;
+      knot.dissolveTimer = 0;
+      knot.sparkPool.forEach(s => { s.visible = false; knotPivot.add(s); });
+    }
 
-      // === 5 TACTILE 3D MECHANISMS AROUND ALL 4 FACES OF THE TOWER ===
-      function registerMech(mesh, hitMesh, data) {
-        const rec = { mesh, hitMesh, ...data, hovered: false };
-        hitMesh.userData.ttMech = rec;
-        pivot.add(mesh);
-        tt.mechanisms.push(rec);
-        return rec;
-      }
+    function loadLevel(idx) {
+      clearKnot();
+      state.levelIndex = idx % LEVELS.length;
+      const lvl = LEVELS[state.levelIndex];
+      const theme = BIRD_THEMES[state.levelIndex % BIRD_THEMES.length];
 
-      // 1. FRONT FACE (s = 0.075): TOP WOODEN RELEASE PIN (Pull out to release the Golden Key!)
-      {
-        const pt = sampleSpiralPoint(0.075).pos;
-        const g = new THREE.Group();
-        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 10), new THREE.MeshStandardMaterial({ map: woodTex }));
-        rod.rotation.x = Math.PI / 2;
-        const knob = new THREE.Mesh(
-          new THREE.SphereGeometry(0.036, 12, 12),
-          new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0xc97208, emissiveIntensity: 0.7, roughness: 0.25 })
-        );
-        knob.position.z = 0.075;
-        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.20), new THREE.MeshBasicMaterial({ visible: false }));
-        g.add(rod, knob, hit);
-        g.position.set(pt.x, pt.y, pt.z);
-        registerMech(g, hit, {
-          id: 'top_pin', s: 0.075, active: true, // active = blocking!
-          label: 'FRONT: PULL GOLDEN RELEASE PIN',
-          basePos: g.position.clone(), openPos: g.position.clone().add(new THREE.Vector3(0, 0, 0.16))
-        });
-      }
+      state.screen = 'playing';
+      state.moves = 0;
+      state.history = [];
+      state.statusHint = 'GRAB & DRAG OR 2-TAP ORBS TO SWAP';
+      worldModal.visible = false;
+      knot.targetYaw = 0; knot.targetPitch = 0;
+      knot.curYaw = 0; knot.curPitch = 0;
+      knotPivot.rotation.set(0, 0, 0);
 
-      // 2. RIGHT FACE (s = 0.29): RETRACTED STONE BRIDGE (Starts OPEN/GAP! Tap/Push to slide bridge flush into the gap!)
-      {
-        const pt = sampleSpiralPoint(0.29).pos;
-        const g = new THREE.Group();
-        const slab = new THREE.Mesh(
-          new THREE.BoxGeometry(0.12, 0.044, 0.24),
-          new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffd066, emissive: 0xc96e08, emissiveIntensity: 0.45 })
-        );
-        const handle = new THREE.Mesh(
-          new THREE.BoxGeometry(0.045, 0.065, 0.10),
-          new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 0.85 })
-        );
-        handle.position.set(0.07, 0.01, 0);
-        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.28), new THREE.MeshBasicMaterial({ visible: false }));
-        g.add(slab, handle, hit);
-        const closedPos = new THREE.Vector3(pt.x, pt.y - 0.052, pt.z);
-        const retractedPos = closedPos.clone().add(new THREE.Vector3(0.15, 0, 0));
-        g.position.copy(retractedPos);
-        registerMech(g, hit, {
-          id: 'right_bridge', s: 0.29, active: false, // active = bridge closed & safe!
-          label: 'RIGHT FACE: PUSH STONE BRIDGE CLOSED!',
-          basePos: retractedPos, openPos: closedPos
-        });
-      }
-
-      // 3. BACK FACE (s = 0.52): ANCIENT DIVERTER GATE (Starts pointed OUTWARD to danger! Flip inward to guide Key!)
-      {
-        const pt = sampleSpiralPoint(0.52).pos;
-        const g = new THREE.Group();
-        const gateMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.22, 0.075, 0.032),
-          new THREE.MeshStandardMaterial({ color: 0xff9248, emissive: 0xb83808, emissiveIntensity: 0.55, metalness: 0.5 })
-        );
-        const lever = new THREE.Mesh(
-          new THREE.SphereGeometry(0.034, 12, 12),
-          new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 0.9 })
-        );
-        lever.position.set(0, 0.065, 0);
-        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.16), new THREE.MeshBasicMaterial({ visible: false }));
-        g.add(gateMesh, lever, hit);
-        g.position.set(pt.x, pt.y, pt.z - 0.02);
-        g.rotation.y = 0.62; // Misaligned outward toward chasm!
-        registerMech(g, hit, {
-          id: 'back_diverter', s: 0.52, active: false, // active = aligned safely!
-          label: 'BACK FACE: FLIP DIVERTER LEVER INWARD!',
-          baseRotY: 0.62, openRotY: 0.0
-        });
-      }
-
-      // 4. LEFT FACE (s = 0.74): IRON PORTCULLIS GATE (Starts DOWN blocking track! Tap/Pull to lift open!)
-      {
-        const pt = sampleSpiralPoint(0.74).pos;
-        const g = new THREE.Group();
-        const port = new THREE.Mesh(
-          new THREE.BoxGeometry(0.095, 0.13, 0.032),
-          new THREE.MeshStandardMaterial({ color: 0x38d4ff, emissive: 0x106a8a, emissiveIntensity: 0.7, metalness: 0.7 })
-        );
-        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.20, 0.16), new THREE.MeshBasicMaterial({ visible: false }));
-        g.add(port, hit);
-        const downPos = new THREE.Vector3(pt.x, pt.y + 0.02, pt.z);
-        const upPos   = downPos.clone().add(new THREE.Vector3(0, 0.14, 0));
-        g.position.copy(downPos);
-        registerMech(g, hit, {
-          id: 'left_gate', s: 0.74, active: true, // active = blocking!
-          label: 'LEFT FACE: LIFT CYAN PORTCULLIS GATE!',
-          basePos: downPos, openPos: upPos
-        });
-      }
-
-      // 5. LEFT FACE TRAP: RED-BANDED BLACK SAFETY PIN HOLDING A BLACK BOULDER! (DO NOT PULL!)
-      {
-        const pt = sampleSpiralPoint(0.68).pos;
-        const g = new THREE.Group();
-        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0x1c1f26, emissive: 0x6b0b1d, emissiveIntensity: 0.7 }));
-        pin.rotation.z = Math.PI / 2;
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 10), new THREE.MeshBasicMaterial({ color: PALETTE.crimson }));
-        knob.position.x = -0.065;
-        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.12), new THREE.MeshBasicMaterial({ visible: false }));
-        g.add(pin, knob, hit);
-        g.position.set(pt.x, pt.y + 0.15, pt.z);
-        registerMech(g, hit, {
-          id: 'black_trap_pin', s: 0.68, active: true,
-          label: 'LEFT FACE: BLACK TRAP PIN (DO NOT PULL!)',
-          basePos: g.position.clone(), openPos: g.position.clone().add(new THREE.Vector3(-0.14, 0, 0))
-        });
-
-        const boulder = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(0.055, 1),
-          new THREE.MeshStandardMaterial({ map: blackTex, color: 0x1b1e24, emissive: 0x6b0b1d, emissiveIntensity: 0.45 })
-        );
-        boulder.position.set(pt.x, pt.y + 0.22, pt.z);
-        pivot.add(boulder);
-        tt.blackBoulder = boulder;
-      }
-
-      // 6. LOWER FRONT BIRD CAGE ALCOVE (Sapphire Jay waiting for the Golden Key!)
-      const endPt = tt.waypoints[tt.waypoints.length - 1];
-      const cage = createHingedCage(BIRD_THEMES[1], 0.21);
-      cage.position.set(endPt.x + 0.05, endPt.y - 0.02, endPt.z);
-      pivot.add(cage);
-      tt.cage = cage;
-
-      // Rolling Golden Key Marble perched at Top-Left of Front Face!
-      const keyG = new THREE.Group();
-      const kSphere = new THREE.Mesh(
-        new THREE.SphereGeometry(0.044, 16, 16),
-        new THREE.MeshStandardMaterial({ color: 0xfff3b8, emissive: 0xf5a623, emissiveIntensity: 0.8, metalness: 0.85, roughness: 0.15 })
+      // Subtle translucent outer constellation wire sphere guide
+      const outerGuide = new THREE.Mesh(
+        new THREE.SphereGeometry(R, 20, 14),
+        new THREE.MeshBasicMaterial({ color: 0x38d4ff, transparent: true, opacity: 0.055, wireframe: true, depthWrite: false })
       );
-      const kRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.007, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      keyG.add(kSphere, kRing, new THREE.PointLight(0xffd152, 1.0, 0.9));
-      tt.keyS = 0.02;
-      tt.keySpeed = 0;
-      keyG.position.copy(sampleSpiralPoint(tt.keyS).pos);
-      pivot.add(keyG);
-      tt.keyOrb = keyG;
-    }
+      knotPivot.add(outerGuide);
 
-    function activateTabletopMech(mech) {
-      if (!mech || state.screen !== 'playing') return;
-      if (mech.id === 'top_pin') {
-        if (!mech.active) return;
-        mech.active = false;
-        sfx.pinPull();
-        triggerHaptics('right', 0.65, 55);
-        state.tableStatus = 'KEY RELEASED! WATCH IT SPIRAL AROUND!';
-      } else if (mech.id === 'right_bridge') {
-        mech.active = !mech.active;
-        sfx.gateMechanism();
-        triggerHaptics('right', 0.6, 55);
-        state.tableStatus = mech.active ? 'RIGHT BRIDGE LOCKED IN PLACE!' : 'RIGHT BRIDGE RETRACTED!';
-      } else if (mech.id === 'back_diverter') {
-        mech.active = !mech.active;
-        sfx.gateMechanism();
-        triggerHaptics('right', 0.6, 55);
-        state.tableStatus = mech.active ? 'BACK DIVERTER ALIGNED!' : 'BACK DIVERTER OPEN TO CHASM!';
-      } else if (mech.id === 'left_gate') {
-        mech.active = !mech.active;
-        sfx.gateMechanism();
-        triggerHaptics('right', 0.6, 55);
-        state.tableStatus = !mech.active ? 'LEFT PORTCULLIS LIFTED OPEN!' : 'LEFT PORTCULLIS CLOSED!';
-      } else if (mech.id === 'black_trap_pin') {
-        if (!mech.active) return;
-        mech.active = false;
-        tt.blackDropped = true;
-        sfx.failDrop();
-        triggerHaptics('left', 0.9, 140); triggerHaptics('right', 0.9, 140);
-        const wp = new THREE.Vector3(); mech.mesh.getWorldPosition(wp);
-        spawnShards(wp, PALETTE.crimson, 14, 1.2, 2.2, 0.45);
-        spawnPopup(wp, 'BLACK BOULDER DROPPED!', '#ff4d6a', 0.48);
-        state.tableStatus = 'OH NO! BLACK BOULDER BLOCKED THE TRACK!';
-      }
-      state.hudDirty = true;
-    }
+      // Central Bird Cage
+      const cage = createCentralCage(theme);
+      knotPivot.add(cage);
+      knot.cage = cage;
 
-    function updateTabletopPhysics(dt) {
-      if (!tt.towerPivot) return;
+      // Build 3D Sockets around the constellation
+      const sockGeo = new THREE.TorusGeometry(0.054, 0.008, 10, 24);
+      const sockHitGeo = new THREE.SphereGeometry(0.072, 10, 10);
 
-      // Smooth turntable rotation + subtle ratchet ticks every 30 degrees!
-      tt.currentYaw = THREE.MathUtils.lerp(tt.currentYaw, tt.targetYaw, 1 - Math.exp(-12 * dt));
-      tt.towerPivot.rotation.y = tt.currentYaw;
-      if (Math.abs(tt.currentYaw - tt.lastTickAngle) > 0.52) {
-        tt.lastTickAngle = tt.currentYaw;
-        sfx.turntableTick();
-      }
+      lvl.sockets.forEach(([x, y, z], sIdx) => {
+        const g = new THREE.Group();
+        const pos = new THREE.Vector3(x, y, z);
+        g.position.copy(pos);
+        g.lookAt(0, 0, 0);
 
-      // Animate all mechanisms smoothly toward their open/closed positions
-      tt.mechanisms.forEach(m => {
-        if (m.basePos && m.openPos) {
-          const goal = (m.id === 'right_bridge') ? (m.active ? m.openPos : m.basePos) : (!m.active ? m.openPos : m.basePos);
-          m.mesh.position.lerp(goal, 1 - Math.exp(-12 * dt));
-        }
-        if (m.baseRotY !== undefined) {
-          const goalR = m.active ? m.openRotY : m.baseRotY;
-          m.mesh.rotation.y = THREE.MathUtils.lerp(m.mesh.rotation.y, goalR, 1 - Math.exp(-12 * dt));
-        }
-        const s = m.hovered ? 1.15 : 1.0;
-        m.mesh.scale.lerp(new THREE.Vector3(s, s, s), 1 - Math.exp(-14 * dt));
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x6ce8ff, emissive: 0x1a7894, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.25, transparent: true, opacity: 0.85
+        });
+        const ring = new THREE.Mesh(sockGeo, mat);
+        const hit = new THREE.Mesh(sockHitGeo, new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(ring, hit);
+        knotPivot.add(g);
+
+        const sObj = { id: sIdx, pos, group: g, ring, mat, hitMesh: hit, orb: null };
+        hit.userData.socketRef = sObj;
+        knot.sockets.push(sObj);
       });
 
-      // Animate dropped Black Boulder onto Left Face track
-      if (tt.blackDropped && tt.blackBoulder) {
-        const targetY = sampleSpiralPoint(0.68).pos.y;
-        tt.blackBoulder.position.y = Math.max(targetY, tt.blackBoulder.position.y - dt * 1.4);
-      }
+      // Build Anchor Orbs placed at initial scrambled permutation
+      const orbGeo = new THREE.SphereGeometry(0.042, 18, 18);
+      const haloGeo = new THREE.TorusGeometry(0.058, 0.006, 8, 24);
+      const orbHitGeo = new THREE.SphereGeometry(0.074, 12, 12);
 
-      // Idle bird animation inside miniature cage
-      if (tt.cage && !tt.cage.userData.unlocked && tt.cage.userData.bird) {
-        const b = tt.cage.userData.bird;
-        b.rotation.y = Math.sin(state.elapsed * 2.6) * 0.45;
-        const fl = Math.sin(state.elapsed * 14) * 0.42;
-        b.userData.wL.rotation.z = fl; b.userData.wR.rotation.z = -fl;
-      }
+      lvl.initPerm.forEach((socketId, orbId) => {
+        const g = new THREE.Group();
+        const coreMat = new THREE.MeshStandardMaterial({
+          color: 0xfff0b8, emissive: PALETTE.amber, emissiveIntensity: 0.72, metalness: 0.4, roughness: 0.18
+        });
+        const core = new THREE.Mesh(orbGeo, coreMat);
+        const haloMat = new THREE.MeshBasicMaterial({ color: PALETTE.clearCyan, transparent: true, opacity: 0.85 });
+        const halo = new THREE.Mesh(haloGeo, haloMat);
+        const hit = new THREE.Mesh(orbHitGeo, new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(core, halo, hit);
 
-      // Step Golden Key Marble along the 4-Sided 3D Spiral Track!
-      if (!tt.keyOrb || state.screen !== 'playing') return;
+        const sock = knot.sockets[socketId];
+        g.position.copy(sock.pos);
+        knotPivot.add(g);
 
-      if (tt.keyFalling) {
-        tt.keyFallVel.y -= 5.8 * dt;
-        tt.keyFallPos.addScaledVector(tt.keyFallVel, dt);
-        tt.keyOrb.position.copy(tt.keyFallPos);
-        if (tt.keyFallPos.y < -0.95) {
-          state.screen = 'failed';
-          sfx.failDrop();
-          showModal(
-            'KEY FELL OFF TOWER!',
-            'Spin the 3D tower 360° to check the Right Bridge & Back Diverter!',
-            'Prepare all four sides before pulling the top release pin.',
-            'RETRY TOWER',
-            '#ff3b5c',
-            () => loadMode('tabletop')
-          );
+        const oObj = {
+          id: orbId, socketId,
+          pos: sock.pos.clone(),
+          targetPos: sock.pos.clone(),
+          group: g, coreMat, halo, haloMat, hitMesh: hit
+        };
+        hit.userData.orbRef = oObj;
+        sock.orb = oObj;
+        knot.orbs.push(oObj);
+      });
+
+      // Build Glowing Elastic Ropes connecting orb pairs
+      const ropeGeo = new THREE.CylinderGeometry(0.0095, 0.0095, 1, 10);
+      ropeGeo.translate(0, 0.5, 0);
+      ropeGeo.rotateX(Math.PI / 2);
+
+      lvl.edges.forEach(([u, v]) => {
+        const mat = new THREE.MeshStandardMaterial({
+          color: PALETTE.clearCyan,
+          emissive: PALETTE.clearCyan,
+          emissiveIntensity: 0.85,
+          roughness: 0.2,
+          transparent: true,
+          opacity: 0.94
+        });
+        const mesh = new THREE.Mesh(ropeGeo, mat);
+        knotPivot.add(mesh);
+        knot.ropes.push({ u, v, mesh, mat, tangled: false, cageHit: false });
+      });
+
+      evaluateTangles(false);
+      state.prevTangleCount = state.tangleCount;
+      updateHUD();
+    }
+
+    function evaluateTangles(checkWin = false) {
+      let cageHits = 0;
+      let ropeHits = 0;
+      let sparkIdx = 0;
+
+      knot.ropes.forEach(r => { r.tangled = false; r.cageHit = false; });
+      knot.sparkPool.forEach(s => s.visible = false);
+
+      // 1. Check every rope against Central Bird Cage Keep-Out Sphere!
+      const closestCagePt = new THREE.Vector3();
+      for (let i = 0; i < knot.ropes.length; i++) {
+        const r = knot.ropes[i];
+        const pA = knot.orbs[r.u].pos;
+        const pB = knot.orbs[r.v].pos;
+        const d = segToOriginDist(pA, pB, closestCagePt);
+        if (d < CAGE_CLEARANCE) {
+          r.cageHit = true;
+          r.tangled = true;
+          cageHits++;
+          if (sparkIdx < knot.sparkPool.length) {
+            const sp = knot.sparkPool[sparkIdx++];
+            sp.position.copy(closestCagePt);
+            sp.material.color.setHex(PALETTE.cageRed);
+            sp.visible = true;
+          }
         }
+      }
+
+      // 2. Check every non-adjacent pair of ropes for exact 3D minimum distance!
+      const midPt = new THREE.Vector3();
+      for (let i = 0; i < knot.ropes.length; i++) {
+        const r1 = knot.ropes[i];
+        const a1 = knot.orbs[r1.u].pos, b1 = knot.orbs[r1.v].pos;
+        for (let j = i + 1; j < knot.ropes.length; j++) {
+          const r2 = knot.ropes[j];
+          if (r1.u === r2.u || r1.u === r2.v || r1.v === r2.u || r1.v === r2.v) continue;
+          const a2 = knot.orbs[r2.u].pos, b2 = knot.orbs[r2.v].pos;
+          const dist = segToSegDist(a1, b1, a2, b2, midPt);
+          if (dist < ROPE_CLEARANCE) {
+            r1.tangled = true;
+            r2.tangled = true;
+            ropeHits++;
+            if (sparkIdx < knot.sparkPool.length) {
+              const sp = knot.sparkPool[sparkIdx++];
+              sp.position.copy(midPt);
+              sp.material.color.setHex(PALETTE.tangleRed);
+              sp.visible = true;
+            }
+          }
+        }
+      }
+
+      state.cageHitCount = cageHits;
+      state.ropeHitCount = ropeHits;
+      state.tangleCount = cageHits + ropeHits;
+      state.hudDirty = true;
+
+      // Update Central Cage Barrier Glow (Red warning if any rope pierces cage, calm Cyan if clear!)
+      if (knot.cage && knot.cage.userData.shieldMat) {
+        const sm = knot.cage.userData.shieldMat;
+        if (cageHits > 0) {
+          sm.color.setHex(PALETTE.cageRed);
+          sm.opacity = 0.28 + Math.sin(state.elapsed * 10) * 0.08;
+        } else {
+          sm.color.setHex(state.tangleCount === 0 ? PALETTE.clearGold : PALETTE.clearCyan);
+          sm.opacity = state.tangleCount === 0 ? 0.0 : 0.10;
+        }
+      }
+
+      // Check Victory! (Only when not mid-drag and all tangles == 0!)
+      if (checkWin && !knot.dragOrb && state.screen === 'playing' && state.tangleCount === 0) {
+        triggerKnotVictory();
+      }
+    }
+
+    function moveOrSwapOrbToSocket(orb, targetSocket, recordUndo = true) {
+      if (!orb || !targetSocket) return;
+      const fromSocket = knot.sockets[orb.socketId];
+      if (fromSocket === targetSocket) {
+        orb.targetPos.copy(fromSocket.pos);
         return;
       }
 
-      const topPin   = tt.mechanisms.find(m => m.id === 'top_pin');
-      const bridge   = tt.mechanisms.find(m => m.id === 'right_bridge');
-      const diverter = tt.mechanisms.find(m => m.id === 'back_diverter');
-      const leftGate = tt.mechanisms.find(m => m.id === 'left_gate');
-
-      // Gravity acceleration along spiral slope
-      let blocked = false;
-      if (topPin && topPin.active && tt.keyS >= 0.045) {
-        tt.keyS = 0.045; tt.keySpeed = 0; blocked = true;
-      } else if (tt.blackDropped && tt.keyS >= 0.65 && tt.keyS < 0.70) {
-        tt.keyS = 0.65; tt.keySpeed = 0; blocked = true;
-        if (state.screen === 'playing') {
-          state.screen = 'failed';
-          showModal('TRACK BLOCKED!', 'The Black Boulder crashed onto the Left Face ramp!', 'Leave the red-banded Black Pin untouched!', 'RETRY TOWER', '#ff3b5c', () => loadMode('tabletop'));
-        }
-      } else if (leftGate && leftGate.active && tt.keyS >= 0.71 && tt.keyS < 0.76) {
-        tt.keyS = 0.71; tt.keySpeed = 0; blocked = true;
-        state.tableStatus = 'KEY WAITING AT LEFT GATE — SPIN & LIFT!';
-        state.hudDirty = true;
+      if (recordUndo) {
+        state.history.push(knot.orbs.map(o => o.socketId));
+        state.moves++;
       }
 
-      if (!blocked) {
-        tt.keySpeed = Math.min(0.24, tt.keySpeed + 0.18 * dt);
-        tt.keyS += tt.keySpeed * dt;
-
-        // Check Right Face Bridge Gap (s ~ 0.29)!
-        if (bridge && !bridge.active && tt.keyS >= 0.275 && tt.keyS <= 0.31) {
-          tt.keyFalling = true;
-          tt.keyFallPos.copy(tt.keyOrb.position);
-          tt.keyFallVel.set(0.35, 0.05, 0);
-          sfx.failDrop();
-          return;
-        }
-
-        // Check Back Face Diverter (s ~ 0.52)!
-        if (diverter && !diverter.active && tt.keyS >= 0.51 && tt.keyS <= 0.55) {
-          tt.keyFalling = true;
-          tt.keyFallPos.copy(tt.keyOrb.position);
-          tt.keyFallVel.set(0, 0.05, -0.45);
-          sfx.failDrop();
-          return;
-        }
-
-        // Check Win: Reached the Lower Front Bird Cage (s >= 0.985)!
-        if (tt.keyS >= 0.985) {
-          tt.keyOrb.visible = false;
-          state.screen = 'won';
-          state.solvedModes.tabletop = true;
-          positionDockForMode();
-          releaseBirdFromCage(tt.cage, 0.55);
-          sfx.fanfare();
-          setTimeout(() => {
-            if (state.screen === 'won' && state.activeMode === 'tabletop') {
-              showModal(
-                'TOWER SOLVED!',
-                'The Golden Key spiraled all 4 faces and freed the Sapphire Jay!',
-                'Want to smash the 3D Fortress in VR Slingshot next?',
-                'TRY VR SLINGSHOT',
-                '#5cffb0',
-                () => switchMode('slingshot')
-              );
-            }
-          }, 1150);
-          return;
-        }
-      }
-
-      const sample = sampleSpiralPoint(tt.keyS);
-      tt.keyOrb.position.copy(sample.pos);
-      tt.keyOrb.rotation.x += tt.keySpeed * dt * 22;
-      tt.keyOrb.rotation.z -= tt.keySpeed * dt * 16;
-    }
-
-    // =========================================================================
-    // MODE SWITCHER
-    // =========================================================================
-    function loadMode(modeId) {
-      state.activeMode = modeId;
-      state.screen = 'playing';
-      worldModal.visible = false;
-
-      if (modeId === 'slingshot') {
-        clearTabletop();
-        tabletopRoot.visible = false;
-        slingGroup.visible = true;
-        slingshotFork.root.visible = true;
-        leftHandMesh.root.visible = false;
-        buildSlingshotFortress();
+      const otherOrb = targetSocket.orb;
+      if (otherOrb) {
+        // Seamless 3D SWAP!
+        otherOrb.socketId = fromSocket.id;
+        otherOrb.targetPos.copy(fromSocket.pos);
+        fromSocket.orb = otherOrb;
       } else {
-        clearSlingshotWorld();
-        slingGroup.visible = false;
-        tabletopRoot.visible = true;
-        slingshotFork.root.visible = false;
-        leftHandMesh.root.visible = true;
-        buildTabletopDiorama();
+        fromSocket.orb = null;
       }
 
-      applyCameraForMode();
-      positionDockForMode();
-      updateHUD();
+      orb.socketId = targetSocket.id;
+      orb.targetPos.copy(targetSocket.pos);
+      targetSocket.orb = orb;
+
+      // Evaluate tangles immediately using logical target positions for crisp audio feedback
+      const prevPosA = orb.pos.clone();
+      const prevPosB = otherOrb ? otherOrb.pos.clone() : null;
+      orb.pos.copy(orb.targetPos);
+      if (otherOrb) otherOrb.pos.copy(otherOrb.targetPos);
+
+      const before = state.tangleCount;
+      evaluateTangles(true);
+      const improved = state.tangleCount < before;
+      if (state.screen === 'playing') {
+        sfx.orbSnap(improved);
+        triggerHaptics('left', improved ? 0.65 : 0.35, 50);
+        triggerHaptics('right', improved ? 0.65 : 0.35, 50);
+      }
+
+      // Restore visual pos so orbs glide smoothly into place over 120ms!
+      orb.pos.copy(prevPosA);
+      if (otherOrb && prevPosB) otherOrb.pos.copy(prevPosB);
+      state.hudDirty = true;
     }
-    function switchMode(modeId) { loadMode(modeId); }
+
+    function undoLastMove() {
+      if (state.screen !== 'playing' || state.history.length === 0) return;
+      const prevPerm = state.history.pop();
+      knot.sockets.forEach(s => s.orb = null);
+      prevPerm.forEach((sId, orbId) => {
+        const orb = knot.orbs[orbId];
+        const sock = knot.sockets[sId];
+        orb.socketId = sId;
+        orb.targetPos.copy(sock.pos);
+        sock.orb = orb;
+      });
+      state.moves = Math.max(0, state.moves - 1);
+      knot.selectedOrb = null;
+      sfx.undoSound();
+      state.hudDirty = true;
+    }
+
+    function triggerKnotVictory() {
+      state.screen = 'won';
+      knot.selectedOrb = null;
+      knot.ropesDissolving = true;
+      knot.dissolveTimer = 0;
+
+      const lvl = LEVELS[state.levelIndex];
+      const theme = BIRD_THEMES[state.levelIndex % BIRD_THEMES.length];
+      sfx.solveFanfare(theme.pitch);
+      triggerHaptics('left', 0.9, 120); triggerHaptics('right', 0.9, 120);
+
+      // Compute 1-3 Stars based on Par Swaps
+      let stars = 1;
+      if (state.moves <= lvl.par + 2) stars = 2;
+      if (state.moves <= lvl.par) stars = 3;
+      const prevBest = records[state.levelIndex] || 0;
+      if (stars > prevBest) {
+        records[state.levelIndex] = stars;
+        saveRecords(records);
+        renderLevelCards();
+      }
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      // Burst golden stardust along every orb & open central Bird Cage!
+      knot.orbs.forEach(o => {
+        const wp = new THREE.Vector3(); o.group.getWorldPosition(wp);
+        spawnShards(wp, PALETTE.clearGold, 6, 1.4, 2.2);
+      });
+
+      if (knot.cage && !knot.cage.userData.unlocked) {
+        knot.cage.userData.unlocked = true;
+        if (knot.cage.userData.lockMesh) knot.cage.userData.lockMesh.visible = false;
+        if (knot.cage.userData.doorPivot) knot.cage.userData.doorPivot.rotation.y = -2.25;
+        const bird = knot.cage.userData.bird;
+        if (bird) {
+          const wp = new THREE.Vector3(); bird.getWorldPosition(wp);
+          scene.add(bird); bird.position.copy(wp); bird.scale.setScalar(0.85);
+          spawnShards(wp, theme.hex, 20, 1.5, 3.2);
+          freedBirds.push({ mesh: bird, startPos: wp.clone(), prevPos: wp.clone(), age: 0, dir: Math.random() < 0.5 ? 1 : -1, sparkClock: 0 });
+        }
+      }
+
+      const isLast = state.levelIndex >= LEVELS.length - 1;
+      setTimeout(() => {
+        if (state.screen === 'won') {
+          showWinModal(
+            isLast ? 'ALL KNOTS UNTANGLED!' : `KNOT ${state.levelIndex + 1} CLEARED!`,
+            starStr,
+            `Solved in ${state.moves} ${state.moves === 1 ? 'Swap' : 'Swaps'} (Par ${lvl.par}) • ${theme.name} Freed!`,
+            isLast ? 'You mastered all 6 3D Spatial Knots!' : `Next: Level ${state.levelIndex + 2} — ${LEVELS[state.levelIndex + 1].name}`,
+            isLast ? 'PLAY AGAIN' : 'NEXT LEVEL',
+            () => loadLevel(isLast ? 0 : state.levelIndex + 1)
+          );
+        }
+      }, 1150);
+    }
+
+    function updateKnotVisuals(dt) {
+      // Smooth 360° orientation of the entire 3D knot sculpture
+      knot.curYaw   = THREE.MathUtils.lerp(knot.curYaw,   knot.targetYaw,   1 - Math.exp(-12 * dt));
+      knot.curPitch = THREE.MathUtils.lerp(knot.curPitch, knot.targetPitch, 1 - Math.exp(-12 * dt));
+      knotPivot.rotation.set(knot.curPitch, knot.curYaw, 0);
+
+      // Update Anchor Orbs smoothly toward their sockets (unless currently dragged!)
+      let anyMoving = false;
+      knot.orbs.forEach(o => {
+        if (o !== knot.dragOrb) {
+          if (o.pos.distanceToSquared(o.targetPos) > 0.00001) {
+            o.pos.lerp(o.targetPos, 1 - Math.exp(-18 * dt));
+            anyMoving = true;
+          } else {
+            o.pos.copy(o.targetPos);
+          }
+        }
+        o.group.position.copy(o.pos);
+        o.halo.rotation.z += dt * 2.2;
+        o.halo.rotation.x += dt * 1.4;
+
+        const isSel = (o === knot.selectedOrb || o === knot.dragOrb);
+        const isHov = (o === knot.hoveredOrb);
+        o.coreMat.emissive.setHex(isSel ? 0xffffff : PALETTE.amber);
+        o.coreMat.emissiveIntensity = isSel ? 1.5 : isHov ? 1.15 : 0.70;
+        o.haloMat.color.setHex(isSel ? 0x5cffb0 : isHov ? PALETTE.clearGold : PALETTE.clearCyan);
+        const targetS = isSel ? 1.28 : isHov ? 1.15 : 1.0;
+        o.group.scale.lerp(new THREE.Vector3(targetS, targetS, targetS), 1 - Math.exp(-16 * dt));
+      });
+
+      // Highlight hovered/drop-target sockets
+      knot.sockets.forEach(s => {
+        const isDropTarget = (s === knot.hoveredSocket);
+        s.mat.color.setHex(isDropTarget ? 0x5cffb0 : 0x6ce8ff);
+        s.mat.emissiveIntensity = isDropTarget ? 1.4 : s.orb ? 0.35 : 0.72;
+        const sc = isDropTarget ? 1.32 : 1.0;
+        s.ring.scale.lerp(new THREE.Vector3(sc, sc, sc), 1 - Math.exp(-16 * dt));
+      });
+
+      // Update live crossing detection while dragging or gliding
+      if (knot.dragOrb || anyMoving) {
+        evaluateTangles(false);
+      }
+
+      // Position & color every 3D luminous rope between its connected orbs!
+      knot.ropes.forEach(r => {
+        const pA = knot.orbs[r.u].pos;
+        const pB = knot.orbs[r.v].pos;
+        const len = Math.max(0.001, pA.distanceTo(pB));
+        r.mesh.position.copy(pA);
+        r.mesh.lookAt(knotPivot.localToWorld(pB.clone()));
+
+        if (knot.ropesDissolving) {
+          knot.dissolveTimer += dt * 0.1;
+          const fade = Math.max(0, 1 - knot.dissolveTimer);
+          r.mat.color.setHex(PALETTE.clearGold);
+          r.mat.emissive.setHex(PALETTE.clearGold);
+          r.mat.emissiveIntensity = 1.6;
+          r.mat.opacity = fade;
+          r.mesh.scale.set(1.3 * fade, 1.3 * fade, len);
+          return;
+        }
+
+        if (r.tangled) {
+          const col = r.cageHit ? PALETTE.cageRed : PALETTE.tangleRed;
+          const pulse = 1.0 + Math.sin(state.elapsed * 16) * 0.22;
+          r.mat.color.setHex(col);
+          r.mat.emissive.setHex(col);
+          r.mat.emissiveIntensity = 1.25;
+          r.mesh.scale.set(1.22 * pulse, 1.22 * pulse, len);
+        } else {
+          r.mat.color.setHex(PALETTE.clearCyan);
+          r.mat.emissive.setHex(PALETTE.clearCyan);
+          r.mat.emissiveIntensity = 0.80;
+          r.mesh.scale.set(0.95, 0.95, len);
+        }
+      });
+
+      // Spin glowing red Crossing Sparks
+      knot.sparkPool.forEach((sp, i) => {
+        if (!sp.visible) return;
+        sp.rotation.x += dt * 6;
+        sp.rotation.y += dt * 8;
+        sp.scale.setScalar(0.85 + Math.sin(state.elapsed * 18 + i) * 0.30);
+      });
+
+      // Idle bird animation inside central cage
+      if (knot.cage && !knot.cage.userData.unlocked && knot.cage.userData.bird) {
+        const b = knot.cage.userData.bird;
+        b.rotation.y = Math.sin(state.elapsed * 2.4) * 0.5;
+        const fl = Math.sin(state.elapsed * 13) * 0.44;
+        b.userData.wL.rotation.z = fl; b.userData.wR.rotation.z = -fl;
+      }
+    }
 
     // =========================================================================
-    // UNIFIED VR & DESKTOP INPUT + DIRECT HAND PROXIMITY TOUCH (TABLETOP!)
+    // DUAL-HAND VR (DIRECT REACH + RAY) & DESKTOP INPUT
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const mouseNorm = new THREE.Vector2(0, 0);
-    let leftGamepad = null, rightGamepad = null;
-    let leftConnected = false, rightConnected = false;
+    const hitPlanePt = new THREE.Vector3();
     let hoveredDockBtn = null;
 
     function triggerHaptics(hand, intensity = 0.6, dur = 50) {
-      const gp = hand === 'left' ? leftGamepad : rightGamepad;
-      try { if (gp && gp.hapticActuators && gp.hapticActuators.length) gp.hapticActuators[0].pulse(intensity, dur); } catch (_) {}
+      const g = hand === 'left' ? leftGear : rightGear;
+      try { if (g.gamepad && g.gamepad.hapticActuators && g.gamepad.hapticActuators.length) g.gamepad.hapticActuators[0].pulse(intensity, dur); } catch (_) {}
     }
 
-    function getRayForHand(handId) {
+    function getHandRay(handId) {
       const origin = new THREE.Vector3(), dir = new THREE.Vector3();
       if (state.isVR) {
-        const gear = handId === 'left' ? leftHandMesh : rightHandMesh;
+        const gear = handId === 'left' ? leftGear : rightGear;
         gear.tip.getWorldPosition(origin);
         const q = new THREE.Quaternion();
         gear.tip.getWorldQuaternion(q);
@@ -2077,93 +1418,120 @@
       return { origin, dir };
     }
 
-    function gatherUITargets() {
-      const list = [...dockButtons.map(b => b.mesh)];
-      if (worldModal.visible) list.push(modalPlane);
-      if (state.activeMode === 'tabletop' && tt.spinLeftBtn && tt.spinRightBtn) {
-        list.push(tt.spinLeftBtn, tt.spinRightBtn);
-      }
-      return list;
-    }
-
-    function findClosestTabletopMech(handWorldPos) {
-      let best = null, bestDist = 0.16; // 16cm direct tactile reach radius!
-      for (const m of tt.mechanisms) {
-        const mp = new THREE.Vector3();
-        m.mesh.getWorldPosition(mp);
-        const d = mp.distanceTo(handWorldPos);
-        if (d < bestDist) { bestDist = d; best = m; }
+    function findNearestOrbToPoint(worldPt, maxDist = 0.13) {
+      const localPt = knotPivot.worldToLocal(worldPt.clone());
+      let best = null, bestD = maxDist;
+      for (const o of knot.orbs) {
+        const d = o.pos.distanceTo(localPt);
+        if (d < bestD) { bestD = d; best = o; }
       }
       return best;
     }
 
-    function updatePointersAndHands() {
+    function findNearestSocketToLocal(localPt, maxDist = 0.24) {
+      let best = null, bestD = maxDist;
+      for (const s of knot.sockets) {
+        const d = s.pos.distanceTo(localPt);
+        if (d < bestD) { bestD = d; best = s; }
+      }
+      return best;
+    }
+
+    function updatePointersAndDrag() {
       if (!state.isVR) {
-        rightCtrlGroup.visible = false;
-        leftRayVis.beam.visible = false; leftRayVis.dot.visible = false;
-        rightRayVis.beam.visible = false; rightRayVis.dot.visible = false;
+        leftGear.root.visible = false; rightGear.root.visible = false;
+        leftGear.beam.visible = false; leftGear.dot.visible = false;
+        rightGear.beam.visible = false; rightGear.dot.visible = false;
       } else {
-        rightCtrlGroup.visible = true;
+        leftGear.root.visible = leftGear.connected;
+        rightGear.root.visible = rightGear.connected;
       }
 
-      // Handle VR Tabletop 360° Turntable Spin Grab
-      if (state.activeMode === 'tabletop' && tt.isSpinningGrab && state.isVR) {
-        const handPos = new THREE.Vector3();
-        (tt.spinGrabHand === 'left' ? leftCtrlGroup : rightCtrlGroup).getWorldPosition(handPos);
-        const dx = handPos.x - tt.spinStartHandX;
-        tt.targetYaw = tt.spinStartYaw + dx * 5.2;
+      // 1. Handle VR Grip 360° Free Knot Orbiting!
+      if (knot.orbitGrab && state.isVR) {
+        const hp = new THREE.Vector3();
+        (knot.orbitHand === 'left' ? leftGear : rightGear).tip.getWorldPosition(hp);
+        knot.targetYaw   = knot.orbitStartYaw   + (hp.x - knot.orbitStartX) * 5.2;
+        knot.targetPitch = THREE.MathUtils.clamp(knot.orbitStartPitch - (hp.y - knot.orbitStartY) * 4.0, -1.25, 1.25);
       }
 
-      const uiTargets = gatherUITargets();
-      const mechHitsList = state.activeMode === 'tabletop' ? tt.mechanisms.map(m => m.hitMesh) : [];
-      const allTargets = [...uiTargets, ...mechHitsList];
-
-      let newDock = null;
-      tt.mechanisms.forEach(m => m.hovered = false);
-      tt.hoveredMech = null;
-
-      const evalList = state.isVR ? ['left', 'right'] : ['mouse'];
-      evalList.forEach(hid => {
-        const vis = hid === 'left' ? leftRayVis : rightRayVis;
-        const connected = hid === 'left' ? leftConnected : rightConnected;
-
-        // In Slingshot mode, hide Left beam (Left holds the Slingshot) and hide Right beam while drawing!
-        const suppressBeam = (state.activeMode === 'slingshot' && (hid === 'left' || sling.isDrawing)) || state.screen === 'menu';
-
-        const { origin, dir } = getRayForHand(hid);
-        raycaster.set(origin, dir);
-        const hits = raycaster.intersectObjects(allTargets, false);
-
-        // In VR Tabletop mode, also check direct hand touch proximity!
-        if (state.isVR && state.activeMode === 'tabletop' && connected) {
-          const handPt = new THREE.Vector3();
-          (hid === 'left' ? leftHandMesh : rightHandMesh).tip.getWorldPosition(handPt);
-          const nearMech = findClosestTabletopMech(handPt);
-          if (nearMech) {
-            nearMech.hovered = true;
-            tt.hoveredMech = nearMech;
+      // 2. Handle Active 3D Orb Dragging!
+      if (knot.dragOrb) {
+        let newWorldPos = null;
+        if (state.isVR) {
+          const gear = knot.dragHand === 'left' ? leftGear : rightGear;
+          const handPos = new THREE.Vector3();
+          gear.tip.getWorldPosition(handPos);
+          // If hand is close to knot (direct grab), follow hand 1:1 in 3D! Otherwise follow ray on dragPlane!
+          if (handPos.distanceTo(KNOT_WORLD_POS) < 0.78) {
+            newWorldPos = handPos;
+          } else {
+            const { origin, dir } = getHandRay(knot.dragHand);
+            raycaster.set(origin, dir);
+            if (raycaster.ray.intersectPlane(knot.dragPlane, hitPlanePt)) newWorldPos = hitPlanePt.clone();
           }
+        } else {
+          const { origin, dir } = getHandRay('mouse');
+          raycaster.set(origin, dir);
+          if (raycaster.ray.intersectPlane(knot.dragPlane, hitPlanePt)) newWorldPos = hitPlanePt.clone();
         }
 
-        let hitPt = origin.clone().addScaledVector(dir, state.activeMode === 'tabletop' ? 1.8 : 4.2);
+        if (newWorldPos) {
+          knot.dragMoved += newWorldPos.distanceTo(knot.dragStartWorld);
+          knot.dragStartWorld.copy(newWorldPos);
+          const localPos = knotPivot.worldToLocal(newWorldPos.clone());
+          // Clamp gently inside comfortable 3D sphere shell
+          if (localPos.length() > R * 1.22) localPos.setLength(R * 1.22);
+          knot.dragOrb.pos.copy(localPos);
+          knot.hoveredSocket = findNearestSocketToLocal(localPos, 0.30);
+        }
+        leftGear.beam.visible = false; rightGear.beam.visible = false;
+        leftGear.dot.visible = false; rightGear.dot.visible = false;
+        return;
+      }
+
+      // 3. Normal Hover & Pointer Beams
+      const uiMeshes = [...dockButtons.map(b => b.mesh)];
+      if (worldModal.visible) uiMeshes.push(modalPlane);
+      const orbMeshes = state.screen === 'playing' ? knot.orbs.map(o => o.hitMesh) : [];
+      const sockMeshes = state.screen === 'playing' ? knot.sockets.filter(s => !s.orb).map(s => s.hitMesh) : [];
+      const allTargets = [...uiMeshes, ...orbMeshes, ...sockMeshes];
+
+      let newDock = null;
+      knot.hoveredOrb = null;
+      knot.hoveredSocket = null;
+
+      const evalHands = state.isVR ? ['left', 'right'] : ['mouse'];
+      evalHands.forEach(hid => {
+        const gear = hid === 'left' ? leftGear : rightGear;
+        const { origin, dir } = getHandRay(hid);
+        raycaster.set(origin, dir);
+
+        // Direct hand-touch check first in VR!
+        if (state.isVR && gear.connected && state.screen === 'playing') {
+          const hp = new THREE.Vector3(); gear.tip.getWorldPosition(hp);
+          const nearOrb = findNearestOrbToPoint(hp, 0.11);
+          if (nearOrb) knot.hoveredOrb = nearOrb;
+        }
+
+        const hits = raycaster.intersectObjects(allTargets, false);
+        let hitPt = origin.clone().addScaledVector(dir, 1.8);
         if (hits.length > 0) {
           const obj = hits[0].object;
           hitPt = hits[0].point.clone();
           if (obj.userData.dockBtn) newDock = obj.userData.dockBtn;
-          else if (obj.userData.ttMech) {
-            obj.userData.ttMech.hovered = true;
-            tt.hoveredMech = obj.userData.ttMech;
-          }
+          else if (obj.userData.orbRef) knot.hoveredOrb = obj.userData.orbRef;
+          else if (obj.userData.socketRef) knot.hoveredSocket = obj.userData.socketRef;
         }
 
-        const showVis = state.isVR && connected && !suppressBeam;
-        vis.beam.visible = showVis;
-        vis.dot.visible = showVis && hits.length > 0;
-        if (showVis) {
-          vis.beam.position.copy(origin);
-          vis.beam.lookAt(hitPt);
-          vis.beam.scale.set(1, 1, origin.distanceTo(hitPt));
-          vis.dot.position.copy(hitPt);
+        const showBeam = state.isVR && gear.connected && state.screen !== 'menu';
+        gear.beam.visible = showBeam;
+        gear.dot.visible = showBeam && hits.length > 0;
+        if (showBeam) {
+          gear.beam.position.copy(origin);
+          gear.beam.lookAt(hitPt);
+          gear.beam.scale.set(1, 1, origin.distanceTo(hitPt));
+          gear.dot.position.copy(hitPt);
         }
       });
 
@@ -2174,21 +1542,27 @@
       }
     }
 
-    function handleControllerTriggerDown(handId) {
+    function handleTriggerDown(handId) {
       sfx.init();
       if (state.screen === 'menu') return;
 
-      // 1. Check UI Dock / Modal / Spin Arrows first!
-      const { origin, dir } = getRayForHand(handId);
+      const { origin, dir } = getHandRay(handId);
       raycaster.set(origin, dir);
-      const uiHits = raycaster.intersectObjects(gatherUITargets(), false);
+
+      // 1. Check Floating Dock & Win Modal first
+      const uiMeshes = [...dockButtons.map(b => b.mesh)];
+      if (worldModal.visible) uiMeshes.push(modalPlane);
+      const uiHits = raycaster.intersectObjects(uiMeshes, false);
       if (uiHits.length > 0) {
         const obj = uiHits[0].object;
         if (obj.userData.dockBtn) {
           sfx.uiClick();
           const id = obj.userData.dockBtn.id;
-          if (id === 'reset') loadMode(state.activeMode);
-          else switchMode(id);
+          if (id === 'spin_l') knot.targetYaw += Math.PI / 3;
+          else if (id === 'spin_r') knot.targetYaw -= Math.PI / 3;
+          else if (id === 'undo') undoLastMove();
+          else if (id === 'reset') loadLevel(state.levelIndex);
+          else if (id === 'next') loadLevel((state.levelIndex + 1) % LEVELS.length);
           return;
         }
         if (obj.userData.isModal && worldModal.visible && worldModal.userData.nextAction) {
@@ -2196,75 +1570,111 @@
           worldModal.userData.nextAction();
           return;
         }
-        if (obj.userData.spinArrowDir) {
-          sfx.turntableTick();
-          tt.targetYaw += obj.userData.spinArrowDir * (Math.PI / 2);
-          return;
-        }
       }
 
       if (state.screen !== 'playing') return;
 
-      // 2. Mode 1: Start Drawing Slingshot Pouch!
-      if (state.activeMode === 'slingshot') {
-        if (handId === 'right' || !state.isVR) {
-          if (state.orbsLeft > 0) {
-            sling.isDrawing = true;
-            sling.lastTensionNotch = 0;
-            sfx.bandCreak(0.2);
-          }
+      // 2. Check Direct Hand Touch Orb (VR) OR Raycast Orb / Open Socket
+      let hitOrb = null;
+      let hitEmptySock = null;
+
+      if (state.isVR) {
+        const hp = new THREE.Vector3();
+        (handId === 'left' ? leftGear : rightGear).tip.getWorldPosition(hp);
+        hitOrb = findNearestOrbToPoint(hp, 0.12);
+      }
+      if (!hitOrb) {
+        const orbHits = raycaster.intersectObjects(knot.orbs.map(o => o.hitMesh), false);
+        if (orbHits.length > 0) hitOrb = orbHits[0].object.userData.orbRef;
+      }
+      if (!hitOrb) {
+        const sockHits = raycaster.intersectObjects(knot.sockets.filter(s => !s.orb).map(s => s.hitMesh), false);
+        if (sockHits.length > 0) hitEmptySock = sockHits[0].object.userData.socketRef;
+      }
+
+      // If an orb is already selected (2-Tap Swap mode!) and player taps an empty socket -> Move immediately!
+      if (knot.selectedOrb && hitEmptySock) {
+        moveOrSwapOrbToSocket(knot.selectedOrb, hitEmptySock, true);
+        knot.selectedOrb = null;
+        return;
+      }
+
+      if (hitOrb) {
+        // Begin potential Drag (if released quickly with minimal movement, acts as clean 2-Tap Swap!)
+        knot.dragOrb = hitOrb;
+        knot.dragHand = handId;
+        knot.dragMoved = 0;
+        const orbWorld = new THREE.Vector3();
+        hitOrb.group.getWorldPosition(orbWorld);
+        knot.dragStartWorld.copy(orbWorld);
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+        knot.dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), orbWorld);
+        sfx.orbGrab();
+        if (handId === 'left' || handId === 'right') triggerHaptics(handId, 0.45, 35);
+      } else {
+        knot.selectedOrb = null;
+      }
+    }
+
+    function handleTriggerUp(handId) {
+      if (!knot.dragOrb) return;
+      if (handId && knot.dragHand && handId !== knot.dragHand) return;
+
+      const orb = knot.dragOrb;
+      const moved = knot.dragMoved;
+      const dropSock = knot.hoveredSocket;
+      knot.dragOrb = null;
+      knot.dragHand = null;
+      knot.hoveredSocket = null;
+
+      if (moved < 0.055) {
+        // Quick Tap -> 2-Tap Swap Mode!
+        orb.pos.copy(knot.sockets[orb.socketId].pos);
+        if (!knot.selectedOrb) {
+          knot.selectedOrb = orb;
+          sfx.orbSelect();
+          state.statusHint = 'NOW TAP ANOTHER ORB OR EMPTY SOCKET TO SWAP!';
+          state.hudDirty = true;
+        } else if (knot.selectedOrb === orb) {
+          knot.selectedOrb = null;
+          state.statusHint = 'GRAB & DRAG OR 2-TAP ORBS TO SWAP';
+          state.hudDirty = true;
+        } else {
+          const targetSock = knot.sockets[orb.socketId];
+          moveOrSwapOrbToSocket(knot.selectedOrb, targetSock, true);
+          knot.selectedOrb = null;
+          state.statusHint = 'GRAB & DRAG OR 2-TAP ORBS TO SWAP';
+          state.hudDirty = true;
         }
         return;
       }
 
-      // 3. Mode 2: Tabletop Direct Hand Touch OR Raycast Mechanism Trigger!
-      if (state.activeMode === 'tabletop') {
-        if (state.isVR) {
-          const hp = new THREE.Vector3();
-          (handId === 'left' ? leftHandMesh : rightHandMesh).tip.getWorldPosition(hp);
-          const nearMech = findClosestTabletopMech(hp);
-          if (nearMech) { activateTabletopMech(nearMech); return; }
-        }
-        const mHits = raycaster.intersectObjects(tt.mechanisms.map(m => m.hitMesh), false);
-        if (mHits.length > 0 && mHits[0].object.userData.ttMech) {
-          activateTabletopMech(mHits[0].object.userData.ttMech);
-        }
-      }
+      // Drag & Drop release -> Snap to nearest socket (Move or Swap!)
+      knot.selectedOrb = null;
+      const finalSock = dropSock || findNearestSocketToLocal(orb.pos, 0.45) || knot.sockets[orb.socketId];
+      moveOrSwapOrbToSocket(orb, finalSock, true);
     }
 
-    function handleControllerTriggerUp(handId) {
-      if (state.activeMode === 'slingshot' && sling.isDrawing && (handId === 'right' || !state.isVR)) {
-        fireSlingshotOrb();
-      }
-    }
-
-    function handleControllerGripDown(handId) {
+    function handleGripDown(handId) {
       sfx.init();
-      if (state.screen !== 'playing') return;
-      if (state.activeMode === 'slingshot' && handId === 'right') {
-        if (state.orbsLeft > 0) { sling.isDrawing = true; sling.lastTensionNotch = 0; }
-      } else if (state.activeMode === 'tabletop') {
-        // Grip with EITHER hand grabs & spins the 3D miniature turntable smoothly!
-        tt.isSpinningGrab = true;
-        tt.spinGrabHand = handId;
-        const hp = new THREE.Vector3();
-        (handId === 'left' ? leftCtrlGroup : rightCtrlGroup).getWorldPosition(hp);
-        tt.spinStartHandX = hp.x;
-        tt.spinStartYaw = tt.targetYaw;
-        sfx.turntableTick();
+      if (state.screen === 'menu') return;
+      knot.orbitGrab = true;
+      knot.orbitHand = handId;
+      const hp = new THREE.Vector3();
+      (handId === 'left' ? leftGear : rightGear).tip.getWorldPosition(hp);
+      knot.orbitStartX = hp.x;
+      knot.orbitStartY = hp.y;
+      knot.orbitStartYaw = knot.targetYaw;
+      knot.orbitStartPitch = knot.targetPitch;
+    }
+    function handleGripUp(handId) {
+      if (knot.orbitGrab && knot.orbitHand === handId) {
+        knot.orbitGrab = false;
+        knot.orbitHand = null;
       }
     }
 
-    function handleControllerGripUp(handId) {
-      if (state.activeMode === 'slingshot' && handId === 'right' && sling.isDrawing) {
-        fireSlingshotOrb();
-      } else if (state.activeMode === 'tabletop' && tt.isSpinningGrab && tt.spinGrabHand === handId) {
-        tt.isSpinningGrab = false;
-        tt.spinGrabHand = null;
-      }
-    }
-
-    // Wire WebXR Controllers
     function setupVRController(index) {
       const ctrl = renderer.xr.getController(index);
       playerRig.add(ctrl);
@@ -2273,98 +1683,98 @@
       ctrl.addEventListener('connected', (ev) => {
         const hand = ev.data && ev.data.handedness ? ev.data.handedness : (index === 0 ? 'right' : 'left');
         ctrl.userData.handedness = hand;
-        if (hand === 'left') {
-          leftConnected = true; leftGamepad = ev.data ? ev.data.gamepad : null;
-          ctrl.add(leftCtrlGroup); leftCtrlGroup.position.set(0, 0, 0); leftCtrlGroup.rotation.set(0, 0, 0);
-        } else {
-          rightConnected = true; rightGamepad = ev.data ? ev.data.gamepad : null;
-          ctrl.add(rightCtrlGroup); rightCtrlGroup.position.set(0, 0, 0); rightCtrlGroup.rotation.set(0, 0, 0);
-        }
+        const gear = hand === 'left' ? leftGear : rightGear;
+        gear.connected = true;
+        gear.gamepad = ev.data ? ev.data.gamepad : null;
+        ctrl.add(gear.root);
+        gear.root.position.set(0, 0, 0); gear.root.rotation.set(0, 0, 0);
       });
       ctrl.addEventListener('disconnected', () => {
-        if (ctrl.userData.handedness === 'left') { leftConnected = false; leftGamepad = null; }
-        else { rightConnected = false; rightGamepad = null; }
+        const gear = ctrl.userData.handedness === 'left' ? leftGear : rightGear;
+        gear.connected = false; gear.gamepad = null;
+        gear.beam.visible = false; gear.dot.visible = false;
       });
-      ctrl.addEventListener('selectstart',  () => handleControllerTriggerDown(ctrl.userData.handedness));
-      ctrl.addEventListener('selectend',    () => handleControllerTriggerUp(ctrl.userData.handedness));
-      ctrl.addEventListener('squeezestart', () => handleControllerGripDown(ctrl.userData.handedness));
-      ctrl.addEventListener('squeezeend',   () => handleControllerGripUp(ctrl.userData.handedness));
+      ctrl.addEventListener('selectstart',  () => handleTriggerDown(ctrl.userData.handedness));
+      ctrl.addEventListener('selectend',    () => handleTriggerUp(ctrl.userData.handedness));
+      ctrl.addEventListener('squeezestart', () => handleGripDown(ctrl.userData.handedness));
+      ctrl.addEventListener('squeezeend',   () => handleGripUp(ctrl.userData.handedness));
     }
     setupVRController(0);
     setupVRController(1);
 
     // Desktop Mouse & Keyboard Controls
-    let desktopDraggingSpin = false;
-    let desktopDragStartX = 0, desktopDragStartY = 0;
-    let desktopSpinStartYaw = 0;
+    let desktopOrbiting = false;
+    let dStartX = 0, dStartY = 0, dStartYaw = 0, dStartPitch = 0;
 
     function updateMouse(e) {
       mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
     }
-
     window.addEventListener('contextmenu', e => { if (state.screen !== 'menu') e.preventDefault(); });
 
     window.addEventListener('pointerdown', (e) => {
       if (state.isVR || state.screen === 'menu') return;
       if (e.target.closest('#desktop-bar')) return;
       updateMouse(e);
-      sfx.init();
-
-      if (e.button === 2 && state.activeMode === 'tabletop') {
-        desktopDraggingSpin = true;
-        desktopDragStartX = e.clientX;
-        desktopSpinStartYaw = tt.targetYaw;
+      if (e.button === 2) {
+        desktopOrbiting = true;
+        dStartX = e.clientX; dStartY = e.clientY;
+        dStartYaw = knot.targetYaw; dStartPitch = knot.targetPitch;
         return;
       }
-      if (e.button === 0) {
-        desktopDragStartX = e.clientX;
-        desktopDragStartY = e.clientY;
-        sling.desktopPullX = 0; sling.desktopPullY = 0;
-        handleControllerTriggerDown('mouse');
-      }
+      if (e.button === 0) handleTriggerDown('mouse');
     });
 
     window.addEventListener('pointermove', (e) => {
       if (state.isVR) return;
       updateMouse(e);
-      if (desktopDraggingSpin && state.activeMode === 'tabletop') {
-        tt.targetYaw = desktopSpinStartYaw + (e.clientX - desktopDragStartX) * 0.011;
-      } else if (sling.isDrawing && state.activeMode === 'slingshot') {
-        sling.desktopPullX = (e.clientX - desktopDragStartX) / 210;
-        sling.desktopPullY = (e.clientY - desktopDragStartY) / 180;
+      if (desktopOrbiting) {
+        knot.targetYaw   = dStartYaw   + (e.clientX - dStartX) * 0.010;
+        knot.targetPitch = THREE.MathUtils.clamp(dStartPitch + (e.clientY - dStartY) * 0.008, -1.25, 1.25);
       }
     });
 
     window.addEventListener('pointerup', (e) => {
       if (state.isVR) return;
-      if (e.button === 2) desktopDraggingSpin = false;
-      if (e.button === 0) handleControllerTriggerUp('mouse');
+      if (e.button === 2) desktopOrbiting = false;
+      if (e.button === 0) handleTriggerUp('mouse');
     });
 
-    const keysHeld = { KeyA: false, KeyD: false, ArrowLeft: false, ArrowRight: false };
+    const keysDown = { KeyA: false, KeyD: false, KeyW: false, KeyS: false, ArrowLeft: false, ArrowRight: false, ArrowUp: false, ArrowDown: false };
     window.addEventListener('keydown', (e) => {
-      if (e.code in keysHeld) keysHeld[e.code] = true;
+      if (e.code in keysDown) keysDown[e.code] = true;
       if (state.screen === 'menu') return;
-      if (e.code === 'Digit1') switchMode('slingshot');
-      else if (e.code === 'Digit2') switchMode('tabletop');
-      else if (e.code === 'KeyR') loadMode(state.activeMode);
+      if (e.code === 'KeyZ') undoLastMove();
+      else if (e.code === 'KeyR') loadLevel(state.levelIndex);
     });
-    window.addEventListener('keyup', (e) => { if (e.code in keysHeld) keysHeld[e.code] = false; });
+    window.addEventListener('keyup', (e) => { if (e.code in keysDown) keysDown[e.code] = false; });
 
     // =========================================================================
-    // START MENU & WEBXR LAUNCH
+    // MENU, LEVEL SELECTOR & WEBXR SESSION
     // =========================================================================
-    let selectedStartMode = 'slingshot';
-    document.querySelectorAll('.mode-card').forEach(card => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
-        card.classList.add('active');
-        selectedStartMode = card.dataset.mode;
-        loadMode(selectedStartMode);
-        state.screen = 'menu';
+    const levelGridEl = document.getElementById('level-grid');
+    function renderLevelCards() {
+      levelGridEl.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const best = records[idx] || 0;
+        const stars = best > 0 ? '★'.repeat(best) + '☆'.repeat(3 - best) : '☆☆☆';
+        const card = document.createElement('div');
+        card.className = `level-card${idx === state.selectedLevel ? ' active' : ''}`;
+        card.innerHTML = `
+          <div class="l-top"><span>LEVEL ${idx + 1}</span><span class="l-stars">${stars}</span></div>
+          <div class="l-name">${lvl.name}</div>
+          <div class="l-meta">${lvl.initPerm.length} Orbs • ${lvl.edges.length} Ropes</div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedLevel = idx;
+          renderLevelCards();
+          loadLevel(idx);
+          state.screen = 'menu';
+        });
+        levelGridEl.appendChild(card);
       });
-    });
+    }
+    renderLevelCards();
 
     function wireSeg(id, cb) {
       const el = document.getElementById(id);
@@ -2376,7 +1786,7 @@
         });
       });
     }
-    wireSeg('posture-group', v => { state.posture = v; applyCameraForMode(); });
+    wireSeg('posture-group', v => { state.posture = v; applyPostureOffset(); });
     wireSeg('audio-group', v => { state.audioEnabled = (v === 'on'); });
 
     const overlayEl = document.getElementById('overlay');
@@ -2384,11 +1794,9 @@
     const vrBtn = document.getElementById('btn-enter-vr');
     const vrStatusEl = document.getElementById('vr-status');
 
-    document.getElementById('bar-sling').addEventListener('click', () => switchMode('slingshot'));
-    document.getElementById('bar-table').addEventListener('click', () => switchMode('tabletop'));
-    document.getElementById('bar-spin-l').addEventListener('click', () => { tt.targetYaw += Math.PI / 2; sfx.turntableTick(); });
-    document.getElementById('bar-spin-r').addEventListener('click', () => { tt.targetYaw -= Math.PI / 2; sfx.turntableTick(); });
-    document.getElementById('bar-reset').addEventListener('click', () => loadMode(state.activeMode));
+    document.getElementById('bar-undo').addEventListener('click', undoLastMove);
+    document.getElementById('bar-reset').addEventListener('click', () => loadLevel(state.levelIndex));
+    document.getElementById('bar-next').addEventListener('click', () => loadLevel((state.levelIndex + 1) % LEVELS.length));
     document.getElementById('bar-menu').addEventListener('click', () => {
       state.screen = 'menu'; worldModal.visible = false;
       overlayEl.classList.remove('hidden'); desktopBar.classList.remove('visible');
@@ -2399,7 +1807,8 @@
       state.isVR = false;
       overlayEl.classList.add('hidden');
       desktopBar.classList.add('visible');
-      loadMode(selectedStartMode);
+      applyPostureOffset();
+      loadLevel(state.selectedLevel);
     });
 
     async function checkVR() {
@@ -2412,10 +1821,10 @@
         const ok = await navigator.xr.isSessionSupported('immersive-vr');
         if (ok) {
           vrBtn.textContent = 'Enter VR'; vrBtn.disabled = false;
-          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose a game above and tap Enter VR.';
+          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose a level and tap Enter VR.';
         } else {
           vrBtn.textContent = 'VR Headset Not Detected'; vrBtn.disabled = true;
-          vrStatusEl.textContent = 'No VR headset detected here — preview both games right now on Desktop!';
+          vrStatusEl.textContent = 'No VR headset detected here — preview all 6 3D knots right now on Desktop!';
         }
       } catch (_) {
         vrBtn.textContent = 'VR Unavailable'; vrBtn.disabled = true;
@@ -2430,16 +1839,17 @@
         const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
         session.addEventListener('end', () => {
           state.isVR = false; state.screen = 'menu';
-          playerRig.add(leftCtrlGroup, rightCtrlGroup);
+          playerRig.add(leftGear.root, rightGear.root);
           overlayEl.classList.remove('hidden');
-          applyCameraForMode();
+          applyPostureOffset();
         });
         renderer.xr.setReferenceSpaceType('local-floor');
         await renderer.xr.setSession(session);
         state.isVR = true;
         overlayEl.classList.add('hidden');
         desktopBar.classList.remove('visible');
-        loadMode(selectedStartMode);
+        applyPostureOffset();
+        loadLevel(state.selectedLevel);
       } catch (err) {
         vrStatusEl.textContent = `Could not start VR session: ${err.message}`;
       }
@@ -2455,13 +1865,17 @@
       state.elapsed += dt;
 
       motes.rotation.y = Math.sin(state.elapsed * 0.14) * 0.08;
-      leftHandMesh.ring.rotation.z -= dt * 2.2;
-      rightHandMesh.ring.rotation.z += dt * 2.2;
+      leftGear.ring.rotation.z -= dt * 2.2;
+      rightGear.ring.rotation.z += dt * 2.2;
 
-      // Desktop smooth keyboard rotation for Tabletop Tower
-      if (!state.isVR && state.activeMode === 'tabletop' && state.screen === 'playing') {
-        const spin = (keysHeld.KeyA || keysHeld.ArrowLeft ? 1 : 0) - (keysHeld.KeyD || keysHeld.ArrowRight ? 1 : 0);
-        if (spin !== 0) tt.targetYaw += spin * dt * 2.2;
+      // Desktop smooth WASD / Arrow 360° orbit
+      if (!state.isVR && state.screen !== 'menu') {
+        const dyaw   = (keysDown.KeyA || keysDown.ArrowLeft ? 1 : 0) - (keysDown.KeyD || keysDown.ArrowRight ? 1 : 0);
+        const dpitch = (keysDown.KeyW || keysDown.ArrowUp   ? 1 : 0) - (keysDown.KeyS || keysDown.ArrowDown  ? 1 : 0);
+        if (dyaw !== 0) knot.targetYaw += dyaw * dt * 2.1;
+        if (dpitch !== 0) knot.targetPitch = THREE.MathUtils.clamp(knot.targetPitch + dpitch * dt * 1.6, -1.25, 1.25);
+      } else if (state.screen === 'menu') {
+        knot.targetYaw += dt * 0.35;
       }
 
       // Freed birds soaring into canyon sky
@@ -2470,49 +1884,33 @@
         fb.age += dt;
         const t = fb.age;
         fb.prevPos.copy(fb.mesh.position);
-        fb.mesh.position.x = fb.startPos.x + Math.sin(t * 2.5 * fb.dir) * 1.15 * fb.scale;
-        fb.mesh.position.y = fb.startPos.y + t * 2.2 * fb.scale + Math.sin(t * 7) * 0.10;
-        fb.mesh.position.z = fb.startPos.z + Math.sin(Math.min(Math.PI, t * 1.4)) * 1.5 * fb.scale - t * 0.6;
+        fb.mesh.position.x = fb.startPos.x + Math.sin(t * 2.5 * fb.dir) * 0.72;
+        fb.mesh.position.y = fb.startPos.y + t * 1.45 + Math.sin(t * 7) * 0.08;
+        fb.mesh.position.z = fb.startPos.z + Math.sin(Math.min(Math.PI, t * 1.4)) * 0.65 - t * 0.45;
         const vel = fb.mesh.position.clone().sub(fb.prevPos);
         if (vel.lengthSq() > 0.00001) fb.mesh.lookAt(fb.mesh.position.clone().add(vel));
         const fl = Math.sin(t * 28) * 0.96;
         fb.mesh.userData.wL.rotation.z = fl; fb.mesh.userData.wR.rotation.z = -fl;
         fb.sparkClock += dt;
-        if (fb.sparkClock > 0.08) { fb.sparkClock = 0; spawnShards(fb.mesh.position, fb.mesh.userData.theme.hex, 2, 1.3, 1.2, fb.scale); }
+        if (fb.sparkClock > 0.08) { fb.sparkClock = 0; spawnShards(fb.mesh.position, fb.mesh.userData.theme.hex, 2, 1.3, 0.9); }
         if (t > 4.6) { scene.remove(fb.mesh); freedBirds.splice(i, 1); }
       }
 
-      // Shards & popups
+      // Shards pool
       for (const s of shards) {
         if (!s.active) continue;
         s.life += dt;
         if (s.life >= s.maxLife) { s.active = false; s.mesh.visible = false; continue; }
-        s.vel.y -= 8.4 * dt;
+        s.vel.y -= 5.2 * dt;
         s.mesh.position.addScaledVector(s.vel, dt);
         s.mesh.rotation.x += s.rotVel.x * dt; s.mesh.rotation.y += s.rotVel.y * dt;
         s.mesh.material.opacity = 1 - s.life / s.maxLife;
       }
-      for (let i = popups.length - 1; i >= 0; i--) {
-        const p = popups[i];
-        p.life += dt;
-        p.sp.position.y += dt * 0.50;
-        p.sp.material.opacity = Math.max(0, 1 - p.life / p.maxLife);
-        if (p.life >= p.maxLife) { scene.remove(p.sp); p.tex.dispose(); p.sp.material.dispose(); popups.splice(i, 1); }
-      }
-
-      if (state.damageFlash > 0) {
-        state.damageFlash = Math.max(0, state.damageFlash - dt);
-        damageFlashMesh.material.opacity = (state.damageFlash / 0.55) * 0.36;
-      } else damageFlashMesh.material.opacity = 0;
 
       if (state.screen !== 'menu') {
-        updatePointersAndHands();
-        if (state.activeMode === 'slingshot') updateSlingshotVisualsAndPhysics(dt);
-        else updateTabletopPhysics(dt);
-      } else if (state.activeMode === 'tabletop' && tt.towerPivot) {
-        // Gentle preview turntable spin behind menu
-        tt.towerPivot.rotation.y += dt * 0.35;
+        updatePointersAndDrag();
       }
+      updateKnotVisuals(dt);
 
       state.hudTimer += dt;
       if (state.hudDirty && state.hudTimer >= 0.05) {
@@ -2523,7 +1921,8 @@
       renderer.render(scene, camera);
     }
 
-    loadMode('slingshot');
+    applyPostureOffset();
+    loadLevel(0);
     state.screen = 'menu';
     updateHUD();
     renderer.setAnimationLoop(animate);
