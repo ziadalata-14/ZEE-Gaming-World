@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Free the Captives VR v7: 3-Mode Puzzle Lab — ZEE GAMES WORLD</title>
+  <title>Free the Captives VR v8: Slingshot &amp; Tabletop — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -17,7 +17,8 @@
       -webkit-user-select: none;
       touch-action: none;
     }
-    canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas:active { cursor: grabbing; }
 
     #overlay {
       position: fixed;
@@ -36,7 +37,7 @@
       pointer-events: none;
     }
     .panel {
-      width: min(710px, 95vw);
+      width: min(690px, 95vw);
       padding: 24px 28px;
       border-radius: 18px;
       background: linear-gradient(160deg, rgba(16, 36, 48, 0.95), rgba(8, 19, 27, 0.98));
@@ -120,54 +121,54 @@
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
       margin-bottom: 16px;
       text-align: left;
     }
-    @media (max-width: 620px) {
+    @media (max-width: 580px) {
       .mode-grid { grid-template-columns: 1fr; }
     }
     .mode-card {
-      padding: 12px 12px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(56, 212, 255, 0.28);
-      background: rgba(10, 24, 34, 0.82);
+      padding: 14px 15px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(56, 212, 255, 0.30);
+      background: rgba(10, 24, 34, 0.84);
       cursor: pointer;
       transition: all 0.18s ease;
     }
     .mode-card:hover {
-      border-color: rgba(245, 166, 35, 0.72);
+      border-color: rgba(245, 166, 35, 0.75);
       transform: translateY(-2px);
     }
     .mode-card.active {
       border-color: #fff0b8;
-      background: linear-gradient(155deg, rgba(56, 212, 255, 0.26), rgba(245, 166, 35, 0.28));
-      box-shadow: 0 0 16px rgba(245, 166, 35, 0.32);
+      background: linear-gradient(155deg, rgba(56, 212, 255, 0.26), rgba(245, 166, 35, 0.30));
+      box-shadow: 0 0 18px rgba(245, 166, 35, 0.34);
     }
     .m-badge {
       display: inline-block;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.11em;
       color: #38d4ff;
       text-transform: uppercase;
       margin-bottom: 4px;
     }
     .m-title {
-      font-size: 14.5px;
+      font-size: 16px;
       font-weight: 800;
       color: #fff4d6;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .m-desc {
-      font-size: 11.5px;
-      color: #b4d4e3;
-      line-height: 1.42;
+      font-size: 12px;
+      color: #b7d7e6;
+      line-height: 1.46;
     }
-    .m-moves {
-      margin-top: 7px;
-      font-size: 10.5px;
+    .m-meta {
+      margin-top: 8px;
+      font-size: 11px;
       font-weight: 700;
       color: #ffd15c;
     }
@@ -214,7 +215,8 @@
       border-top: 1px solid rgba(56, 212, 255, 0.2);
       font-size: 11.5px;
       color: #aac9d6;
-      line-height: 1.5;
+      line-height: 1.52;
+      text-align: left;
     }
     .tips strong { color: #fff0b8; }
 
@@ -238,7 +240,7 @@
     }
     #desktop-bar.visible { display: flex; }
     .mini-btn {
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid rgba(56, 212, 255, 0.45);
       background: rgba(22, 54, 72, 0.84);
@@ -261,11 +263,11 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • VR PUZZLE LAB v7</div>
+      <div class="brand">ZEE GAMES WORLD • VR NATIVE EDITION v8</div>
       <h1>FREE THE CAPTIVES</h1>
-      <div class="tagline">12 Angled Stones • 81 Crystal Blocks • Rebuilt Telekinetic Slide</div>
+      <div class="tagline">Two True Hand-Driven 3D VR Experiences</div>
       <p class="subtitle">
-        Test all three upgraded VR puzzle modes side-by-side! Both hands have live pointer beams in VR, and you can switch modes anytime from the floating dock below the puzzle.
+        Pick either VR-native game below — switch between both anytime inside VR using the floating console panel without taking off your headset.
       </p>
 
       <div class="controls-grid">
@@ -277,7 +279,7 @@
           </div>
         </div>
         <div class="option-box">
-          <span class="option-label">Sound Effects</span>
+          <span class="option-label">Audio &amp; Effects</span>
           <div class="seg-group" id="audio-group">
             <button class="seg-btn active" data-val="on">Audio ON</button>
             <button class="seg-btn" data-val="off">Muted</button>
@@ -285,25 +287,19 @@
         </div>
       </div>
 
-      <div class="option-label" style="text-align:left; margin-bottom:6px;">Choose a Puzzle Mode to Start</div>
+      <div class="option-label" style="text-align:left; margin-bottom:6px;">Choose Which Game to Play</div>
       <div class="mode-grid" id="mode-grid">
-        <div class="mode-card active" data-mode="gravity">
-          <div class="m-badge">Mode 1 • 12 Angled Stones</div>
-          <div class="m-title">Gravity Drop</div>
-          <div class="m-desc">Multi-tier cascade of 12 angled carved stones, deflectors &amp; chasm bridge. Pop the right 5 blockers so gravity rolls the Golden Key into the cage!</div>
-          <div class="m-moves">6 Moves Allowed • Golden Falcon</div>
+        <div class="mode-card active" data-mode="slingshot">
+          <div class="m-badge">Game 1 • 3D Rigid-Body Physics</div>
+          <div class="m-title">Two-Handed VR Slingshot</div>
+          <div class="m-desc">Hold the carved slingshot in your left hand, pull back the pouch with your right hand to aim a live 3D arc, and topple a genuine 3D stone &amp; wood ruin fortress to free all 3 Captive Birds!</div>
+          <div class="m-meta">5 Stone Orbs • Real 3D Collapses • Explosive Solar Cores</div>
         </div>
-        <div class="mode-card" data-mode="cluster">
-          <div class="m-badge">Mode 2 • 9×9 Smaller Blocks</div>
-          <div class="m-title">3D Cluster Collapse</div>
-          <div class="m-desc">81 smaller faceted jewel cubes in 4 colors stacked above the Black Foundation Row. One tap shatters huge clusters to drop the Golden Key to the cage!</div>
-          <div class="m-moves">15 Moves Allowed • Sapphire Jay</div>
-        </div>
-        <div class="mode-card" data-mode="slide">
-          <div class="m-badge">Mode 3 • Rebuilt &amp; Smooth</div>
-          <div class="m-title">Telekinetic Slide</div>
-          <div class="m-desc">Grab &amp; drag stone slabs with a glowing cyan tractor beam—OR simply tap either side of a slab to telekinetically glide it! Slide the Key out to free the bird.</div>
-          <div class="m-moves">10 Moves Allowed • Emerald Parrot</div>
+        <div class="mode-card" data-mode="tabletop">
+          <div class="m-badge">Game 2 • Hands-On 3D Miniature</div>
+          <div class="m-title">3D Tabletop Ruin Tower</div>
+          <div class="m-desc">A 4-sided ancient temple floats right in front of your hands! Spin the tower 360° to inspect all four faces, push in the stone bridge, flip the diverter, lift the gate, and pull the pin to roll the Golden Key around the tower into the Bird Cage!</div>
+          <div class="m-meta">360° Spinnable 3D Tower • Physical Pins &amp; Gates</div>
         </div>
       </div>
 
@@ -314,16 +310,18 @@
       <div id="vr-status" class="vr-status">Detecting WebXR headset support...</div>
 
       <div class="tips">
-        <strong>VR Controls:</strong> Both Left &amp; Right hands show live cyan pointer beams. Press <strong>Trigger</strong> to pop blocks/clusters. In Mode 3, <strong>Hold Trigger or Grip &amp; move hand</strong> to drag slabs along their glowing guide track—or just <strong>Tap</strong> a slab to glide it!<br />
-        <strong>Desktop Controls:</strong> <strong>Click</strong> blocks/clusters • In Mode 3, <strong>Click &amp; Drag</strong> (or simply <strong>Click</strong>) slabs • <strong>1 / 2 / 3</strong> switch modes • <strong>R</strong> Reset.
+        <strong>VR Slingshot:</strong> Left hand holds the Slingshot • Hold <strong>Right Trigger / Grip</strong> and pull back to stretch bands &amp; aim the 3D arc • <strong>Release</strong> to smash the fortress!<br />
+        <strong>VR Tabletop Tower:</strong> Hold <strong>Left Grip</strong> &amp; move hand (or tap the turntable arrows) to spin the 3D tower 360° • Reach in or point with <strong>Right Hand + Trigger</strong> to pull pins, push bridges, and flip gates!<br />
+        <strong>Desktop:</strong> <em>Slingshot:</em> Click &amp; drag down/sideways to pull bands, release to fire • <em>Tabletop:</em> Right-click drag (or <strong>A / D</strong>) to spin 360°, Left-click mechanisms • <strong>R</strong> Reset.
       </div>
     </div>
   </div>
 
   <div id="desktop-bar">
-    <button class="mini-btn active" id="bar-m1">1. Gravity Drop (12 Stones)</button>
-    <button class="mini-btn" id="bar-m2">2. Cluster Collapse (9×9)</button>
-    <button class="mini-btn" id="bar-m3">3. Telekinetic Slide</button>
+    <button class="mini-btn active" id="bar-sling">1. VR Slingshot</button>
+    <button class="mini-btn" id="bar-table">2. 3D Tabletop Tower</button>
+    <button class="mini-btn" id="bar-spin-l" style="display:none;">⟲ Spin Left (A)</button>
+    <button class="mini-btn" id="bar-spin-r" style="display:none;">Spin Right (D) ⟳</button>
     <button class="mini-btn" id="bar-reset">Reset (R)</button>
     <button class="mini-btn" id="bar-menu">Menu</button>
   </div>
@@ -331,66 +329,54 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
       }
     }
   </script>
 
   <script type="module">
     import * as THREE from 'three';
+    import * as CANNON from 'cannon-es';
 
     // =========================================================================
-    // PALETTE, BIRD THEMES, MODE CONFIG & GLOBAL STATE
+    // PALETTE, BIRD THEMES & GLOBAL STATE
     // =========================================================================
     const PALETTE = {
       amber: 0xf5a623,
-      sapphire: 0x38b6ff,
-      emerald: 0x34d978,
-      ruby: 0xff5478,
       solar: 0xfff0b8,
       cyan: 0x38d4ff,
       crimson: 0xff3b5c,
-      wood: 0xb37438
+      emerald: 0x34d978,
+      wood: 0xa66a32
     };
 
-    const BIRD_THEMES = {
-      gravity: { name: 'GOLDEN FALCON',  hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xf5b82e, wingHex: 0xffe88c, pitch: 1.00 },
-      cluster: { name: 'SAPPHIRE JAY',   hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x1ea8f5, wingHex: 0x9eeaff, pitch: 1.18 },
-      slide:   { name: 'EMERALD PARROT', hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x28c76f, wingHex: 0xa0ffbe, pitch: 0.90 }
-    };
-
-    const MODE_INFO = {
-      gravity: {
-        title: 'MODE 1: GRAVITY DROP (12 STONES)',
-        moves: 6,
-        goal: 'Pop the 5 amber & wood blockers so gravity rolls the Golden Key down all 12 angled stones into the Cage. Keep the Chasm Bridge & Black Boulder Plank!'
-      },
-      cluster: {
-        title: 'MODE 2: CLUSTER COLLAPSE (9×9)',
-        moves: 15,
-        goal: 'Tap any matching group of 2+ small jewel blocks to trigger giant gravity cascades and drop the Golden Key onto the Bird Cage!'
-      },
-      slide: {
-        title: 'MODE 3: TELEKINETIC SLIDE',
-        moves: 10,
-        goal: 'Hold Trigger/Grip & drag slabs—or simply TAP a slab—to slide stones along their glowing tracks and glide the Golden Key into the Cage!'
-      }
-    };
+    const BIRD_THEMES = [
+      { name: 'GOLDEN FALCON',  hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xf5b82e, wingHex: 0xffe88c, pitch: 1.00 },
+      { name: 'SAPPHIRE JAY',   hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x1ea8f5, wingHex: 0x9eeaff, pitch: 1.18 },
+      { name: 'EMERALD PARROT', hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x28c76f, wingHex: 0xa0ffbe, pitch: 0.90 }
+    ];
 
     const state = {
-      screen: 'menu',       // 'menu' | 'playing' | 'won' | 'failed'
-      activeMode: 'gravity',
+      screen: 'menu',         // 'menu' | 'playing' | 'won' | 'failed'
+      activeMode: 'slingshot',// 'slingshot' | 'tabletop'
       isVR: false,
       posture: 'standing',
       audioEnabled: true,
       elapsed: 0,
-      movesLeft: 6,
-      movesUsed: 0,
-      solvedModes: { gravity: false, cluster: false, slide: false },
       damageFlash: 0,
       hudDirty: true,
       hudTimer: 0,
-      hoveredInfo: 'POINT AT BLOCKS OR DOCK'
+      solvedModes: { slingshot: false, tabletop: false },
+
+      // Mode 1 (Slingshot) counters
+      orbsLeft: 5,
+      birdsFreed: 0,
+      totalBirds: 3,
+      slingStatus: 'PULL BACK RIGHT HAND TO AIM',
+
+      // Mode 2 (Tabletop) counters
+      tableStatus: 'SPIN TOWER 360° & PREPARE THE PATH'
     };
 
     // =========================================================================
@@ -415,46 +401,54 @@
         const gain = this.ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(36, endFreq), now + dur);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(32, endFreq), now + dur);
         gain.gain.setValueAtTime(0.0008, now);
         gain.gain.linearRampToValueAtTime(vol, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + dur + 0.02);
       }
-      popBlock(isAmber = false) {
-        if (isAmber) {
-          this.playTone(620, 0.16, 'triangle', 0.15, 1180);
-          this.playTone(1240, 0.18, 'sine', 0.10, 1780, 0.015);
-        } else {
-          this.playTone(210, 0.14, 'square', 0.11, 78);
-          this.playTone(360, 0.09, 'triangle', 0.09, 145, 0.02);
-        }
+      bandCreak(tension) { this.playTone(140 + tension * 180, 0.045, 'triangle', 0.06, 160 + tension * 210); }
+      slingLaunch(power) {
+        this.playTone(180 + power * 140, 0.18, 'triangle', 0.18, 95);
+        this.playTone(360 + power * 260, 0.12, 'sine', 0.12, 140, 0.02);
       }
-      clusterShatter(count) {
-        const pitch = Math.min(1.8, 0.92 + count * 0.085);
-        this.playTone(520 * pitch, 0.18, 'triangle', 0.16, 1080 * pitch);
-        this.playTone(780 * pitch, 0.22, 'sine', 0.12, 1540 * pitch, 0.025);
-        if (count >= 5) this.playTone(1040 * pitch, 0.28, 'sine', 0.12, 1980 * pitch, 0.06);
+      woodHit(strength) {
+        const v = Math.min(0.18, 0.04 + strength * 0.025);
+        this.playTone(170 + Math.random() * 50, 0.10, 'square', v, 75);
       }
-      grabStart() { this.playTone(340, 0.10, 'sine', 0.12, 580); }
-      notchTick() { this.playTone(460, 0.045, 'triangle', 0.07, 560); }
-      slideSnap() { this.playTone(155, 0.11, 'triangle', 0.14, 76); }
-      stoneClank() { this.playTone(135, 0.16, 'sawtooth', 0.14, 62); }
-      landThud() { this.playTone(115, 0.08, 'sine', 0.08, 45); }
-      errorBuzz() { this.playTone(150, 0.24, 'sawtooth', 0.14, 68); }
-      collapse() {
-        this.playTone(95, 1.05, 'sawtooth', 0.18, 38);
-        this.playTone(68, 1.20, 'square', 0.12, 34, 0.06);
+      stoneHit(strength) {
+        const v = Math.min(0.18, 0.04 + strength * 0.022);
+        this.playTone(115 + Math.random() * 35, 0.12, 'sawtooth', v, 48);
       }
-      unlockAndBird(pitch = 1.0) {
+      solarBoom() {
+        this.playTone(110, 0.48, 'sawtooth', 0.24, 34);
+        this.playTone(260, 0.32, 'triangle', 0.16, 70, 0.03);
+        this.playTone(620, 0.24, 'sine', 0.11, 210, 0.05);
+      }
+      pinPull() {
+        this.playTone(340, 0.09, 'triangle', 0.14, 640);
+        this.playTone(540, 0.07, 'sine', 0.09, 780, 0.04);
+      }
+      gateMechanism() {
+        this.playTone(210, 0.14, 'sawtooth', 0.11, 310);
+        this.playTone(420, 0.10, 'triangle', 0.10, 560, 0.05);
+      }
+      turntableTick() { this.playTone(310, 0.03, 'triangle', 0.05, 240); }
+      birdFree(pitch = 1.0) {
         this.playTone(520, 0.09, 'square', 0.12, 1020);
-        this.playTone(1300 * pitch, 0.10, 'sine', 0.14, 1860 * pitch, 0.12);
-        this.playTone(1520 * pitch, 0.11, 'sine', 0.14, 2180 * pitch, 0.23);
-        this.playTone(1760 * pitch, 0.20, 'sine', 0.15, 2500 * pitch, 0.34);
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
-          this.playTone(n, 0.38, 'triangle', 0.13, n, 0.18 + i * 0.07);
+        this.playTone(1280 * pitch, 0.10, 'sine', 0.15, 1860 * pitch, 0.10);
+        this.playTone(1520 * pitch, 0.11, 'sine', 0.15, 2180 * pitch, 0.21);
+        this.playTone(1760 * pitch, 0.22, 'sine', 0.16, 2500 * pitch, 0.32);
+      }
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
+          this.playTone(n, 0.42, 'triangle', 0.14, n, i * 0.08);
         });
+      }
+      failDrop() {
+        this.playTone(180, 0.45, 'sawtooth', 0.18, 52);
+        this.playTone(120, 0.55, 'square', 0.12, 42, 0.08);
       }
       uiClick() { this.playTone(680, 0.07, 'triangle', 0.11, 920); }
     }
@@ -469,50 +463,57 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.15;
     renderer.xr.enabled = true;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x263f3f);
-    scene.fog = new THREE.FogExp2(0x304d4c, 0.030);
+    scene.background = new THREE.Color(0x284240);
+    scene.fog = new THREE.FogExp2(0x324f4d, 0.026);
 
     const playerRig = new THREE.Group();
     scene.add(playerRig);
 
-    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.05, 85);
-    camera.position.set(0, 1.82, 0.85);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.04, 90);
+    camera.position.set(0, 1.66, 0.55);
     playerRig.add(camera);
 
-    function applyPostureOffset() {
+    function applyCameraForMode() {
       if (state.isVR) {
-        playerRig.position.set(0, state.posture === 'sitting' ? 0.36 : 0.0, 0);
+        playerRig.position.set(0, state.posture === 'sitting' ? 0.34 : 0.0, 0);
       } else {
         playerRig.position.set(0, 0, 0);
-        camera.position.set(0, state.posture === 'sitting' ? 1.62 : 1.82, 0.92);
-        camera.lookAt(0, 1.88, -4.6);
+        if (state.activeMode === 'tabletop') {
+          // Close-up intimate view right over the 3D miniature tabletop tower!
+          camera.position.set(0, 1.38, 0.42);
+          camera.lookAt(0, 1.12, -0.78);
+        } else {
+          // Clear panoramic view over the slingshot toward the 3D fortress!
+          camera.position.set(0, state.posture === 'sitting' ? 1.54 : 1.72, 0.65);
+          camera.lookAt(0, 1.55, -6.2);
+        }
       }
     }
 
     // =========================================================================
     // PROCEDURAL TEXTURES
     // =========================================================================
-    function createCarvedStoneTexture(tint = '#5e665c') {
+    function createCarvedStoneTexture(tint = '#636c61') {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       ctx.fillStyle = tint; ctx.fillRect(0, 0, 256, 256);
       for (let i = 0; i < 850; i++) {
         const s = 1 + Math.random() * 3.5;
-        const sh = 52 + Math.floor(Math.random() * 54);
+        const sh = 55 + Math.floor(Math.random() * 55);
         ctx.fillStyle = `rgb(${sh + 6},${sh + 8},${sh})`;
         ctx.fillRect(Math.random() * 256, Math.random() * 256, s, s);
       }
       for (let i = 0; i < 20; i++) {
-        ctx.fillStyle = `rgba(74, 128, 66, ${0.16 + Math.random() * 0.22})`;
+        ctx.fillStyle = `rgba(74, 128, 66, ${0.18 + Math.random() * 0.22})`;
         ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 88, 6 + Math.random() * 14, 0, Math.PI * 2); ctx.fill();
       }
       ctx.strokeStyle = 'rgba(255, 245, 215, 0.24)'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 240, 240);
-      ctx.strokeStyle = 'rgba(18, 22, 20, 0.65)'; ctx.lineWidth = 8; ctx.strokeRect(2, 2, 252, 252);
+      ctx.strokeStyle = 'rgba(18, 22, 20, 0.62)'; ctx.lineWidth = 8; ctx.strokeRect(2, 2, 252, 252);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
@@ -522,28 +523,26 @@
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#8b572a'; ctx.fillRect(0, 0, 256, 256);
       for (let p = 0; p < 4; p++) {
-        ctx.fillStyle = p % 2 === 0 ? '#9c6432' : '#855125';
+        ctx.fillStyle = p % 2 === 0 ? '#9e6634' : '#855125';
         ctx.fillRect(0, p * 64, 256, 62);
+        for (let g = 0; g < 22; g++) {
+          ctx.fillStyle = 'rgba(42,20,6,0.12)';
+          ctx.fillRect(0, p * 64 + Math.random() * 60, 256, 2);
+        }
         ctx.fillStyle = '#3c210d'; ctx.fillRect(0, p * 64 + 61, 256, 3);
       }
-      ctx.strokeStyle = '#73441d'; ctx.lineWidth = 20;
-      ctx.beginPath(); ctx.moveTo(22, 22); ctx.lineTo(234, 234); ctx.stroke();
-      ctx.strokeStyle = '#333b42'; ctx.lineWidth = 16; ctx.strokeRect(8, 8, 240, 240);
+      ctx.strokeStyle = '#384047'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    function createCrystalTexture(cInner, cMid, cOuter) {
+    function createAmberTexture() {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      const rad = ctx.createRadialGradient(128, 128, 16, 128, 128, 148);
-      rad.addColorStop(0, cInner); rad.addColorStop(0.45, cMid); rad.addColorStop(1, cOuter);
+      const rad = ctx.createRadialGradient(128, 128, 14, 128, 128, 148);
+      rad.addColorStop(0, '#fff9d6'); rad.addColorStop(0.45, '#f9b938'); rad.addColorStop(1, '#994708');
       ctx.fillStyle = rad; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = 3;
-      [[24,24,118,94],[232,24,142,108],[24,232,108,152],[232,232,150,158],[118,94,142,108],[108,152,150,158]].forEach(([x1,y1,x2,y2]) => {
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-      });
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 240, 240);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
@@ -551,75 +550,36 @@
     function createBlackHazardTexture() {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#12151a'; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#3a424d'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
+      ctx.fillStyle = '#14171c'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#3e4652'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 242);
       ctx.fillStyle = '#ff425e';
       for (let x = 20; x < 236; x += 32) {
         ctx.beginPath(); ctx.moveTo(x, 236); ctx.lineTo(x + 14, 236); ctx.lineTo(x + 24, 202); ctx.lineTo(x + 10, 202); ctx.closePath(); ctx.fill();
       }
-      ctx.strokeStyle = 'rgba(255,70,95,0.45)'; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(54, 48); ctx.lineTo(202, 180); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(202, 48); ctx.lineTo(54, 180); ctx.stroke();
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    function createSlideSlabTexture(orient, isKeySled = false) {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      const bg = ctx.createLinearGradient(0, 0, 256, 256);
-      if (isKeySled) {
-        bg.addColorStop(0, '#d6901c'); bg.addColorStop(1, '#8c5308');
-      } else if (orient === 'H') {
-        bg.addColorStop(0, '#325a66'); bg.addColorStop(1, '#1e3942');
-      } else {
-        bg.addColorStop(0, '#4e5c52'); bg.addColorStop(1, '#313d36');
-      }
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 360; i++) {
-        ctx.fillStyle = 'rgba(255,255,255,0.045)';
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 4, 4);
-      }
-      ctx.strokeStyle = isKeySled ? '#fff2bd' : orient === 'H' ? '#5ae2ff' : '#96e6b3';
-      ctx.lineWidth = 12; ctx.strokeRect(8, 8, 240, 240);
-
-      // Bold glowing directional slide arrows
-      ctx.fillStyle = isKeySled ? '#fff8d4' : orient === 'H' ? '#9bf0ff' : '#c4ffd8';
-      ctx.strokeStyle = ctx.fillStyle;
-      ctx.lineWidth = 10;
-      if (orient === 'H') {
-        ctx.beginPath(); ctx.moveTo(56, 128); ctx.lineTo(200, 128); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(26, 128); ctx.lineTo(74, 96); ctx.lineTo(74, 160); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(230, 128); ctx.lineTo(182, 96); ctx.lineTo(182, 160); ctx.closePath(); ctx.fill();
-      } else {
-        ctx.beginPath(); ctx.moveTo(128, 56); ctx.lineTo(128, 200); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(128, 26); ctx.lineTo(96, 74); ctx.lineTo(160, 74); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(128, 230); ctx.lineTo(96, 182); ctx.lineTo(160, 182); ctx.closePath(); ctx.fill();
-      }
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    const stoneTex    = createCarvedStoneTexture();
-    const woodTex     = createWoodTexture();
-    const blackTex    = createBlackHazardTexture();
-    const amberTex    = createCrystalTexture('#fff9d6', '#f9b938', '#994708');
-    const sapphireTex = createCrystalTexture('#d4f8ff', '#38b6ff', '#0c4e94');
-    const emeraldTex  = createCrystalTexture('#d6ffe8', '#34d978', '#0d6b3c');
-    const rubyTex     = createCrystalTexture('#ffd9e2', '#ff4d73', '#8c1031');
-    const slideHTex   = createSlideSlabTexture('H', false);
-    const slideVTex   = createSlideSlabTexture('V', false);
-    const slideKeyTex = createSlideSlabTexture('H', true);
+    const stoneTex = createCarvedStoneTexture();
+    const woodTex  = createWoodTexture();
+    const amberTex = createAmberTexture();
+    const blackTex = createBlackHazardTexture();
 
     // =========================================================================
-    // SUNLIT MOSSY RUIN CANYON ENVIRONMENT
+    // SUNLIT MOSSY CANYON SANCTUARY ENVIRONMENT
     // =========================================================================
-    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1d3f44, 1.3));
-    const sunLight = new THREE.DirectionalLight(0xfff0c8, 2.35);
-    sunLight.position.set(-2.2, 12.0, -3.5);
+    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1e3f44, 1.32));
+    const sunLight = new THREE.DirectionalLight(0xfff1c9, 2.35);
+    sunLight.position.set(-2.5, 12.0, 2.5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -6; sunLight.shadow.camera.right = 6;
+    sunLight.shadow.camera.top = 6; sunLight.shadow.camera.bottom = -4;
     scene.add(sunLight);
-    scene.add(new THREE.PointLight(PALETTE.amber, 1.7, 14)).position.set(0, 2.1, -3.5);
-    scene.add(new THREE.PointLight(PALETTE.cyan, 1.25, 18)).position.set(0, -2.5, -6.5);
+
+    const warmGlow = new THREE.PointLight(PALETTE.amber, 1.4, 14);
+    warmGlow.position.set(0, 2.6, -4.5);
+    scene.add(warmGlow);
 
     const envGroup = new THREE.Group();
     scene.add(envGroup);
@@ -631,14 +591,16 @@
     sGrad.addColorStop(0.55, '#466866'); sGrad.addColorStop(0.82, '#1d3b42'); sGrad.addColorStop(1.0, '#0f252c');
     sCtx.fillStyle = sGrad; sCtx.fillRect(0, 0, 64, 256);
     const skyTex = new THREE.CanvasTexture(skyC); skyTex.colorSpace = THREE.SRGBColorSpace;
-    envGroup.add(new THREE.Mesh(new THREE.SphereGeometry(52, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
+    envGroup.add(new THREE.Mesh(new THREE.SphereGeometry(56, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
 
-    const cliffStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x7c8474, roughness: 0.90 });
-    const darkRuinMat   = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x525c54, roughness: 0.92 });
-    const mossMat       = new THREE.MeshStandardMaterial({ color: 0x45753d, roughness: 0.96 });
+    const cliffMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x7e8776, roughness: 0.90 });
+    const darkStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x525d55, roughness: 0.92 });
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x46783e, roughness: 0.96 });
 
-    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.72, 0.28, 28), darkRuinMat);
+    // Player standing platform
+    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.72, 0.28, 28), darkStoneMat);
     platform.position.set(0, -0.14, 0.12);
+    platform.receiveShadow = true;
     envGroup.add(platform);
 
     const platformTrim = new THREE.Mesh(
@@ -648,40 +610,40 @@
     platformTrim.rotation.x = Math.PI / 2; platformTrim.position.set(0, 0.01, 0.12);
     envGroup.add(platformTrim);
 
-    function addTerrace(x, y, z, w, h, d, rotY = 0) {
+    function addCliff(x, y, z, w, h, d, rotY = 0) {
       const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cliffStoneMat));
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.98, 0.18, d * 0.98), mossMat);
-      cap.position.y = h * 0.5 + 0.08; g.add(cap);
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cliffMat));
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.98, 0.20, d * 0.98), mossMat);
+      cap.position.y = h * 0.5 + 0.09; g.add(cap);
       g.position.set(x, y, z); g.rotation.y = rotY;
       envGroup.add(g);
     }
-    addTerrace(-6.2, 1.2, -3.8, 3.2, 5.4, 4.4, 0.16);
-    addTerrace(-6.8, 4.7, -6.2, 4.2, 4.4, 5.2, 0.12);
-    addTerrace( 6.2, 1.2, -3.8, 3.2, 5.4, 4.4, -0.16);
-    addTerrace( 6.8, 4.7, -6.2, 4.2, 4.4, 5.2, -0.12);
-    addTerrace( 0.0, 7.2, -13.0, 10.6, 3.2, 4.0, 0);
+    addCliff(-7.2, 1.4, -4.5, 3.6, 5.8, 5.0, 0.16);
+    addCliff(-8.0, 4.8, -8.5, 4.5, 4.8, 5.5, 0.12);
+    addCliff( 7.2, 1.4, -4.5, 3.6, 5.8, 5.0, -0.16);
+    addCliff( 8.0, 4.8, -8.5, 4.5, 4.8, 5.5, -0.12);
+    addCliff( 0.0, 7.6, -15.5, 12.6, 3.6, 4.5, 0);
 
     const sunShaft = new THREE.Mesh(
-      new THREE.ConeGeometry(3.8, 14.0, 24, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xfff2c6, transparent: true, opacity: 0.082, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+      new THREE.ConeGeometry(4.2, 15.0, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfff2c6, transparent: true, opacity: 0.075, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
     );
-    sunShaft.position.set(-0.8, 4.9, -5.3); sunShaft.rotation.z = -0.20;
+    sunShaft.position.set(-1.0, 5.2, -6.4); sunShaft.rotation.z = -0.18;
     envGroup.add(sunShaft);
 
-    const mistFloor = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), new THREE.MeshBasicMaterial({ color: 0x2a6670, transparent: true, opacity: 0.65 }));
+    const mistFloor = new THREE.Mesh(new THREE.PlaneGeometry(68, 68), new THREE.MeshBasicMaterial({ color: 0x2a6670, transparent: true, opacity: 0.65 }));
     mistFloor.rotation.x = -Math.PI / 2; mistFloor.position.y = -4.8;
     envGroup.add(mistFloor);
 
     const moteGeo = new THREE.BufferGeometry();
-    const motePos = new Float32Array(110 * 3);
-    for (let i = 0; i < 110; i++) {
-      motePos[i * 3] = (Math.random() - 0.5) * 10.5;
-      motePos[i * 3 + 1] = -0.4 + Math.random() * 6.0;
-      motePos[i * 3 + 2] = -0.8 - Math.random() * 8.5;
+    const motePos = new Float32Array(120 * 3);
+    for (let i = 0; i < 120; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 12.0;
+      motePos[i * 3 + 1] = 0.2 + Math.random() * 5.8;
+      motePos[i * 3 + 2] = -0.5 - Math.random() * 10.5;
     }
     moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.048, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.045, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false }));
     scene.add(motes);
 
     const damageFlashMesh = new THREE.Mesh(
@@ -692,107 +654,78 @@
     camera.add(damageFlashMesh);
 
     // =========================================================================
-    // WORLD-SPACE DUAL HUD PANELS + IN-VR FLOATING MODE SWITCHER DOCK
+    // WORLD-SPACE HUD + IN-VR FLOATING SWITCHER DOCK + WIN/FAIL MODAL
     // =========================================================================
-    function createHudPanel(w, h, pos, rotY) {
-      const canvas = document.createElement('canvas'); canvas.width = 580; canvas.height = 350;
-      const ctx = canvas.getContext('2d');
-      const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-      mesh.position.copy(pos); mesh.rotation.y = rotY;
-      scene.add(mesh);
-      return { canvas, ctx, tex, mesh };
-    }
-    const leftHud  = createHudPanel(1.68, 1.01, new THREE.Vector3(-2.78, 2.35, -3.25), 0.42);
-    const rightHud = createHudPanel(1.68, 1.01, new THREE.Vector3( 2.78, 2.35, -3.25), -0.42);
-
     function drawTechHudFrame(ctx, w, h, borderColor) {
       ctx.clearRect(0, 0, w, h);
-      const cut = 26;
+      const cut = 24;
       ctx.beginPath();
       ctx.moveTo(cut, 6); ctx.lineTo(w - cut, 6); ctx.lineTo(w - 6, cut);
       ctx.lineTo(w - 6, h - cut); ctx.lineTo(w - cut, h - 6); ctx.lineTo(cut, h - 6);
       ctx.lineTo(6, h - cut); ctx.lineTo(6, cut); ctx.closePath();
       const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, 'rgba(16, 40, 54, 0.84)'); bg.addColorStop(1, 'rgba(10, 26, 36, 0.90)');
+      bg.addColorStop(0, 'rgba(16, 40, 54, 0.85)'); bg.addColorStop(1, 'rgba(10, 26, 36, 0.92)');
       ctx.fillStyle = bg; ctx.fill();
       ctx.strokeStyle = borderColor; ctx.lineWidth = 4.5; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.5; ctx.strokeRect(18, 18, w - 36, h - 36);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.5; ctx.strokeRect(16, 16, w - 32, h - 32);
     }
 
-    function wrapText(ctx, text, x, y, maxW, lineH) {
-      const words = text.split(' ');
-      let line = '';
-      for (let i = 0; i < words.length; i++) {
-        const test = line + words[i] + ' ';
-        if (ctx.measureText(test).width > maxW && i > 0) {
-          ctx.fillText(line, x, y); line = words[i] + ' '; y += lineH;
-        } else line = test;
-      }
-      ctx.fillText(line, x, y);
-    }
+    const hudCanvas = document.createElement('canvas'); hudCanvas.width = 760; hudCanvas.height = 170;
+    const hudCtx = hudCanvas.getContext('2d');
+    const hudTex = new THREE.CanvasTexture(hudCanvas); hudTex.colorSpace = THREE.SRGBColorSpace;
+    const hudMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.35, 0.53),
+      new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthWrite: false })
+    );
+    hudMesh.position.set(0, 2.85, -3.5);
+    scene.add(hudMesh);
 
     function updateHUD() {
-      const info = MODE_INFO[state.activeMode];
-      const solvedCount = Object.values(state.solvedModes).filter(Boolean).length;
+      drawTechHudFrame(hudCtx, 760, 170, 'rgba(56, 212, 255, 0.92)');
+      if (state.activeMode === 'slingshot') {
+        hudMesh.position.set(0, 3.15, -4.0);
+        hudMesh.scale.setScalar(1.0);
+        hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 30px Segoe UI, sans-serif';
+        hudCtx.fillText('VR SLINGSHOT RESCUE', 34, 58);
 
-      const lc = leftHud.ctx;
-      drawTechHudFrame(lc, 580, 350, state.movesLeft <= 1 ? '#ff4d6a' : 'rgba(56, 212, 255, 0.92)');
-      lc.fillStyle = '#fff0b8'; lc.font = '900 24px Segoe UI, sans-serif';
-      lc.fillText(info.title, 28, 56);
-      lc.strokeStyle = 'rgba(56, 212, 255, 0.45)'; lc.lineWidth = 2;
-      lc.beginPath(); lc.moveTo(28, 74); lc.lineTo(548, 74); lc.stroke();
+        hudCtx.fillStyle = '#5cffb0'; hudCtx.font = '800 26px Segoe UI, sans-serif';
+        hudCtx.fillText(`BIRDS FREED: ${state.birdsFreed} / ${state.totalBirds}`, 34, 102);
 
-      lc.fillStyle = '#c8ecfa'; lc.font = '600 21px Segoe UI, sans-serif';
-      wrapText(lc, info.goal, 28, 112, 520, 30);
+        hudCtx.fillStyle = '#8ad6ec'; hudCtx.font = '700 20px Segoe UI, sans-serif';
+        hudCtx.fillText(state.slingStatus, 34, 140);
 
-      lc.fillStyle = '#ffd15c'; lc.font = '800 22px Segoe UI, sans-serif';
-      lc.fillText(`LAB PROGRESS:  ${solvedCount} / 3 BIRDS FREED`, 28, 268);
+        hudCtx.textAlign = 'right';
+        hudCtx.fillStyle = state.orbsLeft <= 1 ? '#ff6b81' : '#ffd152';
+        hudCtx.font = '900 42px Segoe UI, sans-serif';
+        hudCtx.fillText(`ORBS: ${state.orbsLeft}`, 726, 76);
+        hudCtx.fillStyle = '#c8ecfa'; hudCtx.font = '700 20px Segoe UI, sans-serif';
+        hudCtx.fillText('HIT SOLAR CORES FOR BIG BLASTS!', 726, 134);
+        hudCtx.textAlign = 'left';
+      } else {
+        // Position HUD closer & neatly above the close-up miniature tower!
+        hudMesh.position.set(0, 1.98, -1.35);
+        hudMesh.scale.setScalar(0.56);
+        hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 30px Segoe UI, sans-serif';
+        hudCtx.fillText('3D TABLETOP RUIN TOWER', 34, 58);
 
-      lc.fillStyle = '#7de8ff'; lc.font = '700 18px Segoe UI, sans-serif';
-      lc.fillText(state.hoveredInfo.slice(0, 44), 28, 314);
-      leftHud.tex.needsUpdate = true;
+        hudCtx.fillStyle = '#5cffb0'; hudCtx.font = '800 24px Segoe UI, sans-serif';
+        hudCtx.fillText(state.tableStatus, 34, 102);
 
-      const rc = rightHud.ctx;
-      drawTechHudFrame(rc, 580, 350, state.movesLeft <= 1 ? '#ff4d6a' : '#f5a623');
-      rc.textAlign = 'right';
-      rc.fillStyle = '#9dd8ec'; rc.font = '800 24px Segoe UI, sans-serif';
-      rc.fillText('MOVES REMAINING', 546, 58);
-
-      rc.fillStyle = state.movesLeft <= 1 ? '#ff5c77' : '#ffffff';
-      rc.font = '900 84px Segoe UI, sans-serif';
-      rc.fillText(`${state.movesLeft}`, 546, 152);
-
-      rc.fillStyle = '#ffd15c'; rc.font = '700 22px Segoe UI, sans-serif';
-      rc.fillText(`MOVES USED: ${state.movesUsed}`, 546, 206);
-
-      const ctrlLine = state.activeMode === 'slide'
-        ? 'HOLD & DRAG — OR TAP TO GLIDE!'
-        : state.activeMode === 'cluster'
-          ? '1 TAP = SHATTER WHOLE GROUP'
-          : '1 TAP = POP BLOCK • WATCH PHYSICS';
-      rc.fillStyle = '#5cffb0'; rc.font = '800 20px Segoe UI, sans-serif';
-      rc.fillText(ctrlLine, 546, 266);
-
-      rc.fillStyle = '#8ad6ec'; rc.font = '700 18px Segoe UI, sans-serif';
-      rc.fillText('SWITCH MODES ON DOCK BELOW', 546, 314);
-      rc.textAlign = 'left';
-      rightHud.tex.needsUpdate = true;
+        hudCtx.fillStyle = '#9fe2ff'; hudCtx.font = '700 20px Segoe UI, sans-serif';
+        hudCtx.fillText('SPIN 360° • CLOSE BRIDGE • FLIP DIVERTER • LIFT GATE • PULL PIN', 34, 140);
+      }
+      hudTex.needsUpdate = true;
       state.hudDirty = false;
     }
 
-    // Floating In-VR Mode Switcher Dock
+    // Floating In-VR Mode Switcher Dock (repositions neatly for each mode!)
     const dockGroup = new THREE.Group();
-    dockGroup.position.set(0, 0.34, -2.35);
-    dockGroup.rotation.x = -0.34;
     scene.add(dockGroup);
-
     const dockButtons = [];
     const DOCK_SPECS = [
-      { id: 'gravity', label: '1. GRAVITY DROP',     x: -1.14 },
-      { id: 'cluster', label: '2. CLUSTER COLLAPSE', x: -0.32 },
-      { id: 'slide',   label: '3. TELEKINETIC SLIDE',x:  0.50 },
-      { id: 'reset',   label: 'RESET LEVEL',         x:  1.24 }
+      { id: 'slingshot', label: '1. VR SLINGSHOT',     x: -0.74 },
+      { id: 'tabletop',  label: '2. 3D TABLETOP TOWER',x:  0.06 },
+      { id: 'reset',     label: 'RESET',               x:  0.76 }
     ];
 
     function drawDockBtn(b) {
@@ -800,7 +733,7 @@
       const isActive = b.id === state.activeMode;
       const isSolved = state.solvedModes[b.id];
       ctx.clearRect(0, 0, 320, 84);
-      ctx.fillStyle = b.hovered ? 'rgba(255, 210, 92, 0.94)' : isActive ? 'rgba(245, 166, 35, 0.84)' : 'rgba(14, 38, 52, 0.88)';
+      ctx.fillStyle = b.hovered ? 'rgba(255, 210, 92, 0.94)' : isActive ? 'rgba(245, 166, 35, 0.84)' : 'rgba(14, 38, 52, 0.90)';
       ctx.fillRect(4, 4, 312, 76);
       ctx.strokeStyle = b.hovered ? '#ffffff' : isSolved ? '#5cffb0' : '#38d4ff';
       ctx.lineWidth = 4; ctx.strokeRect(4, 4, 312, 76);
@@ -816,8 +749,8 @@
       const c = document.createElement('canvas'); c.width = 320; c.height = 84;
       const ctx = c.getContext('2d');
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      const w = sp.id === 'reset' ? 0.62 : 0.78;
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.21), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      const w = sp.id === 'reset' ? 0.48 : 0.74;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.19), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
       mesh.position.set(sp.x, 0, 0);
       const bObj = { id: sp.id, label: sp.label, mesh, ctx, tex, hovered: false };
       mesh.userData.dockBtn = bObj;
@@ -826,35 +759,43 @@
       dockButtons.push(bObj);
     });
 
-    function refreshDockUI() {
+    function positionDockForMode() {
+      if (state.activeMode === 'tabletop') {
+        dockGroup.position.set(0, 0.56, -1.18);
+        dockGroup.rotation.set(-0.42, 0, 0);
+        dockGroup.scale.setScalar(0.62);
+      } else {
+        dockGroup.position.set(0, 0.44, -2.15);
+        dockGroup.rotation.set(-0.36, 0, 0);
+        dockGroup.scale.setScalar(1.0);
+      }
       dockButtons.forEach(drawDockBtn);
-      document.getElementById('bar-m1').classList.toggle('active', state.activeMode === 'gravity');
-      document.getElementById('bar-m2').classList.toggle('active', state.activeMode === 'cluster');
-      document.getElementById('bar-m3').classList.toggle('active', state.activeMode === 'slide');
+      document.getElementById('bar-sling').classList.toggle('active', state.activeMode === 'slingshot');
+      document.getElementById('bar-table').classList.toggle('active', state.activeMode === 'tabletop');
+      document.getElementById('bar-spin-l').style.display = state.activeMode === 'tabletop' ? 'inline-block' : 'none';
+      document.getElementById('bar-spin-r').style.display = state.activeMode === 'tabletop' ? 'inline-block' : 'none';
     }
 
     // World-Space Win / Fail Modal
     const worldModal = new THREE.Group();
-    worldModal.position.set(0, 1.92, -2.25);
     worldModal.visible = false;
     scene.add(worldModal);
-
     const modalC = document.createElement('canvas'); modalC.width = 680; modalC.height = 360;
     const modalCtx = modalC.getContext('2d');
     const modalTex = new THREE.CanvasTexture(modalC); modalTex.colorSpace = THREE.SRGBColorSpace;
-    const modalPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.02), new THREE.MeshBasicMaterial({ map: modalTex, transparent: true }));
+    const modalPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.93), new THREE.MeshBasicMaterial({ map: modalTex, transparent: true }));
     modalPlane.userData.isModal = true;
     worldModal.add(modalPlane);
 
-    function showModal(title, line1, line2, btnText, borderHex) {
+    function showModal(title, line1, line2, btnText, borderHex, onAction) {
       drawTechHudFrame(modalCtx, 680, 360, borderHex);
       modalCtx.textAlign = 'center';
       modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff7a8f' : '#fff0b8';
       modalCtx.font = '900 40px Segoe UI, sans-serif';
       modalCtx.fillText(title, 340, 86);
-      modalCtx.fillStyle = '#ffffff'; modalCtx.font = '700 25px Segoe UI, sans-serif';
+      modalCtx.fillStyle = '#ffffff'; modalCtx.font = '700 24px Segoe UI, sans-serif';
       modalCtx.fillText(line1, 340, 148);
-      modalCtx.fillStyle = '#9fe2ff'; modalCtx.font = '600 21px Segoe UI, sans-serif';
+      modalCtx.fillStyle = '#9fe2ff'; modalCtx.font = '600 20px Segoe UI, sans-serif';
       modalCtx.fillText(line2, 340, 192);
       modalCtx.fillStyle = borderHex === '#ff3b5c' ? '#ff4d6a' : '#f5a623';
       modalCtx.fillRect(190, 238, 300, 68);
@@ -864,100 +805,47 @@
       modalCtx.fillText(btnText, 340, 281);
       modalCtx.textAlign = 'left';
       modalTex.needsUpdate = true;
+
+      if (state.activeMode === 'tabletop') {
+        worldModal.position.set(0, 1.48, -1.15);
+        worldModal.scale.setScalar(0.55);
+      } else {
+        worldModal.position.set(0, 1.85, -2.35);
+        worldModal.scale.setScalar(1.0);
+      }
+      worldModal.userData.nextAction = onAction;
       worldModal.visible = true;
     }
 
     // =========================================================================
-    // DUAL CYAN TELEKINETIC GAUNTLETS + DUAL LIVE POINTER BEAMS + TRACTOR TUBE
-    // =========================================================================
-    function buildGauntlet(handName) {
-      const g = new THREE.Group();
-      const armorMat = new THREE.MeshStandardMaterial({ color: 0x253542, metalness: 0.72, roughness: 0.32 });
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.064, 0.16, 12), armorMat);
-      cuff.rotation.x = Math.PI * 0.45; cuff.position.set(0, -0.04, 0.07);
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.032, 0.10), armorMat);
-      palm.position.set(0, -0.01, -0.02);
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.075, 0.0055, 8, 28),
-        new THREE.MeshBasicMaterial({ color: PALETTE.cyan, transparent: true, opacity: 0.92 })
-      );
-      ring.position.set(0, 0.02, -0.08);
-      const tip = new THREE.Object3D(); tip.position.set(0, 0.02, -0.10);
-      g.add(cuff, palm, ring, tip);
-
-      // Dedicated pointer beam & glowing cursor dot for THIS hand!
-      const bGeo = new THREE.CylinderGeometry(0.005, 0.008, 1, 8, 1, true);
-      bGeo.translate(0, 0.5, 0); bGeo.rotateX(Math.PI / 2);
-      const beam = new THREE.Mesh(
-        bGeo,
-        new THREE.MeshBasicMaterial({ color: PALETTE.cyan, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      beam.visible = false;
-      scene.add(beam);
-
-      const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.032, 12, 12),
-        new THREE.MeshBasicMaterial({ color: 0xfff8d4, transparent: true, opacity: 0.95 })
-      );
-      dot.visible = false;
-      scene.add(dot);
-
-      return { handName, root: g, ring, tip, beam, dot, gamepad: null, connected: false };
-    }
-
-    const rightGear = buildGauntlet('right');
-    const leftGear  = buildGauntlet('left');
-    rightGear.root.position.set(0.42, 1.44, 0.25);
-    leftGear.root.position.set(-0.42, 1.44, 0.25);
-    playerRig.add(rightGear.root, leftGear.root);
-
-    // Thick Volumetric 3D Telekinetic Tractor Beam (for Mode 3 Slab Dragging!)
-    const tractorGeo = new THREE.CylinderGeometry(0.022, 0.036, 1, 12, 1, true);
-    tractorGeo.translate(0, 0.5, 0); tractorGeo.rotateX(Math.PI / 2);
-    const tractorBeam = new THREE.Mesh(
-      tractorGeo,
-      new THREE.MeshBasicMaterial({ color: 0x56f0ff, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
-    );
-    tractorBeam.visible = false;
-    scene.add(tractorBeam);
-
-    // Ghost Guide Track showing legal slide range while hovering or grabbing a slab in Mode 3!
-    const slideGuideMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 1, 0.06),
-      new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false })
-    );
-    slideGuideMesh.visible = false;
-    scene.add(slideGuideMesh);
-
-    // =========================================================================
-    // SHARED 3D PROPS: ORNATE KEY, HINGED BIRD CAGE, SCULPTED BIRDS, SHARDS
+    // SHARED VFX: SHARDS, POPUPS, ORNATE KEY, SCULPTED 3D BIRDS & HINGED CAGES
     // =========================================================================
     const shards = [];
-    const shardGeo = new THREE.OctahedronGeometry(0.056, 0);
-    for (let i = 0; i < 220; i++) {
-      const m = new THREE.Mesh(shardGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.22, transparent: true }));
+    const shardGeo = new THREE.OctahedronGeometry(0.055, 0);
+    for (let i = 0; i < 240; i++) {
+      const m = new THREE.Mesh(shardGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.25, transparent: true }));
       m.visible = false; scene.add(m);
-      shards.push({ mesh: m, active: false, vel: new THREE.Vector3(), rotVel: new THREE.Vector3(), life: 0, maxLife: 0.75 });
+      shards.push({ mesh: m, active: false, vel: new THREE.Vector3(), rotVel: new THREE.Vector3(), life: 0, maxLife: 0.8 });
     }
-    function spawnShards(pos, colorHex, count = 10, em = 0.85, speed = 4.2) {
+    function spawnShards(pos, colorHex, count = 14, em = 0.8, speed = 4.6, scale = 1.0) {
       let n = 0;
       for (const s of shards) {
         if (s.active) continue;
-        s.active = true; s.life = 0; s.maxLife = 0.5 + Math.random() * 0.45;
+        s.active = true; s.life = 0; s.maxLife = 0.55 + Math.random() * 0.5;
         s.mesh.visible = true; s.mesh.position.copy(pos);
-        s.mesh.scale.setScalar(0.5 + Math.random() * 0.85);
+        s.mesh.scale.setScalar((0.5 + Math.random() * 0.85) * scale);
         s.mesh.material.color.setHex(colorHex);
         s.mesh.material.emissive.setHex(colorHex);
         s.mesh.material.emissiveIntensity = em;
         s.mesh.material.opacity = 1;
-        s.vel.set((Math.random() - 0.5) * speed, (Math.random() - 0.15) * speed, (Math.random() - 0.35) * speed);
+        s.vel.set((Math.random() - 0.5) * speed, (Math.random() - 0.1) * speed, (Math.random() - 0.5) * speed);
         s.rotVel.set(Math.random() * 10, Math.random() * 10, Math.random() * 10);
         if (++n >= count) break;
       }
     }
 
     const popups = [];
-    function spawnPopup(pos, text, color = '#fff0b8') {
+    function spawnPopup(pos, text, color = '#fff0b8', scale = 1.0) {
       const c = document.createElement('canvas'); c.width = 360; c.height = 96;
       const ctx = c.getContext('2d');
       ctx.font = '900 35px Segoe UI, sans-serif'; ctx.textAlign = 'center';
@@ -965,26 +853,13 @@
       ctx.strokeText(text, 180, 62); ctx.fillStyle = color; ctx.fillText(text, 180, 62);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
-      sp.position.copy(pos).add(new THREE.Vector3(0, 0.18, 0.25));
-      sp.scale.set(0.95, 0.26, 1); sp.renderOrder = 16;
+      sp.position.copy(pos).add(new THREE.Vector3(0, 0.15 * scale, 0.18 * scale));
+      sp.scale.set(0.95 * scale, 0.26 * scale, 1); sp.renderOrder = 18;
       scene.add(sp);
       popups.push({ sp, tex, life: 0, maxLife: 1.3 });
     }
 
-    function createOrnateKey(scale = 0.72) {
-      const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0xd98a00, emissiveIntensity: 0.65, metalness: 0.9, roughness: 0.18 });
-      const bow = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 10, 22), mat); bow.position.set(-0.14, 0, 0);
-      const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), new THREE.MeshBasicMaterial({ color: 0xfff6cc })); jewel.position.set(-0.14, 0, 0);
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.25, 10), mat); shaft.rotation.z = Math.PI / 2; shaft.position.set(0.07, 0, 0);
-      const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.07, 0.02), mat); t1.position.set(0.12, -0.04, 0);
-      const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.055, 0.02), mat); t2.position.set(0.17, -0.032, 0);
-      g.add(bow, jewel, shaft, t1, t2);
-      g.scale.setScalar(scale);
-      return g;
-    }
-
-    function createBird(theme) {
+    function createBird(theme, scale = 1.0) {
       const g = new THREE.Group();
       const bMat = new THREE.MeshStandardMaterial({ color: theme.birdHex, emissive: theme.birdHex, emissiveIntensity: 0.5, roughness: 0.28 });
       const aMat = new THREE.MeshStandardMaterial({ color: theme.accent, emissive: theme.birdHex, emissiveIntensity: 0.3, roughness: 0.3 });
@@ -1000,6 +875,7 @@
       const wR = new THREE.Group(); wR.position.set( 0.064, 0.022, 0.01);
       const wmR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.09), wMat); wmR.position.set( 0.09, 0, -0.01); wR.add(wmR);
       g.add(torso, head, crest, beak, tail, wL, wR);
+      g.scale.setScalar(scale);
       g.userData = { wL, wR, theme };
       return g;
     }
@@ -1008,12 +884,13 @@
       const g = new THREE.Group();
       const barMat = new THREE.MeshStandardMaterial({ color: 0x3b444c, metalness: 0.86, roughness: 0.30 });
       const half = size * 0.47;
-      const plateGeo = new THREE.BoxGeometry(size * 0.96, 0.046, size * 0.96);
+      const plateGeo = new THREE.BoxGeometry(size * 0.96, size * 0.09, size * 0.96);
       const topP = new THREE.Mesh(plateGeo, barMat); topP.position.y = half;
       const botP = new THREE.Mesh(plateGeo, barMat); botP.position.y = -half;
       g.add(topP, botP);
 
-      const barGeo = new THREE.CylinderGeometry(0.013, 0.013, size * 0.94, 6);
+      const barR = size * 0.026;
+      const barGeo = new THREE.CylinderGeometry(barR, barR, size * 0.94, 6);
       [-half, -half * 0.34, half * 0.34, half].forEach(ox => {
         const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, -half); g.add(b);
       });
@@ -1028,856 +905,1166 @@
 
       const doorPivot = new THREE.Group();
       doorPivot.position.set(-half, 0, half);
-      const dTop = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, 0.028, 0.024), barMat); dTop.position.set(half, half * 0.82, 0);
-      const dBot = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, 0.028, 0.024), barMat); dBot.position.set(half, -half * 0.82, 0);
+      const dTop = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, size * 0.055, size * 0.05), barMat); dTop.position.set(half, half * 0.82, 0);
+      const dBot = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, size * 0.055, size * 0.05), barMat); dBot.position.set(half, -half * 0.82, 0);
       const dB1 = new THREE.Mesh(barGeo, barMat); dB1.position.set(half * 0.58, 0, 0);
       const dB2 = new THREE.Mesh(barGeo, barMat); dB2.position.set(half * 1.42, 0, 0);
       doorPivot.add(dTop, dBot, dB1, dB2);
 
       const lockGroup = new THREE.Group();
       const lMat = new THREE.MeshStandardMaterial({ color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.65, metalness: 0.85, roughness: 0.2 });
-      lockGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.095, 0.038), lMat));
-      const sh = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 16, Math.PI), lMat); sh.position.y = 0.044; lockGroup.add(sh);
-      lockGroup.position.set(half, -0.02, 0.026);
+      lockGroup.add(new THREE.Mesh(new THREE.BoxGeometry(size * 0.22, size * 0.22, size * 0.08), lMat));
+      const sh = new THREE.Mesh(new THREE.TorusGeometry(size * 0.068, size * 0.02, 8, 16, Math.PI), lMat); sh.position.y = size * 0.10; lockGroup.add(sh);
+      lockGroup.position.set(half, -size * 0.04, size * 0.055);
       doorPivot.add(lockGroup);
       g.add(doorPivot);
 
-      const bird = createBird(theme);
-      bird.scale.setScalar(size / 0.50);
-      bird.position.set(0, -0.05 * (size / 0.50), 0);
+      const bird = createBird(theme, size / 0.50);
+      bird.position.set(0, -size * 0.10, 0);
       g.add(bird);
       g.userData = { bird, doorPivot, lockGroup, theme, unlocked: false };
       return g;
     }
 
     const freedBirds = [];
-    const activeUnlockCages = [];
+    function releaseBirdFromCage(cageMesh, worldScale = 1.0) {
+      if (!cageMesh || cageMesh.userData.unlocked) return;
+      cageMesh.userData.unlocked = true;
+      const theme = cageMesh.userData.theme;
+      sfx.birdFree(theme.pitch);
 
-    function triggerCageWin(cageMesh, modeId) {
-      if (state.screen !== 'playing') return;
-      state.screen = 'won';
-      state.solvedModes[modeId] = true;
-      refreshDockUI();
-      const theme = BIRD_THEMES[modeId];
-      sfx.unlockAndBird(theme.pitch);
-
-      if (cageMesh && !cageMesh.userData.unlocked) {
-        cageMesh.userData.unlocked = true;
-        if (cageMesh.userData.lockGroup) {
-          const lp = new THREE.Vector3();
-          cageMesh.userData.lockGroup.getWorldPosition(lp);
-          cageMesh.userData.lockGroup.visible = false;
-          spawnShards(lp, theme.hex, 18, 1.4, 4.5);
-        }
-        activeUnlockCages.push({ cage: cageMesh, timer: 0, birdOut: false });
-      }
+      if (cageMesh.userData.lockGroup) cageMesh.userData.lockGroup.visible = false;
+      if (cageMesh.userData.doorPivot) cageMesh.userData.doorPivot.rotation.y = -2.25;
 
       const wp = new THREE.Vector3();
-      if (cageMesh) cageMesh.getWorldPosition(wp);
-      spawnPopup(wp, `${theme.name} LIBERATED!`, '#5cffb0');
+      cageMesh.getWorldPosition(wp);
+      spawnShards(wp, theme.hex, 20, 1.4, 4.2 * worldScale, worldScale);
+      spawnPopup(wp, `${theme.name} FREE!`, '#5cffb0', worldScale);
 
-      const nextMap = { gravity: 'cluster', cluster: 'slide', slide: 'gravity' };
-      const nextLabel = { gravity: 'TRY MODE 2: CLUSTER', cluster: 'TRY MODE 3: SLIDE', slide: 'REPLAY MODE 1' }[modeId];
-      setTimeout(() => {
-        if (state.screen === 'won') {
-          showModal(
-            `${theme.name} FREED!`,
-            `Solved in ${state.movesUsed} ${state.movesUsed === 1 ? 'Move' : 'Moves'}!`,
-            'Use the dock below to compare modes or advance now.',
-            nextLabel,
-            '#5cffb0'
-          );
-          worldModal.userData.nextAction = () => loadPuzzleMode(nextMap[modeId]);
-        }
-      }, 900);
-      state.hudDirty = true;
-    }
-
-    function triggerPuzzleFail(reason) {
-      if (state.screen !== 'playing') return;
-      state.screen = 'failed';
-      state.damageFlash = 0.55;
-      sfx.collapse();
-      showModal('PUZZLE COLLAPSED!', reason, 'Take your time and plan the sequence — try again!', 'RETRY LEVEL', '#ff3b5c');
-      worldModal.userData.nextAction = () => loadPuzzleMode(state.activeMode);
-      state.hudDirty = true;
-    }
-
-    // =========================================================================
-    // PUZZLE ARENA CONTAINER & 3 UPGRADED PUZZLE MODES
-    // =========================================================================
-    const arenaGroup = new THREE.Group();
-    scene.add(arenaGroup);
-
-    function clearArena() {
-      while (arenaGroup.children.length) arenaGroup.remove(arenaGroup.children[0]);
-      activeUnlockCages.length = 0;
-      p1.blocks = []; p1.ramps = []; p1.keyOrb = null; p1.blackOrb = null; p1.cage = null; p1.hoveredBlock = null;
-      p2.cells = []; p2.keyBlock = null; p2.cage = null; p2.hoveredCluster = [];
-      p3.pieces = []; p3.cage = null; p3.dragPiece = null; p3.draggingHand = null; p3.keyMesh = null; p3.hoveredPiece = null; p3.glidingPieces = [];
-      tractorBeam.visible = false;
-      slideGuideMesh.visible = false;
-    }
-
-    // -------------------------------------------------------------------------
-    // MODE 1: GRAVITY DROP WITH 12 ANGLED STONES (VERIFIED IN PYTHON!)
-    // -------------------------------------------------------------------------
-    const P1_Z = -4.65;
-    const p1 = { ramps: [], blocks: [], keyOrb: null, blackOrb: null, cage: null, hoveredBlock: null };
-
-    function closestPointOnOBB(px, py, bx, by, bw, bh, ang) {
-      const dx = px - bx, dy = py - by;
-      const ca = Math.cos(-ang), sa = Math.sin(-ang);
-      const lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
-      const hx = bw * 0.5, hy = bh * 0.5;
-      const cx = Math.max(-hx, Math.min(hx, lx)), cy = Math.max(-hy, Math.min(hy, ly));
-      const ca2 = Math.cos(ang), sa2 = Math.sin(ang);
-      return { x: bx + cx * ca2 - cy * sa2, y: by + cx * sa2 + cy * ca2 };
-    }
-
-    function buildGravityDropPuzzle() {
-      // 12 Angled Carved Stones forming a multi-tier sunlit canyon marble-run!
-      const rampDefs = [
-        [-1.42, 3.44, 0.92, 0.14, -0.34], // Stone 1: Launch Slope
-        [-0.42, 3.02, 0.92, 0.14, -0.28], // Stone 2: Upper Cascade
-        [ 0.48, 2.78, 0.16, 0.78,  0.14], // Stone 3: Right Angled Deflector
-        [-0.08, 2.38, 0.96, 0.14,  0.30], // Stone 4: Mid-Right Slope
-        [-0.98, 2.02, 0.84, 0.14,  0.26], // Stone 5: Mid-Left Slope
-        [-1.86, 1.72, 0.16, 0.86,  0.26], // Stone 6: Left Angled Cushion Wall
-        [-1.05, 1.24, 1.04, 0.14, -0.26], // Stone 7: Lower-Left Ramp
-        [ 0.68, 0.84, 0.92, 0.14, -0.20], // Stone 8: Final Approach Ramp
-        [ 1.48, 0.62, 0.78, 0.16,  0.00], // Stone 9: Cage Sanctuary Pedestal
-        [ 1.84, 2.52, 0.14, 0.76,  0.14], // Stone 10: Black Boulder Right Guard
-        [ 1.12, 2.52, 0.14, 0.76, -0.14], // Stone 11: Black Boulder Left Guard
-        [ 1.84, 1.44, 0.14, 0.62, -0.18]  // Stone 12: Right Cage Guard Stone
-      ];
-      rampDefs.forEach(([x, y, w, h, ang], idx) => {
-        const g = new THREE.Group();
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.44), cliffStoneMat);
-        g.add(slab);
-        // Add mossy stone trim cap on horizontal-ish angled ramps for rich visual craft!
-        if (w > h) {
-          const trim = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, 0.032, 0.46), mossMat);
-          trim.position.y = h * 0.5 + 0.012;
-          g.add(trim);
-        }
-        g.position.set(x, y, P1_Z); g.rotation.z = ang;
-        arenaGroup.add(g);
-        p1.ramps.push({ x, y, w, h, ang });
-      });
-
-      // 5 Removable Gates/Blockers + 2 Crucial Supports (DO NOT POP!)
-      const blockDefs = [
-        { id: 'key_stopper',   x: -1.08, y: 3.50, w: 0.30, h: 0.30, ang: -0.34, kind: 'amber', label: 'AMBER STOPPER (RELEASES KEY)' },
-        { id: 'upper_gate',    x: -0.28, y: 3.16, w: 0.30, h: 0.30, ang: -0.28, kind: 'wood',  label: 'WOOD GATE (UPPER STONE)' },
-        { id: 'mid_blocker',   x: -0.42, y: 2.46, w: 0.30, h: 0.30, ang:  0.30, kind: 'amber', label: 'AMBER BLOCKER (MID STONE)' },
-        { id: 'lower_gate',    x: -0.88, y: 1.40, w: 0.30, h: 0.30, ang: -0.26, kind: 'wood',  label: 'WOOD GATE (LOWER STONE)' },
-        { id: 'cage_blocker',  x:  0.62, y: 1.06, w: 0.30, h: 0.30, ang: -0.20, kind: 'amber', label: 'AMBER BLOCKER (CAGE GATE)' },
-        { id: 'gap_bridge',    x: -0.14, y: 1.03, w: 0.76, h: 0.14, ang: -0.24, kind: 'wood',  label: 'WOOD BRIDGE (OVER CHASM!)' },
-        { id: 'support_black', x:  1.48, y: 2.18, w: 0.62, h: 0.16, ang:  0.00, kind: 'wood',  label: 'WOOD PLANK (HOLDS BLACK ORB!)' }
-      ];
-      blockDefs.forEach(d => {
-        const mat = d.kind === 'amber'
-          ? new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffc456, emissive: 0xd86e08, emissiveIntensity: 0.55, roughness: 0.16 })
-          : new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
-        const m = new THREE.Mesh(new THREE.BoxGeometry(d.w, d.h, 0.40), mat);
-        m.position.set(d.x, d.y, P1_Z); m.rotation.z = d.ang;
-        arenaGroup.add(m);
-        const obj = { ...d, mesh: m, alive: true };
-        m.userData.p1Block = obj;
-        p1.blocks.push(obj);
-      });
-
-      // Rolling Golden Key Orb
-      const keyGroup = new THREE.Group();
-      const glassOrb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.16, 20, 20),
-        new THREE.MeshStandardMaterial({ color: 0xfff3b8, emissive: 0xf5a623, emissiveIntensity: 0.55, transparent: true, opacity: 0.42, roughness: 0.1 })
-      );
-      const innerKey = createOrnateKey(0.64);
-      keyGroup.add(glassOrb, innerKey, new THREE.PointLight(0xffd152, 1.5, 2.8));
-      keyGroup.position.set(-1.66, 3.72, P1_Z);
-      arenaGroup.add(keyGroup);
-      p1.keyOrb = { mesh: keyGroup, innerKey, x: -1.66, y: 3.72, vx: 0, vy: 0, r: 0.16 };
-
-      // Black Hazard Boulder perched inside the angled stone chute above the Cage!
-      const blackGroup = new THREE.Group();
-      const bSphere = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.20, 1),
-        new THREE.MeshStandardMaterial({ map: blackTex, color: 0x1c1f26, emissive: 0x6b0b1d, emissiveIntensity: 0.45, roughness: 0.45, metalness: 0.6 })
-      );
-      const warnRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.015, 8, 20), new THREE.MeshBasicMaterial({ color: PALETTE.crimson }));
-      blackGroup.add(bSphere, warnRing);
-      blackGroup.position.set(1.48, 2.48, P1_Z);
-      arenaGroup.add(blackGroup);
-      p1.blackOrb = { mesh: blackGroup, x: 1.48, y: 2.48, vx: 0, vy: 0, r: 0.20 };
-
-      const cage = createHingedCage(BIRD_THEMES.gravity, 0.50);
-      cage.position.set(1.48, 0.94, P1_Z);
-      arenaGroup.add(cage);
-      p1.cage = cage;
-    }
-
-    function stepGravityDropPhysics(dt) {
-      if (!p1.keyOrb || !p1.blackOrb) return;
-      const subSteps = 4;
-      const sdt = dt / subSteps;
-      const G = 8.4;
-      const colliders = [...p1.ramps, ...p1.blocks.filter(b => b.alive)];
-      const orbs = [p1.keyOrb, p1.blackOrb];
-
-      for (let s = 0; s < subSteps; s++) {
-        for (const o of orbs) {
-          o.vy -= G * sdt; o.x += o.vx * sdt; o.y += o.vy * sdt;
-          for (const bx of colliders) {
-            const pt = closestPointOnOBB(o.x, o.y, bx.x, bx.y, bx.w, bx.h, bx.ang);
-            const dx = o.x - pt.x, dy = o.y - pt.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist > 0.0001 && dist < o.r) {
-              const nx = dx / dist, ny = dy / dist;
-              o.x += nx * (o.r - dist); o.y += ny * (o.r - dist);
-              const vn = o.vx * nx + o.vy * ny;
-              if (vn < 0) {
-                o.vx -= 1.18 * vn * nx; o.vy -= 1.18 * vn * ny;
-                o.vx *= 0.996; o.vy *= 0.996;
-              }
-            }
-          }
-        }
-      }
-
-      p1.keyOrb.mesh.position.set(p1.keyOrb.x, p1.keyOrb.y, P1_Z);
-      p1.keyOrb.innerKey.rotation.y += dt * 3.5;
-      p1.blackOrb.mesh.position.set(p1.blackOrb.x, p1.blackOrb.y, P1_Z);
-      p1.blackOrb.mesh.rotation.z -= p1.blackOrb.vx * dt * 2.5;
-
-      if (state.screen === 'playing') {
-        const cx = 1.48, cy = 0.94;
-        if (Math.hypot(p1.blackOrb.x - cx, p1.blackOrb.y - cy) < (p1.blackOrb.r + 0.28)) {
-          spawnShards(new THREE.Vector3(cx, cy, P1_Z), PALETTE.crimson, 22, 1.3, 5.2);
-          triggerPuzzleFail('The Black Boulder dropped and crushed the Bird Cage!');
-        } else if (Math.hypot(p1.keyOrb.x - cx, p1.keyOrb.y - cy) < (p1.keyOrb.r + 0.28)) {
-          p1.keyOrb.mesh.visible = false;
-          triggerCageWin(p1.cage, 'gravity');
-        } else if (p1.keyOrb.y < -0.1) {
-          triggerPuzzleFail('The Golden Key fell through the chasm!');
-        }
-      }
-    }
-
-    function clickGravityDrop(blk) {
-      if (!blk || !blk.alive || state.screen !== 'playing') return;
-      if (state.movesLeft <= 0) { triggerPuzzleFail('Out of moves!'); return; }
-      blk.alive = false;
-      arenaGroup.remove(blk.mesh);
-      state.movesLeft--; state.movesUsed++;
-      sfx.popBlock(blk.kind === 'amber');
-      spawnShards(blk.mesh.position, blk.kind === 'amber' ? PALETTE.amber : PALETTE.wood, 14, 0.8, 4.4);
-      state.hudDirty = true;
-    }
-
-    // -------------------------------------------------------------------------
-    // MODE 2: 3D CLUSTER COLLAPSE — 9×9 (81 SMALLER JEWEL BLOCKS! VERIFIED!)
-    // -------------------------------------------------------------------------
-    const P2_Z = -4.65;
-    const P2_COLS = 9;
-    const P2_SIZE = 0.295; // Much smaller, crisp jewel cubes!
-    const P2_BASE_Y = 0.58;
-    const p2 = { cells: [], keyBlock: null, cage: null, hoveredCluster: [] };
-
-    const CLUSTER_TEX  = { A: amberTex, S: sapphireTex, E: emeraldTex, R: rubyTex };
-    const CLUSTER_COL  = { A: PALETTE.amber, S: PALETTE.sapphire, E: PALETTE.emerald, R: PALETTE.ruby };
-    const CLUSTER_NAME = { A: 'AMBER', S: 'SAPPHIRE', E: 'EMERALD', R: 'RUBY' };
-
-    function buildClusterCollapsePuzzle() {
-      const xStep = P2_SIZE + 0.016;
-      const totalW = P2_COLS * xStep + 0.35;
-      const ped = new THREE.Mesh(new THREE.BoxGeometry(totalW, 0.20, 0.60), darkRuinMat);
-      ped.position.set(0, P2_BASE_Y - P2_SIZE * 0.5 - 0.10, P2_Z);
-      arenaGroup.add(ped);
-
-      const boxGeo = new THREE.BoxGeometry(P2_SIZE * 0.93, P2_SIZE * 0.93, P2_SIZE * 0.93);
-
-      // 9-block Bottom Foundation Row: 8 Black Foundation Blocks + Bird Cage at center (col 4)
-      for (let c = 0; c < P2_COLS; c++) {
-        const x = (c - 4) * xStep;
-        if (c === 4) {
-          const cage = createHingedCage(BIRD_THEMES.cluster, P2_SIZE * 1.18);
-          cage.position.set(x, P2_BASE_Y + 0.02, P2_Z);
-          arenaGroup.add(cage);
-          p2.cage = cage;
-        } else {
-          const bMesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ map: blackTex, color: 0x22262e, roughness: 0.5, metalness: 0.45 }));
-          bMesh.position.set(x, P2_BASE_Y, P2_Z);
-          bMesh.userData.p2Black = true;
-          arenaGroup.add(bMesh);
-        }
-      }
-
-      // Verified solvable 9×9 mosaic (81 smaller blocks, solvable in 10 juicy cascade moves!)
-      const rowsT2B = [
-        ['A','A','S','R','K','R','S','E','E'],
-        ['A','S','S','A','A','A','S','S','E'],
-        ['E','S','R','R','E','R','R','S','A'],
-        ['E','E','R','S','S','S','R','A','A'],
-        ['R','E','A','S','R','S','A','E','R'],
-        ['R','R','A','A','E','A','A','E','R'],
-        ['S','R','E','E','R','E','E','R','S'],
-        ['S','S','A','R','S','R','A','S','S'],
-        ['A','A','S','S','A','S','S','A','A']
-      ];
-
-      p2.cells = [];
-      for (let rFromBot = 0; rFromBot < rowsT2B.length; rFromBot++) {
-        const rowArr = rowsT2B[rowsT2B.length - 1 - rFromBot];
-        for (let c = 0; c < P2_COLS; c++) {
-          const ch = rowArr[c];
-          const x = (c - 4) * xStep;
-          const y = P2_BASE_Y + (rFromBot + 1) * P2_SIZE + 0.04;
-
-          if (ch === 'K') {
-            const kg = new THREE.Group();
-            const frame = new THREE.Mesh(
-              new THREE.BoxGeometry(P2_SIZE * 1.02, P2_SIZE * 1.02, P2_SIZE * 1.02),
-              new THREE.MeshStandardMaterial({ color: 0xfff0b8, emissive: 0xf5a623, emissiveIntensity: 0.65, transparent: true, opacity: 0.42, roughness: 0.1 })
-            );
-            const kMesh = createOrnateKey(0.68);
-            kg.add(frame, kMesh);
-            kg.position.set(x, y, P2_Z);
-            arenaGroup.add(kg);
-            const cell = { col: c, row: rFromBot, ch: 'K', mesh: kg, keyInner: kMesh, alive: true, velY: 0 };
-            p2.cells.push(cell);
-            p2.keyBlock = cell;
-          } else {
-            const mat = new THREE.MeshStandardMaterial({
-              map: CLUSTER_TEX[ch], color: 0xffffff, emissive: CLUSTER_COL[ch], emissiveIntensity: 0.30, roughness: 0.16
-            });
-            const m = new THREE.Mesh(boxGeo, mat);
-            m.position.set(x, y, P2_Z);
-            arenaGroup.add(m);
-            const cell = { col: c, row: rFromBot, ch, mesh: m, mat, alive: true, velY: 0 };
-            m.userData.p2Cell = cell;
-            p2.cells.push(cell);
-          }
-        }
-      }
-    }
-
-    function getP2ConnectedCluster(startCell) {
-      if (!startCell || !startCell.alive || startCell.ch === 'K') return [];
-      const colStacks = Array.from({ length: P2_COLS }, () => []);
-      p2.cells.filter(c => c.alive).forEach(c => colStacks[c.col].push(c));
-      colStacks.forEach(st => {
-        st.sort((a, b) => a.mesh.position.y - b.mesh.position.y);
-        st.forEach((cell, idx) => { cell.row = idx; });
-      });
-
-      const ch = startCell.ch;
-      const seen = new Set([startCell]);
-      const q = [startCell];
-      const out = [];
-      while (q.length) {
-        const cur = q.shift();
-        out.push(cur);
-        [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dc, dr]) => {
-          const nc = cur.col + dc, nr = cur.row + dr;
-          if (nc >= 0 && nc < P2_COLS && nr >= 0 && nr < colStacks[nc].length) {
-            const nb = colStacks[nc][nr];
-            if (!seen.has(nb) && nb.ch === ch) { seen.add(nb); q.push(nb); }
-          }
+      const bird = cageMesh.userData.bird;
+      if (bird) {
+        scene.add(bird);
+        bird.position.copy(wp);
+        bird.scale.setScalar(1.15 * worldScale);
+        freedBirds.push({
+          mesh: bird, startPos: wp.clone(), prevPos: wp.clone(),
+          age: 0, dir: Math.random() < 0.5 ? 1 : -1, scale: worldScale, sparkClock: 0
         });
       }
-      return out;
     }
 
-    function stepClusterCollapsePhysics(dt) {
-      for (let c = 0; c < P2_COLS; c++) {
-        const colCells = p2.cells.filter(x => x.alive && x.col === c);
-        colCells.sort((a, b) => a.mesh.position.y - b.mesh.position.y);
-        for (let i = 0; i < colCells.length; i++) {
-          const cell = colCells[i];
-          const targetY = P2_BASE_Y + (i + 1) * P2_SIZE + 0.04;
-          if (cell.mesh.position.y > targetY + 0.002 || cell.velY !== 0) {
-            cell.velY -= 15.5 * dt;
-            cell.mesh.position.y += cell.velY * dt;
-            if (cell.mesh.position.y <= targetY) {
-              const spd = Math.abs(cell.velY);
-              cell.mesh.position.y = targetY;
-              if (spd > 1.7) { cell.velY = spd * 0.20; sfx.landThud(); }
-              else cell.velY = 0;
-            }
-          }
-        }
-      }
+    // =========================================================================
+    // HANDS: SLINGSHOT FORK (LEFT), PINCH POUCH (RIGHT) + TABLETOP GAUNTLETS
+    // =========================================================================
+    function buildSlingshotFork() {
+      const g = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xb87a3d, roughness: 0.72 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6b44c, metalness: 0.85, roughness: 0.25, emissive: 0x3b2404 });
 
-      if (p2.keyBlock && p2.keyBlock.alive) {
-        p2.keyBlock.keyInner.rotation.y += dt * 3.2;
-        const colMid = p2.cells.filter(x => x.alive && x.col === 4).sort((a, b) => a.mesh.position.y - b.mesh.position.y);
-        if (state.screen === 'playing' && colMid.length > 0 && colMid[0] === p2.keyBlock && Math.abs(p2.keyBlock.mesh.position.y - (P2_BASE_Y + P2_SIZE + 0.04)) < 0.03) {
-          p2.keyBlock.alive = false;
-          arenaGroup.remove(p2.keyBlock.mesh);
-          triggerCageWin(p2.cage, 'cluster');
-        }
-      }
+      // Grip handle
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.025, 0.16, 12), woodMat);
+      handle.position.set(0, -0.06, 0);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 8, 18), goldMat);
+      collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.02, 0);
 
-      p2.cells.forEach(cell => {
-        if (!cell.alive || cell.ch === 'K') return;
-        const inHover = p2.hoveredCluster.includes(cell);
-        cell.mat.emissiveIntensity = inHover ? 1.25 : 0.28;
-        const targetS = inHover ? 1.09 : 1.0;
-        cell.mesh.scale.lerp(new THREE.Vector3(targetS, targetS, targetS), 1 - Math.exp(-16 * dt));
-      });
+      // Left & Right Y-fork arms
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.16, 10), woodMat);
+      armL.position.set(-0.058, 0.085, 0); armL.rotation.z = 0.48;
+      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.16, 10), woodMat);
+      armR.position.set( 0.058, 0.085, 0); armR.rotation.z = -0.48;
+
+      // Glowing golden fork tips where elastic bands anchor!
+      const tipL = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 12), goldMat);
+      tipL.position.set(-0.095, 0.155, 0);
+      const tipR = new THREE.Mesh(new THREE.SphereGeometry(0.020, 12, 12), goldMat);
+      tipR.position.set( 0.095, 0.155, 0);
+
+      const anchorL = new THREE.Object3D(); anchorL.position.copy(tipL.position);
+      const anchorR = new THREE.Object3D(); anchorR.position.copy(tipR.position);
+      const centerAnchor = new THREE.Object3D(); centerAnchor.position.set(0, 0.155, 0);
+
+      g.add(handle, collar, armL, armR, tipL, tipR, anchorL, anchorR, centerAnchor);
+      return { root: g, anchorL, anchorR, centerAnchor };
     }
 
-    function clickClusterCell(cell) {
-      if (state.screen !== 'playing') return;
-      const cluster = getP2ConnectedCluster(cell);
-      if (cluster.length < 2) {
-        sfx.errorBuzz();
-        spawnPopup(cell.mesh.position, 'NEED 2+ MATCHING!', '#ff7a8f');
-        return;
-      }
-      cluster.forEach(c => {
-        c.alive = false;
-        arenaGroup.remove(c.mesh);
-        spawnShards(c.mesh.position, CLUSTER_COL[c.ch], 6, 1.0, 4.2);
-      });
-      sfx.clusterShatter(cluster.length);
-      spawnPopup(cell.mesh.position, `SHATTERED x${cluster.length}!`, '#fff0b8');
-      state.movesLeft--; state.movesUsed++;
-      p2.hoveredCluster = [];
-      state.hudDirty = true;
-
-      if (state.movesLeft <= 0) {
-        setTimeout(() => {
-          if (state.screen === 'playing' && state.activeMode === 'cluster') {
-            const colMid = p2.cells.filter(x => x.alive && x.col === 4).sort((a, b) => a.mesh.position.y - b.mesh.position.y);
-            if (!(colMid.length > 0 && colMid[0] === p2.keyBlock)) {
-              triggerPuzzleFail('Out of moves! Plan bigger cascades down the center column!');
-            }
-          }
-        }, 700);
-      }
+    function buildTabletopHand(colorHex) {
+      const g = new THREE.Group();
+      const armor = new THREE.MeshStandardMaterial({ color: 0x243440, metalness: 0.72, roughness: 0.3 });
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.026, 0.082), armor);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.048, 0.005, 8, 24),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92 })
+      );
+      ring.position.set(0, 0.01, -0.055);
+      const touchSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.022, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfff8d4, transparent: true, opacity: 0.85 })
+      );
+      touchSphere.position.set(0, 0.01, -0.075);
+      const tip = new THREE.Object3D(); tip.position.set(0, 0.01, -0.075);
+      g.add(palm, ring, touchSphere, tip);
+      return { root: g, ring, touchSphere, tip };
     }
 
-    // -------------------------------------------------------------------------
-    // MODE 3: TELEKINETIC GRAB & SLIDE (REBUILT! DRAG + TAP-TO-GLIDE + FEEDBACK!)
-    // -------------------------------------------------------------------------
-    const P3_Z = -4.20;
-    const P3_CELL = 0.44;
-    const P3_N = 6;
-    const P3_CENTER_Y = 1.98;
-    const slidePlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(P3_Z + 0.16)); // Exact front face of slabs!
+    const slingshotFork = buildSlingshotFork();
+    const leftHandMesh  = buildTabletopHand(PALETTE.amber);
+    const rightHandMesh = buildTabletopHand(PALETTE.cyan);
 
-    const p3 = {
-      pieces: [], cage: null, keyMesh: null,
-      hoveredPiece: null,
-      dragPiece: null,
-      draggingHand: null,      // 'left' | 'right' | 'mouse'
-      dragStartGrid: 0,
-      dragLastNotch: 0,
-      dragAnchorOffset: 0,
-      dragHitLocalSign: 1,     // Which half of the slab was tapped (+1 or -1) for smart Tap-to-Glide!
-      dragMovedDist: 0,
-      dragBounds: { minIdx: 0, maxIdx: 0, minBlocker: null, maxBlocker: null },
-      glidingPieces: []        // Smooth tap-to-glide animations
+    // Controller container groups (in VR attached to XR controllers; on Desktop positioned smoothly)
+    const leftCtrlGroup  = new THREE.Group();
+    const rightCtrlGroup = new THREE.Group();
+    playerRig.add(leftCtrlGroup, rightCtrlGroup);
+
+    leftCtrlGroup.add(slingshotFork.root, leftHandMesh.root);
+    rightCtrlGroup.add(rightHandMesh.root);
+
+    // Dual pointer rays (for UI dock & Tabletop mode)
+    function createRayVisual(colorHex) {
+      const geo = new THREE.CylinderGeometry(0.004, 0.006, 1, 8, 1, true);
+      geo.translate(0, 0.5, 0); geo.rotateX(Math.PI / 2);
+      const beam = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfff8d4 }));
+      beam.visible = false; dot.visible = false;
+      scene.add(beam, dot);
+      return { beam, dot };
+    }
+    const leftRayVis  = createRayVisual(PALETTE.amber);
+    const rightRayVis = createRayVisual(PALETTE.cyan);
+
+    // =========================================================================
+    // MODE 1: TWO-HANDED VR SLINGSHOT DEMOLITION (REAL CANNON-ES 3D PHYSICS!)
+    // =========================================================================
+    const slingGroup = new THREE.Group();
+    scene.add(slingGroup);
+
+    const sling = {
+      world: null,
+      bodies: [],         // { body, mesh, kind, startY, broken }
+      projectiles: [],    // { body, mesh, age }
+      cages: [],          // { body, mesh, startY, freed }
+      solarCores: [],     // { body, mesh, exploded }
+      isDrawing: false,
+      pouchPos: new THREE.Vector3(),
+      launchVel: new THREE.Vector3(),
+      lastTensionNotch: 0,
+      desktopPullX: 0,
+      desktopPullY: 0,
+      settleCheckTimer: 0
     };
 
-    function p3GridToWorld(row, col, orient, len) {
-      const originX = -((P3_N - 1) * P3_CELL) * 0.5;
-      const originY = P3_CENTER_Y + ((P3_N - 1) * P3_CELL) * 0.5;
-      const cx = originX + (col + (orient === 'H' ? (len - 1) * 0.5 : 0)) * P3_CELL;
-      const cy = originY - (row + (orient === 'V' ? (len - 1) * 0.5 : 0)) * P3_CELL;
-      return new THREE.Vector3(cx, cy, P3_Z);
+    // Glowing Elastic Slingshot Bands + Loaded Pouch Stone Orb + 3D Dotted Trajectory Arc
+    function createBandMesh() {
+      const g = new THREE.CylinderGeometry(0.009, 0.009, 1, 8);
+      g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2);
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0xd87a08, emissiveIntensity: 0.85, roughness: 0.3 }));
+      slingGroup.add(m);
+      return m;
+    }
+    const bandL = createBandMesh();
+    const bandR = createBandMesh();
+
+    const pouchOrbMesh = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.062, 1),
+      new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffe494, emissive: 0xe68a12, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.3 })
+    );
+    slingGroup.add(pouchOrbMesh);
+
+    const ARC_DOTS = 26;
+    const arcDots = [];
+    for (let i = 0; i < ARC_DOTS; i++) {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.036 * (1 - i / (ARC_DOTS * 1.4)), 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.92 * (1 - i / (ARC_DOTS * 1.05)) })
+      );
+      dot.visible = false;
+      slingGroup.add(dot);
+      arcDots.push(dot);
     }
 
-    function buildTelekineticSlidePuzzle() {
-      const boardW = P3_N * P3_CELL;
-      const back = new THREE.Mesh(
-        new THREE.BoxGeometry(boardW + 0.18, boardW + 0.18, 0.12),
-        new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x223438, roughness: 0.9 })
-      );
-      back.position.set(0, P3_CENTER_Y, P3_Z - 0.22);
-      arenaGroup.add(back);
+    function clearSlingshotWorld() {
+      sling.bodies.forEach(b => slingGroup.remove(b.mesh));
+      sling.projectiles.forEach(p => slingGroup.remove(p.mesh));
+      sling.bodies = [];
+      sling.projectiles = [];
+      sling.cages = [];
+      sling.solarCores = [];
+      sling.isDrawing = false;
+      arcDots.forEach(d => d.visible = false);
+      if (sling.staticStage) { slingGroup.remove(sling.staticStage); sling.staticStage = null; }
+      sling.world = null;
+    }
 
-      // Glowing carved grid channels
-      const pts = [];
-      const half = boardW * 0.5;
-      for (let i = 0; i <= P3_N; i++) {
-        const d = -half + i * P3_CELL;
-        pts.push(new THREE.Vector3(d, P3_CENTER_Y - half, P3_Z - 0.15), new THREE.Vector3(d, P3_CENTER_Y + half, P3_Z - 0.15));
-        pts.push(new THREE.Vector3(-half, P3_CENTER_Y + d, P3_Z - 0.15), new THREE.Vector3(half, P3_CENTER_Y + d, P3_Z - 0.15));
+    function buildSlingshotFortress() {
+      clearSlingshotWorld();
+      state.orbsLeft = 5;
+      state.birdsFreed = 0;
+      state.totalBirds = 3;
+      state.slingStatus = state.isVR ? 'PULL BACK WITH RIGHT HAND & RELEASE' : 'CLICK & DRAG DOWN TO PULL SLINGSHOT';
+
+      const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.81, 0) });
+      world.allowSleep = true;
+      world.broadphase = new CANNON.SAPBroadphase(world);
+      world.solver.iterations = 14;
+      sling.world = world;
+
+      const matDefault = new CANNON.Material('default');
+      const contactMat = new CANNON.ContactMaterial(matDefault, matDefault, { friction: 0.52, restitution: 0.18 });
+      world.addContactMaterial(contactMat);
+      world.defaultContactMaterial = contactMat;
+
+      // Fortress Sanctuary Stone Stage at Z = -6.2, Top surface Y = 0.0
+      const FZ = -6.2;
+      const stageGroup = new THREE.Group();
+      const stageTop = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.6, 3.6), darkStoneMat);
+      stageTop.position.set(0, -0.3, FZ); stageTop.receiveShadow = true;
+      const stageRim = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.08, 3.7), mossMat);
+      stageRim.position.set(0, -0.02, FZ);
+      const stageBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.6, 2.8), cliffMat);
+      stageBase.position.set(0, -2.8, FZ);
+      stageGroup.add(stageTop, stageRim, stageBase);
+      slingGroup.add(stageGroup);
+      sling.staticStage = stageGroup;
+
+      const groundBody = new CANNON.Body({
+        mass: 0,
+        shape: new CANNON.Box(new CANNON.Vec3(3.3, 0.3, 1.8)),
+        position: new CANNON.Vec3(0, -0.3, FZ),
+        material: matDefault
+      });
+      world.addBody(groundBody);
+
+      // Helper to add a sleeping rigid-body fortress block (zero jitter on spawn!)
+      function addFortressBox(w, h, d, x, y, z, mass, kind) {
+        let mat;
+        if (kind === 'wood') mat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+        else if (kind === 'stone') mat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x7b8679, roughness: 0.88 });
+        else if (kind === 'amber') mat = new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffd066, emissive: 0xd96e08, emissiveIntensity: 0.55, roughness: 0.18 });
+        else mat = new THREE.MeshStandardMaterial({ map: blackTex, roughness: 0.5, metalness: 0.45 });
+
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        mesh.position.set(x, y, z);
+        slingGroup.add(mesh);
+
+        const body = new CANNON.Body({
+          mass,
+          shape: new CANNON.Box(new CANNON.Vec3(w * 0.5, h * 0.5, d * 0.5)),
+          position: new CANNON.Vec3(x, y, z),
+          material: matDefault,
+          sleepSpeedLimit: 0.16,
+          sleepTimeLimit: 0.35
+        });
+        body.sleep();
+        world.addBody(body);
+
+        const rec = { body, mesh, kind, startY: y, lastSound: 0 };
+        body.addEventListener('collide', (ev) => {
+          const v = Math.abs(ev.contact.getImpactVelocityAlongNormal());
+          if (v > 2.2 && state.elapsed - rec.lastSound > 0.18) {
+            rec.lastSound = state.elapsed;
+            if (kind === 'wood') sfx.woodHit(v);
+            else sfx.stoneHit(v);
+          }
+        });
+        sling.bodies.push(rec);
+        return rec;
       }
-      arenaGroup.add(new THREE.LineSegments(
-        new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: 0x38d4ff, transparent: true, opacity: 0.28 })
-      ));
 
-      // Outer Stone Temple Frame with Golden Exit Archway on Row 2 Right!
-      const frameT = 0.16;
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(boardW + frameT * 2, frameT, 0.44), cliffStoneMat);
-      topBar.position.set(0, P3_CENTER_Y + half + frameT * 0.5, P3_Z);
-      const botBar = new THREE.Mesh(new THREE.BoxGeometry(boardW + frameT * 2, frameT, 0.44), cliffStoneMat);
-      botBar.position.set(0, P3_CENTER_Y - half - frameT * 0.5, P3_Z);
-      const leftBar = new THREE.Mesh(new THREE.BoxGeometry(frameT, boardW, 0.44), cliffStoneMat);
-      leftBar.position.set(-half - frameT * 0.5, P3_CENTER_Y, P3_Z);
-      const rightTop = new THREE.Mesh(new THREE.BoxGeometry(frameT, P3_CELL * 2, 0.44), cliffStoneMat);
-      rightTop.position.set(half + frameT * 0.5, P3_CENTER_Y + half - P3_CELL, P3_Z);
-      const rightBot = new THREE.Mesh(new THREE.BoxGeometry(frameT, P3_CELL * 3, 0.44), cliffStoneMat);
-      rightBot.position.set(half + frameT * 0.5, P3_CENTER_Y - half + P3_CELL * 1.5, P3_Z);
-      arenaGroup.add(topBar, botBar, leftBar, rightTop, rightBot);
+      function addFortressCage(x, y, z, themeIdx) {
+        const size = 0.54;
+        const mesh = createHingedCage(BIRD_THEMES[themeIdx], size);
+        mesh.position.set(x, y, z);
+        slingGroup.add(mesh);
 
-      // Glowing golden exit lane floor highlight along Row 2 -> Cage!
-      const exitStrip = new THREE.Mesh(
-        new THREE.PlaneGeometry(boardW + 0.5, P3_CELL * 0.88),
-        new THREE.MeshBasicMaterial({ color: 0xffd152, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false })
+        const body = new CANNON.Body({
+          mass: 1.6,
+          shape: new CANNON.Box(new CANNON.Vec3(size * 0.5, size * 0.5, size * 0.5)),
+          position: new CANNON.Vec3(x, y, z),
+          material: matDefault,
+          sleepSpeedLimit: 0.16,
+          sleepTimeLimit: 0.35
+        });
+        body.sleep();
+        world.addBody(body);
+
+        const cageRec = { body, mesh, startY: y, freed: false };
+        body.addEventListener('collide', (ev) => {
+          if (cageRec.freed) return;
+          const v = Math.abs(ev.contact.getImpactVelocityAlongNormal());
+          if (v > 2.6) {
+            freeSlingshotCage(cageRec);
+          }
+        });
+        sling.bodies.push({ body, mesh, kind: 'cage' });
+        sling.cages.push(cageRec);
+        return cageRec;
+      }
+
+      function addSolarCore(x, y, z) {
+        const r = 0.24;
+        const g = new THREE.Group();
+        const core = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(r, 1),
+          new THREE.MeshStandardMaterial({ color: 0xffdf7a, emissive: 0xff5a00, emissiveIntensity: 1.5, roughness: 0.12 })
+        );
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.25, 0.018, 8, 20), new THREE.MeshBasicMaterial({ color: 0xfff0b8, blending: THREE.AdditiveBlending }));
+        g.add(core, ring);
+        g.position.set(x, y, z);
+        slingGroup.add(g);
+
+        const body = new CANNON.Body({
+          mass: 1.2,
+          shape: new CANNON.Sphere(r),
+          position: new CANNON.Vec3(x, y, z),
+          material: matDefault,
+          sleepSpeedLimit: 0.16,
+          sleepTimeLimit: 0.35
+        });
+        body.sleep();
+        world.addBody(body);
+
+        const sRec = { body, mesh: g, ring, exploded: false };
+        body.addEventListener('collide', (ev) => {
+          if (sRec.exploded) return;
+          const v = Math.abs(ev.contact.getImpactVelocityAlongNormal());
+          if (v > 1.7) detonateSolarCore(sRec);
+        });
+        sling.bodies.push({ body, mesh: g, kind: 'solar' });
+        sling.solarCores.push(sRec);
+      }
+
+      // === BUILD GRAND 3-TOWER RUIN FORTRESS (EXACT STACKING MATH, ZERO OVERLAP!) ===
+      // 1. LEFT TOWER (x = -1.65)
+      addFortressBox(0.26, 1.04, 0.42, -2.08, 0.52, FZ, 2.0, 'wood');
+      addFortressBox(0.26, 1.04, 0.42, -1.22, 0.52, FZ, 2.0, 'wood');
+      addFortressBox(1.36, 0.22, 0.56, -1.65, 1.15, FZ, 2.6, 'stone'); // top at 1.26
+      addFortressBox(0.24, 0.86, 0.38, -2.02, 1.69, FZ, 1.5, 'amber');
+      addFortressBox(0.24, 0.86, 0.38, -1.28, 1.69, FZ, 1.5, 'amber');
+      addFortressBox(1.18, 0.20, 0.52, -1.65, 2.22, FZ, 2.0, 'wood');  // top at 2.32
+      addFortressCage(-1.65, 2.59, FZ, 1);                             // Sapphire Jay on Left Tower!
+      addSolarCore(-1.65, 0.24, FZ);                                   // Explosive Solar Core inside Left Arch!
+
+      // 2. CENTER SANCTUARY KEEP (x = 0.0, slightly deeper for rich 3D depth!)
+      const CZ = FZ - 0.35;
+      addFortressBox(0.30, 1.20, 0.46, -0.58, 0.60, CZ, 2.8, 'stone');
+      addFortressBox(0.30, 1.20, 0.46,  0.58, 0.60, CZ, 2.8, 'stone');
+      addFortressBox(1.70, 0.24, 0.62,  0.00, 1.32, CZ, 3.2, 'stone'); // top at 1.44
+      // Lower central Golden Falcon Cage tucked under the grand stone arch!
+      addFortressBox(0.24, 0.96, 0.40, -0.48, 1.92, CZ, 1.8, 'wood');
+      addFortressBox(0.24, 0.96, 0.40,  0.48, 1.92, CZ, 1.8, 'wood');
+      addFortressBox(1.42, 0.22, 0.56,  0.00, 2.51, CZ, 2.4, 'wood');  // top at 2.62
+      addFortressCage(0.00, 2.89, CZ, 0);                              // Golden Falcon at Fortress Crown!
+      addFortressBox(0.42, 0.42, 0.42,  0.00, 0.21, CZ, 1.6, 'amber'); // Glowing Amber Keystone!
+      addSolarCore(0.00, 1.68, CZ);                                    // Second Solar Core on Mid-Tier!
+
+      // 3. RIGHT TOWER (x = +1.65)
+      addFortressBox(0.26, 1.04, 0.42,  1.22, 0.52, FZ, 2.0, 'wood');
+      addFortressBox(0.26, 1.04, 0.42,  2.08, 0.52, FZ, 2.0, 'wood');
+      addFortressBox(1.36, 0.22, 0.56,  1.65, 1.15, FZ, 2.6, 'stone'); // top at 1.26
+      addFortressBox(0.24, 0.86, 0.38,  1.28, 1.69, FZ, 1.5, 'amber');
+      addFortressBox(0.24, 0.86, 0.38,  2.02, 1.69, FZ, 1.5, 'amber');
+      addFortressBox(1.18, 0.20, 0.52,  1.65, 2.22, FZ, 2.0, 'wood');  // top at 2.32
+      addFortressCage(1.65, 2.59, FZ, 2);                              // Emerald Parrot on Right Tower!
+      addFortressBox(0.42, 0.42, 0.42,  1.65, 0.21, FZ, 1.4, 'wood');
+
+      // Connecting overhead wooden bridges linking all 3 towers for epic domino collapses!
+      addFortressBox(0.92, 0.14, 0.36, -0.82, 1.48, FZ - 0.16, 1.1, 'wood');
+      addFortressBox(0.92, 0.14, 0.36,  0.82, 1.48, FZ - 0.16, 1.1, 'wood');
+
+      state.hudDirty = true;
+    }
+
+    function detonateSolarCore(sRec) {
+      if (sRec.exploded || !sling.world) return;
+      sRec.exploded = true;
+      const pos = new THREE.Vector3(sRec.body.position.x, sRec.body.position.y, sRec.body.position.z);
+      sfx.solarBoom();
+      triggerHaptics('left', 0.9, 140); triggerHaptics('right', 0.9, 140);
+      spawnShards(pos, 0xff7b1a, 32, 1.5, 7.8, 1.2);
+      spawnPopup(pos, 'SOLAR BLAST!', '#fff0b8');
+
+      // Remove solar core body & mesh
+      sling.world.removeBody(sRec.body);
+      slingGroup.remove(sRec.mesh);
+      sRec.mesh.visible = false;
+
+      // Apply explosive 3D radial impulse to every rigid body within 2.9m!
+      sling.bodies.forEach(rec => {
+        if (!rec.body || rec.body === sRec.body || rec.body.mass === 0) return;
+        const bp = new THREE.Vector3(rec.body.position.x, rec.body.position.y, rec.body.position.z);
+        const diff = bp.sub(pos);
+        const dist = diff.length();
+        if (dist > 0.01 && dist < 2.95) {
+          rec.body.wakeUp();
+          const strength = (1 - dist / 2.95) * 16.5;
+          diff.normalize();
+          rec.body.applyImpulse(new CANNON.Vec3(diff.x * strength, (diff.y + 0.55) * strength, diff.z * strength));
+        }
+      });
+
+      // Any cage right inside blast radius pops free!
+      sling.cages.forEach(c => {
+        if (c.freed) return;
+        const cp = new THREE.Vector3(c.body.position.x, c.body.position.y, c.body.position.z);
+        if (cp.distanceTo(pos) < 1.9) freeSlingshotCage(c);
+      });
+    }
+
+    function freeSlingshotCage(cageRec) {
+      if (cageRec.freed) return;
+      cageRec.freed = true;
+      state.birdsFreed++;
+      releaseBirdFromCage(cageRec.mesh, 1.0);
+      state.hudDirty = true;
+
+      if (state.birdsFreed >= state.totalBirds && state.screen === 'playing') {
+        state.screen = 'won';
+        state.solvedModes.slingshot = true;
+        positionDockForMode();
+        sfx.fanfare();
+        setTimeout(() => {
+          if (state.screen === 'won' && state.activeMode === 'slingshot') {
+            showModal(
+              'FORTRESS LIBERATED!',
+              `All 3 Birds Freed with ${state.orbsLeft} ${state.orbsLeft === 1 ? 'Orb' : 'Orbs'} left!`,
+              'Want to try the Hands-On 3D Tabletop Ruin Tower next?',
+              'TRY 3D TABLETOP',
+              '#5cffb0',
+              () => switchMode('tabletop')
+            );
+          }
+        }, 1050);
+      }
+    }
+
+    function fireSlingshotOrb() {
+      if (!sling.isDrawing || state.screen !== 'playing' || state.orbsLeft <= 0 || !sling.world) return;
+      sling.isDrawing = false;
+      arcDots.forEach(d => d.visible = false);
+
+      const speed = sling.launchVel.length();
+      if (speed < 2.5) return; // Cancelled tiny pull
+
+      state.orbsLeft--;
+      sfx.slingLaunch(Math.min(1, speed / 18));
+      triggerHaptics('left', 0.85, 90); triggerHaptics('right', 0.9, 100);
+
+      const radius = 0.19;
+      const mesh = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(radius, 1),
+        new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffe494, emissive: 0xe68a12, emissiveIntensity: 0.72, roughness: 0.22, metalness: 0.35 })
       );
-      const row2Pos = p3GridToWorld(2, 2.5, 'H', 1);
-      exitStrip.position.set(0.22, row2Pos.y, P3_Z - 0.14);
-      arenaGroup.add(exitStrip);
+      mesh.castShadow = true;
+      mesh.position.copy(sling.pouchPos);
+      slingGroup.add(mesh);
 
-      // Emerald Parrot Cage waiting right outside the Row 2 Exit Gate!
-      const cage = createHingedCage(BIRD_THEMES.slide, 0.48);
-      const exitPos = p3GridToWorld(2, 6, 'H', 1);
-      cage.position.set(exitPos.x + 0.14, exitPos.y, P3_Z);
-      arenaGroup.add(cage);
-      p3.cage = cage;
+      const body = new CANNON.Body({
+        mass: 4.8,
+        shape: new CANNON.Sphere(radius),
+        position: new CANNON.Vec3(sling.pouchPos.x, sling.pouchPos.y, sling.pouchPos.z),
+        velocity: new CANNON.Vec3(sling.launchVel.x, sling.launchVel.y, sling.launchVel.z),
+        linearDamping: 0.04
+      });
+      sling.world.addBody(body);
+      sling.projectiles.push({ body, mesh, age: 0 });
+      sling.settleCheckTimer = 3.8;
+      state.hudDirty = true;
+    }
 
-      // BFS-Verified 6×6 Layout: 6 of 10 pieces (including K!) can slide IMMEDIATELY on Turn 1!
-      const defs = [
-        { id: 'K', orient: 'H', len: 2, row: 2, col: 0, isKey: true },
-        { id: 'A', orient: 'V', len: 3, row: 1, col: 3 },
-        { id: 'B', orient: 'H', len: 2, row: 0, col: 2 },
-        { id: 'C', orient: 'H', len: 2, row: 4, col: 2 },
-        { id: 'D', orient: 'V', len: 3, row: 2, col: 5 },
-        { id: 'E', orient: 'H', len: 2, row: 0, col: 4 },
-        { id: 'F', orient: 'V', len: 2, row: 3, col: 0 },
-        { id: 'G', orient: 'V', len: 2, row: 0, col: 1 },
-        { id: 'J', orient: 'H', len: 2, row: 5, col: 4 },
-        { id: 'H', orient: 'V', len: 2, row: 3, col: 4 }
+    function updateSlingshotVisualsAndPhysics(dt) {
+      if (!sling.world) return;
+
+      // Position Slingshot Fork (Desktop vs VR)
+      if (!state.isVR) {
+        leftCtrlGroup.position.set(0, 1.32, -0.15);
+        leftCtrlGroup.rotation.set(0, 0, 0);
+      }
+
+      const aL = new THREE.Vector3(), aR = new THREE.Vector3(), aC = new THREE.Vector3();
+      slingshotFork.anchorL.getWorldPosition(aL);
+      slingshotFork.anchorR.getWorldPosition(aR);
+      slingshotFork.centerAnchor.getWorldPosition(aC);
+
+      if (sling.isDrawing) {
+        if (state.isVR) {
+          const rPos = new THREE.Vector3();
+          rightHandMesh.tip.getWorldPosition(rPos);
+          // Clamp pull distance to 0.72m max so physics stay clean & controlled
+          const pullVec = rPos.clone().sub(aC);
+          if (pullVec.length() > 0.72) pullVec.setLength(0.72);
+          sling.pouchPos.copy(aC).add(pullVec);
+          const launchDir = aC.clone().sub(sling.pouchPos);
+          const dist = launchDir.length();
+          sling.launchVel.copy(launchDir).multiplyScalar(28.5);
+          const notch = Math.floor(dist * 14);
+          if (notch !== sling.lastTensionNotch) {
+            sling.lastTensionNotch = notch;
+            sfx.bandCreak(Math.min(1, dist / 0.65));
+            triggerHaptics('right', 0.25 + dist * 0.6, 25);
+          }
+        } else {
+          // Desktop: smooth 3D pull-back mapped from mouse drag!
+          const px = THREE.MathUtils.clamp(-sling.desktopPullX * 0.52, -0.45, 0.45);
+          const py = THREE.MathUtils.clamp(-sling.desktopPullY * 0.36 - 0.10, -0.42, 0.14);
+          const pz = THREE.MathUtils.clamp(0.18 + Math.max(0, sling.desktopPullY) * 0.45, 0.18, 0.68);
+          sling.pouchPos.copy(aC).add(new THREE.Vector3(px, py, pz));
+          sling.launchVel.copy(aC).sub(sling.pouchPos).multiplyScalar(27.5);
+          sling.launchVel.y += 2.6; // Comfortable natural arc lift for desktop
+        }
+
+        // Update Live 3D Parabolic Trajectory Arc!
+        const g = -9.81;
+        for (let i = 0; i < ARC_DOTS; i++) {
+          const t = (i + 1) * 0.048;
+          const x = sling.pouchPos.x + sling.launchVel.x * t;
+          const y = sling.pouchPos.y + sling.launchVel.y * t + 0.5 * g * t * t;
+          const z = sling.pouchPos.z + sling.launchVel.z * t;
+          arcDots[i].position.set(x, y, z);
+          arcDots[i].visible = (y > -0.2);
+        }
+      } else {
+        sling.pouchPos.copy(aC).add(new THREE.Vector3(0, 0, 0.06));
+        arcDots.forEach(d => d.visible = false);
+      }
+
+      // Stretch Elastic Bands from Left/Right Fork Tips to Pouch!
+      const showPouch = state.orbsLeft > 0 && state.screen === 'playing';
+      pouchOrbMesh.visible = showPouch;
+      pouchOrbMesh.position.copy(sling.pouchPos);
+
+      [[bandL, aL], [bandR, aR]].forEach(([bm, anchor]) => {
+        bm.visible = true;
+        bm.position.copy(anchor);
+        bm.lookAt(sling.pouchPos);
+        const len = Math.max(0.01, anchor.distanceTo(sling.pouchPos));
+        const thin = Math.max(0.45, 1.15 - len * 0.75);
+        bm.scale.set(thin, thin, len);
+      });
+
+      // Step Real 3D Cannon-ES Physics World!
+      sling.world.step(1 / 60, dt, 3);
+
+      // Sync meshes with rigid bodies
+      sling.bodies.forEach(rec => {
+        if (!rec.mesh.visible) return;
+        rec.mesh.position.copy(rec.body.position);
+        rec.mesh.quaternion.copy(rec.body.quaternion);
+      });
+
+      sling.solarCores.forEach(sc => {
+        if (!sc.exploded && sc.ring) { sc.ring.rotation.x += dt * 2.5; sc.ring.rotation.y += dt * 3.0; }
+      });
+
+      // Check if any Bird Cage tumbled down or fell off its tower!
+      sling.cages.forEach(c => {
+        if (c.freed) return;
+        if (c.body.position.y < c.startY - 0.58 || c.body.position.y < 0.0) {
+          freeSlingshotCage(c);
+        } else if (c.mesh.userData.bird) {
+          const b = c.mesh.userData.bird;
+          b.rotation.y = Math.sin(state.elapsed * 2.2) * 0.45;
+          const fl = Math.sin(state.elapsed * 12) * 0.4;
+          b.userData.wL.rotation.z = fl; b.userData.wR.rotation.z = -fl;
+        }
+      });
+
+      // Sync & clean up projectiles
+      for (let i = sling.projectiles.length - 1; i >= 0; i--) {
+        const p = sling.projectiles[i];
+        p.age += dt;
+        p.mesh.position.copy(p.body.position);
+        p.mesh.quaternion.copy(p.body.quaternion);
+        if (p.age > 8.5 || p.body.position.y < -6.0) {
+          sling.world.removeBody(p.body);
+          slingGroup.remove(p.mesh);
+          sling.projectiles.splice(i, 1);
+        }
+      }
+
+      // Check Out-Of-Orbs loss condition once final shot settles
+      if (state.screen === 'playing' && state.orbsLeft === 0 && !sling.isDrawing) {
+        sling.settleCheckTimer -= dt;
+        if (sling.settleCheckTimer <= 0 && state.birdsFreed < state.totalBirds) {
+          state.screen = 'failed';
+          sfx.failDrop();
+          showModal(
+            'OUT OF STONE ORBS!',
+            `Freed ${state.birdsFreed} / ${state.totalBirds} Birds`,
+            'Tip: Aim for the glowing orange Solar Cores to topple entire towers!',
+            'RETRY FORTRESS',
+            '#ff3b5c',
+            () => loadMode('slingshot')
+          );
+        }
+      }
+    }
+
+    // =========================================================================
+    // MODE 2: CLOSE-UP 3D TABLETOP DIORAMA ("HANDS-ON RUIN TOWER")
+    // =========================================================================
+    const tabletopRoot = new THREE.Group();
+    scene.add(tabletopRoot);
+
+    const tt = {
+      towerPivot: null,
+      turntableBase: null,
+      spinLeftBtn: null,
+      spinRightBtn: null,
+      targetYaw: 0,
+      currentYaw: 0,
+      isSpinningGrab: false,
+      spinGrabHand: null,
+      spinStartHandX: 0,
+      spinStartYaw: 0,
+      lastTickAngle: 0,
+
+      // 3D Spiral Track & Interactive Mechanisms (All 4 Sides of the Tower!)
+      waypoints: [],      // Local Vector3 points wrapping around Front -> Right -> Back -> Left -> Lower Front!
+      segLengths: [],
+      totalLen: 1,
+      keyOrb: null,
+      keyS: 0.03,         // Normalized arc-length position along the 4-sided spiral track (0.0 -> 1.0)
+      keySpeed: 0,
+      keyFalling: false,
+      keyFallPos: new THREE.Vector3(),
+      keyFallVel: new THREE.Vector3(),
+
+      mechanisms: [],     // Interactive pins, bridge, diverter, gate, hazard pin!
+      blackBoulder: null,
+      blackDropped: false,
+      cage: null,
+      hoveredMech: null
+    };
+
+    function clearTabletop() {
+      while (tabletopRoot.children.length) tabletopRoot.remove(tabletopRoot.children[0]);
+      tt.towerPivot = null;
+      tt.mechanisms = [];
+      tt.waypoints = [];
+      tt.segLengths = [];
+      tt.hoveredMech = null;
+      tt.isSpinningGrab = false;
+      tt.keyFalling = false;
+      tt.blackDropped = false;
+    }
+
+    function sampleSpiralPoint(sNorm) {
+      const targetDist = THREE.MathUtils.clamp(sNorm, 0, 1) * tt.totalLen;
+      let acc = 0;
+      for (let i = 0; i < tt.segLengths.length; i++) {
+        const len = tt.segLengths[i];
+        if (acc + len >= targetDist || i === tt.segLengths.length - 1) {
+          const localT = len > 0.0001 ? (targetDist - acc) / len : 0;
+          const pA = tt.waypoints[i];
+          const pB = tt.waypoints[i + 1];
+          const pos = new THREE.Vector3().lerpVectors(pA, pB, localT);
+          const dir = new THREE.Vector3().subVectors(pB, pA).normalize();
+          return { pos, dir };
+        }
+        acc += len;
+      }
+      return { pos: tt.waypoints[0].clone(), dir: new THREE.Vector3(1, 0, 0) };
+    }
+
+    function buildTabletopDiorama() {
+      clearTabletop();
+      // Place floating 3D miniature right at waist/chest height in front of player!
+      tabletopRoot.position.set(0, 1.08, -0.78);
+      state.tableStatus = 'SPIN TOWER 360° • SOLVE ALL 4 SIDES';
+
+      // Static floating base shadow & golden turntable arrows right under the tower
+      const pedestalGlow = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.48, 0.54, 0.055, 32),
+        darkStoneMat
+      );
+      pedestalGlow.position.y = -0.44;
+      tabletopRoot.add(pedestalGlow);
+
+      // Spinnable Tower Pivot!
+      const pivot = new THREE.Group();
+      tabletopRoot.add(pivot);
+      tt.towerPivot = pivot;
+      tt.targetYaw = 0;
+      tt.currentYaw = 0;
+      tt.lastTickAngle = 0;
+
+      // Glowing Golden Turntable Ring (grab directly in VR to spin 360°!)
+      const turnRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.49, 0.022, 10, 36),
+        new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0x8f5608, emissiveIntensity: 0.55, metalness: 0.8, roughness: 0.25 })
+      );
+      turnRing.rotation.x = Math.PI / 2; turnRing.position.y = -0.41;
+      turnRing.userData.isTurntable = true;
+      pivot.add(turnRing);
+      tt.turntableBase = turnRing;
+
+      // Left / Right Spin Arrow Buttons right on the front rim of the pedestal (easy 1-click rotation in VR!)
+      function makeSpinArrow(label, x, dirSign) {
+        const c = document.createElement('canvas'); c.width = 160; c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgba(14, 38, 52, 0.90)'; ctx.fillRect(2, 2, 156, 60);
+        ctx.strokeStyle = '#ffd152'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 156, 60);
+        ctx.fillStyle = '#fff0b8'; ctx.font = '900 24px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(label, 80, 40);
+        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.088), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+        m.position.set(x, -0.37, 0.52);
+        m.rotation.x = -0.25;
+        m.userData.spinArrowDir = dirSign;
+        tabletopRoot.add(m);
+        return m;
+      }
+      tt.spinLeftBtn  = makeSpinArrow('⟲ SPIN', -0.28,  1);
+      tt.spinRightBtn = makeSpinArrow('SPIN ⟳',  0.28, -1);
+
+      // Core 4-Sided Ancient Ruin Tower Body (sculpted stone + mossy crown + corner columns!)
+      const towerW = 0.54;
+      const coreMesh = new THREE.Mesh(new THREE.BoxGeometry(towerW, 0.84, towerW), cliffMat);
+      coreMesh.position.y = 0.02;
+      pivot.add(coreMesh);
+
+      const crownCap = new THREE.Mesh(new THREE.BoxGeometry(towerW + 0.04, 0.06, towerW + 0.04), mossMat);
+      crownCap.position.y = 0.47;
+      pivot.add(crownCap);
+
+      // 4 decorative corner stone pillars + miniature torches!
+      [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx, sz]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.88, 0.08), darkStoneMat);
+        col.position.set(sx * 0.27, 0.02, sz * 0.27);
+        pivot.add(col);
+        const flame = new THREE.Mesh(
+          new THREE.ConeGeometry(0.026, 0.065, 6),
+          new THREE.MeshBasicMaterial({ color: 0xffa638, blending: THREE.AdditiveBlending })
+        );
+        flame.position.set(sx * 0.27, 0.52, sz * 0.27);
+        pivot.add(flame);
+      });
+
+      // === 4-SIDED 3D SPIRAL STONE TRACK WAYPOINTS ===
+      // Wraps smoothly around Front (+Z) -> Right (+X) -> Back (-Z) -> Left (-X) -> Lower Front Cage!
+      const R = 0.345; // Exterior track radial distance from tower center
+      tt.waypoints = [
+        new THREE.Vector3(-0.24,  0.41,  R),  // 0: Start (Top-Left of FRONT face)
+        new THREE.Vector3( R,     0.31,  R),  // 1: Front-Right Corner
+        new THREE.Vector3( R,     0.17, -R),  // 2: Back-Right Corner (RIGHT face)
+        new THREE.Vector3(-R,     0.03, -R),  // 3: Back-Left Corner (BACK face)
+        new THREE.Vector3(-R,    -0.11,  R),  // 4: Front-Left Corner (LEFT face)
+        new THREE.Vector3( 0.06, -0.21,  R)   // 5: Lower FRONT Bird Cage Alcove!
       ];
 
-      p3.pieces = [];
-      defs.forEach(d => {
-        const w = (d.orient === 'H' ? d.len : 1) * P3_CELL - 0.04;
-        const h = (d.orient === 'V' ? d.len : 1) * P3_CELL - 0.04;
-        const mat = new THREE.MeshStandardMaterial({
-          map: d.isKey ? slideKeyTex : (d.orient === 'H' ? slideHTex : slideVTex),
-          color: d.isKey ? 0xffe494 : 0xe4f5f0,
-          emissive: d.isKey ? 0xd87a08 : (d.orient === 'H' ? 0x0b4c60 : 0x164a30),
-          emissiveIntensity: d.isKey ? 0.55 : 0.30,
-          roughness: d.isKey ? 0.22 : 0.65,
-          metalness: d.isKey ? 0.35 : 0.18
-        });
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.32), mat);
-        m.position.copy(p3GridToWorld(d.row, d.col, d.orient, d.len));
+      tt.segLengths = [];
+      tt.totalLen = 0;
+      for (let i = 0; i < tt.waypoints.length - 1; i++) {
+        const len = tt.waypoints[i].distanceTo(tt.waypoints[i + 1]);
+        tt.segLengths.push(len);
+        tt.totalLen += len;
 
-        if (d.isKey) {
-          const k = createOrnateKey(0.88);
-          k.position.set(0, 0, 0.22);
-          m.add(k);
-          p3.keyMesh = k;
-        }
-
-        arenaGroup.add(m);
-        const pieceObj = {
-          ...d, mesh: m, mat,
-          floatPos: d.orient === 'H' ? d.col : d.row,
-          rattleTimer: 0,
-          flashTimer: 0
+        // Build physical 3D stone ledge under each segment (leaving a visible gap on Right Face Segment 1 for the Retracted Bridge!)
+        const pA = tt.waypoints[i], pB = tt.waypoints[i + 1];
+        const buildLedge = (a, b) => {
+          const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+          const l = a.distanceTo(b);
+          const ledge = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.032, l + 0.04), darkStoneMat);
+          ledge.position.copy(mid);
+          ledge.position.y -= 0.052;
+          ledge.lookAt(b.x, b.y - 0.052, b.z);
+          pivot.add(ledge);
         };
-        m.userData.p3Piece = pieceObj;
-        p3.pieces.push(pieceObj);
-      });
-    }
 
-    function getP3SlideBounds(piece) {
-      const occ = Array.from({ length: P3_N }, () => Array(P3_N).fill(null));
-      p3.pieces.forEach(other => {
-        if (other === piece) return;
-        for (let k = 0; k < other.len; k++) {
-          const r = other.row + (other.orient === 'V' ? k : 0);
-          const c = other.col + (other.orient === 'H' ? k : 0);
-          if (r >= 0 && r < P3_N && c >= 0 && c < P3_N) occ[r][c] = other;
+        if (i === 1) {
+          // Right Face split with a real visible CHASM GAP in the middle (filled by the pushable Bridge!)
+          const gA = new THREE.Vector3().lerpVectors(pA, pB, 0.33);
+          const gB = new THREE.Vector3().lerpVectors(pA, pB, 0.67);
+          buildLedge(pA, gA);
+          buildLedge(gB, pB);
+        } else {
+          buildLedge(pA, pB);
         }
-      });
+      }
 
-      const cur = piece.orient === 'H' ? piece.col : piece.row;
-      let minIdx = cur, minBlocker = null;
-      while (minIdx > 0) {
-        const test = minIdx - 1;
-        const r = piece.orient === 'V' ? test : piece.row;
-        const c = piece.orient === 'H' ? test : piece.col;
-        if (occ[r][c]) { minBlocker = occ[r][c]; break; }
-        minIdx = test;
+      // Face Indicator Plaques ("FRONT", "RIGHT", "BACK", "LEFT") subtly etched on tower top!
+      function addFaceLabel(txt, x, z, rotY) {
+        const c = document.createElement('canvas'); c.width = 180; c.height = 48;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgba(10,24,34,0.75)'; ctx.fillRect(0, 0, 180, 48);
+        ctx.fillStyle = '#8ad6ec'; ctx.font = '800 22px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(txt, 90, 32);
+        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.064), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+        m.position.set(x, 0.455, z); m.rotation.y = rotY;
+        pivot.add(m);
       }
-      let maxIdx = cur, maxBlocker = null;
-      while (maxIdx + piece.len < P3_N) {
-        const testLead = maxIdx + piece.len;
-        const r = piece.orient === 'V' ? testLead : piece.row;
-        const c = piece.orient === 'H' ? testLead : piece.col;
-        if (occ[r][c]) { maxBlocker = occ[r][c]; break; }
-        maxIdx++;
+      addFaceLabel('FRONT', 0,  0.275, 0);
+      addFaceLabel('RIGHT', 0.275, 0, Math.PI / 2);
+      addFaceLabel('BACK',  0, -0.275, Math.PI);
+      addFaceLabel('LEFT', -0.275, 0, -Math.PI / 2);
+
+      // === 5 TACTILE 3D MECHANISMS AROUND ALL 4 FACES OF THE TOWER ===
+      function registerMech(mesh, hitMesh, data) {
+        const rec = { mesh, hitMesh, ...data, hovered: false };
+        hitMesh.userData.ttMech = rec;
+        pivot.add(mesh);
+        tt.mechanisms.push(rec);
+        return rec;
       }
-      return { minIdx, maxIdx, minBlocker, maxBlocker };
+
+      // 1. FRONT FACE (s = 0.075): TOP WOODEN RELEASE PIN (Pull out to release the Golden Key!)
+      {
+        const pt = sampleSpiralPoint(0.075).pos;
+        const g = new THREE.Group();
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 10), new THREE.MeshStandardMaterial({ map: woodTex }));
+        rod.rotation.x = Math.PI / 2;
+        const knob = new THREE.Mesh(
+          new THREE.SphereGeometry(0.036, 12, 12),
+          new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0xc97208, emissiveIntensity: 0.7, roughness: 0.25 })
+        );
+        knob.position.z = 0.075;
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.20), new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(rod, knob, hit);
+        g.position.set(pt.x, pt.y, pt.z);
+        registerMech(g, hit, {
+          id: 'top_pin', s: 0.075, active: true, // active = blocking!
+          label: 'FRONT: PULL GOLDEN RELEASE PIN',
+          basePos: g.position.clone(), openPos: g.position.clone().add(new THREE.Vector3(0, 0, 0.16))
+        });
+      }
+
+      // 2. RIGHT FACE (s = 0.29): RETRACTED STONE BRIDGE (Starts OPEN/GAP! Tap/Push to slide bridge flush into the gap!)
+      {
+        const pt = sampleSpiralPoint(0.29).pos;
+        const g = new THREE.Group();
+        const slab = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 0.044, 0.24),
+          new THREE.MeshStandardMaterial({ map: amberTex, color: 0xffd066, emissive: 0xc96e08, emissiveIntensity: 0.45 })
+        );
+        const handle = new THREE.Mesh(
+          new THREE.BoxGeometry(0.045, 0.065, 0.10),
+          new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 0.85 })
+        );
+        handle.position.set(0.07, 0.01, 0);
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.28), new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(slab, handle, hit);
+        const closedPos = new THREE.Vector3(pt.x, pt.y - 0.052, pt.z);
+        const retractedPos = closedPos.clone().add(new THREE.Vector3(0.15, 0, 0));
+        g.position.copy(retractedPos);
+        registerMech(g, hit, {
+          id: 'right_bridge', s: 0.29, active: false, // active = bridge closed & safe!
+          label: 'RIGHT FACE: PUSH STONE BRIDGE CLOSED!',
+          basePos: retractedPos, openPos: closedPos
+        });
+      }
+
+      // 3. BACK FACE (s = 0.52): ANCIENT DIVERTER GATE (Starts pointed OUTWARD to danger! Flip inward to guide Key!)
+      {
+        const pt = sampleSpiralPoint(0.52).pos;
+        const g = new THREE.Group();
+        const gateMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.075, 0.032),
+          new THREE.MeshStandardMaterial({ color: 0xff9248, emissive: 0xb83808, emissiveIntensity: 0.55, metalness: 0.5 })
+        );
+        const lever = new THREE.Mesh(
+          new THREE.SphereGeometry(0.034, 12, 12),
+          new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 0.9 })
+        );
+        lever.position.set(0, 0.065, 0);
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.16), new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(gateMesh, lever, hit);
+        g.position.set(pt.x, pt.y, pt.z - 0.02);
+        g.rotation.y = 0.62; // Misaligned outward toward chasm!
+        registerMech(g, hit, {
+          id: 'back_diverter', s: 0.52, active: false, // active = aligned safely!
+          label: 'BACK FACE: FLIP DIVERTER LEVER INWARD!',
+          baseRotY: 0.62, openRotY: 0.0
+        });
+      }
+
+      // 4. LEFT FACE (s = 0.74): IRON PORTCULLIS GATE (Starts DOWN blocking track! Tap/Pull to lift open!)
+      {
+        const pt = sampleSpiralPoint(0.74).pos;
+        const g = new THREE.Group();
+        const port = new THREE.Mesh(
+          new THREE.BoxGeometry(0.095, 0.13, 0.032),
+          new THREE.MeshStandardMaterial({ color: 0x38d4ff, emissive: 0x106a8a, emissiveIntensity: 0.7, metalness: 0.7 })
+        );
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.20, 0.16), new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(port, hit);
+        const downPos = new THREE.Vector3(pt.x, pt.y + 0.02, pt.z);
+        const upPos   = downPos.clone().add(new THREE.Vector3(0, 0.14, 0));
+        g.position.copy(downPos);
+        registerMech(g, hit, {
+          id: 'left_gate', s: 0.74, active: true, // active = blocking!
+          label: 'LEFT FACE: LIFT CYAN PORTCULLIS GATE!',
+          basePos: downPos, openPos: upPos
+        });
+      }
+
+      // 5. LEFT FACE TRAP: RED-BANDED BLACK SAFETY PIN HOLDING A BLACK BOULDER! (DO NOT PULL!)
+      {
+        const pt = sampleSpiralPoint(0.68).pos;
+        const g = new THREE.Group();
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0x1c1f26, emissive: 0x6b0b1d, emissiveIntensity: 0.7 }));
+        pin.rotation.z = Math.PI / 2;
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 10), new THREE.MeshBasicMaterial({ color: PALETTE.crimson }));
+        knob.position.x = -0.065;
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.12), new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(pin, knob, hit);
+        g.position.set(pt.x, pt.y + 0.15, pt.z);
+        registerMech(g, hit, {
+          id: 'black_trap_pin', s: 0.68, active: true,
+          label: 'LEFT FACE: BLACK TRAP PIN (DO NOT PULL!)',
+          basePos: g.position.clone(), openPos: g.position.clone().add(new THREE.Vector3(-0.14, 0, 0))
+        });
+
+        const boulder = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.055, 1),
+          new THREE.MeshStandardMaterial({ map: blackTex, color: 0x1b1e24, emissive: 0x6b0b1d, emissiveIntensity: 0.45 })
+        );
+        boulder.position.set(pt.x, pt.y + 0.22, pt.z);
+        pivot.add(boulder);
+        tt.blackBoulder = boulder;
+      }
+
+      // 6. LOWER FRONT BIRD CAGE ALCOVE (Sapphire Jay waiting for the Golden Key!)
+      const endPt = tt.waypoints[tt.waypoints.length - 1];
+      const cage = createHingedCage(BIRD_THEMES[1], 0.21);
+      cage.position.set(endPt.x + 0.05, endPt.y - 0.02, endPt.z);
+      pivot.add(cage);
+      tt.cage = cage;
+
+      // Rolling Golden Key Marble perched at Top-Left of Front Face!
+      const keyG = new THREE.Group();
+      const kSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.044, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xfff3b8, emissive: 0xf5a623, emissiveIntensity: 0.8, metalness: 0.85, roughness: 0.15 })
+      );
+      const kRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.007, 8, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      keyG.add(kSphere, kRing, new THREE.PointLight(0xffd152, 1.0, 0.9));
+      tt.keyS = 0.02;
+      tt.keySpeed = 0;
+      keyG.position.copy(sampleSpiralPoint(tt.keyS).pos);
+      pivot.add(keyG);
+      tt.keyOrb = keyG;
     }
 
-    function updateSlideGuideTrack(piece) {
-      if (!piece || state.activeMode !== 'slide' || state.screen !== 'playing') {
-        slideGuideMesh.visible = false;
-        return;
+    function activateTabletopMech(mech) {
+      if (!mech || state.screen !== 'playing') return;
+      if (mech.id === 'top_pin') {
+        if (!mech.active) return;
+        mech.active = false;
+        sfx.pinPull();
+        triggerHaptics('right', 0.65, 55);
+        state.tableStatus = 'KEY RELEASED! WATCH IT SPIRAL AROUND!';
+      } else if (mech.id === 'right_bridge') {
+        mech.active = !mech.active;
+        sfx.gateMechanism();
+        triggerHaptics('right', 0.6, 55);
+        state.tableStatus = mech.active ? 'RIGHT BRIDGE LOCKED IN PLACE!' : 'RIGHT BRIDGE RETRACTED!';
+      } else if (mech.id === 'back_diverter') {
+        mech.active = !mech.active;
+        sfx.gateMechanism();
+        triggerHaptics('right', 0.6, 55);
+        state.tableStatus = mech.active ? 'BACK DIVERTER ALIGNED!' : 'BACK DIVERTER OPEN TO CHASM!';
+      } else if (mech.id === 'left_gate') {
+        mech.active = !mech.active;
+        sfx.gateMechanism();
+        triggerHaptics('right', 0.6, 55);
+        state.tableStatus = !mech.active ? 'LEFT PORTCULLIS LIFTED OPEN!' : 'LEFT PORTCULLIS CLOSED!';
+      } else if (mech.id === 'black_trap_pin') {
+        if (!mech.active) return;
+        mech.active = false;
+        tt.blackDropped = true;
+        sfx.failDrop();
+        triggerHaptics('left', 0.9, 140); triggerHaptics('right', 0.9, 140);
+        const wp = new THREE.Vector3(); mech.mesh.getWorldPosition(wp);
+        spawnShards(wp, PALETTE.crimson, 14, 1.2, 2.2, 0.45);
+        spawnPopup(wp, 'BLACK BOULDER DROPPED!', '#ff4d6a', 0.48);
+        state.tableStatus = 'OH NO! BLACK BOULDER BLOCKED THE TRACK!';
       }
-      const { minIdx, maxIdx } = getP3SlideBounds(piece);
-      if (minIdx === maxIdx) {
-        slideGuideMesh.visible = false;
-        return;
-      }
-      const totalSpanCells = (maxIdx - minIdx) + piece.len;
-      const originX = -((P3_N - 1) * P3_CELL) * 0.5;
-      const originY = P3_CENTER_Y + ((P3_N - 1) * P3_CELL) * 0.5;
-      if (piece.orient === 'H') {
-        const cx = originX + (minIdx + (totalSpanCells - 1) * 0.5) * P3_CELL;
-        const cy = originY - piece.row * P3_CELL;
-        slideGuideMesh.scale.set(totalSpanCells * P3_CELL - 0.04, P3_CELL - 0.06, 1);
-        slideGuideMesh.position.set(cx, cy, P3_Z - 0.11);
-      } else {
-        const cx = originX + piece.col * P3_CELL;
-        const cy = originY - (minIdx + (totalSpanCells - 1) * 0.5) * P3_CELL;
-        slideGuideMesh.scale.set(P3_CELL - 0.06, totalSpanCells * P3_CELL - 0.04, 1);
-        slideGuideMesh.position.set(cx, cy, P3_Z - 0.11);
-      }
-      slideGuideMesh.material.color.setHex(piece.isKey ? 0xffd152 : 0x38e8ff);
-      slideGuideMesh.visible = true;
-    }
-
-    function triggerBlockedFeedback(piece, bounds) {
-      piece.rattleTimer = 0.28;
-      if (bounds.minBlocker) bounds.minBlocker.flashTimer = 0.45;
-      if (bounds.maxBlocker) bounds.maxBlocker.flashTimer = 0.45;
-      sfx.stoneClank();
-      triggerHaptics('left', 0.4, 50); triggerHaptics('right', 0.4, 50);
-      spawnShards(piece.mesh.position.clone().add(new THREE.Vector3(0, 0, 0.2)), PALETTE.crimson, 8, 1.0, 2.8);
-      spawnPopup(piece.mesh.position, 'BLOCKED! MOVE NEIGHBOR FIRST', '#ff7a8f');
-    }
-
-    function commitP3Move(piece, targetGridIdx, animateGlide = false) {
-      const prevIdx = piece.orient === 'H' ? piece.col : piece.row;
-      if (targetGridIdx === prevIdx) return;
-
-      if (piece.orient === 'H') piece.col = targetGridIdx;
-      else piece.row = targetGridIdx;
-
-      if (animateGlide) {
-        p3.glidingPieces = p3.glidingPieces.filter(g => g.piece !== piece);
-        p3.glidingPieces.push({ piece, startFloat: piece.floatPos, targetFloat: targetGridIdx, t: 0 });
-      } else {
-        piece.floatPos = targetGridIdx;
-        piece.mesh.position.copy(p3GridToWorld(piece.row, piece.col, piece.orient, piece.len));
-      }
-
-      sfx.slideSnap();
-      state.movesLeft--;
-      state.movesUsed++;
       state.hudDirty = true;
-
-      if (piece.isKey && piece.col === 4) {
-        setTimeout(() => {
-          if (state.screen === 'playing' && state.activeMode === 'slide') {
-            if (p3.keyMesh) p3.keyMesh.visible = false;
-            triggerCageWin(p3.cage, 'slide');
-          }
-        }, animateGlide ? 180 : 60);
-      } else if (state.movesLeft <= 0) {
-        setTimeout(() => {
-          if (state.screen === 'playing' && state.activeMode === 'slide') {
-            triggerPuzzleFail('Out of moves! Clear the path for the Golden Key Sled!');
-          }
-        }, 250);
-      }
     }
 
-    function startSlideGrab(piece, hitPointOnPlane, handId) {
-      if (!piece || state.screen !== 'playing') return;
-      // Stop any active glide on this piece first
-      p3.glidingPieces = p3.glidingPieces.filter(g => g.piece !== piece);
-      const bounds = getP3SlideBounds(piece);
-      if (bounds.minIdx === bounds.maxIdx) {
-        triggerBlockedFeedback(piece, bounds);
-        return;
+    function updateTabletopPhysics(dt) {
+      if (!tt.towerPivot) return;
+
+      // Smooth turntable rotation + subtle ratchet ticks every 30 degrees!
+      tt.currentYaw = THREE.MathUtils.lerp(tt.currentYaw, tt.targetYaw, 1 - Math.exp(-12 * dt));
+      tt.towerPivot.rotation.y = tt.currentYaw;
+      if (Math.abs(tt.currentYaw - tt.lastTickAngle) > 0.52) {
+        tt.lastTickAngle = tt.currentYaw;
+        sfx.turntableTick();
       }
 
-      p3.dragPiece = piece;
-      p3.draggingHand = handId;
-      p3.dragBounds = bounds;
-      p3.dragStartGrid = piece.orient === 'H' ? piece.col : piece.row;
-      p3.dragLastNotch = p3.dragStartGrid;
-      p3.dragMovedDist = 0;
-
-      const wc = piece.mesh.position;
-      const offset = piece.orient === 'H' ? (hitPointOnPlane.x - wc.x) : (hitPointOnPlane.y - wc.y);
-      p3.dragAnchorOffset = offset;
-      // For Tap-to-Glide: remember which side of the slab center the player clicked!
-      p3.dragHitLocalSign = piece.orient === 'H' ? (offset >= 0 ? 1 : -1) : (offset >= 0 ? -1 : 1);
-
-      sfx.grabStart();
-      if (handId === 'left' || handId === 'right') triggerHaptics(handId, 0.55, 45);
-    }
-
-    function updateSlideDrag(planePoint, beamOrigin) {
-      const piece = p3.dragPiece;
-      if (!piece || !planePoint) return;
-      const { minIdx, maxIdx } = p3.dragBounds;
-      const originX = -((P3_N - 1) * P3_CELL) * 0.5;
-      const originY = P3_CENTER_Y + ((P3_N - 1) * P3_CELL) * 0.5;
-
-      const prevFloat = piece.floatPos;
-      if (piece.orient === 'H') {
-        const desiredX = planePoint.x - p3.dragAnchorOffset;
-        const rawCol = (desiredX - originX) / P3_CELL - (piece.len - 1) * 0.5;
-        piece.floatPos = THREE.MathUtils.clamp(rawCol, minIdx, maxIdx);
-        piece.mesh.position.x = originX + (piece.floatPos + (piece.len - 1) * 0.5) * P3_CELL;
-      } else {
-        const desiredY = planePoint.y - p3.dragAnchorOffset;
-        const rawRow = (originY - desiredY) / P3_CELL - (piece.len - 1) * 0.5;
-        piece.floatPos = THREE.MathUtils.clamp(rawRow, minIdx, maxIdx);
-        piece.mesh.position.y = originY - (piece.floatPos + (piece.len - 1) * 0.5) * P3_CELL;
-      }
-      p3.dragMovedDist += Math.abs(piece.floatPos - prevFloat) * P3_CELL;
-
-      const notch = Math.round(piece.floatPos);
-      if (notch !== p3.dragLastNotch) {
-        p3.dragLastNotch = notch;
-        sfx.notchTick();
-        if (p3.draggingHand === 'left' || p3.draggingHand === 'right') triggerHaptics(p3.draggingHand, 0.35, 25);
-      }
-
-      // Render thick glowing volumetric 3D tractor beam!
-      const targetPt = piece.mesh.position.clone().add(new THREE.Vector3(0, 0, 0.16));
-      tractorBeam.visible = true;
-      tractorBeam.position.copy(beamOrigin);
-      tractorBeam.lookAt(targetPt);
-      const pulse = 1.0 + Math.sin(state.elapsed * 26) * 0.22;
-      tractorBeam.scale.set(pulse, pulse, beamOrigin.distanceTo(targetPt));
-      updateSlideGuideTrack(piece);
-    }
-
-    function releaseSlideGrab(handId) {
-      if (!p3.dragPiece) return;
-      if (handId && p3.draggingHand && handId !== p3.draggingHand) return;
-
-      const piece = p3.dragPiece;
-      const { minIdx, maxIdx } = p3.dragBounds;
-      const curIdx = p3.dragStartGrid;
-      let targetIdx = Math.round(piece.floatPos);
-
-      // SMART TAP-TO-GLIDE! If the user tapped cleanly without dragging far, automatically glide the slab!
-      if (p3.dragMovedDist < 0.08 && targetIdx === curIdx) {
-        const canNeg = curIdx > minIdx;
-        const canPos = curIdx < maxIdx;
-        if (canPos && !canNeg) {
-          targetIdx = maxIdx; // Only one open direction -> glide cleanly into open slot!
-        } else if (canNeg && !canPos) {
-          targetIdx = minIdx;
-        } else if (canPos && canNeg) {
-          // Both directions open -> glide toward whichever end of the slab was tapped!
-          targetIdx = p3.dragHitLocalSign > 0 ? Math.min(maxIdx, curIdx + 1) : Math.max(minIdx, curIdx - 1);
+      // Animate all mechanisms smoothly toward their open/closed positions
+      tt.mechanisms.forEach(m => {
+        if (m.basePos && m.openPos) {
+          const goal = (m.id === 'right_bridge') ? (m.active ? m.openPos : m.basePos) : (!m.active ? m.openPos : m.basePos);
+          m.mesh.position.lerp(goal, 1 - Math.exp(-12 * dt));
         }
-        p3.dragPiece = null;
-        p3.draggingHand = null;
-        tractorBeam.visible = false;
-        commitP3Move(piece, targetIdx, true);
-        return;
-      }
-
-      p3.dragPiece = null;
-      p3.draggingHand = null;
-      tractorBeam.visible = false;
-
-      if (targetIdx !== curIdx) {
-        commitP3Move(piece, targetIdx, false);
-      } else {
-        piece.floatPos = curIdx;
-        piece.mesh.position.copy(p3GridToWorld(piece.row, piece.col, piece.orient, piece.len));
-      }
-    }
-
-    function stepSlideAnimations(dt) {
-      if (p3.keyMesh) p3.keyMesh.rotation.y += dt * 2.5;
-
-      // Smooth tap-to-glide animations
-      for (let i = p3.glidingPieces.length - 1; i >= 0; i--) {
-        const g = p3.glidingPieces[i];
-        g.t = Math.min(1, g.t + dt * 7.5);
-        const eased = 1 - Math.pow(1 - g.t, 3);
-        g.piece.floatPos = THREE.MathUtils.lerp(g.startFloat, g.targetFloat, eased);
-        const originX = -((P3_N - 1) * P3_CELL) * 0.5;
-        const originY = P3_CENTER_Y + ((P3_N - 1) * P3_CELL) * 0.5;
-        if (g.piece.orient === 'H') {
-          g.piece.mesh.position.x = originX + (g.piece.floatPos + (g.piece.len - 1) * 0.5) * P3_CELL;
-        } else {
-          g.piece.mesh.position.y = originY - (g.piece.floatPos + (g.piece.len - 1) * 0.5) * P3_CELL;
+        if (m.baseRotY !== undefined) {
+          const goalR = m.active ? m.openRotY : m.baseRotY;
+          m.mesh.rotation.y = THREE.MathUtils.lerp(m.mesh.rotation.y, goalR, 1 - Math.exp(-12 * dt));
         }
-        if (g.t >= 1) p3.glidingPieces.splice(i, 1);
-      }
-
-      // Blocked rattle & blocker rim flash
-      p3.pieces.forEach(p => {
-        if (p.rattleTimer > 0) {
-          p.rattleTimer = Math.max(0, p.rattleTimer - dt);
-          const base = p3GridToWorld(p.row, p.col, p.orient, p.len);
-          const j = Math.sin(p.rattleTimer * 75) * 0.032;
-          p.mesh.position.x = base.x + (p.orient === 'H' ? j : 0);
-          p.mesh.position.y = base.y + (p.orient === 'V' ? j : 0);
-          if (p.rattleTimer === 0) p.mesh.position.copy(base);
-        }
-        if (p.flashTimer > 0) {
-          p.flashTimer = Math.max(0, p.flashTimer - dt);
-          p.mat.emissive.setHex(PALETTE.crimson);
-          p.mat.emissiveIntensity = 1.25;
-        } else {
-          p.mat.emissive.setHex(p.isKey ? 0xd87a08 : (p.orient === 'H' ? 0x0b4c60 : 0x164a30));
-          p.mat.emissiveIntensity = (p === p3.hoveredPiece || p === p3.dragPiece) ? 0.95 : (p.isKey ? 0.55 : 0.30);
-        }
+        const s = m.hovered ? 1.15 : 1.0;
+        m.mesh.scale.lerp(new THREE.Vector3(s, s, s), 1 - Math.exp(-14 * dt));
       });
+
+      // Animate dropped Black Boulder onto Left Face track
+      if (tt.blackDropped && tt.blackBoulder) {
+        const targetY = sampleSpiralPoint(0.68).pos.y;
+        tt.blackBoulder.position.y = Math.max(targetY, tt.blackBoulder.position.y - dt * 1.4);
+      }
+
+      // Idle bird animation inside miniature cage
+      if (tt.cage && !tt.cage.userData.unlocked && tt.cage.userData.bird) {
+        const b = tt.cage.userData.bird;
+        b.rotation.y = Math.sin(state.elapsed * 2.6) * 0.45;
+        const fl = Math.sin(state.elapsed * 14) * 0.42;
+        b.userData.wL.rotation.z = fl; b.userData.wR.rotation.z = -fl;
+      }
+
+      // Step Golden Key Marble along the 4-Sided 3D Spiral Track!
+      if (!tt.keyOrb || state.screen !== 'playing') return;
+
+      if (tt.keyFalling) {
+        tt.keyFallVel.y -= 5.8 * dt;
+        tt.keyFallPos.addScaledVector(tt.keyFallVel, dt);
+        tt.keyOrb.position.copy(tt.keyFallPos);
+        if (tt.keyFallPos.y < -0.95) {
+          state.screen = 'failed';
+          sfx.failDrop();
+          showModal(
+            'KEY FELL OFF TOWER!',
+            'Spin the 3D tower 360° to check the Right Bridge & Back Diverter!',
+            'Prepare all four sides before pulling the top release pin.',
+            'RETRY TOWER',
+            '#ff3b5c',
+            () => loadMode('tabletop')
+          );
+        }
+        return;
+      }
+
+      const topPin   = tt.mechanisms.find(m => m.id === 'top_pin');
+      const bridge   = tt.mechanisms.find(m => m.id === 'right_bridge');
+      const diverter = tt.mechanisms.find(m => m.id === 'back_diverter');
+      const leftGate = tt.mechanisms.find(m => m.id === 'left_gate');
+
+      // Gravity acceleration along spiral slope
+      let blocked = false;
+      if (topPin && topPin.active && tt.keyS >= 0.045) {
+        tt.keyS = 0.045; tt.keySpeed = 0; blocked = true;
+      } else if (tt.blackDropped && tt.keyS >= 0.65 && tt.keyS < 0.70) {
+        tt.keyS = 0.65; tt.keySpeed = 0; blocked = true;
+        if (state.screen === 'playing') {
+          state.screen = 'failed';
+          showModal('TRACK BLOCKED!', 'The Black Boulder crashed onto the Left Face ramp!', 'Leave the red-banded Black Pin untouched!', 'RETRY TOWER', '#ff3b5c', () => loadMode('tabletop'));
+        }
+      } else if (leftGate && leftGate.active && tt.keyS >= 0.71 && tt.keyS < 0.76) {
+        tt.keyS = 0.71; tt.keySpeed = 0; blocked = true;
+        state.tableStatus = 'KEY WAITING AT LEFT GATE — SPIN & LIFT!';
+        state.hudDirty = true;
+      }
+
+      if (!blocked) {
+        tt.keySpeed = Math.min(0.24, tt.keySpeed + 0.18 * dt);
+        tt.keyS += tt.keySpeed * dt;
+
+        // Check Right Face Bridge Gap (s ~ 0.29)!
+        if (bridge && !bridge.active && tt.keyS >= 0.275 && tt.keyS <= 0.31) {
+          tt.keyFalling = true;
+          tt.keyFallPos.copy(tt.keyOrb.position);
+          tt.keyFallVel.set(0.35, 0.05, 0);
+          sfx.failDrop();
+          return;
+        }
+
+        // Check Back Face Diverter (s ~ 0.52)!
+        if (diverter && !diverter.active && tt.keyS >= 0.51 && tt.keyS <= 0.55) {
+          tt.keyFalling = true;
+          tt.keyFallPos.copy(tt.keyOrb.position);
+          tt.keyFallVel.set(0, 0.05, -0.45);
+          sfx.failDrop();
+          return;
+        }
+
+        // Check Win: Reached the Lower Front Bird Cage (s >= 0.985)!
+        if (tt.keyS >= 0.985) {
+          tt.keyOrb.visible = false;
+          state.screen = 'won';
+          state.solvedModes.tabletop = true;
+          positionDockForMode();
+          releaseBirdFromCage(tt.cage, 0.55);
+          sfx.fanfare();
+          setTimeout(() => {
+            if (state.screen === 'won' && state.activeMode === 'tabletop') {
+              showModal(
+                'TOWER SOLVED!',
+                'The Golden Key spiraled all 4 faces and freed the Sapphire Jay!',
+                'Want to smash the 3D Fortress in VR Slingshot next?',
+                'TRY VR SLINGSHOT',
+                '#5cffb0',
+                () => switchMode('slingshot')
+              );
+            }
+          }, 1150);
+          return;
+        }
+      }
+
+      const sample = sampleSpiralPoint(tt.keyS);
+      tt.keyOrb.position.copy(sample.pos);
+      tt.keyOrb.rotation.x += tt.keySpeed * dt * 22;
+      tt.keyOrb.rotation.z -= tt.keySpeed * dt * 16;
     }
 
     // =========================================================================
-    // LOAD MODE DISPATCHER
+    // MODE SWITCHER
     // =========================================================================
-    function loadPuzzleMode(modeId) {
-      clearArena();
+    function loadMode(modeId) {
       state.activeMode = modeId;
       state.screen = 'playing';
-      state.movesLeft = MODE_INFO[modeId].moves;
-      state.movesUsed = 0;
       worldModal.visible = false;
 
-      if (modeId === 'gravity') buildGravityDropPuzzle();
-      else if (modeId === 'cluster') buildClusterCollapsePuzzle();
-      else if (modeId === 'slide') buildTelekineticSlidePuzzle();
+      if (modeId === 'slingshot') {
+        clearTabletop();
+        tabletopRoot.visible = false;
+        slingGroup.visible = true;
+        slingshotFork.root.visible = true;
+        leftHandMesh.root.visible = false;
+        buildSlingshotFortress();
+      } else {
+        clearSlingshotWorld();
+        slingGroup.visible = false;
+        tabletopRoot.visible = true;
+        slingshotFork.root.visible = false;
+        leftHandMesh.root.visible = true;
+        buildTabletopDiorama();
+      }
 
-      refreshDockUI();
-      state.hudDirty = true;
+      applyCameraForMode();
+      positionDockForMode();
+      updateHUD();
     }
+    function switchMode(modeId) { loadMode(modeId); }
 
     // =========================================================================
-    // DUAL-HAND VR + DESKTOP RAYCASTING & INTERACTION
+    // UNIFIED VR & DESKTOP INPUT + DIRECT HAND PROXIMITY TOUCH (TABLETOP!)
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const mouseNorm = new THREE.Vector2(0, 0);
-    const slidePlaneHit = new THREE.Vector3();
+    let leftGamepad = null, rightGamepad = null;
+    let leftConnected = false, rightConnected = false;
     let hoveredDockBtn = null;
 
     function triggerHaptics(hand, intensity = 0.6, dur = 50) {
-      const gear = hand === 'left' ? leftGear : rightGear;
-      try { if (gear.gamepad && gear.gamepad.hapticActuators && gear.gamepad.hapticActuators.length) gear.gamepad.hapticActuators[0].pulse(intensity, dur); } catch (_) {}
+      const gp = hand === 'left' ? leftGamepad : rightGamepad;
+      try { if (gp && gp.hapticActuators && gp.hapticActuators.length) gp.hapticActuators[0].pulse(intensity, dur); } catch (_) {}
     }
 
-    function getHandRay(handId) {
-      const origin = new THREE.Vector3();
-      const dir = new THREE.Vector3();
+    function getRayForHand(handId) {
+      const origin = new THREE.Vector3(), dir = new THREE.Vector3();
       if (state.isVR) {
-        const gear = handId === 'left' ? leftGear : rightGear;
+        const gear = handId === 'left' ? leftHandMesh : rightHandMesh;
         gear.tip.getWorldPosition(origin);
         const q = new THREE.Quaternion();
         gear.tip.getWorldQuaternion(q);
@@ -1890,104 +2077,93 @@
       return { origin, dir };
     }
 
-    function gatherInteractiveTargets() {
-      const targets = [...dockButtons.map(b => b.mesh)];
-      if (worldModal.visible) targets.push(modalPlane);
-      if (state.screen === 'playing') {
-        if (state.activeMode === 'gravity') {
-          p1.blocks.forEach(b => { if (b.alive) targets.push(b.mesh); });
-        } else if (state.activeMode === 'cluster') {
-          p2.cells.forEach(c => { if (c.alive && c.ch !== 'K') targets.push(c.mesh); });
-          arenaGroup.children.forEach(ch => { if (ch.userData.p2Black) targets.push(ch); });
-        } else if (state.activeMode === 'slide') {
-          p3.pieces.forEach(p => targets.push(p.mesh));
-        }
+    function gatherUITargets() {
+      const list = [...dockButtons.map(b => b.mesh)];
+      if (worldModal.visible) list.push(modalPlane);
+      if (state.activeMode === 'tabletop' && tt.spinLeftBtn && tt.spinRightBtn) {
+        list.push(tt.spinLeftBtn, tt.spinRightBtn);
       }
-      return targets;
+      return list;
     }
 
-    function updatePointersAndHover() {
-      // Desktop visual gauntlet tracking
+    function findClosestTabletopMech(handWorldPos) {
+      let best = null, bestDist = 0.16; // 16cm direct tactile reach radius!
+      for (const m of tt.mechanisms) {
+        const mp = new THREE.Vector3();
+        m.mesh.getWorldPosition(mp);
+        const d = mp.distanceTo(handWorldPos);
+        if (d < bestDist) { bestDist = d; best = m; }
+      }
+      return best;
+    }
+
+    function updatePointersAndHands() {
       if (!state.isVR) {
-        const { origin, dir } = getHandRay('mouse');
-        const lookPt = origin.clone().addScaledVector(dir, 4.5);
-        rightGear.root.position.set(0.42, 1.44, 0.25);
-        rightGear.root.lookAt(lookPt);
-        leftGear.root.visible = false;
-        leftGear.beam.visible = false;
-        leftGear.dot.visible = false;
+        rightCtrlGroup.visible = false;
+        leftRayVis.beam.visible = false; leftRayVis.dot.visible = false;
+        rightRayVis.beam.visible = false; rightRayVis.dot.visible = false;
       } else {
-        leftGear.root.visible = true;
+        rightCtrlGroup.visible = true;
       }
 
-      // If actively dragging a Mode 3 slab, update its smooth drag using the EXACT dragging hand!
-      if (state.activeMode === 'slide' && p3.dragPiece) {
-        const { origin, dir } = getHandRay(p3.draggingHand);
-        raycaster.set(origin, dir);
-        if (raycaster.ray.intersectPlane(slidePlane, slidePlaneHit)) {
-          const beamOrigin = new THREE.Vector3();
-          const gear = p3.draggingHand === 'left' ? leftGear : rightGear;
-          gear.tip.getWorldPosition(beamOrigin);
-          updateSlideDrag(slidePlaneHit, beamOrigin);
-        }
-        rightGear.beam.visible = false; rightGear.dot.visible = false;
-        leftGear.beam.visible = false; leftGear.dot.visible = false;
-        return;
+      // Handle VR Tabletop 360° Turntable Spin Grab
+      if (state.activeMode === 'tabletop' && tt.isSpinningGrab && state.isVR) {
+        const handPos = new THREE.Vector3();
+        (tt.spinGrabHand === 'left' ? leftCtrlGroup : rightCtrlGroup).getWorldPosition(handPos);
+        const dx = handPos.x - tt.spinStartHandX;
+        tt.targetYaw = tt.spinStartYaw + dx * 5.2;
       }
 
-      const targets = gatherInteractiveTargets();
+      const uiTargets = gatherUITargets();
+      const mechHitsList = state.activeMode === 'tabletop' ? tt.mechanisms.map(m => m.hitMesh) : [];
+      const allTargets = [...uiTargets, ...mechHitsList];
+
       let newDock = null;
-      p1.hoveredBlock = null;
-      p2.hoveredCluster = [];
-      p3.hoveredPiece = null;
-      let hoverText = 'POINT AT BLOCKS OR DOCK';
+      tt.mechanisms.forEach(m => m.hovered = false);
+      tt.hoveredMech = null;
 
-      // Evaluate rays: BOTH hands in VR (Right takes priority for hover highlight if both point), or Mouse on Desktop
-      const handsToEval = state.isVR ? ['left', 'right'] : ['mouse'];
-      handsToEval.forEach(hid => {
-        const gear = hid === 'left' ? leftGear : rightGear;
-        const { origin, dir } = getHandRay(hid);
+      const evalList = state.isVR ? ['left', 'right'] : ['mouse'];
+      evalList.forEach(hid => {
+        const vis = hid === 'left' ? leftRayVis : rightRayVis;
+        const connected = hid === 'left' ? leftConnected : rightConnected;
+
+        // In Slingshot mode, hide Left beam (Left holds the Slingshot) and hide Right beam while drawing!
+        const suppressBeam = (state.activeMode === 'slingshot' && (hid === 'left' || sling.isDrawing)) || state.screen === 'menu';
+
+        const { origin, dir } = getRayForHand(hid);
         raycaster.set(origin, dir);
-        const hits = raycaster.intersectObjects(targets, false);
-        let hitPt = origin.clone().addScaledVector(dir, 4.8);
+        const hits = raycaster.intersectObjects(allTargets, false);
 
-        if (hits.length > 0) {
-          const obj = hits[0].object;
-          hitPt = hits[0].point.clone();
-          if (obj.userData.dockBtn) {
-            newDock = obj.userData.dockBtn;
-            hoverText = `SWITCH: ${newDock.label}`;
-          } else if (obj.userData.isModal) {
-            hoverText = 'CLICK TO CONTINUE';
-          } else if (obj.userData.p1Block) {
-            p1.hoveredBlock = obj.userData.p1Block;
-            hoverText = `POP: ${p1.hoveredBlock.label}`;
-          } else if (obj.userData.p2Cell) {
-            const cl = getP2ConnectedCluster(obj.userData.p2Cell);
-            p2.hoveredCluster = cl;
-            hoverText = cl.length >= 2 ? `TAP TO SHATTER ${cl.length} ${CLUSTER_NAME[obj.userData.p2Cell.ch]} CRYSTALS` : 'SINGLE CRYSTAL (NEED 2+ MATCHING)';
-          } else if (obj.userData.p2Black) {
-            hoverText = 'BLACK FOUNDATION (PROTECTED!)';
-          } else if (obj.userData.p3Piece) {
-            p3.hoveredPiece = obj.userData.p3Piece;
-            const b = getP3SlideBounds(p3.hoveredPiece);
-            const movable = b.minIdx !== b.maxIdx;
-            hoverText = movable
-              ? (p3.hoveredPiece.isKey ? 'DRAG OR TAP: GOLDEN KEY SLED' : `DRAG OR TAP: ${p3.hoveredPiece.orient === 'H' ? 'HORIZONTAL' : 'VERTICAL'} SLAB`)
-              : 'BLOCKED — SLIDE NEIGHBOR SLAB FIRST';
+        // In VR Tabletop mode, also check direct hand touch proximity!
+        if (state.isVR && state.activeMode === 'tabletop' && connected) {
+          const handPt = new THREE.Vector3();
+          (hid === 'left' ? leftHandMesh : rightHandMesh).tip.getWorldPosition(handPt);
+          const nearMech = findClosestTabletopMech(handPt);
+          if (nearMech) {
+            nearMech.hovered = true;
+            tt.hoveredMech = nearMech;
           }
         }
 
-        const beamStart = new THREE.Vector3();
-        gear.tip.getWorldPosition(beamStart);
-        const showBeam = state.screen !== 'menu' && (!state.isVR || gear.connected);
-        gear.beam.visible = showBeam;
-        gear.dot.visible = showBeam && hits.length > 0;
-        if (showBeam) {
-          gear.beam.position.copy(beamStart);
-          gear.beam.lookAt(hitPt);
-          gear.beam.scale.set(1, 1, beamStart.distanceTo(hitPt));
-          gear.dot.position.copy(hitPt);
+        let hitPt = origin.clone().addScaledVector(dir, state.activeMode === 'tabletop' ? 1.8 : 4.2);
+        if (hits.length > 0) {
+          const obj = hits[0].object;
+          hitPt = hits[0].point.clone();
+          if (obj.userData.dockBtn) newDock = obj.userData.dockBtn;
+          else if (obj.userData.ttMech) {
+            obj.userData.ttMech.hovered = true;
+            tt.hoveredMech = obj.userData.ttMech;
+          }
+        }
+
+        const showVis = state.isVR && connected && !suppressBeam;
+        vis.beam.visible = showVis;
+        vis.dot.visible = showVis && hits.length > 0;
+        if (showVis) {
+          vis.beam.position.copy(origin);
+          vis.beam.lookAt(hitPt);
+          vis.beam.scale.set(1, 1, origin.distanceTo(hitPt));
+          vis.dot.position.copy(hitPt);
         }
       });
 
@@ -1996,70 +2172,99 @@
         hoveredDockBtn = newDock;
         if (hoveredDockBtn) { hoveredDockBtn.hovered = true; drawDockBtn(hoveredDockBtn); }
       }
-
-      if (hoverText !== state.hoveredInfo) {
-        state.hoveredInfo = hoverText;
-        state.hudDirty = true;
-      }
-
-      // Highlight P1 hovered block & P3 ghost guide track!
-      p1.blocks.forEach(b => { if (b.alive) b.mesh.scale.setScalar(b === p1.hoveredBlock ? 1.07 : 1.0); });
-      if (state.activeMode === 'slide') updateSlideGuideTrack(p3.hoveredPiece);
-      else slideGuideMesh.visible = false;
     }
 
-    function handleHandPress(handId) {
+    function handleControllerTriggerDown(handId) {
       sfx.init();
       if (state.screen === 'menu') return;
 
-      const { origin, dir } = getHandRay(handId);
+      // 1. Check UI Dock / Modal / Spin Arrows first!
+      const { origin, dir } = getRayForHand(handId);
       raycaster.set(origin, dir);
-      const hits = raycaster.intersectObjects(gatherInteractiveTargets(), false);
-      if (hits.length === 0) return;
-
-      const obj = hits[0].object;
-
-      if (obj.userData.dockBtn) {
-        sfx.uiClick();
-        const bid = obj.userData.dockBtn.id;
-        if (bid === 'reset') loadPuzzleMode(state.activeMode);
-        else loadPuzzleMode(bid);
-        return;
+      const uiHits = raycaster.intersectObjects(gatherUITargets(), false);
+      if (uiHits.length > 0) {
+        const obj = uiHits[0].object;
+        if (obj.userData.dockBtn) {
+          sfx.uiClick();
+          const id = obj.userData.dockBtn.id;
+          if (id === 'reset') loadMode(state.activeMode);
+          else switchMode(id);
+          return;
+        }
+        if (obj.userData.isModal && worldModal.visible && worldModal.userData.nextAction) {
+          sfx.uiClick();
+          worldModal.userData.nextAction();
+          return;
+        }
+        if (obj.userData.spinArrowDir) {
+          sfx.turntableTick();
+          tt.targetYaw += obj.userData.spinArrowDir * (Math.PI / 2);
+          return;
+        }
       }
-      if (obj.userData.isModal && worldModal.visible && worldModal.userData.nextAction) {
-        sfx.uiClick();
-        worldModal.userData.nextAction();
-        return;
-      }
+
       if (state.screen !== 'playing') return;
 
-      if (state.activeMode === 'gravity' && obj.userData.p1Block) {
-        clickGravityDrop(obj.userData.p1Block);
-      } else if (state.activeMode === 'cluster') {
-        if (obj.userData.p2Cell) {
-          clickClusterCell(obj.userData.p2Cell);
-        } else if (obj.userData.p2Black) {
-          sfx.errorBuzz();
-          state.damageFlash = 0.35;
-          spawnPopup(hits[0].point, 'BLACK BASE — PROTECTED!', '#ff4d6a');
+      // 2. Mode 1: Start Drawing Slingshot Pouch!
+      if (state.activeMode === 'slingshot') {
+        if (handId === 'right' || !state.isVR) {
+          if (state.orbsLeft > 0) {
+            sling.isDrawing = true;
+            sling.lastTensionNotch = 0;
+            sfx.bandCreak(0.2);
+          }
         }
-      } else if (state.activeMode === 'slide' && obj.userData.p3Piece) {
-        // Intersect front face slide plane for exact 1:1 grab tracking
-        if (raycaster.ray.intersectPlane(slidePlane, slidePlaneHit)) {
-          startSlideGrab(obj.userData.p3Piece, slidePlaneHit, handId);
-        } else {
-          startSlideGrab(obj.userData.p3Piece, hits[0].point, handId);
+        return;
+      }
+
+      // 3. Mode 2: Tabletop Direct Hand Touch OR Raycast Mechanism Trigger!
+      if (state.activeMode === 'tabletop') {
+        if (state.isVR) {
+          const hp = new THREE.Vector3();
+          (handId === 'left' ? leftHandMesh : rightHandMesh).tip.getWorldPosition(hp);
+          const nearMech = findClosestTabletopMech(hp);
+          if (nearMech) { activateTabletopMech(nearMech); return; }
+        }
+        const mHits = raycaster.intersectObjects(tt.mechanisms.map(m => m.hitMesh), false);
+        if (mHits.length > 0 && mHits[0].object.userData.ttMech) {
+          activateTabletopMech(mHits[0].object.userData.ttMech);
         }
       }
     }
 
-    function handleHandRelease(handId) {
-      if (state.activeMode === 'slide' && p3.dragPiece) {
-        releaseSlideGrab(handId);
+    function handleControllerTriggerUp(handId) {
+      if (state.activeMode === 'slingshot' && sling.isDrawing && (handId === 'right' || !state.isVR)) {
+        fireSlingshotOrb();
       }
     }
 
-    // Setup BOTH VR Controllers independently!
+    function handleControllerGripDown(handId) {
+      sfx.init();
+      if (state.screen !== 'playing') return;
+      if (state.activeMode === 'slingshot' && handId === 'right') {
+        if (state.orbsLeft > 0) { sling.isDrawing = true; sling.lastTensionNotch = 0; }
+      } else if (state.activeMode === 'tabletop') {
+        // Grip with EITHER hand grabs & spins the 3D miniature turntable smoothly!
+        tt.isSpinningGrab = true;
+        tt.spinGrabHand = handId;
+        const hp = new THREE.Vector3();
+        (handId === 'left' ? leftCtrlGroup : rightCtrlGroup).getWorldPosition(hp);
+        tt.spinStartHandX = hp.x;
+        tt.spinStartYaw = tt.targetYaw;
+        sfx.turntableTick();
+      }
+    }
+
+    function handleControllerGripUp(handId) {
+      if (state.activeMode === 'slingshot' && handId === 'right' && sling.isDrawing) {
+        fireSlingshotOrb();
+      } else if (state.activeMode === 'tabletop' && tt.isSpinningGrab && tt.spinGrabHand === handId) {
+        tt.isSpinningGrab = false;
+        tt.spinGrabHand = null;
+      }
+    }
+
+    // Wire WebXR Controllers
     function setupVRController(index) {
       const ctrl = renderer.xr.getController(index);
       playerRig.add(ctrl);
@@ -2068,61 +2273,95 @@
       ctrl.addEventListener('connected', (ev) => {
         const hand = ev.data && ev.data.handedness ? ev.data.handedness : (index === 0 ? 'right' : 'left');
         ctrl.userData.handedness = hand;
-        const gear = hand === 'left' ? leftGear : rightGear;
-        gear.connected = true;
-        gear.gamepad = ev.data ? ev.data.gamepad : null;
-        ctrl.add(gear.root);
-        gear.root.position.set(0, 0, 0); gear.root.rotation.set(0, 0, 0);
+        if (hand === 'left') {
+          leftConnected = true; leftGamepad = ev.data ? ev.data.gamepad : null;
+          ctrl.add(leftCtrlGroup); leftCtrlGroup.position.set(0, 0, 0); leftCtrlGroup.rotation.set(0, 0, 0);
+        } else {
+          rightConnected = true; rightGamepad = ev.data ? ev.data.gamepad : null;
+          ctrl.add(rightCtrlGroup); rightCtrlGroup.position.set(0, 0, 0); rightCtrlGroup.rotation.set(0, 0, 0);
+        }
       });
       ctrl.addEventListener('disconnected', () => {
-        const gear = ctrl.userData.handedness === 'left' ? leftGear : rightGear;
-        gear.connected = false; gear.gamepad = null;
-        gear.beam.visible = false; gear.dot.visible = false;
+        if (ctrl.userData.handedness === 'left') { leftConnected = false; leftGamepad = null; }
+        else { rightConnected = false; rightGamepad = null; }
       });
-      ctrl.addEventListener('selectstart', () => handleHandPress(ctrl.userData.handedness));
-      ctrl.addEventListener('selectend',   () => handleHandRelease(ctrl.userData.handedness));
-      ctrl.addEventListener('squeezestart',() => handleHandPress(ctrl.userData.handedness));
-      ctrl.addEventListener('squeezeend',  () => handleHandRelease(ctrl.userData.handedness));
+      ctrl.addEventListener('selectstart',  () => handleControllerTriggerDown(ctrl.userData.handedness));
+      ctrl.addEventListener('selectend',    () => handleControllerTriggerUp(ctrl.userData.handedness));
+      ctrl.addEventListener('squeezestart', () => handleControllerGripDown(ctrl.userData.handedness));
+      ctrl.addEventListener('squeezeend',   () => handleControllerGripUp(ctrl.userData.handedness));
     }
     setupVRController(0);
     setupVRController(1);
 
-    // Desktop Mouse / Touch & Keyboard Listeners
-    function updateMouseFromEvent(e) {
+    // Desktop Mouse & Keyboard Controls
+    let desktopDraggingSpin = false;
+    let desktopDragStartX = 0, desktopDragStartY = 0;
+    let desktopSpinStartYaw = 0;
+
+    function updateMouse(e) {
       mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
     }
-    window.addEventListener('pointermove', (e) => {
-      if (state.isVR) return;
-      updateMouseFromEvent(e);
-    });
+
+    window.addEventListener('contextmenu', e => { if (state.screen !== 'menu') e.preventDefault(); });
+
     window.addEventListener('pointerdown', (e) => {
       if (state.isVR || state.screen === 'menu') return;
       if (e.target.closest('#desktop-bar')) return;
-      updateMouseFromEvent(e);
-      handleHandPress('mouse');
-    });
-    window.addEventListener('pointerup', () => {
-      if (!state.isVR) handleHandRelease('mouse');
-    });
-    window.addEventListener('keydown', (e) => {
-      if (state.screen === 'menu') return;
-      if (e.code === 'Digit1') loadPuzzleMode('gravity');
-      else if (e.code === 'Digit2') loadPuzzleMode('cluster');
-      else if (e.code === 'Digit3') loadPuzzleMode('slide');
-      else if (e.code === 'KeyR') loadPuzzleMode(state.activeMode);
+      updateMouse(e);
+      sfx.init();
+
+      if (e.button === 2 && state.activeMode === 'tabletop') {
+        desktopDraggingSpin = true;
+        desktopDragStartX = e.clientX;
+        desktopSpinStartYaw = tt.targetYaw;
+        return;
+      }
+      if (e.button === 0) {
+        desktopDragStartX = e.clientX;
+        desktopDragStartY = e.clientY;
+        sling.desktopPullX = 0; sling.desktopPullY = 0;
+        handleControllerTriggerDown('mouse');
+      }
     });
 
+    window.addEventListener('pointermove', (e) => {
+      if (state.isVR) return;
+      updateMouse(e);
+      if (desktopDraggingSpin && state.activeMode === 'tabletop') {
+        tt.targetYaw = desktopSpinStartYaw + (e.clientX - desktopDragStartX) * 0.011;
+      } else if (sling.isDrawing && state.activeMode === 'slingshot') {
+        sling.desktopPullX = (e.clientX - desktopDragStartX) / 210;
+        sling.desktopPullY = (e.clientY - desktopDragStartY) / 180;
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (state.isVR) return;
+      if (e.button === 2) desktopDraggingSpin = false;
+      if (e.button === 0) handleControllerTriggerUp('mouse');
+    });
+
+    const keysHeld = { KeyA: false, KeyD: false, ArrowLeft: false, ArrowRight: false };
+    window.addEventListener('keydown', (e) => {
+      if (e.code in keysHeld) keysHeld[e.code] = true;
+      if (state.screen === 'menu') return;
+      if (e.code === 'Digit1') switchMode('slingshot');
+      else if (e.code === 'Digit2') switchMode('tabletop');
+      else if (e.code === 'KeyR') loadMode(state.activeMode);
+    });
+    window.addEventListener('keyup', (e) => { if (e.code in keysHeld) keysHeld[e.code] = false; });
+
     // =========================================================================
-    // START MENU & WEBXR HOOKS
+    // START MENU & WEBXR LAUNCH
     // =========================================================================
-    let selectedStartMode = 'gravity';
+    let selectedStartMode = 'slingshot';
     document.querySelectorAll('.mode-card').forEach(card => {
       card.addEventListener('click', () => {
         document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
         card.classList.add('active');
         selectedStartMode = card.dataset.mode;
-        loadPuzzleMode(selectedStartMode);
+        loadMode(selectedStartMode);
         state.screen = 'menu';
       });
     });
@@ -2137,7 +2376,7 @@
         });
       });
     }
-    wireSeg('posture-group', v => { state.posture = v; applyPostureOffset(); });
+    wireSeg('posture-group', v => { state.posture = v; applyCameraForMode(); });
     wireSeg('audio-group', v => { state.audioEnabled = (v === 'on'); });
 
     const overlayEl = document.getElementById('overlay');
@@ -2145,10 +2384,11 @@
     const vrBtn = document.getElementById('btn-enter-vr');
     const vrStatusEl = document.getElementById('vr-status');
 
-    document.getElementById('bar-m1').addEventListener('click', () => loadPuzzleMode('gravity'));
-    document.getElementById('bar-m2').addEventListener('click', () => loadPuzzleMode('cluster'));
-    document.getElementById('bar-m3').addEventListener('click', () => loadPuzzleMode('slide'));
-    document.getElementById('bar-reset').addEventListener('click', () => loadPuzzleMode(state.activeMode));
+    document.getElementById('bar-sling').addEventListener('click', () => switchMode('slingshot'));
+    document.getElementById('bar-table').addEventListener('click', () => switchMode('tabletop'));
+    document.getElementById('bar-spin-l').addEventListener('click', () => { tt.targetYaw += Math.PI / 2; sfx.turntableTick(); });
+    document.getElementById('bar-spin-r').addEventListener('click', () => { tt.targetYaw -= Math.PI / 2; sfx.turntableTick(); });
+    document.getElementById('bar-reset').addEventListener('click', () => loadMode(state.activeMode));
     document.getElementById('bar-menu').addEventListener('click', () => {
       state.screen = 'menu'; worldModal.visible = false;
       overlayEl.classList.remove('hidden'); desktopBar.classList.remove('visible');
@@ -2159,8 +2399,7 @@
       state.isVR = false;
       overlayEl.classList.add('hidden');
       desktopBar.classList.add('visible');
-      applyPostureOffset();
-      loadPuzzleMode(selectedStartMode);
+      loadMode(selectedStartMode);
     });
 
     async function checkVR() {
@@ -2173,10 +2412,10 @@
         const ok = await navigator.xr.isSessionSupported('immersive-vr');
         if (ok) {
           vrBtn.textContent = 'Enter VR'; vrBtn.disabled = false;
-          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Pick any mode above and click Enter VR.';
+          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose a game above and tap Enter VR.';
         } else {
           vrBtn.textContent = 'VR Headset Not Detected'; vrBtn.disabled = true;
-          vrStatusEl.textContent = 'No VR headset detected here — preview all 3 puzzles right now on Desktop!';
+          vrStatusEl.textContent = 'No VR headset detected here — preview both games right now on Desktop!';
         }
       } catch (_) {
         vrBtn.textContent = 'VR Unavailable'; vrBtn.disabled = true;
@@ -2191,17 +2430,16 @@
         const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
         session.addEventListener('end', () => {
           state.isVR = false; state.screen = 'menu';
-          playerRig.add(rightGear.root, leftGear.root);
+          playerRig.add(leftCtrlGroup, rightCtrlGroup);
           overlayEl.classList.remove('hidden');
-          applyPostureOffset();
+          applyCameraForMode();
         });
         renderer.xr.setReferenceSpaceType('local-floor');
         await renderer.xr.setSession(session);
         state.isVR = true;
         overlayEl.classList.add('hidden');
         desktopBar.classList.remove('visible');
-        applyPostureOffset();
-        loadPuzzleMode(selectedStartMode);
+        loadMode(selectedStartMode);
       } catch (err) {
         vrStatusEl.textContent = `Could not start VR session: ${err.message}`;
       }
@@ -2217,52 +2455,34 @@
       state.elapsed += dt;
 
       motes.rotation.y = Math.sin(state.elapsed * 0.14) * 0.08;
-      rightGear.ring.rotation.z += dt * 2.2;
-      leftGear.ring.rotation.z  -= dt * 2.2;
+      leftHandMesh.ring.rotation.z -= dt * 2.2;
+      rightHandMesh.ring.rotation.z += dt * 2.2;
 
-      const activeCage = state.activeMode === 'gravity' ? p1.cage : state.activeMode === 'cluster' ? p2.cage : p3.cage;
-      if (activeCage && !activeCage.userData.unlocked && activeCage.userData.bird) {
-        const b = activeCage.userData.bird;
-        const baseY = -0.05 * (b.scale.y || 1);
-        b.position.y = baseY + Math.abs(Math.sin(state.elapsed * 3.6)) * 0.022;
-        b.rotation.y = Math.sin(state.elapsed * 2.0) * 0.45;
-        const fl = Math.sin(state.elapsed * 12) * 0.42;
-        b.userData.wL.rotation.z = fl; b.userData.wR.rotation.z = -fl;
+      // Desktop smooth keyboard rotation for Tabletop Tower
+      if (!state.isVR && state.activeMode === 'tabletop' && state.screen === 'playing') {
+        const spin = (keysHeld.KeyA || keysHeld.ArrowLeft ? 1 : 0) - (keysHeld.KeyD || keysHeld.ArrowRight ? 1 : 0);
+        if (spin !== 0) tt.targetYaw += spin * dt * 2.2;
       }
 
-      for (let i = activeUnlockCages.length - 1; i >= 0; i--) {
-        const u = activeUnlockCages[i];
-        u.timer += dt;
-        const openT = Math.min(1, u.timer / 0.34);
-        u.cage.userData.doorPivot.rotation.y = -(1 - Math.pow(1 - openT, 2.5)) * 2.2;
-        if (!u.birdOut && u.timer >= 0.25) {
-          u.birdOut = true;
-          const bird = u.cage.userData.bird;
-          const wp = new THREE.Vector3(); bird.getWorldPosition(wp);
-          scene.add(bird); bird.position.copy(wp); bird.scale.setScalar(1.22);
-          spawnShards(wp, u.cage.userData.theme.wingHex, 16, 1.3, 4.0);
-          freedBirds.push({ mesh: bird, startPos: wp.clone(), prevPos: wp.clone(), age: 0, dir: Math.random() < 0.5 ? 1 : -1, sparkClock: 0 });
-        }
-        if (u.timer >= 1.2) activeUnlockCages.splice(i, 1);
-      }
-
+      // Freed birds soaring into canyon sky
       for (let i = freedBirds.length - 1; i >= 0; i--) {
         const fb = freedBirds[i];
         fb.age += dt;
         const t = fb.age;
         fb.prevPos.copy(fb.mesh.position);
-        fb.mesh.position.x = fb.startPos.x + Math.sin(t * 2.4 * fb.dir) * 1.1;
-        fb.mesh.position.y = fb.startPos.y + t * 2.35 + Math.sin(t * 7) * 0.12;
-        fb.mesh.position.z = fb.startPos.z + Math.sin(Math.min(Math.PI, t * 1.4)) * 1.6 - t * 0.7;
+        fb.mesh.position.x = fb.startPos.x + Math.sin(t * 2.5 * fb.dir) * 1.15 * fb.scale;
+        fb.mesh.position.y = fb.startPos.y + t * 2.2 * fb.scale + Math.sin(t * 7) * 0.10;
+        fb.mesh.position.z = fb.startPos.z + Math.sin(Math.min(Math.PI, t * 1.4)) * 1.5 * fb.scale - t * 0.6;
         const vel = fb.mesh.position.clone().sub(fb.prevPos);
         if (vel.lengthSq() > 0.00001) fb.mesh.lookAt(fb.mesh.position.clone().add(vel));
         const fl = Math.sin(t * 28) * 0.96;
         fb.mesh.userData.wL.rotation.z = fl; fb.mesh.userData.wR.rotation.z = -fl;
         fb.sparkClock += dt;
-        if (fb.sparkClock > 0.08) { fb.sparkClock = 0; spawnShards(fb.mesh.position, fb.mesh.userData.theme.hex, 2, 1.3, 1.2); }
+        if (fb.sparkClock > 0.08) { fb.sparkClock = 0; spawnShards(fb.mesh.position, fb.mesh.userData.theme.hex, 2, 1.3, 1.2, fb.scale); }
         if (t > 4.6) { scene.remove(fb.mesh); freedBirds.splice(i, 1); }
       }
 
+      // Shards & popups
       for (const s of shards) {
         if (!s.active) continue;
         s.life += dt;
@@ -2275,7 +2495,7 @@
       for (let i = popups.length - 1; i >= 0; i--) {
         const p = popups[i];
         p.life += dt;
-        p.sp.position.y += dt * 0.55;
+        p.sp.position.y += dt * 0.50;
         p.sp.material.opacity = Math.max(0, 1 - p.life / p.maxLife);
         if (p.life >= p.maxLife) { scene.remove(p.sp); p.tex.dispose(); p.sp.material.dispose(); popups.splice(i, 1); }
       }
@@ -2286,10 +2506,12 @@
       } else damageFlashMesh.material.opacity = 0;
 
       if (state.screen !== 'menu') {
-        updatePointersAndHover();
-        if (state.activeMode === 'gravity') stepGravityDropPhysics(dt);
-        else if (state.activeMode === 'cluster') stepClusterCollapsePhysics(dt);
-        else if (state.activeMode === 'slide') stepSlideAnimations(dt);
+        updatePointersAndHands();
+        if (state.activeMode === 'slingshot') updateSlingshotVisualsAndPhysics(dt);
+        else updateTabletopPhysics(dt);
+      } else if (state.activeMode === 'tabletop' && tt.towerPivot) {
+        // Gentle preview turntable spin behind menu
+        tt.towerPivot.rotation.y += dt * 0.35;
       }
 
       state.hudTimer += dt;
@@ -2301,8 +2523,7 @@
       renderer.render(scene, camera);
     }
 
-    applyPostureOffset();
-    loadPuzzleMode('gravity');
+    loadMode('slingshot');
     state.screen = 'menu';
     updateHUD();
     renderer.setAnimationLoop(animate);
