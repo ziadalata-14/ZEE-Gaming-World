@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>3D Alchemy Pour &amp; Sort VR — ZEE GAMES WORLD</title>
+  <title>3D Alchemy Pour &amp; Sort VR v2: Real Shader Liquid — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -62,7 +62,7 @@
     }
     .tagline {
       font-size: 11.5px;
-      letter-spacing: 0.19em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #38d4ff;
       font-weight: 700;
@@ -130,9 +130,7 @@
       cursor: pointer;
       transition: all 0.16s ease;
     }
-    .level-card.mix-tier {
-      border-color: rgba(66, 232, 135, 0.42);
-    }
+    .level-card.mix-tier { border-color: rgba(66, 232, 135, 0.42); }
     .level-card:hover {
       border-color: rgba(245, 166, 35, 0.75);
       background: rgba(20, 46, 62, 0.88);
@@ -248,11 +246,11 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIQUID VR PROTOTYPE</div>
+      <div class="brand">ZEE GAMES WORLD • LIQUID VR v2</div>
       <h1>3D ALCHEMY POUR</h1>
-      <div class="tagline">Wrist-Tilt Pouring • Layered Elixirs • Live Color Blending</div>
+      <div class="tagline">Gravity-Leveled Sloshing Liquid • Continuous Pour Streams</div>
       <p class="subtitle">
-        Stand before a sunlit ruin workbench of glowing crystal flasks. Sort luminous layered elixirs in Levels 1–4, then brew blended alchemy recipes in Levels 5–6 to unlock the sanctuary bird cage!
+        Rebuilt with sculpted glass potion bottles and a real-time <strong>GLSL gravity-leveled sloshing liquid shader</strong>! Tilt any bottle in your hand to watch the liquid stay horizontal, slosh with waves, and stream smoothly into the next flask.
       </p>
 
       <div class="controls-grid">
@@ -272,7 +270,7 @@
         </div>
       </div>
 
-      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Trial (Levels 1–4 Liquid Sort • Levels 5–6 Color-Mixing Alchemy)</div>
+      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Trial (Trials 1–4 Liquid Sort • Trials 5–6 Color Blending)</div>
       <div class="level-grid" id="level-grid"></div>
 
       <div class="btn-row">
@@ -282,17 +280,17 @@
       <div id="vr-status" class="vr-status">Detecting WebXR headset support...</div>
 
       <div class="tips">
-        <strong>VR Wrist-Tilt Pour:</strong> Reach into any flask and <strong>Hold Grip</strong> to lift it in your hand, hold it over another flask, and <strong>tilt your wrist</strong> to pour a live glowing stream!<br />
-        <strong>VR / Desktop 2-Tap Pour:</strong> Simply tap <strong>Flask A → Flask B</strong> (with Trigger or Left-Click) to automatically float, tilt, and pour with zero effort • <strong>Z</strong> Undo • <strong>R</strong> Reset.
+        <strong>VR Wrist-Tilt Pour:</strong> Hold <strong>Grip</strong> (either hand) to lift a potion bottle in your hand, hold it over a glowing green target ring on another bottle, and <strong>tilt your wrist</strong> to stream liquid smoothly!<br />
+        <strong>VR &amp; Desktop Tap/Drag Pour:</strong> Tap <strong>Bottle A → Bottle B</strong> (Trigger or Left-Click) OR <strong>Click &amp; Drag</strong> Bottle A over Bottle B to pour continuously • <strong>Z</strong> Undo • <strong>R</strong> Reset.
       </div>
     </div>
   </div>
 
   <div id="desktop-bar">
-    <span>CLICK FLASK A → CLICK FLASK B TO POUR • Z: UNDO • R: RESET</span>
+    <span>CLICK A → B OR DRAG BOTTLE OVER ANOTHER TO POUR • Z: UNDO • R: RESET</span>
     <button class="mini-btn" id="bar-undo">Undo (Z)</button>
     <button class="mini-btn" id="bar-reset">Reset (R)</button>
-    <button class="mini-btn" id="bar-next">Next Level</button>
+    <button class="mini-btn" id="bar-next">Next Trial</button>
     <button class="mini-btn" id="bar-menu">Menu</button>
   </div>
 
@@ -308,27 +306,26 @@
     import * as THREE from 'three';
 
     // =========================================================================
-    // ELIXIR DEFINITIONS, COLOR-MIXING RULES & 6 VERIFIED LEVELS
+    // ELIXIR DEFINITIONS, COLOR MIXING & 6 VERIFIED LEVELS
     // =========================================================================
     const ELIXIRS = {
-      A: { name: 'AMBER',    hex: 0xffb82e, em: 0xd97208, css: '#ffb82e' },
-      C: { name: 'CYAN',     hex: 0x26d8ff, em: 0x0b86b8, css: '#26d8ff' },
-      E: { name: 'EMERALD',  hex: 0x2ee67a, em: 0x0e9649, css: '#2ee67a' },
-      R: { name: 'RUBY',     hex: 0xff3b68, em: 0xb8123c, css: '#ff3b68' },
-      P: { name: 'AMETHYST', hex: 0xc266ff, em: 0x7a24c9, css: '#c266ff' },
-      O: { name: 'SUNBURST', hex: 0xff6e24, em: 0xc93b08, css: '#ff6e24' },
-      W: { name: 'SOLAR',    hex: 0xfff7d4, em: 0xffd152, css: '#fff7d4' }
+      A: { name: 'AMBER',    hex: 0xffb82e, rgb: [1.00, 0.72, 0.14], css: '#ffb82e' },
+      C: { name: 'CYAN',     hex: 0x22dcff, rgb: [0.12, 0.86, 1.00], css: '#22dcff' },
+      E: { name: 'EMERALD',  hex: 0x26e878, rgb: [0.14, 0.92, 0.46], css: '#26e878' },
+      R: { name: 'RUBY',     hex: 0xff3366, rgb: [1.00, 0.18, 0.40], css: '#ff3366' },
+      P: { name: 'AMETHYST', hex: 0xc266ff, rgb: [0.76, 0.38, 1.00], css: '#c266ff' },
+      O: { name: 'SUNBURST', hex: 0xff6e24, rgb: [1.00, 0.42, 0.12], css: '#ff6e24' },
+      W: { name: 'SOLAR',    hex: 0xfff7d6, rgb: [1.00, 0.96, 0.82], css: '#fff7d6' }
     };
 
-    // Alchemy mixing table for Levels 5-6 (based on sorted set of primary reagents inside a chalice!)
     function computeMixedElixir(reagents) {
       if (reagents.length === 0) return null;
       const set = new Set(reagents);
       const hasA = set.has('A'), hasC = set.has('C'), hasR = set.has('R');
-      if (hasA && hasC && hasR) return 'W'; // Amber + Cyan + Ruby = SOLAR WHITE-GOLD!
-      if (hasA && hasC) return 'E';         // Amber + Cyan = EMERALD!
-      if (hasC && hasR) return 'P';         // Cyan + Ruby  = AMETHYST!
-      if (hasA && hasR) return 'O';         // Amber + Ruby = SUNBURST!
+      if (hasA && hasC && hasR) return 'W';
+      if (hasA && hasC) return 'E';
+      if (hasC && hasR) return 'P';
+      if (hasA && hasR) return 'O';
       if (hasA) return 'A';
       if (hasC) return 'C';
       return 'R';
@@ -343,7 +340,7 @@
       { name: 'SUNBURST PHOENIX',hex: 0xff8a3d, accent: 0xffdfc2, birdHex: 0xff6a1a, wingHex: 0xffc685, pitch: 0.96 }
     ];
 
-    const STORAGE_KEY = 'zee_alchemy_pour_vr_records';
+    const STORAGE_KEY = 'zee_alchemy_pour_v2_records';
     function loadRecords() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
     }
@@ -352,8 +349,6 @@
     }
     const records = loadRecords();
 
-    // Levels 1-4: BFS-verified Pure Liquid Sort (bottom -> top, capacity 4)
-    // Levels 5-6: Interactive Alchemy Color-Blending Trials!
     const LEVELS = [
       {
         name: 'Golden Awakening', mode: 'sort', par: 12,
@@ -393,7 +388,7 @@
     ];
 
     const state = {
-      screen: 'menu',       // 'menu' | 'playing' | 'won'
+      screen: 'menu',
       isVR: false,
       posture: 'standing',
       audioEnabled: true,
@@ -404,14 +399,21 @@
       elapsed: 0,
       hudDirty: true,
       hudTimer: 0,
-      statusHint: 'TAP TWO FLASKS — OR GRIP & TILT WRIST TO POUR!'
+      statusHint: 'TAP A → B OR GRIP & TILT WRIST TO STREAM LIQUID!'
     };
 
     // =========================================================================
-    // PROCEDURAL LIQUID WEB AUDIO ENGINE (BUBBLES, GLASS CLINKS & POURING)
+    // PROCEDURAL LIQUID WEB AUDIO ENGINE (CONTINUOUS POUR STREAM + BUBBLES)
     // =========================================================================
     class SoundEngine {
-      constructor() { this.ctx = null; this.initialized = false; }
+      constructor() {
+        this.ctx = null;
+        this.initialized = false;
+        this.pourNoise = null;
+        this.pourFilter = null;
+        this.pourGain = null;
+        this.bubbleClock = 0;
+      }
       init() {
         if (this.initialized) {
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
@@ -421,6 +423,47 @@
         if (!AudioCtx) return;
         this.ctx = new AudioCtx();
         this.initialized = true;
+        this.initPourStreamNode();
+      }
+      initPourStreamNode() {
+        if (!this.ctx) return;
+        const len = this.ctx.sampleRate * 2;
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        this.pourNoise = this.ctx.createBufferSource();
+        this.pourNoise.buffer = buf;
+        this.pourNoise.loop = true;
+
+        this.pourFilter = this.ctx.createBiquadFilter();
+        this.pourFilter.type = 'bandpass';
+        this.pourFilter.frequency.value = 950;
+        this.pourFilter.Q.value = 3.2;
+
+        this.pourGain = this.ctx.createGain();
+        this.pourGain.gain.value = 0.0001;
+
+        this.pourNoise.connect(this.pourFilter);
+        this.pourFilter.connect(this.pourGain);
+        this.pourGain.connect(this.ctx.destination);
+        this.pourNoise.start();
+      }
+      updateContinuousPour(isStreaming, fillFrac, dt) {
+        if (!this.ctx || !this.pourGain || !this.pourFilter) return;
+        const now = this.ctx.currentTime;
+        if (isStreaming && state.audioEnabled) {
+          // Pitch of liquid stream rises realistically as bottle fills!
+          this.pourFilter.frequency.setTargetAtTime(620 + fillFrac * 1050, now, 0.06);
+          this.pourGain.gain.setTargetAtTime(0.085, now, 0.05);
+          this.bubbleClock -= dt;
+          if (this.bubbleClock <= 0) {
+            this.bubbleClock = 0.09 + Math.random() * 0.08;
+            const bFreq = 360 + fillFrac * 480 + (Math.random() - 0.5) * 80;
+            this.playTone(bFreq, 0.065, 'sine', 0.07, bFreq * 1.45);
+          }
+        } else {
+          this.pourGain.gain.setTargetAtTime(0.0001, now, 0.05);
+        }
       }
       playTone(freq, dur, type = 'sine', vol = 0.14, endFreq = null, delay = 0) {
         if (!state.audioEnabled || !this.ctx) return;
@@ -437,17 +480,12 @@
         osc.start(now); osc.stop(now + dur + 0.02);
       }
       glassPick() {
-        this.playTone(1180, 0.09, 'sine', 0.10, 1460);
-        this.playTone(2360, 0.07, 'triangle', 0.05, 2520, 0.01);
+        this.playTone(1240, 0.09, 'sine', 0.10, 1520);
+        this.playTone(2480, 0.07, 'triangle', 0.05, 2680, 0.01);
       }
       glassSet() {
         this.playTone(680, 0.08, 'sine', 0.10, 520);
         this.playTone(1360, 0.06, 'triangle', 0.05, 1120);
-      }
-      pourBubble(fillFraction = 0.5) {
-        // Pitch rises naturally as the receiving glass fills up!
-        const base = 320 + fillFraction * 420 + (Math.random() - 0.5) * 60;
-        this.playTone(base, 0.075, 'sine', 0.095, base * 1.38);
       }
       flaskSealed() {
         [659.25, 880, 1174.66, 1318.51].forEach((n, i) => {
@@ -455,9 +493,7 @@
         });
       }
       drainSplash() {
-        for (let i = 0; i < 4; i++) {
-          this.playTone(360 - i * 45, 0.09, 'sine', 0.10, 180, i * 0.055);
-        }
+        for (let i = 0; i < 4; i++) this.playTone(360 - i * 45, 0.09, 'sine', 0.10, 180, i * 0.055);
       }
       errorClink() { this.playTone(220, 0.16, 'sawtooth', 0.10, 140); }
       uiClick()    { this.playTone(720, 0.07, 'triangle', 0.10, 960); }
@@ -490,29 +526,29 @@
     const playerRig = new THREE.Group();
     scene.add(playerRig);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.04, 80);
-    camera.position.set(0, 1.38, 0.24);
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.04, 80);
+    camera.position.set(0, 1.38, 0.22);
     playerRig.add(camera);
 
     const BENCH_Y = 0.94;
-    const BENCH_Z = -0.68;
+    const BENCH_Z = -0.66;
 
     function applyPostureOffset() {
       if (state.isVR) {
         playerRig.position.set(0, state.posture === 'sitting' ? 0.26 : 0.0, 0);
       } else {
         playerRig.position.set(0, 0, 0);
-        camera.position.set(0, 1.38, 0.24);
-        camera.lookAt(0, BENCH_Y + 0.18, BENCH_Z);
+        camera.position.set(0, 1.38, 0.22);
+        camera.lookAt(0, BENCH_Y + 0.16, BENCH_Z);
       }
     }
 
     // =========================================================================
     // SUNLIT RUIN ALCHEMY WORKBENCH ENVIRONMENT
     // =========================================================================
-    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1b3b42, 1.38));
-    const sunLight = new THREE.DirectionalLight(0xfff1c9, 2.3);
-    sunLight.position.set(-2.2, 10.5, 2.5);
+    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1b3b42, 1.42));
+    const sunLight = new THREE.DirectionalLight(0xfff1c9, 2.35);
+    sunLight.position.set(-2.2, 10.5, 2.8);
     scene.add(sunLight);
     scene.add(new THREE.PointLight(0xffd67a, 1.3, 5.5)).position.set(0, 1.75, BENCH_Z + 0.2);
 
@@ -538,7 +574,7 @@
     const cliffMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x778072, roughness: 0.90 });
     const darkStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x4b5650, roughness: 0.88 });
     const mossMat = new THREE.MeshStandardMaterial({ color: 0x45753d, roughness: 0.96 });
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xdda746, metalness: 0.86, roughness: 0.24 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xdda746, metalness: 0.88, roughness: 0.22 });
 
     const envGroup = new THREE.Group();
     scene.add(envGroup);
@@ -552,19 +588,18 @@
     const skyTex = new THREE.CanvasTexture(skyC); skyTex.colorSpace = THREE.SRGBColorSpace;
     envGroup.add(new THREE.Mesh(new THREE.SphereGeometry(52, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
 
-    // Standing Platform & Curved Carved Stone Alchemy Workbench!
     const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.28, 28), darkStoneMat);
     platform.position.set(0, -0.14, -0.15);
     envGroup.add(platform);
 
-    const benchTop = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 0.62), darkStoneMat);
+    const benchTop = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.08, 0.64), darkStoneMat);
     benchTop.position.set(0, BENCH_Y - 0.04, BENCH_Z);
-    const benchTrim = new THREE.Mesh(new THREE.BoxGeometry(1.50, 0.022, 0.64), brassMat);
+    const benchTrim = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.022, 0.66), brassMat);
     benchTrim.position.set(0, BENCH_Y - 0.075, BENCH_Z);
     const benchBaseL = new THREE.Mesh(new THREE.BoxGeometry(0.18, BENCH_Y - 0.06, 0.44), cliffMat);
-    benchBaseL.position.set(-0.56, (BENCH_Y - 0.06) * 0.5, BENCH_Z);
+    benchBaseL.position.set(-0.60, (BENCH_Y - 0.06) * 0.5, BENCH_Z);
     const benchBaseR = new THREE.Mesh(new THREE.BoxGeometry(0.18, BENCH_Y - 0.06, 0.44), cliffMat);
-    benchBaseR.position.set( 0.56, (BENCH_Y - 0.06) * 0.5, BENCH_Z);
+    benchBaseR.position.set( 0.60, (BENCH_Y - 0.06) * 0.5, BENCH_Z);
     envGroup.add(benchTop, benchTrim, benchBaseL, benchBaseR);
 
     function addCliff(x, y, z, w, h, d, rotY = 0) {
@@ -602,7 +637,7 @@
     scene.add(motes);
 
     // =========================================================================
-    // WORLD-SPACE HUD + FLOATING WORKBENCH DOCK + WIN MODAL
+    // WORLD-SPACE HUD + WORKBENCH DOCK + WIN MODAL
     // =========================================================================
     function drawTechHudFrame(ctx, w, h, borderColor) {
       ctx.clearRect(0, 0, w, h);
@@ -625,7 +660,7 @@
       new THREE.PlaneGeometry(1.26, 0.28),
       new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthWrite: false })
     );
-    hudMesh.position.set(0, 1.82, -1.18);
+    hudMesh.position.set(0, 1.84, -1.16);
     scene.add(hudMesh);
 
     function updateHUD() {
@@ -637,8 +672,8 @@
       hudCtx.fillText(`TRIAL ${state.levelIndex + 1}/6: ${lvl.name.toUpperCase()}`, 28, 56);
 
       hudCtx.fillStyle = isMix ? '#5cffb0' : '#7aeaff';
-      hudCtx.font = '800 24px Segoe UI, sans-serif';
-      hudCtx.fillText(isMix ? 'ALCHEMY BLENDING: POUR PRIMARY REAGENTS TO BREW TARGETS' : 'LIQUID SORT: GROUP 4 MATCHING LAYERS IN EACH FLASK', 28, 102);
+      hudCtx.font = '800 23px Segoe UI, sans-serif';
+      hudCtx.fillText(isMix ? 'ALCHEMY MIX: POUR PRIMARY ELIXIRS TO BREW RECIPES' : 'LIQUID SORT: GROUP 4 MATCHING LAYERS IN EACH BOTTLE', 28, 102);
 
       hudCtx.fillStyle = '#d4f2ff'; hudCtx.font = '700 19px Segoe UI, sans-serif';
       hudCtx.fillText(state.statusHint, 28, 144);
@@ -653,9 +688,8 @@
       state.hudDirty = false;
     }
 
-    // Workbench Front Control Dock
     const dockGroup = new THREE.Group();
-    dockGroup.position.set(0, BENCH_Y - 0.03, BENCH_Z + 0.36);
+    dockGroup.position.set(0, BENCH_Y - 0.03, BENCH_Z + 0.37);
     dockGroup.rotation.x = -0.62;
     scene.add(dockGroup);
 
@@ -688,7 +722,6 @@
       dockGroup.add(m); dockButtons.push(bObj);
     });
 
-    // World-Space Win Modal
     const worldModal = new THREE.Group();
     worldModal.position.set(0, 1.42, -0.96);
     worldModal.visible = false;
@@ -722,7 +755,7 @@
     }
 
     // =========================================================================
-    // DUAL HANDS, DROPLET PARTICLES, BIRD & MINIATURE SANCTUARY CAGE
+    // DUAL HANDS, DROPLETS, BIRD & CAGE
     // =========================================================================
     function buildHandGear(handId, colorHex) {
       const g = new THREE.Group();
@@ -743,27 +776,26 @@
       return { handId, root: g, ring, tip, beam, dot, gamepad: null, connected: false, heldFlask: null };
     }
     const leftGear  = buildHandGear('left',  0xffb82e);
-    const rightGear = buildHandGear('right', 0x26d8ff);
+    const rightGear = buildHandGear('right', 0x22dcff);
     playerRig.add(leftGear.root, rightGear.root);
 
-    // Liquid Splash Droplets & Golden Sparkles Pool
     const droplets = [];
-    const dropGeo = new THREE.SphereGeometry(0.012, 8, 8);
-    for (let i = 0; i < 160; i++) {
+    const dropGeo = new THREE.SphereGeometry(0.009, 8, 8);
+    for (let i = 0; i < 180; i++) {
       const m = new THREE.Mesh(dropGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
       m.visible = false; scene.add(m);
-      droplets.push({ mesh: m, active: false, vel: new THREE.Vector3(), life: 0, maxLife: 0.55 });
+      droplets.push({ mesh: m, active: false, vel: new THREE.Vector3(), life: 0, maxLife: 0.45 });
     }
-    function spawnDroplets(pos, colorHex, count = 6, speed = 1.4) {
+    function spawnDroplets(pos, colorHex, count = 4, speed = 1.1) {
       let n = 0;
       for (const d of droplets) {
         if (d.active) continue;
-        d.active = true; d.life = 0; d.maxLife = 0.38 + Math.random() * 0.32;
+        d.active = true; d.life = 0; d.maxLife = 0.28 + Math.random() * 0.28;
         d.mesh.visible = true; d.mesh.position.copy(pos);
-        d.mesh.scale.setScalar(0.6 + Math.random() * 0.9);
+        d.mesh.scale.setScalar(0.55 + Math.random() * 0.85);
         d.mesh.material.color.setHex(colorHex);
-        d.mesh.material.opacity = 0.95;
-        d.vel.set((Math.random() - 0.5) * speed, 0.35 + Math.random() * speed * 0.8, (Math.random() - 0.5) * speed);
+        d.mesh.material.opacity = 0.92;
+        d.vel.set((Math.random() - 0.5) * speed, 0.35 + Math.random() * speed * 0.75, (Math.random() - 0.5) * speed);
         if (++n >= count) break;
       }
     }
@@ -819,18 +851,340 @@
       g.userData = { bird, doorPivot, theme, unlocked: false };
       return g;
     }
-
     const freedBirds = [];
 
     // =========================================================================
-    // 3D CRYSTAL FLASK BUILDER + LIVE CURVED POUR STREAM + MIXING ENGINE
+    // SCULPTED POTION BOTTLE GEOMETRY (LATHE) + REAL GLSL SLOSHING LIQUID SHADER
+    // =========================================================================
+    const FLASK_CAP = 4;
+
+    // Outer Sculpted Crystal Potion Bottle Profile (Bulbous Base + Tapered Shoulder + Neck + Flared Lip)
+    const OUTER_PROFILE = [
+      new THREE.Vector2(0.001, 0.008),
+      new THREE.Vector2(0.042, 0.010),
+      new THREE.Vector2(0.062, 0.026),
+      new THREE.Vector2(0.069, 0.056),
+      new THREE.Vector2(0.067, 0.088),
+      new THREE.Vector2(0.056, 0.118),
+      new THREE.Vector2(0.036, 0.146),
+      new THREE.Vector2(0.027, 0.172),
+      new THREE.Vector2(0.027, 0.212),
+      new THREE.Vector2(0.035, 0.226),
+      new THREE.Vector2(0.031, 0.230),
+      new THREE.Vector2(0.024, 0.218)
+    ];
+
+    // Inner Liquid Volume Profile (hugs the inside of the glass wall tightly!)
+    const INNER_PROFILE = [
+      new THREE.Vector2(0.001, 0.015),
+      new THREE.Vector2(0.037, 0.017),
+      new THREE.Vector2(0.056, 0.031),
+      new THREE.Vector2(0.063, 0.056),
+      new THREE.Vector2(0.061, 0.086),
+      new THREE.Vector2(0.051, 0.114),
+      new THREE.Vector2(0.032, 0.142),
+      new THREE.Vector2(0.023, 0.168),
+      new THREE.Vector2(0.023, 0.208),
+      new THREE.Vector2(0.028, 0.222)
+    ];
+
+    const bottleGlassGeo  = new THREE.LatheGeometry(OUTER_PROFILE, 32);
+    const bottleLiquidGeo = new THREE.LatheGeometry(INNER_PROFILE, 32);
+
+    // Sample points on inner profile for fast exact world-space min/max Y at ANY 3D tilt angle!
+    const SAMPLE_LOCAL_PTS = [];
+    for (let i = 0; i < INNER_PROFILE.length; i++) {
+      const p = INNER_PROFILE[i];
+      if (p.x < 0.005) {
+        SAMPLE_LOCAL_PTS.push(new THREE.Vector3(0, p.y, 0));
+      } else {
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          SAMPLE_LOCAL_PTS.push(new THREE.Vector3(Math.cos(a) * p.x, p.y, Math.sin(a) * p.x));
+        }
+      }
+    }
+    const LIP_RING_PTS = [];
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      LIP_RING_PTS.push(new THREE.Vector3(Math.cos(a) * 0.033, 0.226, Math.sin(a) * 0.033));
+    }
+
+    // === REAL-TIME GRAVITY-LEVELED SLOSHING VOLUMETRIC LIQUID GLSL SHADER ===
+    const LIQUID_VERT = /* glsl */`
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec3 vLocalPos;
+      void main() {
+        vLocalPos = position;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `;
+
+    const LIQUID_FRAG = /* glsl */`
+      uniform float uTime;
+      uniform float uMinWorldY;
+      uniform float uSurfaceWorldY;
+      uniform float uFillUnits;    // Continuous 0.0 -> 4.0
+      uniform float uMixMode;      // 0.0 = layered sort, 1.0 = unified mixed elixir
+      uniform vec2  uWobble;       // Real-time slosh tilt slope (x, z)
+      uniform vec3  uPivotWorld;
+      uniform vec3  uCol0;
+      uniform vec3  uCol1;
+      uniform vec3  uCol2;
+      uniform vec3  uCol3;
+      uniform vec3  uMixCol;
+
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec3 vLocalPos;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      vec3 getLayerColor(float unitH) {
+        if (uMixMode > 0.5) return uMixCol;
+        // Soft organic liquid boundary transitions between layers 0, 1, 2, 3
+        float e = 0.075;
+        vec3 c = uCol0;
+        c = mix(c, uCol1, smoothstep(1.0 - e, 1.0 + e, unitH));
+        c = mix(c, uCol2, smoothstep(2.0 - e, 2.0 + e, unitH));
+        c = mix(c, uCol3, smoothstep(3.0 - e, 3.0 + e, unitH));
+        return c;
+      }
+
+      void main() {
+        if (uFillUnits <= 0.008) discard;
+
+        vec3 rel = vWorldPos - uPivotWorld;
+
+        // Gravity-aligned liquid surface with dynamic slosh tilt + subtle living ripples!
+        float slosh = rel.x * uWobble.x + rel.z * uWobble.y;
+        float ripple = sin(rel.x * 78.0 + uTime * 5.2) * cos(rel.z * 78.0 - uTime * 4.4) * 0.0022;
+        float surfaceY = uSurfaceWorldY + slosh + ripple;
+
+        // Clip everything above the real gravity-leveled liquid surface!
+        if (vWorldPos.y > surfaceY) discard;
+
+        float span = max(0.015, surfaceY - uMinWorldY);
+        float hNorm = clamp((vWorldPos.y - uMinWorldY) / span, 0.0, 1.0);
+        // Subtle swirling wave along layer borders when sloshing
+        float waveShift = sin(rel.x * 38.0 + uTime * 2.8) * 0.045 * (0.25 + length(uWobble) * 3.0);
+        float unitH = clamp(hNorm * uFillUnits + waveShift, 0.0, 4.0);
+
+        vec3 baseCol = getLayerColor(unitH);
+        vec3 viewDir = normalize(cameraPosition - vWorldPos);
+
+        // Meniscus foam glow right along the top liquid edge!
+        float distToTop = surfaceY - vWorldPos.y;
+        float meniscus = 1.0 - smoothstep(0.0, 0.012, distToTop);
+
+        if (!gl_FrontFacing) {
+          // TOP OPEN LIQUID SURFACE (looking down into the shimmering fluid!)
+          vec3 topCol = mix(baseCol * 1.25, vec3(1.0, 0.98, 0.92), 0.34);
+          float ringWave = sin(length(rel.xz) * 110.0 - uTime * 6.5) * 0.5 + 0.5;
+          topCol += vec3(0.18) * ringWave * (0.3 + length(uWobble) * 2.5);
+          topCol = mix(topCol, vec3(1.0), meniscus * 0.38);
+          gl_FragColor = vec4(topCol, 0.94);
+          return;
+        }
+
+        // SIDE FLUID BODY: Fresnel glow + subsurface light + rising effervescent bubbles!
+        vec3 N = normalize(vWorldNormal);
+        float ndotv = clamp(abs(dot(N, viewDir)), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 2.4);
+
+        vec3 sunDir = normalize(vec3(-0.3, 0.9, 0.4));
+        float diff = 0.62 + 0.38 * clamp(dot(N, sunDir), 0.0, 1.0);
+        vec3 H = normalize(sunDir + viewDir);
+        float spec = pow(max(dot(N, H), 0.0), 36.0);
+
+        // Rising animated bubbles inside the potion
+        float angle = atan(vLocalPos.z, vLocalPos.x);
+        vec2 bUV = vec2(angle * 4.5, vLocalPos.y * 42.0 - uTime * 2.4);
+        vec2 cell = floor(bUV);
+        vec2 f = fract(bUV) - 0.5;
+        float rnd = hash21(cell);
+        float bubble = 0.0;
+        if (rnd > 0.72) {
+          vec2 off = vec2(sin(uTime * 3.0 + rnd * 12.0) * 0.16, 0.0);
+          float d = length(f - off);
+          bubble = smoothstep(0.22, 0.06, d) * 0.65;
+        }
+
+        vec3 col = baseCol * diff;
+        col += baseCol * 0.42;                         // Inner luminous elixir glow
+        col += mix(baseCol, vec3(1.0), 0.65) * fresnel * 0.55;
+        col += vec3(1.0, 0.98, 0.92) * (spec * 0.55 + bubble * 0.75 + meniscus * 0.52);
+
+        gl_FragColor = vec4(col, 0.90);
+      }
+    `;
+
+    function createLiquidShaderMaterial() {
+      return new THREE.ShaderMaterial({
+        vertexShader: LIQUID_VERT,
+        fragmentShader: LIQUID_FRAG,
+        transparent: true,
+        depthWrite: true,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uTime:          { value: 0 },
+          uMinWorldY:     { value: 0 },
+          uSurfaceWorldY: { value: 0 },
+          uFillUnits:     { value: 0 },
+          uMixMode:       { value: 0 },
+          uWobble:        { value: new THREE.Vector2(0, 0) },
+          uPivotWorld:    { value: new THREE.Vector3() },
+          uCol0:          { value: new THREE.Color(0xffb82e) },
+          uCol1:          { value: new THREE.Color(0x22dcff) },
+          uCol2:          { value: new THREE.Color(0x26e878) },
+          uCol3:          { value: new THREE.Color(0xff3366) },
+          uMixCol:        { value: new THREE.Color(0xffb82e) }
+        }
+      });
+    }
+
+    // === CONTINUOUS VOLUMETRIC 3D CURVED LIQUID POUR STREAM (RIBBON TUBE + FLOW SHADER) ===
+    const STREAM_STEPS = 24;
+    const STREAM_RADIAL = 10;
+    const streamVerts = new Float32Array((STREAM_STEPS + 1) * (STREAM_RADIAL + 1) * 3);
+    const streamUVs   = new Float32Array((STREAM_STEPS + 1) * (STREAM_RADIAL + 1) * 2);
+    const streamIdx   = [];
+    for (let i = 0; i <= STREAM_STEPS; i++) {
+      for (let j = 0; j <= STREAM_RADIAL; j++) {
+        const idx = (i * (STREAM_RADIAL + 1) + j);
+        streamUVs[idx * 2]     = j / STREAM_RADIAL;
+        streamUVs[idx * 2 + 1] = i / STREAM_STEPS;
+        if (i < STREAM_STEPS && j < STREAM_RADIAL) {
+          const a = i * (STREAM_RADIAL + 1) + j;
+          const b = a + 1;
+          const c = a + (STREAM_RADIAL + 1);
+          const d = c + 1;
+          streamIdx.push(a, c, b, b, c, d);
+        }
+      }
+    }
+    const streamMeshGeo = new THREE.BufferGeometry();
+    streamMeshGeo.setAttribute('position', new THREE.BufferAttribute(streamVerts, 3));
+    streamMeshGeo.setAttribute('uv', new THREE.BufferAttribute(streamUVs, 2));
+    streamMeshGeo.setIndex(streamIdx);
+
+    const streamShaderMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uTime:  { value: 0 },
+        uColor: { value: new THREE.Color(0xffb82e) }
+      },
+      vertexShader: /* glsl */`
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */`
+        uniform float uTime;
+        uniform vec3 uColor;
+        varying vec2 vUv;
+        void main() {
+          float flow1 = sin(vUv.y * 28.0 - uTime * 22.0) * 0.5 + 0.5;
+          float flow2 = sin(vUv.y * 54.0 - uTime * 34.0 + vUv.x * 6.283) * 0.5 + 0.5;
+          float core = 0.72 + flow1 * 0.28 + flow2 * 0.18;
+          vec3 col = mix(uColor * core, vec3(1.0, 0.98, 0.92), flow1 * 0.32);
+          float endFade = smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.92, vUv.y);
+          gl_FragColor = vec4(col, 0.92 * endFade);
+        }
+      `
+    });
+    const streamMesh = new THREE.Mesh(streamMeshGeo, streamShaderMat);
+    streamMesh.visible = false;
+    streamMesh.frustumCulled = false;
+    streamMesh.renderOrder = 8;
+    scene.add(streamMesh);
+
+    // Foaming Splash Ring right where the stream strikes the receiving liquid!
+    const splashRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.022, 0.005, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+    );
+    splashRing.rotation.x = Math.PI / 2;
+    splashRing.visible = false;
+    scene.add(splashRing);
+
+    const _pCur = new THREE.Vector3(), _pNext = new THREE.Vector3(), _tan = new THREE.Vector3();
+    const _side = new THREE.Vector3(), _upRef = new THREE.Vector3(0, 1, 0), _binorm = new THREE.Vector3();
+
+    function updateStreamTube(fromWorld, toWorld, elixirKey, flowStrength = 1.0) {
+      const info = ELIXIRS[elixirKey] || ELIXIRS.A;
+      streamShaderMat.uniforms.uColor.value.setHex(info.hex);
+      streamShaderMat.uniforms.uTime.value = state.elapsed;
+      streamMesh.visible = true;
+
+      // Natural parabolic pouring arc (horizontal lip velocity curving smoothly down under gravity!)
+      const ctrl = new THREE.Vector3(
+        THREE.MathUtils.lerp(fromWorld.x, toWorld.x, 0.65),
+        Math.max(fromWorld.y - 0.01, toWorld.y + 0.06),
+        THREE.MathUtils.lerp(fromWorld.z, toWorld.z, 0.65)
+      );
+
+      const posAttr = streamMeshGeo.attributes.position;
+      for (let i = 0; i <= STREAM_STEPS; i++) {
+        const t = i / STREAM_STEPS;
+        const omt = 1 - t;
+        _pCur.set(
+          omt * omt * fromWorld.x + 2 * omt * t * ctrl.x + t * t * toWorld.x,
+          omt * omt * fromWorld.y + 2 * omt * t * ctrl.y + t * t * toWorld.y,
+          omt * omt * fromWorld.z + 2 * omt * t * ctrl.z + t * t * toWorld.z
+        );
+        const t2 = Math.min(1, t + 0.02);
+        const omt2 = 1 - t2;
+        _pNext.set(
+          omt2 * omt2 * fromWorld.x + 2 * omt2 * t2 * ctrl.x + t2 * t2 * toWorld.x,
+          omt2 * omt2 * fromWorld.y + 2 * omt2 * t2 * ctrl.y + t2 * t2 * toWorld.y,
+          omt2 * omt2 * fromWorld.z + 2 * omt2 * t2 * ctrl.z + t2 * t2 * toWorld.z
+        );
+        _tan.subVectors(_pNext, _pCur);
+        if (_tan.lengthSq() < 1e-8) _tan.set(0, -1, 0);
+        else _tan.normalize();
+
+        _upRef.set(Math.abs(_tan.y) > 0.9 ? 1 : 0, Math.abs(_tan.y) > 0.9 ? 0 : 1, 0);
+        _side.crossVectors(_tan, _upRef).normalize();
+        _binorm.crossVectors(_tan, _side).normalize();
+
+        // Stream tapers slightly as gravity accelerates it, pulsing gently!
+        const pulse = 1.0 + Math.sin(t * 16 - state.elapsed * 24) * 0.14;
+        const rad = (0.0115 - t * 0.0032) * pulse * THREE.MathUtils.clamp(flowStrength, 0.55, 1.25);
+
+        for (let j = 0; j <= STREAM_RADIAL; j++) {
+          const ang = (j / STREAM_RADIAL) * Math.PI * 2;
+          const ca = Math.cos(ang) * rad, sa = Math.sin(ang) * rad;
+          const idx = i * (STREAM_RADIAL + 1) + j;
+          posAttr.setXYZ(idx, _pCur.x + _side.x * ca + _binorm.x * sa, _pCur.y + _side.y * ca + _binorm.y * sa, _pCur.z + _side.z * ca + _binorm.z * sa);
+        }
+      }
+      posAttr.needsUpdate = true;
+
+      splashRing.visible = true;
+      splashRing.position.copy(toWorld);
+      splashRing.material.color.setHex(info.hex);
+      const sp = 0.75 + ((state.elapsed * 4.5) % 1.0) * 0.85;
+      splashRing.scale.setScalar(sp);
+    }
+
+    // =========================================================================
+    // FLASK ENTITIES, CONTINUOUS POUR ENGINE & WORKBENCH STATE
     // =========================================================================
     const benchGroup = new THREE.Group();
     scene.add(benchGroup);
-
-    const FLASK_CAP = 4;
-    const LAYER_H = 0.044;
-    const FLASK_R = 0.052;
 
     const lab = {
       flasks: [],
@@ -838,245 +1192,269 @@
       cage: null,
       selectedFlask: null,
       hoveredFlask: null,
-      hoveredDrain: false,
-      activeAutoPour: null,   // { src, dst, colorKey, amount, phase, timer, pouredCount, bubbleClock }
-      wristPourClock: 0,
-      streamMesh: null,
-      streamMat: null
+      activeAutoPour: null,
+      desktopDragFlask: null,
+      desktopDragStart: new THREE.Vector2(),
+      desktopDragMoved: 0,
+      desktopPourTarget: null,
+      pouringNow: false,
+      pouringFillFrac: 0.5
     };
 
-    // Dynamic Curved 3D Liquid Pour Stream (updated smoothly each frame via tube/points!)
-    const STREAM_SEGS = 18;
-    const streamGeo = new THREE.CylinderGeometry(0.010, 0.008, 1, 10, STREAM_SEGS, true);
-    const streamMat = new THREE.MeshStandardMaterial({
-      color: 0xffb82e, emissive: 0xffb82e, emissiveIntensity: 1.15, transparent: true, opacity: 0.92, roughness: 0.1
-    });
-    // Actually use a smooth multi-segment 3D chain of glowing capsules/spheres or curved ribbon for clean arc!
-    const streamGroup = new THREE.Group();
-    const streamBeads = [];
-    const beadGeo = new THREE.SphereGeometry(0.012, 10, 10);
-    for (let i = 0; i < STREAM_SEGS; i++) {
-      const bm = new THREE.Mesh(beadGeo, streamMat);
-      streamGroup.add(bm);
-      streamBeads.push(bm);
-    }
-    streamGroup.visible = false;
-    scene.add(streamGroup);
-
-    function renderLiquidStream(fromWorld, toWorld, elixirKey) {
-      const info = ELIXIRS[elixirKey] || ELIXIRS.A;
-      streamMat.color.setHex(info.hex);
-      streamMat.emissive.setHex(info.em);
-      streamGroup.visible = true;
-
-      // Parabolic gravity arc from tilted flask lip down into target flask mouth!
-      const ctrl = new THREE.Vector3(
-        THREE.MathUtils.lerp(fromWorld.x, toWorld.x, 0.45),
-        Math.max(fromWorld.y, toWorld.y) + 0.015,
-        THREE.MathUtils.lerp(fromWorld.z, toWorld.z, 0.45)
-      );
-      const flowOffset = (state.elapsed * 5.5) % 1;
-      for (let i = 0; i < STREAM_SEGS; i++) {
-        const t = ((i + flowOffset) / STREAM_SEGS);
-        const omt = 1 - t;
-        const x = omt * omt * fromWorld.x + 2 * omt * t * ctrl.x + t * t * toWorld.x;
-        const y = omt * omt * fromWorld.y + 2 * omt * t * ctrl.y + t * t * toWorld.y;
-        const z = omt * omt * fromWorld.z + 2 * omt * t * ctrl.z + t * t * toWorld.z;
-        streamBeads[i].position.set(x, y, z);
-        const thick = 0.72 + Math.sin(t * Math.PI) * 0.45;
-        streamBeads[i].scale.set(thick, thick * 1.45, thick);
-      }
-    }
-
     function createFlaskEntity(opts) {
-      // opts: { id, role: 'sort'|'source'|'chalice', layers: [], homePos, targetInfo }
       const root = new THREE.Group();
       root.position.copy(opts.homePos);
 
-      // Glowing Stone Socket Pedestal (stays fixed on bench!)
+      // Fixed glowing rune socket on workbench
       const socketRing = new THREE.Mesh(
-        new THREE.TorusGeometry(FLASK_R + 0.012, 0.006, 8, 24),
-        new THREE.MeshBasicMaterial({ color: 0x38d4ff, transparent: true, opacity: 0.72 })
+        new THREE.TorusGeometry(0.068, 0.006, 8, 28),
+        new THREE.MeshBasicMaterial({ color: 0x38d4ff, transparent: true, opacity: 0.75 })
       );
       socketRing.rotation.x = Math.PI / 2;
       socketRing.position.set(opts.homePos.x, BENCH_Y + 0.004, opts.homePos.z);
       benchGroup.add(socketRing);
 
-      // Crystal Glass Vessel Body
-      const bodyH = LAYER_H * FLASK_CAP + 0.035;
-      const glassMat = new THREE.MeshStandardMaterial({
-        color: 0xdff8ff, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.28, depthWrite: false
-      });
-      const glassBody = new THREE.Mesh(new THREE.CylinderGeometry(FLASK_R, FLASK_R * 0.94, bodyH, 24, 1, false), glassMat);
-      glassBody.position.y = bodyH * 0.5 + 0.012;
-      glassBody.renderOrder = 5;
-
-      // Tapered Glass Neck + Brass Lip Collar
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(FLASK_R * 0.62, FLASK_R * 0.88, 0.055, 20), glassMat);
-      neck.position.y = bodyH + 0.038;
-      neck.renderOrder = 5;
-
-      const lipCollar = new THREE.Mesh(new THREE.TorusGeometry(FLASK_R * 0.64, 0.007, 10, 24), brassMat);
-      lipCollar.rotation.x = Math.PI / 2;
-      lipCollar.position.y = bodyH + 0.064;
-
-      const baseFoot = new THREE.Mesh(new THREE.CylinderGeometry(FLASK_R * 0.95, FLASK_R * 1.04, 0.016, 20), brassMat);
-      baseFoot.position.y = 0.008;
-
-      // Golden Crystal Cork Stopper (appears when a flask is 100% pure / solved!)
-      const cork = new THREE.Mesh(
-        new THREE.CylinderGeometry(FLASK_R * 0.52, FLASK_R * 0.42, 0.045, 14),
-        new THREE.MeshStandardMaterial({ color: 0xffe48f, emissive: 0xd98a00, emissiveIntensity: 0.75, metalness: 0.7, roughness: 0.2 })
+      // Target Lock Ring hovering right at mouth (lights up bright green when another bottle is poised to pour into it!)
+      const targetRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.044, 0.0055, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0x4bff9c, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending })
       );
-      cork.position.y = bodyH + 0.072;
+      targetRing.rotation.x = Math.PI / 2;
+      targetRing.position.y = 0.232;
+
+      // Real Shader-Driven Volumetric Sloshing Liquid Mesh!
+      const liquidMat = createLiquidShaderMaterial();
+      const liquidMesh = new THREE.Mesh(bottleLiquidGeo, liquidMat);
+      liquidMesh.renderOrder = 3;
+
+      // Sculpted Clear Glass Outer Bottle (Physical-like glossy specular + Fresnel glass!)
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe6fbff,
+        roughness: 0.07,
+        metalness: 0.05,
+        transmission: 0.0,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+        reflectivity: 0.9
+      });
+      const glassMesh = new THREE.Mesh(bottleGlassGeo, glassMat);
+      glassMesh.renderOrder = 6;
+
+      // Brass neck ring & foot trim
+      const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.029, 0.005, 8, 24), brassMat);
+      neckRing.rotation.x = Math.PI / 2; neckRing.position.y = 0.175;
+      const lipRing = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0055, 8, 24), brassMat);
+      lipRing.rotation.x = Math.PI / 2; lipRing.position.y = 0.226;
+      const baseFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.052, 0.012, 24), brassMat);
+      baseFoot.position.y = 0.006;
+
+      // Golden crystal cork stopper (appears when pure / recipe solved!)
+      const cork = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.026, 0.020, 0.042, 14),
+        new THREE.MeshStandardMaterial({ color: 0xffe48f, emissive: 0xd98a00, emissiveIntensity: 0.78, metalness: 0.72, roughness: 0.2 })
+      );
+      cork.position.y = 0.236;
       cork.visible = false;
 
-      // Pouring Mouth Node (exact top rim center for liquid stream origin/destination)
-      const mouthNode = new THREE.Object3D();
-      mouthNode.position.y = bodyH + 0.070;
+      const mouthNode = new THREE.Object3D(); mouthNode.position.y = 0.226;
+      const pivotNode = new THREE.Object3D(); pivotNode.position.y = 0.085;
 
-      // 4 Stacked Volumetric Liquid Layer Meshes inside the glass!
-      const layerMeshes = [];
-      for (let i = 0; i < FLASK_CAP; i++) {
-        const lm = new THREE.Mesh(
-          new THREE.CylinderGeometry(FLASK_R * 0.86, FLASK_R * 0.85, LAYER_H * 0.96, 20),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, emissiveIntensity: 0.82, roughness: 0.14, transparent: true, opacity: 0.90 })
-        );
-        lm.position.y = 0.018 + (i + 0.5) * LAYER_H;
-        lm.visible = false;
-        lm.renderOrder = 2;
-        root.add(lm);
-        layerMeshes.push(lm);
-      }
-
-      // Floating Recipe Sign above Chalices (in Mixing levels 5-6) or Source Tag above Decanters
+      // Floating recipe / source sign
       if (opts.role === 'chalice' && opts.targetInfo) {
         const ti = opts.targetInfo;
-        const targetElx = ELIXIRS[ti.elixir];
+        const elx = ELIXIRS[ti.elixir];
         const rc = document.createElement('canvas'); rc.width = 256; rc.height = 110;
         const rctx = rc.getContext('2d');
         rctx.fillStyle = 'rgba(12, 28, 38, 0.88)'; rctx.fillRect(4, 4, 248, 102);
-        rctx.strokeStyle = targetElx.css; rctx.lineWidth = 5; rctx.strokeRect(4, 4, 248, 102);
+        rctx.strokeStyle = elx.css; rctx.lineWidth = 5; rctx.strokeRect(4, 4, 248, 102);
         rctx.textAlign = 'center';
-        rctx.fillStyle = targetElx.css; rctx.font = '900 30px Segoe UI, sans-serif';
-        rctx.fillText(targetElx.name, 128, 44);
-        rctx.fillStyle = '#e0f6ff'; rctx.font = '700 18px Segoe UI, sans-serif';
-        rctx.fillText(ti.formula, 128, 82);
+        rctx.fillStyle = elx.css; rctx.font = '900 30px Segoe UI, sans-serif'; rctx.fillText(elx.name, 128, 44);
+        rctx.fillStyle = '#e0f6ff'; rctx.font = '700 18px Segoe UI, sans-serif'; rctx.fillText(ti.formula, 128, 82);
         const rTex = new THREE.CanvasTexture(rc); rTex.colorSpace = THREE.SRGBColorSpace;
         const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.078), new THREE.MeshBasicMaterial({ map: rTex, transparent: true }));
-        sign.position.set(opts.homePos.x, BENCH_Y + bodyH + 0.145, opts.homePos.z);
+        sign.position.set(opts.homePos.x, BENCH_Y + 0.315, opts.homePos.z);
         benchGroup.add(sign);
       } else if (opts.role === 'source') {
-        const srcElx = ELIXIRS[opts.layers[0]];
+        const elx = ELIXIRS[opts.layers[0]];
         const rc = document.createElement('canvas'); rc.width = 200; rc.height = 68;
         const rctx = rc.getContext('2d');
         rctx.fillStyle = 'rgba(12, 28, 38, 0.88)'; rctx.fillRect(3, 3, 194, 62);
-        rctx.strokeStyle = srcElx.css; rctx.lineWidth = 4; rctx.strokeRect(3, 3, 194, 62);
+        rctx.strokeStyle = elx.css; rctx.lineWidth = 4; rctx.strokeRect(3, 3, 194, 62);
         rctx.textAlign = 'center';
-        rctx.fillStyle = srcElx.css; rctx.font = '900 24px Segoe UI, sans-serif';
-        rctx.fillText(`${srcElx.name} ∞`, 100, 42);
+        rctx.fillStyle = elx.css; rctx.font = '900 24px Segoe UI, sans-serif'; rctx.fillText(`${elx.name} ∞`, 100, 42);
         const rTex = new THREE.CanvasTexture(rc); rTex.colorSpace = THREE.SRGBColorSpace;
         const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.048), new THREE.MeshBasicMaterial({ map: rTex, transparent: true }));
-        sign.position.set(opts.homePos.x, BENCH_Y + bodyH + 0.125, opts.homePos.z);
+        sign.position.set(opts.homePos.x, BENCH_Y + 0.30, opts.homePos.z);
         benchGroup.add(sign);
       }
 
-      const hitBox = new THREE.Mesh(
-        new THREE.CylinderGeometry(FLASK_R * 1.38, FLASK_R * 1.38, bodyH + 0.10, 12),
-        new THREE.MeshBasicMaterial({ visible: false })
-      );
-      hitBox.position.y = (bodyH + 0.08) * 0.5;
+      const hitBox = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.245, 12), new THREE.MeshBasicMaterial({ visible: false }));
+      hitBox.position.y = 0.122;
 
-      root.add(baseFoot, glassBody, neck, lipCollar, cork, mouthNode, hitBox);
+      root.add(baseFoot, liquidMesh, glassMesh, neckRing, lipRing, cork, targetRing, mouthNode, pivotNode, hitBox);
       benchGroup.add(root);
 
       const entity = {
         id: opts.id,
         role: opts.role,
-        layers: opts.layers.slice(),
+        layers: opts.layers.slice(),       // Discrete logical stack of unit colors
+        visualFill: opts.layers.length,    // CONTINUOUS floating fill (0.0 -> 4.0) for silky smooth draining & filling!
+        pouringInColor: null,              // Color currently rising into the top slot while streaming
         targetInfo: opts.targetInfo || null,
         homePos: opts.homePos.clone(),
-        root, socketRing, cork, mouthNode, layerMeshes, hitBox,
+        root, socketRing, targetRing, cork, mouthNode, pivotNode, liquidMat, hitBox,
         sealed: false,
-        heldByHand: null
+        heldByHand: null,
+
+        // Real-time liquid slosh / wobble oscillator state!
+        prevWorldPos: opts.homePos.clone(),
+        prevQuat: new THREE.Quaternion(),
+        wobbleX: 0, wobbleZ: 0,
+        wobbleVelX: 0, wobbleVelZ: 0,
+        lastSurfaceWorldY: BENCH_Y + 0.08,
+        wristUnitProgress: 0,              // Tracks continuous progress (0->1) during physical VR wrist-tilt pour!
+        wristPourTarget: null,
+        wristPourColor: null,
+        wristHistorySaved: false
       };
       hitBox.userData.flaskRef = entity;
-      refreshFlaskVisuals(entity);
+      syncFlaskColorsAndSeal(entity, false);
       return entity;
     }
 
-    function refreshFlaskVisuals(f) {
+    function setUniformColor(uniformVec, elixirKey) {
+      const e = ELIXIRS[elixirKey] || ELIXIRS.A;
+      uniformVec.value.setRGB(e.rgb[0], e.rgb[1], e.rgb[2]);
+    }
+
+    function syncFlaskColorsAndSeal(f, playSealSound = true) {
+      const u = f.liquidMat.uniforms;
       if (f.role === 'chalice') {
-        // In Alchemy Mixing mode, ALL layers inside a Chalice blend into one unified glowing mixed color!
-        const mixedKey = computeMixedElixir(f.layers);
-        const fillCount = Math.min(FLASK_CAP, f.layers.length);
-        for (let i = 0; i < FLASK_CAP; i++) {
-          const lm = f.layerMeshes[i];
-          if (i < fillCount && mixedKey) {
-            const info = ELIXIRS[mixedKey];
-            lm.visible = true;
-            lm.material.color.setHex(info.hex);
-            lm.material.emissive.setHex(info.em);
-            lm.material.emissiveIntensity = 0.95;
-          } else {
-            lm.visible = false;
-          }
-        }
-        const matched = f.targetInfo && mixedKey === f.targetInfo.elixir && f.layers.length >= f.targetInfo.needParts;
+        u.uMixMode.value = 1.0;
+        const allReagents = f.pouringInColor ? [...f.layers, f.pouringInColor] : f.layers;
+        const mixedKey = computeMixedElixir(allReagents);
+        if (mixedKey) setUniformColor(u.uMixCol, mixedKey);
+        const matched = f.targetInfo && computeMixedElixir(f.layers) === f.targetInfo.elixir && f.layers.length >= f.targetInfo.needParts;
         if (matched && !f.sealed) {
           f.sealed = true;
-          sfx.flaskSealed();
-          const wp = new THREE.Vector3(); f.mouthNode.getWorldPosition(wp);
-          spawnDroplets(wp, ELIXIRS[mixedKey].hex, 16, 1.8);
-        } else if (!matched) {
-          f.sealed = false;
-        }
+          if (playSealSound) {
+            sfx.flaskSealed();
+            const wp = new THREE.Vector3(); f.mouthNode.getWorldPosition(wp);
+            spawnDroplets(wp, ELIXIRS[mixedKey].hex, 18, 1.6);
+          }
+        } else if (!matched) f.sealed = false;
         f.cork.visible = f.sealed;
         return;
       }
 
-      // Pure Sort or Source Decanter: show individual stacked glowing layers!
-      for (let i = 0; i < FLASK_CAP; i++) {
-        const lm = f.layerMeshes[i];
-        if (i < f.layers.length) {
-          const info = ELIXIRS[f.layers[i]];
-          lm.visible = true;
-          lm.material.color.setHex(info.hex);
-          lm.material.emissive.setHex(info.em);
-          lm.material.emissiveIntensity = 0.85;
-        } else {
-          lm.visible = false;
-        }
-      }
+      u.uMixMode.value = 0.0;
+      const disp = f.layers.slice();
+      if (f.pouringInColor && disp.length < FLASK_CAP) disp.push(f.pouringInColor);
+      const fallback = disp.length > 0 ? disp[disp.length - 1] : 'A';
+      setUniformColor(u.uCol0, disp[0] || fallback);
+      setUniformColor(u.uCol1, disp[1] || disp[0] || fallback);
+      setUniformColor(u.uCol2, disp[2] || disp[1] || disp[0] || fallback);
+      setUniformColor(u.uCol3, disp[3] || disp[2] || disp[1] || disp[0] || fallback);
 
       if (f.role === 'sort') {
         const isPureFull = f.layers.length === FLASK_CAP && f.layers.every(c => c === f.layers[0]);
         if (isPureFull && !f.sealed) {
           f.sealed = true;
-          sfx.flaskSealed();
-          const wp = new THREE.Vector3(); f.mouthNode.getWorldPosition(wp);
-          spawnDroplets(wp, ELIXIRS[f.layers[0]].hex, 16, 1.8);
-        } else if (!isPureFull) {
-          f.sealed = false;
-        }
+          if (playSealSound) {
+            sfx.flaskSealed();
+            const wp = new THREE.Vector3(); f.mouthNode.getWorldPosition(wp);
+            spawnDroplets(wp, ELIXIRS[f.layers[0]].hex, 18, 1.6);
+          }
+        } else if (!isPureFull) f.sealed = false;
         f.cork.visible = f.sealed;
       }
     }
 
+    // Update each flask's real-time gravity-leveled surface height & damped slosh waves!
+    const _tmpV = new THREE.Vector3();
+    function updateFlaskShaderPhysics(f, dt, isActivelyPouringOut = false) {
+      f.root.updateMatrixWorld(true);
+      const mat = f.root.matrixWorld;
+
+      // 1. Compute real linear & rotational motion -> feed into slosh harmonic oscillator!
+      const curPos = new THREE.Vector3();
+      f.pivotNode.getWorldPosition(curPos);
+      const velX = (curPos.x - f.prevWorldPos.x) / Math.max(0.008, dt);
+      const velZ = (curPos.z - f.prevWorldPos.z) / Math.max(0.008, dt);
+      f.prevWorldPos.copy(curPos);
+
+      // Angular velocity impulse
+      const qDiff = f.root.quaternion.clone().multiply(f.prevQuat.clone().invert());
+      f.wobbleVelX += THREE.MathUtils.clamp(-velX * 0.45 - qDiff.z * 6.5, -3.5, 3.5) * dt * 10;
+      f.wobbleVelZ += THREE.MathUtils.clamp(-velZ * 0.45 + qDiff.x * 6.5, -3.5, 3.5) * dt * 10;
+      f.prevQuat.copy(f.root.quaternion);
+
+      // Spring-damper slosh physics (natural liquid inertia!)
+      const stiffness = 42.0, damping = 4.6;
+      f.wobbleVelX += (-stiffness * f.wobbleX - damping * f.wobbleVelX) * dt;
+      f.wobbleVelZ += (-stiffness * f.wobbleZ - damping * f.wobbleVelZ) * dt;
+      f.wobbleX = THREE.MathUtils.clamp(f.wobbleX + f.wobbleVelX * dt, -0.45, 0.45);
+      f.wobbleZ = THREE.MathUtils.clamp(f.wobbleZ + f.wobbleVelZ * dt, -0.45, 0.45);
+
+      // 2. Compute EXACT world-space minY, maxY & lowest lip point for THIS flask's current 3D tilt!
+      let minWY = Infinity, maxWY = -Infinity;
+      for (let i = 0; i < SAMPLE_LOCAL_PTS.length; i++) {
+        _tmpV.copy(SAMPLE_LOCAL_PTS[i]).applyMatrix4(mat);
+        if (_tmpV.y < minWY) minWY = _tmpV.y;
+        if (_tmpV.y > maxWY) maxWY = _tmpV.y;
+      }
+
+      let lipLowestY = Infinity;
+      const lipLowestPt = new THREE.Vector3();
+      for (let i = 0; i < LIP_RING_PTS.length; i++) {
+        _tmpV.copy(LIP_RING_PTS[i]).applyMatrix4(mat);
+        if (_tmpV.y < lipLowestY) {
+          lipLowestY = _tmpV.y;
+          lipLowestPt.copy(_tmpV);
+        }
+      }
+      f.lipPourWorldPos = lipLowestPt;
+
+      // 3. Map continuous visualFill (0.0 -> 4.0) into physical world-space liquid height!
+      const flaskUp = new THREE.Vector3(0, 1, 0).applyQuaternion(f.root.quaternion);
+      const tiltAmt = THREE.MathUtils.clamp(1.0 - flaskUp.y, 0.0, 1.0); // 0 upright -> 1 sideways
+      const fillFrac = THREE.MathUtils.clamp(f.visualFill / FLASK_CAP, 0.0, 1.0);
+
+      // Upright: 4 units fills up to base of neck (minWY + 0.140).
+      // Tilted: liquid flows smoothly toward lipLowestY so it literally meets the stream at the spout!
+      const uprightTopY = minWY + 0.142;
+      const tiltedTopY  = Math.min(maxWY - 0.004, lipLowestY + 0.004);
+      const effectiveTopY = THREE.MathUtils.lerp(uprightTopY, tiltedTopY, THREE.MathUtils.smoothstep(tiltAmt, 0.06, 0.55));
+      let surfaceWY = THREE.MathUtils.lerp(minWY + 0.005, effectiveTopY, fillFrac);
+      if (isActivelyPouringOut && fillFrac > 0.02) {
+        // Pull surface gently toward the pouring spout while actively pouring!
+        surfaceWY = Math.max(surfaceWY, lipLowestY - 0.004);
+      }
+      f.lastSurfaceWorldY = surfaceWY;
+
+      const u = f.liquidMat.uniforms;
+      u.uTime.value = state.elapsed;
+      u.uMinWorldY.value = minWY;
+      u.uSurfaceWorldY.value = surfaceWY;
+      u.uFillUnits.value = f.visualFill;
+      u.uWobble.value.set(f.wobbleX, f.wobbleZ);
+      u.uPivotWorld.value.copy(curPos);
+    }
+
     function canPour(src, dst) {
       if (!src || !dst || src === dst) return { ok: false, reason: '' };
-      if (src.layers.length === 0) return { ok: false, reason: 'FLASK IS EMPTY' };
+      if (src.layers.length === 0) return { ok: false, reason: 'BOTTLE IS EMPTY' };
       if (dst.role === 'source') return { ok: false, reason: 'CANNOT POUR INTO SOURCE DECANTER' };
-      if (dst.layers.length >= FLASK_CAP) return { ok: false, reason: 'TARGET FLASK IS FULL' };
+      if (dst.layers.length >= FLASK_CAP) return { ok: false, reason: 'TARGET BOTTLE IS FULL' };
 
       const lvl = LEVELS[state.levelIndex];
       if (lvl.mode === 'sort') {
-        if (src.sealed) return { ok: false, reason: 'PURE FLASK ALREADY SEALED!' };
+        if (src.sealed) return { ok: false, reason: 'PURE BOTTLE ALREADY SEALED!' };
         const topC = src.layers[src.layers.length - 1];
         if (dst.layers.length > 0 && dst.layers[dst.layers.length - 1] !== topC) {
           return { ok: false, reason: 'TOP COLORS MUST MATCH!' };
         }
-        // Count contiguous top layers of topC
         let cnt = 0;
         for (let i = src.layers.length - 1; i >= 0; i--) {
           if (src.layers[i] === topC) cnt++; else break;
@@ -1084,24 +1462,12 @@
         const amt = Math.min(cnt, FLASK_CAP - dst.layers.length);
         return { ok: amt > 0, colorKey: topC, amount: amt };
       } else {
-        // Alchemy Mixing mode: pour 1 measured reagent unit from Source Decanter into Chalice!
         if (src.role !== 'source' || dst.role !== 'chalice') {
           return { ok: false, reason: 'POUR FROM PRIMARY DECANTER INTO CHALICE!' };
         }
         if (dst.sealed) return { ok: false, reason: 'CHALICE RECIPE COMPLETE!' };
         return { ok: true, colorKey: src.layers[0], amount: 1 };
       }
-    }
-
-    function executeSingleUnitTransfer(src, dst, colorKey) {
-      if (src.role !== 'source') src.layers.pop();
-      dst.layers.push(colorKey);
-      refreshFlaskVisuals(src);
-      refreshFlaskVisuals(dst);
-      const mouthPos = new THREE.Vector3(); dst.mouthNode.getWorldPosition(mouthPos);
-      spawnDroplets(mouthPos, ELIXIRS[colorKey].hex, 6, 0.9);
-      sfx.pourBubble(dst.layers.length / FLASK_CAP);
-      triggerHaptics('left', 0.22, 22); triggerHaptics('right', 0.22, 22);
     }
 
     function checkLevelVictory() {
@@ -1118,7 +1484,7 @@
       if (won) {
         state.screen = 'won';
         lab.selectedFlask = null;
-        streamGroup.visible = false;
+        streamMesh.visible = false; splashRing.visible = false;
         const theme = BIRD_THEMES[state.levelIndex % BIRD_THEMES.length];
         sfx.winFanfare(theme.pitch);
         triggerHaptics('left', 0.9, 120); triggerHaptics('right', 0.9, 120);
@@ -1127,11 +1493,7 @@
         if (state.pours <= lvl.par + 4) stars = 2;
         if (state.pours <= lvl.par) stars = 3;
         const prev = records[state.levelIndex] || 0;
-        if (stars > prev) {
-          records[state.levelIndex] = stars;
-          saveRecords(records);
-          renderLevelCards();
-        }
+        if (stars > prev) { records[state.levelIndex] = stars; saveRecords(records); renderLevelCards(); }
         const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
 
         if (lab.cage && !lab.cage.userData.unlocked) {
@@ -1140,7 +1502,7 @@
           const bird = lab.cage.userData.bird;
           const wp = new THREE.Vector3(); bird.getWorldPosition(wp);
           scene.add(bird); bird.position.copy(wp); bird.scale.setScalar(0.82);
-          spawnDroplets(wp, theme.hex, 22, 2.4);
+          spawnDroplets(wp, theme.hex, 24, 2.2);
           freedBirds.push({ mesh: bird, startPos: wp.clone(), prevPos: wp.clone(), age: 0, dir: Math.random() < 0.5 ? 1 : -1, sparkClock: 0 });
         }
 
@@ -1162,15 +1524,11 @@
 
     function clearWorkbench() {
       while (benchGroup.children.length) benchGroup.remove(benchGroup.children[0]);
-      lab.flasks = [];
-      lab.drainBasin = null;
-      lab.cage = null;
-      lab.selectedFlask = null;
-      lab.hoveredFlask = null;
-      lab.activeAutoPour = null;
-      leftGear.heldFlask = null;
-      rightGear.heldFlask = null;
-      streamGroup.visible = false;
+      lab.flasks = []; lab.drainBasin = null; lab.cage = null;
+      lab.selectedFlask = null; lab.hoveredFlask = null;
+      lab.activeAutoPour = null; lab.desktopDragFlask = null; lab.desktopPourTarget = null;
+      leftGear.heldFlask = null; rightGear.heldFlask = null;
+      streamMesh.visible = false; splashRing.visible = false;
     }
 
     function loadLevel(idx) {
@@ -1183,11 +1541,10 @@
       state.pours = 0;
       state.history = [];
       state.statusHint = lvl.mode === 'mix'
-        ? 'POUR PRIMARY REAGENTS INTO CHALICES (OR DRAIN TO EMPTY)'
-        : 'TAP FLASK A → FLASK B (OR GRIP & TILT WRIST TO POUR!)';
+        ? 'POUR PRIMARY ELIXIRS INTO CHALICES (OR DRAIN TO RINSE)'
+        : 'TAP A → B, DRAG OVER A BOTTLE, OR VR GRIP & TILT WRIST!';
       worldModal.visible = false;
 
-      // Miniature Bird Cage perched proudly at rear center of the workbench!
       const cage = createBenchCage(theme);
       cage.position.set(0, BENCH_Y + 0.12, BENCH_Z - 0.22);
       benchGroup.add(cage);
@@ -1195,55 +1552,43 @@
 
       if (lvl.mode === 'sort') {
         const count = lvl.flasks.length;
-        const span = Math.min(1.16, (count - 1) * 0.19);
+        const span = Math.min(1.22, (count - 1) * 0.205);
         lvl.flasks.forEach((layers, i) => {
           const t = count > 1 ? (i / (count - 1)) - 0.5 : 0;
           const x = t * span;
-          const z = BENCH_Z + 0.08 + Math.abs(t) * 0.10; // Gentle ergonomic VR arc!
-          const f = createFlaskEntity({ id: i, role: 'sort', layers, homePos: new THREE.Vector3(x, BENCH_Y, z) });
-          lab.flasks.push(f);
+          const z = BENCH_Z + 0.08 + Math.abs(t) * 0.10;
+          lab.flasks.push(createFlaskEntity({ id: i, role: 'sort', layers, homePos: new THREE.Vector3(x, BENCH_Y, z) }));
         });
       } else {
-        // Alchemy Color-Mixing Workbench:
-        // Front-Left Row: 3 Infinite Primary Reagent Decanters (Amber, Cyan, Ruby)
         lvl.sources.forEach((colKey, i) => {
-          const x = -0.52 + i * 0.16;
+          const x = -0.54 + i * 0.175;
           const z = BENCH_Z + 0.14;
-          const f = createFlaskEntity({ id: i, role: 'source', layers: [colKey, colKey, colKey, colKey], homePos: new THREE.Vector3(x, BENCH_Y, z) });
-          lab.flasks.push(f);
+          lab.flasks.push(createFlaskEntity({ id: i, role: 'source', layers: [colKey, colKey, colKey, colKey], homePos: new THREE.Vector3(x, BENCH_Y, z) }));
         });
-
-        // Front-Right Row: Target Crystal Seal Chalices with Recipe Signs!
         lvl.targets.forEach((tInfo, i) => {
-          const x = 0.04 + i * 0.16;
+          const x = 0.03 + i * 0.17;
           const z = BENCH_Z + 0.08;
-          const f = createFlaskEntity({ id: 10 + i, role: 'chalice', layers: [], homePos: new THREE.Vector3(x, BENCH_Y, z), targetInfo: tInfo });
-          lab.flasks.push(f);
+          lab.flasks.push(createFlaskEntity({ id: 10 + i, role: 'chalice', layers: [], homePos: new THREE.Vector3(x, BENCH_Y, z), targetInfo: tInfo }));
         });
 
-        // Stone Drain Basin on the far right (tap or pour into it to rinse a chalice!)
         const dg = new THREE.Group();
-        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.065, 16), darkStoneMat);
-        bowl.position.y = 0.032;
+        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.065, 16), darkStoneMat); bowl.position.y = 0.032;
         const rim = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 8, 20), new THREE.MeshBasicMaterial({ color: 0xff5c77 }));
         rim.rotation.x = Math.PI / 2; rim.position.y = 0.065;
         const dc = document.createElement('canvas'); dc.width = 160; dc.height = 56;
         const dctx = dc.getContext('2d');
         dctx.fillStyle = 'rgba(20,10,16,0.88)'; dctx.fillRect(2, 2, 156, 52);
         dctx.strokeStyle = '#ff5c77'; dctx.lineWidth = 4; dctx.strokeRect(2, 2, 156, 52);
-        dctx.textAlign = 'center'; dctx.fillStyle = '#ff94a8'; dctx.font = '800 22px Segoe UI, sans-serif';
-        dctx.fillText('DRAIN', 80, 36);
+        dctx.textAlign = 'center'; dctx.fillStyle = '#ff94a8'; dctx.font = '800 22px Segoe UI, sans-serif'; dctx.fillText('DRAIN', 80, 36);
         const dTex = new THREE.CanvasTexture(dc); dTex.colorSpace = THREE.SRGBColorSpace;
-        const dSign = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.04), new THREE.MeshBasicMaterial({ map: dTex, transparent: true }));
-        dSign.position.set(0, 0.12, 0);
+        const dSign = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.04), new THREE.MeshBasicMaterial({ map: dTex, transparent: true })); dSign.position.set(0, 0.12, 0);
         const dHit = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.14, 10), new THREE.MeshBasicMaterial({ visible: false }));
         dHit.position.y = 0.07; dHit.userData.isDrain = true;
         dg.add(bowl, rim, dSign, dHit);
-        dg.position.set(0.62, BENCH_Y, BENCH_Z + 0.18);
+        dg.position.set(0.66, BENCH_Y, BENCH_Z + 0.18);
         benchGroup.add(dg);
         lab.drainBasin = { group: dg, hitMesh: dHit, pos: dg.position.clone() };
       }
-
       updateHUD();
     }
 
@@ -1255,7 +1600,13 @@
       if (state.screen !== 'playing' || lab.activeAutoPour || state.history.length === 0) return;
       const snap = state.history.pop();
       lab.flasks.forEach((f, i) => {
-        if (snap[i]) { f.layers = snap[i]; refreshFlaskVisuals(f); }
+        if (snap[i]) {
+          f.layers = snap[i];
+          f.visualFill = f.layers.length;
+          f.pouringInColor = null;
+          syncFlaskColorsAndSeal(f, false);
+          f.wobbleVelX += (Math.random() - 0.5) * 1.2;
+        }
       });
       state.pours = Math.max(0, state.pours - 1);
       lab.selectedFlask = null;
@@ -1274,56 +1625,120 @@
       snapshotHistory();
       state.pours++;
       lab.selectedFlask = null;
+
       const sideSign = src.homePos.x <= dst.homePos.x ? -1 : 1;
-      const pourHoverPos = new THREE.Vector3(dst.homePos.x + sideSign * 0.11, dst.homePos.y + 0.25, dst.homePos.z);
+      // Hover slightly to the side & above target bottle mouth so tilted lip sits RIGHT over target neck!
+      const pourHoverPos = new THREE.Vector3(dst.homePos.x + sideSign * 0.185, dst.homePos.y + 0.285, dst.homePos.z);
+
+      dst.pouringInColor = check.colorKey;
+      syncFlaskColorsAndSeal(dst, false);
+
       lab.activeAutoPour = {
         src, dst,
         colorKey: check.colorKey,
         amount: check.amount,
-        pouredCount: 0,
+        startSrcFill: src.layers.length,
+        startDstFill: dst.layers.length,
         sideSign,
         pourHoverPos,
         phase: 'move_in', // 'move_in' -> 'pouring' -> 'return'
         timer: 0,
-        unitClock: 0
+        pourDuration: 0.48 + check.amount * 0.34,
+        dropClock: 0
       };
       sfx.glassPick();
       state.hudDirty = true;
     }
 
-    function updateAutoPourAndFlasks(dt) {
-      // 1. Handle Smooth Animated 2-Tap Pour
+    function findBestPourTargetFor(heldFlask) {
+      // Search around the bottle's pouring lip (and center) with a generous ergonomic capture cone!
+      const lipPos = heldFlask.lipPourWorldPos || heldFlask.mouthNode.getWorldPosition(new THREE.Vector3());
+      let bestDst = null, bestScore = 0.25;
+      for (const other of lab.flasks) {
+        if (other === heldFlask || other.heldByHand) continue;
+        const chk = canPour(heldFlask, other);
+        if (!chk.ok) continue;
+        const dMouth = new THREE.Vector3(); other.mouthNode.getWorldPosition(dMouth);
+        const dxz = Math.hypot(lipPos.x - dMouth.x, lipPos.z - dMouth.z);
+        if (dxz < bestScore && lipPos.y >= dMouth.y - 0.08 && lipPos.y <= dMouth.y + 0.45) {
+          bestScore = dxz;
+          bestDst = { flask: other, check: chk };
+        }
+      }
+      return bestDst;
+    }
+
+    function updateAllFlasksAndPouring(dt) {
+      let anyStreaming = false;
+      let streamFillFrac = 0.5;
+      let streamFrom = null, streamTo = null, streamColor = 'A', streamStrength = 1.0;
+
+      // Reset target mouth highlight rings
+      lab.flasks.forEach(f => { f.targetRing.material.opacity = 0; });
+
+      // 1. CONTINUOUS ANIMATED 2-TAP AUTO-POUR!
       if (lab.activeAutoPour) {
         const ap = lab.activeAutoPour;
         ap.timer += dt;
+        const targetTilt = -ap.sideSign * 1.18; // ~68 degrees!
+
         if (ap.phase === 'move_in') {
-          const t = Math.min(1, ap.timer / 0.30);
+          const t = Math.min(1, ap.timer / 0.34);
           const eased = t * t * (3 - 2 * t);
           ap.src.root.position.lerpVectors(ap.src.homePos, ap.pourHoverPos, eased);
-          ap.src.root.rotation.z = eased * (-ap.sideSign * 1.18);
-          if (t >= 1) { ap.phase = 'pouring'; ap.timer = 0; ap.unitClock = 0.08; }
+          ap.src.root.rotation.z = eased * targetTilt;
+          ap.dst.targetRing.material.opacity = 0.55 * eased;
+          if (t >= 1) { ap.phase = 'pouring'; ap.timer = 0; }
         } else if (ap.phase === 'pouring') {
-          const fromPt = new THREE.Vector3(), toPt = new THREE.Vector3();
-          ap.src.mouthNode.getWorldPosition(fromPt);
-          ap.dst.mouthNode.getWorldPosition(toPt);
-          renderLiquidStream(fromPt, toPt, ap.colorKey);
+          const p = Math.min(1, ap.timer / ap.pourDuration);
+          const transferred = p * ap.amount;
 
-          ap.unitClock -= dt;
-          if (ap.unitClock <= 0 && ap.pouredCount < ap.amount) {
-            ap.unitClock = 0.24;
-            executeSingleUnitTransfer(ap.src, ap.dst, ap.colorKey);
-            ap.pouredCount++;
+          // SILKY CONTINUOUS DRAIN & FILL (ZERO POPPING!)
+          ap.src.visualFill = ap.src.role === 'source' ? FLASK_CAP : Math.max(0, ap.startSrcFill - transferred);
+          ap.dst.visualFill = Math.min(FLASK_CAP, ap.startDstFill + transferred);
+          // Tilt slightly deeper as bottle empties!
+          ap.src.root.rotation.z = targetTilt * (1.0 + p * 0.16);
+          // Excite live ripple slosh inside the filling bottle!
+          ap.dst.wobbleVelX += Math.sin(state.elapsed * 24) * 1.4 * dt;
+          ap.dst.wobbleVelZ += Math.cos(state.elapsed * 21) * 1.4 * dt;
+          ap.dst.targetRing.material.opacity = 0.72;
+
+          // Update shaders before sampling exact lip & live liquid surface!
+          updateFlaskShaderPhysics(ap.src, dt, true);
+          updateFlaskShaderPhysics(ap.dst, dt, false);
+
+          const dstSurfPt = new THREE.Vector3(ap.dst.homePos.x, Math.max(ap.dst.lastSurfaceWorldY, BENCH_Y + 0.03), ap.dst.homePos.z);
+          streamFrom = ap.src.lipPourWorldPos.clone();
+          streamTo   = dstSurfPt;
+          streamColor = ap.colorKey;
+          anyStreaming = true;
+          streamFillFrac = ap.dst.visualFill / FLASK_CAP;
+
+          ap.dropClock -= dt;
+          if (ap.dropClock <= 0) {
+            ap.dropClock = 0.065;
+            spawnDroplets(dstSurfPt, ELIXIRS[ap.colorKey].hex, 3, 0.75);
           }
-          if (ap.pouredCount >= ap.amount && ap.timer >= ap.amount * 0.24 + 0.18) {
-            streamGroup.visible = false;
+
+          if (p >= 1) {
+            // Commit final logical layers cleanly
+            for (let k = 0; k < ap.amount; k++) {
+              if (ap.src.role !== 'source') ap.src.layers.pop();
+              ap.dst.layers.push(ap.colorKey);
+            }
+            ap.src.visualFill = ap.src.layers.length;
+            ap.dst.visualFill = ap.dst.layers.length;
+            ap.dst.pouringInColor = null;
+            syncFlaskColorsAndSeal(ap.src, true);
+            syncFlaskColorsAndSeal(ap.dst, true);
             ap.phase = 'return'; ap.timer = 0;
             checkLevelVictory();
           }
         } else if (ap.phase === 'return') {
-          const t = Math.min(1, ap.timer / 0.28);
+          const t = Math.min(1, ap.timer / 0.34);
           const eased = t * t * (3 - 2 * t);
           ap.src.root.position.lerpVectors(ap.pourHoverPos, ap.src.homePos, eased);
-          ap.src.root.rotation.z = (1 - eased) * (-ap.sideSign * 1.18);
+          ap.src.root.rotation.z = (1 - eased) * (targetTilt * 1.16);
           if (t >= 1) {
             ap.src.root.position.copy(ap.src.homePos);
             ap.src.root.rotation.set(0, 0, 0);
@@ -1333,93 +1748,197 @@
         }
       }
 
-      // 2. Handle Direct VR Physical Wrist-Tilt Pouring!
-      let wristStreaming = false;
+      // 2. CONTINUOUS VR PHYSICAL WRIST-TILT POURING!
       [leftGear, rightGear].forEach(gear => {
         const f = gear.heldFlask;
         if (!f || state.screen !== 'playing') return;
 
-        // Follow VR controller 1:1 in 3D space!
         const hp = new THREE.Vector3(), hq = new THREE.Quaternion();
         gear.tip.getWorldPosition(hp);
         gear.root.getWorldQuaternion(hq);
         f.root.position.lerp(hp.clone().add(new THREE.Vector3(0, -0.09, 0)), 1 - Math.exp(-26 * dt));
         f.root.quaternion.slerp(hq, 1 - Math.exp(-24 * dt));
+        updateFlaskShaderPhysics(f, dt, false);
 
-        // Measure physical wrist tilt angle (local +Y axis vs world Up)
+        const targetMatch = findBestPourTargetFor(f);
+        if (targetMatch) {
+          targetMatch.flask.targetRing.material.opacity = 0.85;
+          targetMatch.flask.targetRing.scale.setScalar(1.0 + Math.sin(state.elapsed * 12) * 0.08);
+        }
+
+        // Tilt past 28° (flaskUp.y < 0.88) to start continuous real-time pouring!
         const flaskUp = new THREE.Vector3(0, 1, 0).applyQuaternion(f.root.quaternion);
-        const tiltCos = flaskUp.y; // 1.0 = upright, < 0.80 (~37°) = tilted to pour!
+        const tiltDeg = Math.acos(THREE.MathUtils.clamp(flaskUp.y, -1, 1)) * (180 / Math.PI);
 
-        if (tiltCos < 0.80) {
-          const mouthPos = new THREE.Vector3();
-          f.mouthNode.getWorldPosition(mouthPos);
-
-          // Check if tilted over the Stone Drain Basin first (in Mix mode)
+        if (tiltDeg > 28) {
+          // Check Drain Basin first (Mix mode)
           if (lab.drainBasin && f.role === 'chalice' && f.layers.length > 0) {
-            const dxz = Math.hypot(mouthPos.x - lab.drainBasin.pos.x, mouthPos.z - lab.drainBasin.pos.z);
-            if (dxz < 0.16 && mouthPos.y > BENCH_Y) {
-              const curCol = computeMixedElixir(f.layers) || 'A';
-              renderLiquidStream(mouthPos, lab.drainBasin.pos.clone().add(new THREE.Vector3(0, 0.05, 0)), curCol);
-              wristStreaming = true;
-              lab.wristPourClock -= dt;
-              if (lab.wristPourClock <= 0) {
-                lab.wristPourClock = 0.25;
+            const lp = f.lipPourWorldPos;
+            if (Math.hypot(lp.x - lab.drainBasin.pos.x, lp.z - lab.drainBasin.pos.z) < 0.20) {
+              const rate = 2.2 * dt;
+              f.visualFill = Math.max(0, f.visualFill - rate);
+              streamFrom = lp.clone();
+              streamTo = lab.drainBasin.pos.clone().add(new THREE.Vector3(0, 0.04, 0));
+              streamColor = computeMixedElixir(f.layers) || 'A';
+              anyStreaming = true;
+              if (f.visualFill <= 0.05) {
                 snapshotHistory();
-                f.layers = [];
-                refreshFlaskVisuals(f);
+                f.layers = []; f.visualFill = 0; syncFlaskColorsAndSeal(f, false);
                 sfx.drainSplash();
               }
               return;
             }
           }
 
-          // Check nearest valid receiving flask directly beneath the tilted flask's lip!
-          let bestDst = null, bestXZ = 0.16;
-          for (const other of lab.flasks) {
-            if (other === f || other.heldByHand) continue;
-            const dMouth = new THREE.Vector3(); other.mouthNode.getWorldPosition(dMouth);
-            const dxz = Math.hypot(mouthPos.x - dMouth.x, mouthPos.z - dMouth.z);
-            if (dxz < bestXZ && mouthPos.y >= dMouth.y - 0.04) {
-              bestXZ = dxz; bestDst = other;
+          if (targetMatch) {
+            const dst = targetMatch.flask;
+            const colKey = targetMatch.check.colorKey;
+            // Start or continue pouring into dst!
+            if (f.wristPourTarget !== dst) {
+              f.wristPourTarget = dst;
+              f.wristPourColor = colKey;
+              f.wristUnitProgress = 0;
+              f.wristHistorySaved = false;
+            }
+            if (!f.wristHistorySaved) {
+              snapshotHistory();
+              state.pours++;
+              f.wristHistorySaved = true;
+              state.hudDirty = true;
+            }
+
+            // Deeper wrist tilt = faster liquid flow!
+            const pourRate = THREE.MathUtils.clamp((tiltDeg - 24) / 42, 0.55, 1.95) * 1.45;
+            f.wristUnitProgress += pourRate * dt;
+            dst.pouringInColor = colKey;
+            syncFlaskColorsAndSeal(dst, false);
+
+            const stepAmt = Math.min(1.0, f.wristUnitProgress);
+            f.visualFill = f.role === 'source' ? FLASK_CAP : Math.max(0, f.layers.length - stepAmt);
+            dst.visualFill = Math.min(FLASK_CAP, dst.layers.length + stepAmt);
+            dst.wobbleVelX += Math.sin(state.elapsed * 24) * 1.4 * dt;
+            dst.wobbleVelZ += Math.cos(state.elapsed * 21) * 1.4 * dt;
+
+            updateFlaskShaderPhysics(f, dt, true);
+            updateFlaskShaderPhysics(dst, dt, false);
+
+            const dstSurf = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
+            streamFrom = f.lipPourWorldPos.clone();
+            streamTo = dstSurf;
+            streamColor = colKey;
+            streamStrength = THREE.MathUtils.clamp(pourRate * 0.7, 0.7, 1.25);
+            anyStreaming = true;
+            streamFillFrac = dst.visualFill / FLASK_CAP;
+
+            if (Math.random() < 0.45) spawnDroplets(dstSurf, ELIXIRS[colKey].hex, 2, 0.7);
+            triggerHaptics(gear.handId, 0.16, 20);
+
+            if (f.wristUnitProgress >= 1.0) {
+              if (f.role !== 'source') f.layers.pop();
+              dst.layers.push(colKey);
+              f.visualFill = f.layers.length;
+              dst.visualFill = dst.layers.length;
+              dst.pouringInColor = null;
+              f.wristUnitProgress = 0;
+              syncFlaskColorsAndSeal(f, true);
+              syncFlaskColorsAndSeal(dst, true);
+              checkLevelVictory();
             }
           }
-          if (bestDst) {
-            const check = canPour(f, bestDst);
-            if (check.ok) {
-              const dMouth = new THREE.Vector3(); bestDst.mouthNode.getWorldPosition(dMouth);
-              renderLiquidStream(mouthPos, dMouth, check.colorKey);
-              wristStreaming = true;
-              lab.wristPourClock -= dt;
-              if (lab.wristPourClock <= 0) {
-                lab.wristPourClock = 0.34;
-                snapshotHistory();
-                state.pours++;
-                executeSingleUnitTransfer(f, bestDst, check.colorKey);
-                state.hudDirty = true;
-                checkLevelVictory();
-              }
-            }
+        } else {
+          // Wrist straightened back upright -> smoothly settle partial unit back
+          if (f.wristPourTarget) {
+            f.wristPourTarget.pouringInColor = null;
+            f.wristPourTarget.visualFill = f.wristPourTarget.layers.length;
+            syncFlaskColorsAndSeal(f.wristPourTarget, false);
+            f.visualFill = f.layers.length;
+            f.wristPourTarget = null;
+            f.wristUnitProgress = 0;
+            f.wristHistorySaved = false;
           }
         }
       });
 
-      if (!lab.activeAutoPour && !wristStreaming) streamGroup.visible = false;
+      // 3. CONTINUOUS DESKTOP CLICK-&-DRAG BOTTLE POURING!
+      if (!state.isVR && lab.desktopDragFlask && state.screen === 'playing') {
+        const f = lab.desktopDragFlask;
+        const targetMatch = findBestPourTargetFor(f);
+        if (targetMatch) {
+          const dst = targetMatch.flask;
+          const colKey = targetMatch.check.colorKey;
+          dst.targetRing.material.opacity = 0.85;
+          const sideSign = f.root.position.x <= dst.homePos.x ? -1 : 1;
+          f.root.rotation.z = THREE.MathUtils.lerp(f.root.rotation.z, -sideSign * 1.18, 1 - Math.exp(-10 * dt));
 
-      // 3. Idle float/glow for unselected & selected flasks
+          if (f.wristPourTarget !== dst) {
+            f.wristPourTarget = dst; f.wristPourColor = colKey; f.wristUnitProgress = 0; f.wristHistorySaved = false;
+          }
+          if (!f.wristHistorySaved) { snapshotHistory(); state.pours++; f.wristHistorySaved = true; state.hudDirty = true; }
+
+          f.wristUnitProgress += 1.45 * dt;
+          dst.pouringInColor = colKey;
+          syncFlaskColorsAndSeal(dst, false);
+
+          const stepAmt = Math.min(1.0, f.wristUnitProgress);
+          f.visualFill = f.role === 'source' ? FLASK_CAP : Math.max(0, f.layers.length - stepAmt);
+          dst.visualFill = Math.min(FLASK_CAP, dst.layers.length + stepAmt);
+          dst.wobbleVelX += Math.sin(state.elapsed * 24) * 1.4 * dt;
+
+          updateFlaskShaderPhysics(f, dt, true);
+          updateFlaskShaderPhysics(dst, dt, false);
+
+          const dstSurf = new THREE.Vector3(dst.homePos.x, Math.max(dst.lastSurfaceWorldY, BENCH_Y + 0.03), dst.homePos.z);
+          streamFrom = f.lipPourWorldPos.clone();
+          streamTo = dstSurf;
+          streamColor = colKey;
+          anyStreaming = true;
+          streamFillFrac = dst.visualFill / FLASK_CAP;
+          if (Math.random() < 0.45) spawnDroplets(dstSurf, ELIXIRS[colKey].hex, 2, 0.7);
+
+          if (f.wristUnitProgress >= 1.0) {
+            if (f.role !== 'source') f.layers.pop();
+            dst.layers.push(colKey);
+            f.visualFill = f.layers.length; dst.visualFill = dst.layers.length;
+            dst.pouringInColor = null; f.wristUnitProgress = 0;
+            syncFlaskColorsAndSeal(f, true); syncFlaskColorsAndSeal(dst, true);
+            checkLevelVictory();
+          }
+        } else {
+          f.root.rotation.z = THREE.MathUtils.lerp(f.root.rotation.z, 0, 1 - Math.exp(-10 * dt));
+          if (f.wristPourTarget) {
+            f.wristPourTarget.pouringInColor = null;
+            f.wristPourTarget.visualFill = f.wristPourTarget.layers.length;
+            syncFlaskColorsAndSeal(f.wristPourTarget, false);
+            f.visualFill = f.layers.length; f.wristPourTarget = null; f.wristUnitProgress = 0; f.wristHistorySaved = false;
+          }
+        }
+      }
+
+      // Render or hide continuous 3D curved liquid stream + continuous audio!
+      if (anyStreaming && streamFrom && streamTo) {
+        updateStreamTube(streamFrom, streamTo, streamColor, streamStrength);
+      } else {
+        streamMesh.visible = false;
+        splashRing.visible = false;
+      }
+      sfx.updateContinuousPour(anyStreaming, streamFillFrac, dt);
+
+      // 4. Rest/hover animations & shader physics for all resting bottles
       lab.flasks.forEach(f => {
-        if (f.heldByHand || (lab.activeAutoPour && lab.activeAutoPour.src === f)) return;
-        const isSel = (f === lab.selectedFlask);
-        const isHov = (f === lab.hoveredFlask);
-        const goalPos = f.homePos.clone();
-        if (isSel) goalPos.y += 0.085;
-        else if (isHov) goalPos.y += 0.024;
-        f.root.position.lerp(goalPos, 1 - Math.exp(-15 * dt));
-        f.root.quaternion.slerp(new THREE.Quaternion(), 1 - Math.exp(-14 * dt));
-
-        f.socketRing.material.color.setHex(f.sealed ? 0xffd152 : isSel ? 0x5cffb0 : isHov ? 0xfff0b8 : 0x38d4ff);
+        const isMoving = f.heldByHand || f === lab.desktopDragFlask || (lab.activeAutoPour && lab.activeAutoPour.src === f);
+        if (!isMoving) {
+          const isSel = (f === lab.selectedFlask);
+          const isHov = (f === lab.hoveredFlask);
+          const goalPos = f.homePos.clone();
+          if (isSel) goalPos.y += 0.085;
+          else if (isHov) goalPos.y += 0.022;
+          f.root.position.lerp(goalPos, 1 - Math.exp(-15 * dt));
+          f.root.quaternion.slerp(new THREE.Quaternion(), 1 - Math.exp(-14 * dt));
+          f.socketRing.material.color.setHex(f.sealed ? 0xffd152 : isSel ? 0x5cffb0 : isHov ? 0xfff0b8 : 0x38d4ff);
+        }
+        updateFlaskShaderPhysics(f, dt, false);
       });
 
-      // Idle bird in bench cage
       if (lab.cage && !lab.cage.userData.unlocked && lab.cage.userData.bird) {
         const b = lab.cage.userData.bird;
         b.rotation.y = Math.sin(state.elapsed * 2.4) * 0.48;
@@ -1429,10 +1948,12 @@
     }
 
     // =========================================================================
-    // DUAL-HAND VR (GRIP WRIST-TILT + TRIGGER 2-TAP) & DESKTOP CONTROLS
+    // DUAL-HAND VR + DESKTOP INPUT (CLICK, DRAG & WRIST-TILT)
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const mouseNorm = new THREE.Vector2(0, 0);
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(BENCH_Z + 0.12));
+    const dragPlaneHit = new THREE.Vector3();
     let hoveredDockBtn = null;
 
     function triggerHaptics(hand, intensity = 0.5, dur = 40) {
@@ -1454,11 +1975,11 @@
       return { origin, dir };
     }
 
-    function findClosestFlaskToHand(worldPt, maxDist = 0.14) {
+    function findClosestFlaskToHand(worldPt, maxDist = 0.19) {
       let best = null, bestD = maxDist;
       for (const f of lab.flasks) {
         if (f.heldByHand) continue;
-        const fp = f.root.position.clone().add(new THREE.Vector3(0, 0.10, 0));
+        const fp = f.root.position.clone().add(new THREE.Vector3(0, 0.11, 0));
         const d = fp.distanceTo(worldPt);
         if (d < bestD) { bestD = d; best = f; }
       }
@@ -1481,15 +2002,11 @@
 
       let newDock = null;
       lab.hoveredFlask = null;
-      lab.hoveredDrain = false;
 
       const evalHands = state.isVR ? ['left', 'right'] : ['mouse'];
       evalHands.forEach(hid => {
         const gear = hid === 'left' ? leftGear : rightGear;
-        if (state.isVR && gear.heldFlask) {
-          gear.beam.visible = false; gear.dot.visible = false;
-          return;
-        }
+        if (state.isVR && gear.heldFlask) { gear.beam.visible = false; gear.dot.visible = false; return; }
         const { origin, dir } = getHandRay(hid);
         raycaster.set(origin, dir);
         const hits = raycaster.intersectObjects(targets, false);
@@ -1499,7 +2016,6 @@
           hitPt = hits[0].point.clone();
           if (obj.userData.dockBtn) newDock = obj.userData.dockBtn;
           else if (obj.userData.flaskRef) lab.hoveredFlask = obj.userData.flaskRef;
-          else if (obj.userData.isDrain) lab.hoveredDrain = true;
         }
         const showBeam = state.isVR && gear.connected && state.screen !== 'menu';
         gear.beam.visible = showBeam;
@@ -1520,8 +2036,7 @@
 
     function handleTriggerDown(handId) {
       sfx.init();
-      if (state.screen === 'menu') return;
-      if (lab.activeAutoPour) return;
+      if (state.screen === 'menu' || lab.activeAutoPour) return;
 
       const { origin, dir } = getHandRay(handId);
       raycaster.set(origin, dir);
@@ -1540,47 +2055,46 @@
           return;
         }
         if (obj.userData.isModal && worldModal.visible && worldModal.userData.nextAction) {
-          sfx.uiClick();
-          worldModal.userData.nextAction();
-          return;
+          sfx.uiClick(); worldModal.userData.nextAction(); return;
         }
       }
-
       if (state.screen !== 'playing') return;
 
-      // Check Drain Basin click (empties currently selected Chalice!)
       if (lab.drainBasin) {
         const dHits = raycaster.intersectObject(lab.drainBasin.hitMesh, false);
         if (dHits.length > 0 && lab.selectedFlask && lab.selectedFlask.role === 'chalice' && lab.selectedFlask.layers.length > 0) {
           snapshotHistory();
-          lab.selectedFlask.layers = [];
-          refreshFlaskVisuals(lab.selectedFlask);
+          lab.selectedFlask.layers = []; lab.selectedFlask.visualFill = 0;
+          syncFlaskColorsAndSeal(lab.selectedFlask, false);
           sfx.drainSplash();
-          spawnDroplets(lab.drainBasin.pos.clone().add(new THREE.Vector3(0, 0.08, 0)), 0x38d4ff, 12, 1.4);
+          spawnDroplets(lab.drainBasin.pos.clone().add(new THREE.Vector3(0, 0.08, 0)), 0x22dcff, 12, 1.3);
           lab.selectedFlask = null;
-          state.statusHint = 'CHALICE RINSED CLEAN!';
-          state.hudDirty = true;
+          state.statusHint = 'CHALICE RINSED CLEAN!'; state.hudDirty = true;
           return;
         }
       }
 
-      // Check Flask 2-Tap Selection / Pour
       const fHits = raycaster.intersectObjects(lab.flasks.map(f => f.hitBox), false);
       if (fHits.length === 0) { lab.selectedFlask = null; return; }
       const hitFlask = fHits[0].object.userData.flaskRef;
       if (hitFlask.heldByHand) return;
 
+      // On Desktop, allow both Click-&-Drag AND 2-Click!
+      if (!state.isVR && !lab.selectedFlask && hitFlask.layers.length > 0 && !hitFlask.sealed) {
+        lab.desktopDragFlask = hitFlask;
+        lab.desktopDragMoved = 0;
+        sfx.glassPick();
+        return;
+      }
+
       if (!lab.selectedFlask) {
         if (hitFlask.layers.length === 0) { sfx.errorClink(); return; }
         lab.selectedFlask = hitFlask;
         sfx.glassPick();
-        state.statusHint = hitFlask.role === 'chalice'
-          ? 'CLICK DRAIN BASIN TO EMPTY THIS CHALICE'
-          : 'NOW TAP A TARGET FLASK TO POUR!';
+        state.statusHint = hitFlask.role === 'chalice' ? 'CLICK DRAIN BASIN TO EMPTY CHALICE' : 'NOW TAP A TARGET BOTTLE TO POUR!';
         state.hudDirty = true;
       } else if (lab.selectedFlask === hitFlask) {
-        lab.selectedFlask = null;
-        sfx.glassSet();
+        lab.selectedFlask = null; sfx.glassSet();
       } else {
         beginAutoPour(lab.selectedFlask, hitFlask);
       }
@@ -1592,9 +2106,8 @@
       const gear = handId === 'left' ? leftGear : rightGear;
       if (gear.heldFlask) return;
 
-      // Pick up closest flask by direct hand reach OR raycast!
       const hp = new THREE.Vector3(); gear.tip.getWorldPosition(hp);
-      let targetF = findClosestFlaskToHand(hp, 0.17);
+      let targetF = findClosestFlaskToHand(hp, 0.21);
       if (!targetF) {
         const { origin, dir } = getHandRay(handId);
         raycaster.set(origin, dir);
@@ -1605,10 +2118,9 @@
         gear.heldFlask = targetF;
         targetF.heldByHand = handId;
         lab.selectedFlask = null;
-        lab.wristPourClock = 0.1;
         sfx.glassPick();
         triggerHaptics(handId, 0.5, 45);
-        state.statusHint = 'HOLD OVER TARGET FLASK & TILT YOUR WRIST TO POUR!';
+        state.statusHint = 'MOVE OVER A GREEN TARGET RING & TILT WRIST TO POUR!';
         state.hudDirty = true;
       }
     }
@@ -1616,7 +2128,15 @@
     function handleGripUp(handId) {
       const gear = handId === 'left' ? leftGear : rightGear;
       if (gear.heldFlask) {
-        gear.heldFlask.heldByHand = null;
+        const f = gear.heldFlask;
+        if (f.wristPourTarget) {
+          f.wristPourTarget.pouringInColor = null;
+          f.wristPourTarget.visualFill = f.wristPourTarget.layers.length;
+          syncFlaskColorsAndSeal(f.wristPourTarget, false);
+          f.visualFill = f.layers.length;
+          f.wristPourTarget = null; f.wristUnitProgress = 0; f.wristHistorySaved = false;
+        }
+        f.heldByHand = null;
         gear.heldFlask = null;
         sfx.glassSet();
       }
@@ -1635,7 +2155,7 @@
       });
       ctrl.addEventListener('disconnected', () => {
         const gear = ctrl.userData.handedness === 'left' ? leftGear : rightGear;
-        if (gear.heldFlask) { gear.heldFlask.heldByHand = null; gear.heldFlask = null; }
+        if (gear.heldFlask) handleGripUp(ctrl.userData.handedness);
         gear.connected = false; gear.gamepad = null; gear.beam.visible = false; gear.dot.visible = false;
       });
       ctrl.addEventListener('selectstart',  () => handleTriggerDown(ctrl.userData.handedness));
@@ -1645,18 +2165,55 @@
     setupVRController(0);
     setupVRController(1);
 
-    window.addEventListener('pointermove', (e) => {
-      if (state.isVR) return;
-      mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    });
+    // Desktop Mouse Click + Drag Support
     window.addEventListener('pointerdown', (e) => {
       if (state.isVR || state.screen === 'menu') return;
       if (e.target.closest('#desktop-bar')) return;
       mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      lab.desktopDragStart.set(e.clientX, e.clientY);
       if (e.button === 0) handleTriggerDown('mouse');
     });
+
+    window.addEventListener('pointermove', (e) => {
+      if (state.isVR) return;
+      mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      if (lab.desktopDragFlask) {
+        lab.desktopDragMoved = Math.hypot(e.clientX - lab.desktopDragStart.x, e.clientY - lab.desktopDragStart.y);
+        if (lab.desktopDragMoved > 12) {
+          raycaster.setFromCamera(mouseNorm, camera);
+          if (raycaster.ray.intersectPlane(dragPlane, dragPlaneHit)) {
+            lab.desktopDragFlask.root.position.set(
+              THREE.MathUtils.clamp(dragPlaneHit.x, -0.78, 0.78),
+              THREE.MathUtils.clamp(dragPlaneHit.y - 0.08, BENCH_Y + 0.05, BENCH_Y + 0.42),
+              BENCH_Z + 0.12
+            );
+          }
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (state.isVR || !lab.desktopDragFlask) return;
+      const f = lab.desktopDragFlask;
+      lab.desktopDragFlask = null;
+      if (f.wristPourTarget) {
+        f.wristPourTarget.pouringInColor = null;
+        f.wristPourTarget.visualFill = f.wristPourTarget.layers.length;
+        syncFlaskColorsAndSeal(f.wristPourTarget, false);
+        f.visualFill = f.layers.length; f.wristPourTarget = null; f.wristUnitProgress = 0; f.wristHistorySaved = false;
+      }
+      if (lab.desktopDragMoved <= 12) {
+        // Was a quick Click -> Select for effortless 2-Click Pour!
+        lab.selectedFlask = f;
+        state.statusHint = f.role === 'chalice' ? 'CLICK DRAIN BASIN TO EMPTY CHALICE' : 'NOW CLICK A TARGET BOTTLE TO POUR!';
+        state.hudDirty = true;
+      } else {
+        sfx.glassSet();
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
       if (state.screen === 'menu') return;
       if (e.code === 'KeyZ') undoLastPour();
@@ -1678,7 +2235,7 @@
         card.innerHTML = `
           <div class="l-top"><span>TRIAL ${idx + 1}</span><span class="l-stars">${stars}</span></div>
           <div class="l-name">${lvl.name}</div>
-          <div class="l-meta">${isMix ? 'Color Mixing • ' + lvl.targets.length + ' Recipes' : 'Liquid Sort • ' + lvl.flasks.length + ' Flasks'}</div>
+          <div class="l-meta">${isMix ? 'Color Mixing • ' + lvl.targets.length + ' Recipes' : 'Liquid Sort • ' + lvl.flasks.length + ' Bottles'}</div>
         `;
         card.addEventListener('click', () => {
           state.selectedLevel = idx;
@@ -1736,10 +2293,10 @@
         const ok = await navigator.xr.isSessionSupported('immersive-vr');
         if (ok) {
           vrBtn.textContent = 'Enter VR'; vrBtn.disabled = false;
-          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose any trial and tap Enter VR.';
+          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose a trial and tap Enter VR.';
         } else {
           vrBtn.textContent = 'VR Headset Not Detected'; vrBtn.disabled = true;
-          vrStatusEl.textContent = 'No VR headset detected here — preview all 6 Liquid Trials on Desktop!';
+          vrStatusEl.textContent = 'No VR headset detected here — preview real sloshing liquid on Desktop!';
         }
       } catch (_) {
         vrBtn.textContent = 'VR Unavailable'; vrBtn.disabled = true;
@@ -1811,7 +2368,10 @@
 
       if (state.screen !== 'menu') {
         updatePointers();
-        updateAutoPourAndFlasks(dt);
+        updateAllFlasksAndPouring(dt);
+      } else {
+        // Keep shader fluid alive & gently shimmering behind the start menu!
+        lab.flasks.forEach(f => updateFlaskShaderPhysics(f, dt, false));
       }
 
       state.hudTimer += dt;
