@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Untangle 3D VR: Spatial Knot Sanctuary — ZEE GAMES WORLD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1b22;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #eef8ff;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, rgba(44, 78, 74, 0.80), rgba(7, 16, 24, 0.96));
+      z-index: 20;
+      transition: opacity 0.35s ease;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .panel {
+      width: min(670px, 95vw);
+      padding: 24px 28px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(16, 36, 48, 0.95), rgba(8, 19, 27, 0.98));
+      border: 1.5px solid rgba(56, 212, 255, 0.58);
+      box-shadow: 0 0 56px rgba(56, 212, 255, 0.24), inset 0 0 28px rgba(245, 166, 35, 0.14);
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #f5a623;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: clamp(28px, 4.8vw, 42px);
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #fff0b8 0%, #f5a623 55%, #c97214 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 3px;
+      filter: drop-shadow(0 3px 12px rgba(245, 166, 35, 0.35));
+    }
+    .tagline {
+      font-size: 12px;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: #38d4ff;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 13.5px;
+      color: #c8e3ee;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .option-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(56, 212, 255, 0.25);
+      border-radius: 12px;
+      padding: 8px 11px;
+    }
+    .option-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: #8ad6ec;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .seg-group { display: flex; gap: 6px; }
+    .seg-btn {
+      flex: 1;
+      padding: 6px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 212, 255, 0.26);
+      background: rgba(12, 28, 38, 0.78);
+      color: #b8dce9;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(56, 212, 255, 0.38), rgba(245, 166, 35, 0.38));
+      border-color: #fff0b8;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.30);
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+    .level-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 212, 255, 0.26);
+      background: rgba(10, 24, 34, 0.80);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .level-card:hover {
+      border-color: rgba(245, 166, 35, 0.70);
+      background: rgba(20, 46, 62, 0.88);
+    }
+    .level-card.active {
+      border-color: #fff0b8;
+      background: linear-gradient(135deg, rgba(56, 212, 255, 0.26), rgba(245, 166, 35, 0.28));
+      box-shadow: 0 0 12px rgba(245, 166, 35, 0.30);
+    }
+    .l-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #38d4ff;
+    }
+    .l-stars { color: #ffd15c; letter-spacing: 1px; }
+    .l-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff4d6;
+      margin-top: 2px;
+    }
+    .l-meta {
+      font-size: 10px;
+      color: #9dc3d4;
+      margin-top: 1px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .action-btn {
+      flex: 1 1 210px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .action-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-vr {
+      background: linear-gradient(135deg, #38d4ff, #0077cc);
+      color: #ffffff;
+      box-shadow: 0 6px 24px rgba(56, 212, 255, 0.42);
+    }
+    .btn-desktop {
+      background: linear-gradient(135deg, #fff0b8, #f5a623);
+      color: #1c1306;
+      box-shadow: 0 6px 24px rgba(245, 166, 35, 0.38);
+    }
+    .vr-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #8ad6ec;
+      min-height: 16px;
+    }
+    .tips {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(56, 212, 255, 0.2);
+      font-size: 11.5px;
+      color: #aac9d6;
+      line-height: 1.54;
+      text-align: left;
+    }
+    .tips strong { color: #fff0b8; }
+
+    #desktop-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(10, 24, 34, 0.88);
+      border: 1px solid rgba(56, 212, 255, 0.48);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+      font-size: 11px;
+      color: #dff5ff;
+      white-space: nowrap;
+    }
+    #desktop-bar.visible { display: flex; }
+    .mini-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 212, 255, 0.45);
+      background: rgba(22, 54, 72, 0.84);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: rgba(56, 212, 255, 0.35); }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div class="panel">
+      <div class="brand">ZEE GAMES WORLD • VR SPATIAL KNOT PUZZLE</div>
+      <h1>UNTANGLE 3D</h1>
+      <div class="tagline">Clear Every Red Crossing • Free the Captive Bird</div>
+      <p class="subtitle">
+        A floating 3D web of luminous ropes seals the captive bird inside the central rune cage. Red ropes are tangled or piercing the cage—grab &amp; swap glowing Anchor Orbs in 3D space until every single rope turns pure cyan and gold!
+      </p>
+
+      <div class="controls-grid">
+        <div class="option-box">
+          <span class="option-label">Play Posture</span>
+          <div class="seg-group" id="posture-group">
+            <button class="seg-btn active" data-val="standing">Standing</button>
+            <button class="seg-btn" data-val="sitting">Sitting</button>
+          </div>
+        </div>
+        <div class="option-box">
+          <span class="option-label">Sound &amp; Chimes</span>
+          <div class="seg-group" id="audio-group">
+            <button class="seg-btn active" data-val="on">Audio ON</button>
+            <button class="seg-btn" data-val="off">Muted</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Starting Knot (6 Verified Solvable 3D Constellations)</div>
+      <div class="level-grid" id="level-grid"></div>
+
+      <div class="btn-row">
+        <button id="btn-enter-vr" class="action-btn btn-vr" disabled>Checking VR...</button>
+        <button id="btn-desktop" class="action-btn btn-desktop">Play on Desktop</button>
+      </div>
+      <div id="vr-status" class="vr-status">Detecting WebXR headset support...</div>
+
+      <div class="tips">
+        <strong>VR Controls:</strong> Reach directly into any glowing Anchor Orb—or aim either hand ray—and <strong>Hold Trigger to drag &amp; drop</strong> it onto another socket to move/swap (or simply <strong>Tap Orb A → Tap Orb B</strong> to swap!). Hold <strong>Grip (either hand)</strong> and move to spin the 3D knot freely.<br />
+        <strong>Desktop Controls:</strong> <strong>Left-Click &amp; Drag</strong> (or <strong>Click → Click</strong>) orbs to move/swap • <strong>Right-Click Drag</strong> or <strong>WASD / Arrows</strong> to orbit 360° • <strong>Z</strong> Undo • <strong>R</strong> Reset.
+      </div>
+    </div>
+  </div>
+
+  <div id="desktop-bar">
+    <span>DRAG OR 2-CLICK ORBS TO SWAP • RIGHT-DRAG / WASD: SPIN 360°</span>
+    <button class="mini-btn" id="bar-undo">Undo (Z)</button>
+    <button class="mini-btn" id="bar-reset">Reset (R)</button>
+    <button class="mini-btn" id="bar-next">Next Level</button>
+    <button class="mini-btn" id="bar-menu">Menu</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // CONSTANTS, PERSISTENCE & 6 MATHEMATICALLY VERIFIED 3D KNOT LEVELS
+    // =========================================================================
+    const PALETTE = {
+      clearCyan: 0x38e2ff,
+      clearGold: 0xffd66b,
+      tangleRed: 0xff2f55,
+      cageRed: 0xff4590,
+      amber: 0xf5a623,
+      solar: 0xfff0b8
+    };
+
+    const BIRD_THEMES = [
+      { name: 'GOLDEN FALCON',   hex: 0xffd152, accent: 0xfff3b8, birdHex: 0xf5b82e, wingHex: 0xffe88c, pitch: 1.00 },
+      { name: 'SAPPHIRE JAY',    hex: 0x38d4ff, accent: 0xc2f6ff, birdHex: 0x1ea8f5, wingHex: 0x9eeaff, pitch: 1.18 },
+      { name: 'EMERALD PARROT',  hex: 0x42e887, accent: 0xc8ffde, birdHex: 0x28c76f, wingHex: 0xa0ffbe, pitch: 0.90 },
+      { name: 'RUBY CARDINAL',   hex: 0xff5a7a, accent: 0xffcad6, birdHex: 0xe63558, wingHex: 0xff9eb2, pitch: 1.26 },
+      { name: 'AMETHYST FINCH',  hex: 0xc575ff, accent: 0xedd4ff, birdHex: 0xa64dff, wingHex: 0xdcb3ff, pitch: 1.12 },
+      { name: 'SUNBURST PHOENIX',hex: 0xff8a3d, accent: 0xffdfc2, birdHex: 0xff6a1a, wingHex: 0xffc685, pitch: 0.96 }
+    ];
+
+    const STORAGE_KEY = 'zee_untangle_3d_v1_records';
+    function loadRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
+    }
+    function saveRecords(r) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(r)); } catch (_) {}
+    }
+    const records = loadRecords();
+
+    // Constellation geometry helpers (matches Python verification verbatim!)
+    const R = 0.44;
+    const CAGE_CLEARANCE = 0.215;
+    const ROPE_CLEARANCE = 0.145;
+
+    function ringPts(n, y, rad, phase = 0) {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const a = phase + (2 * Math.PI * i) / n;
+        out.push([Math.cos(a) * rad, y, Math.sin(a) * rad]);
+      }
+      return out;
+    }
+
+    const cD = R / Math.sqrt(3);
+    const LEVELS = [
+      {
+        name: 'Diamond Seal',
+        par: 3,
+        sockets: [[0, R, 0], [0, -R, 0], ...ringPts(4, 0, R, Math.PI / 4)],
+        edges: [[2,3],[3,4],[4,5],[5,2],[0,2],[0,3],[1,4],[1,5]],
+        initPerm: [0, 1, 2, 5, 3, 4]
+      },
+      {
+        name: 'Prism Web',
+        par: 4,
+        sockets: [...ringPts(3, R * 0.50, R * 0.86, 0), ...ringPts(3, -R * 0.50, R * 0.86, 0), [0, R, 0], [0, -R, 0]],
+        edges: [[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]],
+        initPerm: [4, 7, 1, 3, 0, 5]
+      },
+      {
+        name: 'Cube Sanctum',
+        par: 5,
+        sockets: [
+          [-cD, cD, cD], [cD, cD, cD], [cD, cD, -cD], [-cD, cD, -cD],
+          [-cD,-cD, cD], [cD,-cD, cD], [cD,-cD, -cD], [-cD,-cD, -cD]
+        ],
+        edges: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
+        initPerm: [0, 1, 2, 4, 6, 5, 3, 7]
+      },
+      {
+        name: 'Twin Rings',
+        par: 6,
+        sockets: [...ringPts(4, R * 0.49, R * 0.87, 0), ...ringPts(4, -R * 0.49, R * 0.87, Math.PI / 4)],
+        edges: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,4],[1,5],[2,5],[2,6],[3,7]],
+        initPerm: [1, 7, 0, 3, 5, 2, 6, 4]
+      },
+      {
+        name: 'Star Crown',
+        par: 8,
+        sockets: [...ringPts(5, R * 0.46, R * 0.88, 0), ...ringPts(5, -R * 0.46, R * 0.88, 0)],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,0],
+          [5,6],[6,7],[7,8],[8,9],[9,5],
+          [0,5],[1,6],[2,7],[3,8],[4,9]
+        ],
+        initPerm: [3, 8, 2, 7, 4, 5, 6, 9, 1, 0]
+      },
+      {
+        name: 'Grand Knot',
+        par: 10,
+        sockets: [...ringPts(6, R * 0.44, R * 0.90, 0), ...ringPts(6, -R * 0.44, R * 0.90, 0)],
+        edges: [
+          [0,1],[1,2],[2,3],[3,4],[4,5],[5,0],
+          [6,7],[7,8],[8,9],[9,10],[10,11],[11,6],
+          [0,6],[1,7],[2,8],[3,9],[4,10],[5,11]
+        ],
+        initPerm: [7, 4, 10, 3, 11, 1, 6, 9, 5, 8, 2, 0]
+      }
+    ];
+
+    const state = {
+      screen: 'menu',       // 'menu' | 'playing' | 'won'
+      isVR: false,
+      posture: 'standing',
+      audioEnabled: true,
+      selectedLevel: 0,
+      levelIndex: 0,
+      moves: 0,
+      history: [],
+      tangleCount: 0,
+      cageHitCount: 0,
+      ropeHitCount: 0,
+      prevTangleCount: 0,
+      elapsed: 0,
+      hudDirty: true,
+      hudTimer: 0,
+      statusHint: 'GRAB & DRAG OR 2-TAP ORBS TO SWAP'
+    };
+
+    // =========================================================================
+    // PROCEDURAL WEB AUDIO ENGINE (CALM ZEN HARP + KNOT SPARK CHIMES)
+    // =========================================================================
+    class SoundEngine {
+      constructor() { this.ctx = null; this.initialized = false; }
+      init() {
+        if (this.initialized) {
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.initialized = true;
+      }
+      playTone(freq, dur, type = 'sine', vol = 0.14, endFreq = null, delay = 0) {
+        if (!state.audioEnabled || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      }
+      orbGrab() {
+        this.playTone(440, 0.11, 'sine', 0.12, 620);
+        this.playTone(880, 0.09, 'triangle', 0.06, 980, 0.015);
+      }
+      orbSnap(improved) {
+        if (improved) {
+          this.playTone(587.33, 0.16, 'triangle', 0.13, 880);
+          this.playTone(1174.66, 0.22, 'sine', 0.09, 1318.5, 0.04);
+        } else {
+          this.playTone(340, 0.12, 'triangle', 0.11, 290);
+        }
+      }
+      orbSelect() { this.playTone(523.25, 0.10, 'sine', 0.11, 659.25); }
+      undoSound() { this.playTone(420, 0.12, 'triangle', 0.10, 310); }
+      uiClick()   { this.playTone(680, 0.07, 'triangle', 0.10, 920); }
+      solveFanfare(pitch = 1.0) {
+        // Ascending harp glissando + joyful bird song!
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+        notes.forEach((n, i) => {
+          this.playTone(n, 0.45, 'triangle', 0.14, n * 1.01, i * 0.065);
+          this.playTone(n * 2, 0.30, 'sine', 0.06, n * 2.02, i * 0.065);
+        });
+        this.playTone(1300 * pitch, 0.10, 'sine', 0.14, 1880 * pitch, 0.35);
+        this.playTone(1540 * pitch, 0.11, 'sine', 0.14, 2180 * pitch, 0.46);
+        this.playTone(1780 * pitch, 0.20, 'sine', 0.15, 2500 * pitch, 0.58);
+      }
+    }
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // RENDERER, SCENE, CAMERA & PLAYER RIG
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.xr.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1f3638);
+    scene.fog = new THREE.FogExp2(0x284344, 0.032);
+
+    const playerRig = new THREE.Group();
+    scene.add(playerRig);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.04, 80);
+    camera.position.set(0, 1.38, 0.36);
+    playerRig.add(camera);
+
+    const KNOT_WORLD_POS = new THREE.Vector3(0, 1.32, -0.82);
+
+    function applyPostureOffset() {
+      if (state.isVR) {
+        playerRig.position.set(0, state.posture === 'sitting' ? 0.28 : 0.0, 0);
+      } else {
+        playerRig.position.set(0, 0, 0);
+        camera.position.set(0, 1.38, 0.36);
+        camera.lookAt(KNOT_WORLD_POS);
+      }
+    }
+
+    // =========================================================================
+    // SUNLIT MOSSY RUIN SANCTUARY ENVIRONMENT
+    // =========================================================================
+    scene.add(new THREE.HemisphereLight(0xfff1d4, 0x1b3b42, 1.32));
+    const sunLight = new THREE.DirectionalLight(0xfff1c9, 2.25);
+    sunLight.position.set(-2.4, 11.0, 2.2);
+    scene.add(sunLight);
+
+    const centerGlow = new THREE.PointLight(PALETTE.clearCyan, 1.4, 5.5);
+    centerGlow.position.copy(KNOT_WORLD_POS);
+    scene.add(centerGlow);
+
+    function createCarvedStoneTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#5e665c'; ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 800; i++) {
+        const sh = 50 + Math.floor(Math.random() * 54);
+        ctx.fillStyle = `rgb(${sh + 6},${sh + 8},${sh})`;
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 2.5, 2.5);
+      }
+      for (let i = 0; i < 20; i++) {
+        ctx.fillStyle = `rgba(74, 128, 66, ${0.16 + Math.random() * 0.22})`;
+        ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 88, 6 + Math.random() * 14, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(255, 245, 215, 0.22)'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 240, 240);
+      ctx.strokeStyle = 'rgba(18, 22, 20, 0.62)'; ctx.lineWidth = 8; ctx.strokeRect(2, 2, 252, 252);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const stoneTex = createCarvedStoneTexture();
+    const cliffMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x778072, roughness: 0.90 });
+    const darkStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x4c5750, roughness: 0.92 });
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x45753d, roughness: 0.96 });
+
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    const skyC = document.createElement('canvas'); skyC.width = 64; skyC.height = 256;
+    const sCtx = skyC.getContext('2d');
+    const sGrad = sCtx.createLinearGradient(0, 0, 0, 256);
+    sGrad.addColorStop(0.0, '#fff7dc'); sGrad.addColorStop(0.24, '#cfe6d8');
+    sGrad.addColorStop(0.55, '#3e5e60'); sGrad.addColorStop(0.82, '#18333a'); sGrad.addColorStop(1.0, '#0d2026');
+    sCtx.fillStyle = sGrad; sCtx.fillRect(0, 0, 64, 256);
+    const skyTex = new THREE.CanvasTexture(skyC); skyTex.colorSpace = THREE.SRGBColorSpace;
+    envGroup.add(new THREE.Mesh(new THREE.SphereGeometry(52, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
+
+    // Player stone platform + ancient pedestal directly under the floating 3D knot
+    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.75, 0.28, 28), darkStoneMat);
+    platform.position.set(0, -0.14, -0.15);
+    envGroup.add(platform);
+
+    const altarCol = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.72, 16), darkStoneMat);
+    altarCol.position.set(0, 0.36, KNOT_WORLD_POS.z);
+    const altarRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.27, 0.018, 10, 32),
+      new THREE.MeshStandardMaterial({ color: 0xffd152, emissive: 0x8f5608, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.25 })
+    );
+    altarRing.rotation.x = Math.PI / 2; altarRing.position.set(0, 0.73, KNOT_WORLD_POS.z);
+    envGroup.add(altarCol, altarRing);
+
+    function addCliff(x, y, z, w, h, d, rotY = 0) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cliffMat));
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.98, 0.18, d * 0.98), mossMat);
+      cap.position.y = h * 0.5 + 0.08; g.add(cap);
+      g.position.set(x, y, z); g.rotation.y = rotY;
+      envGroup.add(g);
+    }
+    addCliff(-5.8, 1.2, -4.0, 3.2, 5.4, 4.4, 0.18);
+    addCliff(-6.5, 4.6, -6.8, 4.2, 4.4, 5.2, 0.12);
+    addCliff( 5.8, 1.2, -4.0, 3.2, 5.4, 4.4, -0.18);
+    addCliff( 6.5, 4.6, -6.8, 4.2, 4.4, 5.2, -0.12);
+    addCliff( 0.0, 7.0, -13.0, 10.6, 3.2, 4.0, 0);
+
+    const sunShaft = new THREE.Mesh(
+      new THREE.ConeGeometry(3.4, 13.0, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfff2c6, transparent: true, opacity: 0.072, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+    );
+    sunShaft.position.set(-0.6, 4.8, -3.5); sunShaft.rotation.z = -0.18;
+    envGroup.add(sunShaft);
+
+    const mistFloor = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), new THREE.MeshBasicMaterial({ color: 0x265e68, transparent: true, opacity: 0.65 }));
+    mistFloor.rotation.x = -Math.PI / 2; mistFloor.position.y = -4.6;
+    envGroup.add(mistFloor);
+
+    const moteGeo = new THREE.BufferGeometry();
+    const motePos = new Float32Array(110 * 3);
+    for (let i = 0; i < 110; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 9.0;
+      motePos[i * 3 + 1] = 0.2 + Math.random() * 5.2;
+      motePos[i * 3 + 2] = -0.4 - Math.random() * 7.5;
+    }
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xfff3c4, size: 0.04, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(motes);
+
+    // =========================================================================
+    // WORLD-SPACE HUD + IN-VR FLOATING CONTROL DOCK + WIN MODAL
+    // =========================================================================
+    function drawTechHudFrame(ctx, w, h, borderColor) {
+      ctx.clearRect(0, 0, w, h);
+      const cut = 22;
+      ctx.beginPath();
+      ctx.moveTo(cut, 5); ctx.lineTo(w - cut, 5); ctx.lineTo(w - 5, cut);
+      ctx.lineTo(w - 5, h - cut); ctx.lineTo(w - cut, h - 5); ctx.lineTo(cut, h - 5);
+      ctx.lineTo(5, h - cut); ctx.lineTo(5, cut); ctx.closePath();
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, 'rgba(16, 40, 54, 0.85)'); bg.addColorStop(1, 'rgba(10, 26, 36, 0.92)');
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.strokeStyle = borderColor; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.5; ctx.strokeRect(14, 14, w - 28, h - 28);
+    }
+
+    const hudC = document.createElement('canvas'); hudC.width = 780; hudC.height = 175;
+    const hudCtx = hudC.getContext('2d');
+    const hudTex = new THREE.CanvasTexture(hudC); hudTex.colorSpace = THREE.SRGBColorSpace;
+    const hudMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.32, 0.30),
+      new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthWrite: false })
+    );
+    hudMesh.position.set(0, 2.02, -1.22);
+    scene.add(hudMesh);
+
+    function updateHUD() {
+      const lvl = LEVELS[state.levelIndex];
+      const clear = state.tangleCount === 0;
+      drawTechHudFrame(hudCtx, 780, 175, clear ? '#5cffb0' : '#ff4d6a');
+
+      hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 30px Segoe UI, sans-serif';
+      hudCtx.fillText(`LEVEL ${state.levelIndex + 1}: ${lvl.name.toUpperCase()}`, 30, 58);
+
+      hudCtx.fillStyle = clear ? '#5cffb0' : '#ff6b86';
+      hudCtx.font = '900 28px Segoe UI, sans-serif';
+      hudCtx.fillText(clear ? 'ALL ROPES UNTANGLED!' : `RED TANGLES: ${state.tangleCount}  (CAGE: ${state.cageHitCount} • ROPES: ${state.ropeHitCount})`, 30, 106);
+
+      hudCtx.fillStyle = '#8ad6ec'; hudCtx.font = '700 20px Segoe UI, sans-serif';
+      hudCtx.fillText(state.statusHint, 30, 145);
+
+      hudCtx.textAlign = 'right';
+      hudCtx.fillStyle = '#ffd15c'; hudCtx.font = '900 38px Segoe UI, sans-serif';
+      hudCtx.fillText(`MOVES: ${state.moves}`, 748, 72);
+      hudCtx.fillStyle = '#bfe6f5'; hudCtx.font = '700 21px Segoe UI, sans-serif';
+      hudCtx.fillText(`PAR: ${lvl.par} SWAPS`, 748, 114);
+      hudCtx.textAlign = 'left';
+
+      hudTex.needsUpdate = true;
+      state.hudDirty = false;
+    }
+
+    // Floating In-VR Control Dock right beneath the knot sculpture!
+    const dockGroup = new THREE.Group();
+    dockGroup.position.set(0, 0.68, -0.78);
+    dockGroup.rotation.x = -0.48;
+    scene.add(dockGroup);
+
+    const dockButtons = [];
+    const DOCK_SPECS = [
+      { id: 'spin_l', label: '⟲ SPIN',  x: -0.44, w: 0.19 },
+      { id: 'spin_r', label: 'SPIN ⟳',  x: -0.23, w: 0.19 },
+      { id: 'undo',   label: 'UNDO',    x:  0.00, w: 0.19 },
+      { id: 'reset',  label: 'RESET',   x:  0.22, w: 0.19 },
+      { id: 'next',   label: 'NEXT LVL',x:  0.45, w: 0.22 }
+    ];
+
+    function drawDockBtn(b) {
+      const ctx = b.ctx;
+      ctx.clearRect(0, 0, 220, 74);
+      ctx.fillStyle = b.hovered ? 'rgba(255, 210, 92, 0.94)' : 'rgba(14, 38, 52, 0.90)';
+      ctx.fillRect(3, 3, 214, 68);
+      ctx.strokeStyle = b.hovered ? '#ffffff' : '#38d4ff';
+      ctx.lineWidth = 4; ctx.strokeRect(3, 3, 214, 68);
+      ctx.fillStyle = b.hovered ? '#140f04' : '#eef8ff';
+      ctx.font = '800 24px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(b.label, 110, 46); ctx.textAlign = 'left';
+      b.tex.needsUpdate = true;
+    }
+
+    DOCK_SPECS.forEach(sp => {
+      const c = document.createElement('canvas'); c.width = 220; c.height = 74;
+      const ctx = c.getContext('2d');
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(sp.w, 0.072), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      m.position.set(sp.x, 0, 0);
+      const bObj = { ...sp, mesh: m, ctx, tex, hovered: false };
+      m.userData.dockBtn = bObj;
+      drawDockBtn(bObj);
+      dockGroup.add(m);
+      dockButtons.push(bObj);
+    });
+
+    // World-Space Level Win Modal
+    const worldModal = new THREE.Group();
+    worldModal.position.set(0, 1.48, -1.08);
+    worldModal.visible = false;
+    scene.add(worldModal);
+
+    const modalC = document.createElement('canvas'); modalC.width = 680; modalC.height = 360;
+    const modalCtx = modalC.getContext('2d');
+    const modalTex = new THREE.CanvasTexture(modalC); modalTex.colorSpace = THREE.SRGBColorSpace;
+    const modalPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.52), new THREE.MeshBasicMaterial({ map: modalTex, transparent: true }));
+    modalPlane.userData.isModal = true;
+    worldModal.add(modalPlane);
+
+    function showWinModal(title, starsStr, line1, line2, btnText, onNext) {
+      drawTechHudFrame(modalCtx, 680, 360, '#5cffb0');
+      modalCtx.textAlign = 'center';
+      modalCtx.fillStyle = '#fff0b8'; modalCtx.font = '900 40px Segoe UI, sans-serif';
+      modalCtx.fillText(title, 340, 80);
+      modalCtx.fillStyle = '#ffd15c'; modalCtx.font = '900 44px Segoe UI, sans-serif';
+      modalCtx.fillText(starsStr, 340, 138);
+      modalCtx.fillStyle = '#ffffff'; modalCtx.font = '700 24px Segoe UI, sans-serif';
+      modalCtx.fillText(line1, 340, 186);
+      modalCtx.fillStyle = '#9fe2ff'; modalCtx.font = '600 20px Segoe UI, sans-serif';
+      modalCtx.fillText(line2, 340, 222);
+      modalCtx.fillStyle = '#f5a623'; modalCtx.fillRect(190, 254, 300, 68);
+      modalCtx.strokeStyle = '#fff0b8'; modalCtx.lineWidth = 3; modalCtx.strokeRect(190, 254, 300, 68);
+      modalCtx.fillStyle = '#181004'; modalCtx.font = '900 24px Segoe UI, sans-serif';
+      modalCtx.fillText(btnText, 340, 297);
+      modalCtx.textAlign = 'left';
+      modalTex.needsUpdate = true;
+      worldModal.userData.nextAction = onNext;
+      worldModal.visible = true;
+    }
+
+    // =========================================================================
+    // DUAL HANDS (DIRECT TOUCH SPHERE + SUBTLE POINTER RAY FOR SEATED COMFORT)
+    // =========================================================================
+    function buildHandGear(handId, colorHex) {
+      const g = new THREE.Group();
+      const armor = new THREE.MeshStandardMaterial({ color: 0x243440, metalness: 0.72, roughness: 0.3 });
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.024, 0.075), armor);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.044, 0.005, 8, 24),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92 })
+      );
+      ring.position.set(0, 0.01, -0.048);
+      const pinchTip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.018, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfff8d4, transparent: true, opacity: 0.88 })
+      );
+      pinchTip.position.set(0, 0.01, -0.068);
+      const tip = new THREE.Object3D(); tip.position.copy(pinchTip.position);
+      g.add(palm, ring, pinchTip, tip);
+
+      const bGeo = new THREE.CylinderGeometry(0.003, 0.005, 1, 8, 1, true);
+      bGeo.translate(0, 0.5, 0); bGeo.rotateX(Math.PI / 2);
+      const beam = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const dot  = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      beam.visible = false; dot.visible = false;
+      scene.add(beam, dot);
+
+      return { handId, root: g, ring, pinchTip, tip, beam, dot, gamepad: null, connected: false };
+    }
+
+    const leftGear  = buildHandGear('left',  PALETTE.amber);
+    const rightGear = buildHandGear('right', PALETTE.clearCyan);
+    playerRig.add(leftGear.root, rightGear.root);
+
+    // =========================================================================
+    // SCULPTED 3D BIRD, CENTRAL HINGED CAGE & SHARDS VFX
+    // =========================================================================
+    const shards = [];
+    const shardGeo = new THREE.OctahedronGeometry(0.032, 0);
+    for (let i = 0; i < 200; i++) {
+      const m = new THREE.Mesh(shardGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000, roughness: 0.2, transparent: true }));
+      m.visible = false; scene.add(m);
+      shards.push({ mesh: m, active: false, vel: new THREE.Vector3(), rotVel: new THREE.Vector3(), life: 0, maxLife: 0.8 });
+    }
+    function spawnShards(pos, colorHex, count = 12, em = 1.0, speed = 2.6) {
+      let n = 0;
+      for (const s of shards) {
+        if (s.active) continue;
+        s.active = true; s.life = 0; s.maxLife = 0.55 + Math.random() * 0.45;
+        s.mesh.visible = true; s.mesh.position.copy(pos);
+        s.mesh.scale.setScalar(0.55 + Math.random() * 0.85);
+        s.mesh.material.color.setHex(colorHex);
+        s.mesh.material.emissive.setHex(colorHex);
+        s.mesh.material.emissiveIntensity = em;
+        s.mesh.material.opacity = 1;
+        s.vel.set((Math.random() - 0.5) * speed, (Math.random() - 0.1) * speed, (Math.random() - 0.5) * speed);
+        s.rotVel.set(Math.random() * 10, Math.random() * 10, Math.random() * 10);
+        if (++n >= count) break;
+      }
+    }
+
+    function createBird(theme, scale = 0.54) {
+      const g = new THREE.Group();
+      const bMat = new THREE.MeshStandardMaterial({ color: theme.birdHex, emissive: theme.birdHex, emissiveIntensity: 0.55, roughness: 0.28 });
+      const aMat = new THREE.MeshStandardMaterial({ color: theme.accent, emissive: theme.birdHex, emissiveIntensity: 0.35, roughness: 0.3 });
+      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), bMat); torso.scale.set(0.92, 0.9, 1.32);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), aMat); head.position.set(0, 0.066, 0.064);
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 6), bMat); crest.position.set(0, 0.125, 0.05); crest.rotation.x = -0.3;
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.052, 6), new THREE.MeshStandardMaterial({ color: 0xff922b }));
+      beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.062, 0.125);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.12), bMat); tail.position.set(0, 0.01, -0.13); tail.rotation.x = 0.22;
+      const wMat = new THREE.MeshStandardMaterial({ color: theme.wingHex, emissive: theme.birdHex, emissiveIntensity: 0.45, side: THREE.DoubleSide });
+      const wL = new THREE.Group(); wL.position.set(-0.064, 0.022, 0.01);
+      const wmL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.09), wMat); wmL.position.set(-0.09, 0, -0.01); wL.add(wmL);
+      const wR = new THREE.Group(); wR.position.set( 0.064, 0.022, 0.01);
+      const wmR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.09), wMat); wmR.position.set( 0.09, 0, -0.01); wR.add(wmR);
+      g.add(torso, head, crest, beak, tail, wL, wR);
+      g.scale.setScalar(scale);
+      g.userData = { wL, wR, theme };
+      return g;
+    }
+
+    function createCentralCage(theme) {
+      const size = 0.25;
+      const g = new THREE.Group();
+      const barMat = new THREE.MeshStandardMaterial({ color: 0x3b444c, metalness: 0.86, roughness: 0.28 });
+      const half = size * 0.47;
+      const plateGeo = new THREE.BoxGeometry(size * 0.96, 0.024, size * 0.96);
+      const topP = new THREE.Mesh(plateGeo, barMat); topP.position.y = half;
+      const botP = new THREE.Mesh(plateGeo, barMat); botP.position.y = -half;
+      g.add(topP, botP);
+
+      const barGeo = new THREE.CylinderGeometry(0.0065, 0.0065, size * 0.94, 6);
+      [-half, -half * 0.34, half * 0.34, half].forEach(ox => {
+        const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, -half); g.add(b);
+      });
+      [-half * 0.34, half * 0.34].forEach(oz => {
+        [-half, half].forEach(ox => {
+          const b = new THREE.Mesh(barGeo, barMat); b.position.set(ox, 0, oz); g.add(b);
+        });
+      });
+      const postL = new THREE.Mesh(barGeo, barMat); postL.position.set(-half, 0, half);
+      const postR = new THREE.Mesh(barGeo, barMat); postR.position.set( half, 0, half);
+      g.add(postL, postR);
+
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(-half, 0, half);
+      const dTop = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, 0.015, 0.015), barMat); dTop.position.set(half, half * 0.82, 0);
+      const dBot = new THREE.Mesh(new THREE.BoxGeometry(size * 0.92, 0.015, 0.015), barMat); dBot.position.set(half, -half * 0.82, 0);
+      const dB1 = new THREE.Mesh(barGeo, barMat); dB1.position.set(half * 0.58, 0, 0);
+      const dB2 = new THREE.Mesh(barGeo, barMat); dB2.position.set(half * 1.42, 0, 0);
+      doorPivot.add(dTop, dBot, dB1, dB2);
+
+      const lockMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, 0.055, 0.022),
+        new THREE.MeshStandardMaterial({ color: theme.hex, emissive: theme.hex, emissiveIntensity: 0.8, metalness: 0.85, roughness: 0.2 })
+      );
+      lockMesh.position.set(half, -0.01, 0.018);
+      doorPivot.add(lockMesh);
+      g.add(doorPivot);
+
+      // Translucent spherical Keep-Out Energy Barrier around the Bird Cage (pulses crimson when ropes pierce it!)
+      const shieldMat = new THREE.MeshBasicMaterial({
+        color: PALETTE.clearCyan, transparent: true, opacity: 0.14, wireframe: true, blending: THREE.AdditiveBlending
+      });
+      const shield = new THREE.Mesh(new THREE.IcosahedronGeometry(CAGE_CLEARANCE, 1), shieldMat);
+      g.add(shield);
+
+      const bird = createBird(theme, 0.56);
+      bird.position.set(0, -0.025, 0);
+      g.add(bird);
+      g.userData = { bird, doorPivot, lockMesh, shield, shieldMat, theme, unlocked: false };
+      return g;
+    }
+
+    const freedBirds = [];
+
+    // =========================================================================
+    // 3D SPATIAL KNOT ENGINE (EXACT 3D SEGMENT DISTANCE + SPARKS + SWAPPING)
+    // =========================================================================
+    const knotPivot = new THREE.Group();
+    knotPivot.position.copy(KNOT_WORLD_POS);
+    scene.add(knotPivot);
+
+    const knot = {
+      sockets: [],        // { id, pos: THREE.Vector3, mesh, mat, orb: null }
+      orbs: [],           // { id, socketId, pos: THREE.Vector3, targetPos: THREE.Vector3, mesh, coreMat, ring, halo }
+      ropes: [],          // { u, v, mesh, mat, tangled, cageHit }
+      sparkPool: [],      // Glowing 3D red spark markers at exact rope crossing points!
+      cage: null,
+      targetYaw: 0,
+      targetPitch: 0,
+      curYaw: 0,
+      curPitch: 0,
+
+      // Interaction states
+      selectedOrb: null,  // For effortless 2-Tap Swap!
+      dragOrb: null,      // For direct 3D Grab & Drag!
+      dragHand: null,     // 'left' | 'right' | 'mouse'
+      dragStartWorld: new THREE.Vector3(),
+      dragMoved: 0,
+      dragPlane: new THREE.Plane(),
+      hoveredSocket: null,
+      hoveredOrb: null,
+
+      // 360° Free Orbit Grab
+      orbitGrab: false,
+      orbitHand: null,
+      orbitStartX: 0,
+      orbitStartY: 0,
+      orbitStartYaw: 0,
+      orbitStartPitch: 0,
+
+      ropesDissolving: false,
+      dissolveTimer: 0
+    };
+
+    // Pre-allocate 28 glowing 3D Crossing Spark markers inside knotPivot
+    const sparkGeo = new THREE.OctahedronGeometry(0.026, 0);
+    for (let i = 0; i < 28; i++) {
+      const sm = new THREE.Mesh(
+        sparkGeo,
+        new THREE.MeshBasicMaterial({ color: 0xff3b5c, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending })
+      );
+      sm.visible = false;
+      knot.sparkPool.push(sm);
+    }
+
+    // Exact 3D Segment-to-Point distance (Local Space inside knotPivot)
+    const _ab = new THREE.Vector3(), _ap = new THREE.Vector3(), _cp = new THREE.Vector3();
+    function segToOriginDist(a, b, outClosest) {
+      _ab.subVectors(b, a);
+      const denom = _ab.lengthSq();
+      const t = denom > 1e-8 ? THREE.MathUtils.clamp(-a.dot(_ab) / denom, 0, 1) : 0;
+      outClosest.copy(a).addScaledVector(_ab, t);
+      return outClosest.length();
+    }
+
+    // Exact 3D Segment-to-Segment closest distance (Ericson algorithm)
+    const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3(), _r = new THREE.Vector3();
+    const _c1 = new THREE.Vector3(), _c2 = new THREE.Vector3();
+    function segToSegDist(p1, q1, p2, q2, outMid) {
+      _d1.subVectors(q1, p1);
+      _d2.subVectors(q2, p2);
+      _r.subVectors(p1, p2);
+      const a = _d1.lengthSq(), e = _d2.lengthSq(), f = _d2.dot(_r);
+      const EPS = 1e-8;
+      let s = 0, t = 0;
+      if (a <= EPS && e <= EPS) {
+        outMid.addVectors(p1, p2).multiplyScalar(0.5);
+        return p1.distanceTo(p2);
+      }
+      if (a <= EPS) {
+        s = 0; t = THREE.MathUtils.clamp(f / e, 0, 1);
+      } else {
+        const c = _d1.dot(_r);
+        if (e <= EPS) {
+          t = 0; s = THREE.MathUtils.clamp(-c / a, 0, 1);
+        } else {
+          const b = _d1.dot(_d2);
+          const denom = a * e - b * b;
+          s = denom !== 0 ? THREE.MathUtils.clamp((b * f - c * e) / denom, 0, 1) : 0;
+          t = (b * s + f) / e;
+          if (t < 0) { t = 0; s = THREE.MathUtils.clamp(-c / a, 0, 1); }
+          else if (t > 1) { t = 1; s = THREE.MathUtils.clamp((b - c) / a, 0, 1); }
+        }
+      }
+      _c1.copy(p1).addScaledVector(_d1, s);
+      _c2.copy(p2).addScaledVector(_d2, t);
+      outMid.addVectors(_c1, _c2).multiplyScalar(0.5);
+      return _c1.distanceTo(_c2);
+    }
+
+    function clearKnot() {
+      while (knotPivot.children.length) knotPivot.remove(knotPivot.children[0]);
+      knot.sockets = [];
+      knot.orbs = [];
+      knot.ropes = [];
+      knot.cage = null;
+      knot.selectedOrb = null;
+      knot.dragOrb = null;
+      knot.dragHand = null;
+      knot.hoveredOrb = null;
+      knot.hoveredSocket = null;
+      knot.ropesDissolving = false;
+      knot.dissolveTimer = 0;
+      knot.sparkPool.forEach(s => { s.visible = false; knotPivot.add(s); });
+    }
+
+    function loadLevel(idx) {
+      clearKnot();
+      state.levelIndex = idx % LEVELS.length;
+      const lvl = LEVELS[state.levelIndex];
+      const theme = BIRD_THEMES[state.levelIndex % BIRD_THEMES.length];
+
+      state.screen = 'playing';
+      state.moves = 0;
+      state.history = [];
+      state.statusHint = 'GRAB & DRAG OR 2-TAP ORBS TO SWAP';
+      worldModal.visible = false;
+      knot.targetYaw = 0; knot.targetPitch = 0;
+      knot.curYaw = 0; knot.curPitch = 0;
+      knotPivot.rotation.set(0, 0, 0);
+
+      // Subtle translucent outer constellation wire sphere guide
+      const outerGuide = new THREE.Mesh(
+        new THREE.SphereGeometry(R, 20, 14),
+        new THREE.MeshBasicMaterial({ color: 0x38d4ff, transparent: true, opacity: 0.055, wireframe: true, depthWrite: false })
+      );
+      knotPivot.add(outerGuide);
+
+      // Central Bird Cage
+      const cage = createCentralCage(theme);
+      knotPivot.add(cage);
+      knot.cage = cage;
+
+      // Build 3D Sockets around the constellation
+      const sockGeo = new THREE.TorusGeometry(0.054, 0.008, 10, 24);
+      const sockHitGeo = new THREE.SphereGeometry(0.072, 10, 10);
+
+      lvl.sockets.forEach(([x, y, z], sIdx) => {
+        const g = new THREE.Group();
+        const pos = new THREE.Vector3(x, y, z);
+        g.position.copy(pos);
+        g.lookAt(0, 0, 0);
+
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x6ce8ff, emissive: 0x1a7894, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.25, transparent: true, opacity: 0.85
+        });
+        const ring = new THREE.Mesh(sockGeo, mat);
+        const hit = new THREE.Mesh(sockHitGeo, new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(ring, hit);
+        knotPivot.add(g);
+
+        const sObj = { id: sIdx, pos, group: g, ring, mat, hitMesh: hit, orb: null };
+        hit.userData.socketRef = sObj;
+        knot.sockets.push(sObj);
+      });
+
+      // Build Anchor Orbs placed at initial scrambled permutation
+      const orbGeo = new THREE.SphereGeometry(0.042, 18, 18);
+      const haloGeo = new THREE.TorusGeometry(0.058, 0.006, 8, 24);
+      const orbHitGeo = new THREE.SphereGeometry(0.074, 12, 12);
+
+      lvl.initPerm.forEach((socketId, orbId) => {
+        const g = new THREE.Group();
+        const coreMat = new THREE.MeshStandardMaterial({
+          color: 0xfff0b8, emissive: PALETTE.amber, emissiveIntensity: 0.72, metalness: 0.4, roughness: 0.18
+        });
+        const core = new THREE.Mesh(orbGeo, coreMat);
+        const haloMat = new THREE.MeshBasicMaterial({ color: PALETTE.clearCyan, transparent: true, opacity: 0.85 });
+        const halo = new THREE.Mesh(haloGeo, haloMat);
+        const hit = new THREE.Mesh(orbHitGeo, new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(core, halo, hit);
+
+        const sock = knot.sockets[socketId];
+        g.position.copy(sock.pos);
+        knotPivot.add(g);
+
+        const oObj = {
+          id: orbId, socketId,
+          pos: sock.pos.clone(),
+          targetPos: sock.pos.clone(),
+          group: g, coreMat, halo, haloMat, hitMesh: hit
+        };
+        hit.userData.orbRef = oObj;
+        sock.orb = oObj;
+        knot.orbs.push(oObj);
+      });
+
+      // Build Glowing Elastic Ropes connecting orb pairs
+      const ropeGeo = new THREE.CylinderGeometry(0.0095, 0.0095, 1, 10);
+      ropeGeo.translate(0, 0.5, 0);
+      ropeGeo.rotateX(Math.PI / 2);
+
+      lvl.edges.forEach(([u, v]) => {
+        const mat = new THREE.MeshStandardMaterial({
+          color: PALETTE.clearCyan,
+          emissive: PALETTE.clearCyan,
+          emissiveIntensity: 0.85,
+          roughness: 0.2,
+          transparent: true,
+          opacity: 0.94
+        });
+        const mesh = new THREE.Mesh(ropeGeo, mat);
+        knotPivot.add(mesh);
+        knot.ropes.push({ u, v, mesh, mat, tangled: false, cageHit: false });
+      });
+
+      evaluateTangles(false);
+      state.prevTangleCount = state.tangleCount;
+      updateHUD();
+    }
+
+    function evaluateTangles(checkWin = false) {
+      let cageHits = 0;
+      let ropeHits = 0;
+      let sparkIdx = 0;
+
+      knot.ropes.forEach(r => { r.tangled = false; r.cageHit = false; });
+      knot.sparkPool.forEach(s => s.visible = false);
+
+      // 1. Check every rope against Central Bird Cage Keep-Out Sphere!
+      const closestCagePt = new THREE.Vector3();
+      for (let i = 0; i < knot.ropes.length; i++) {
+        const r = knot.ropes[i];
+        const pA = knot.orbs[r.u].pos;
+        const pB = knot.orbs[r.v].pos;
+        const d = segToOriginDist(pA, pB, closestCagePt);
+        if (d < CAGE_CLEARANCE) {
+          r.cageHit = true;
+          r.tangled = true;
+          cageHits++;
+          if (sparkIdx < knot.sparkPool.length) {
+            const sp = knot.sparkPool[sparkIdx++];
+            sp.position.copy(closestCagePt);
+            sp.material.color.setHex(PALETTE.cageRed);
+            sp.visible = true;
+          }
+        }
+      }
+
+      // 2. Check every non-adjacent pair of ropes for exact 3D minimum distance!
+      const midPt = new THREE.Vector3();
+      for (let i = 0; i < knot.ropes.length; i++) {
+        const r1 = knot.ropes[i];
+        const a1 = knot.orbs[r1.u].pos, b1 = knot.orbs[r1.v].pos;
+        for (let j = i + 1; j < knot.ropes.length; j++) {
+          const r2 = knot.ropes[j];
+          if (r1.u === r2.u || r1.u === r2.v || r1.v === r2.u || r1.v === r2.v) continue;
+          const a2 = knot.orbs[r2.u].pos, b2 = knot.orbs[r2.v].pos;
+          const dist = segToSegDist(a1, b1, a2, b2, midPt);
+          if (dist < ROPE_CLEARANCE) {
+            r1.tangled = true;
+            r2.tangled = true;
+            ropeHits++;
+            if (sparkIdx < knot.sparkPool.length) {
+              const sp = knot.sparkPool[sparkIdx++];
+              sp.position.copy(midPt);
+              sp.material.color.setHex(PALETTE.tangleRed);
+              sp.visible = true;
+            }
+          }
+        }
+      }
+
+      state.cageHitCount = cageHits;
+      state.ropeHitCount = ropeHits;
+      state.tangleCount = cageHits + ropeHits;
+      state.hudDirty = true;
+
+      // Update Central Cage Barrier Glow (Red warning if any rope pierces cage, calm Cyan if clear!)
+      if (knot.cage && knot.cage.userData.shieldMat) {
+        const sm = knot.cage.userData.shieldMat;
+        if (cageHits > 0) {
+          sm.color.setHex(PALETTE.cageRed);
+          sm.opacity = 0.28 + Math.sin(state.elapsed * 10) * 0.08;
+        } else {
+          sm.color.setHex(state.tangleCount === 0 ? PALETTE.clearGold : PALETTE.clearCyan);
+          sm.opacity = state.tangleCount === 0 ? 0.0 : 0.10;
+        }
+      }
+
+      // Check Victory! (Only when not mid-drag and all tangles == 0!)
+      if (checkWin && !knot.dragOrb && state.screen === 'playing' && state.tangleCount === 0) {
+        triggerKnotVictory();
+      }
+    }
+
+    function moveOrSwapOrbToSocket(orb, targetSocket, recordUndo = true) {
+      if (!orb || !targetSocket) return;
+      const fromSocket = knot.sockets[orb.socketId];
+      if (fromSocket === targetSocket) {
+        orb.targetPos.copy(fromSocket.pos);
+        return;
+      }
+
+      if (recordUndo) {
+        state.history.push(knot.orbs.map(o => o.socketId));
+        state.moves++;
+      }
+
+      const otherOrb = targetSocket.orb;
+      if (otherOrb) {
+        // Seamless 3D SWAP!
+        otherOrb.socketId = fromSocket.id;
+        otherOrb.targetPos.copy(fromSocket.pos);
+        fromSocket.orb = otherOrb;
+      } else {
+        fromSocket.orb = null;
+      }
+
+      orb.socketId = targetSocket.id;
+      orb.targetPos.copy(targetSocket.pos);
+      targetSocket.orb = orb;
+
+      // Evaluate tangles immediately using logical target positions for crisp audio feedback
+      const prevPosA = orb.pos.clone();
+      const prevPosB = otherOrb ? otherOrb.pos.clone() : null;
+      orb.pos.copy(orb.targetPos);
+      if (otherOrb) otherOrb.pos.copy(otherOrb.targetPos);
+
+      const before = state.tangleCount;
+      evaluateTangles(true);
+      const improved = state.tangleCount < before;
+      if (state.screen === 'playing') {
+        sfx.orbSnap(improved);
+        triggerHaptics('left', improved ? 0.65 : 0.35, 50);
+        triggerHaptics('right', improved ? 0.65 : 0.35, 50);
+      }
+
+      // Restore visual pos so orbs glide smoothly into place over 120ms!
+      orb.pos.copy(prevPosA);
+      if (otherOrb && prevPosB) otherOrb.pos.copy(prevPosB);
+      state.hudDirty = true;
+    }
+
+    function undoLastMove() {
+      if (state.screen !== 'playing' || state.history.length === 0) return;
+      const prevPerm = state.history.pop();
+      knot.sockets.forEach(s => s.orb = null);
+      prevPerm.forEach((sId, orbId) => {
+        const orb = knot.orbs[orbId];
+        const sock = knot.sockets[sId];
+        orb.socketId = sId;
+        orb.targetPos.copy(sock.pos);
+        sock.orb = orb;
+      });
+      state.moves = Math.max(0, state.moves - 1);
+      knot.selectedOrb = null;
+      sfx.undoSound();
+      state.hudDirty = true;
+    }
+
+    function triggerKnotVictory() {
+      state.screen = 'won';
+      knot.selectedOrb = null;
+      knot.ropesDissolving = true;
+      knot.dissolveTimer = 0;
+
+      const lvl = LEVELS[state.levelIndex];
+      const theme = BIRD_THEMES[state.levelIndex % BIRD_THEMES.length];
+      sfx.solveFanfare(theme.pitch);
+      triggerHaptics('left', 0.9, 120); triggerHaptics('right', 0.9, 120);
+
+      // Compute 1-3 Stars based on Par Swaps
+      let stars = 1;
+      if (state.moves <= lvl.par + 2) stars = 2;
+      if (state.moves <= lvl.par) stars = 3;
+      const prevBest = records[state.levelIndex] || 0;
+      if (stars > prevBest) {
+        records[state.levelIndex] = stars;
+        saveRecords(records);
+        renderLevelCards();
+      }
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      // Burst golden stardust along every orb & open central Bird Cage!
+      knot.orbs.forEach(o => {
+        const wp = new THREE.Vector3(); o.group.getWorldPosition(wp);
+        spawnShards(wp, PALETTE.clearGold, 6, 1.4, 2.2);
+      });
+
+      if (knot.cage && !knot.cage.userData.unlocked) {
+        knot.cage.userData.unlocked = true;
+        if (knot.cage.userData.lockMesh) knot.cage.userData.lockMesh.visible = false;
+        if (knot.cage.userData.doorPivot) knot.cage.userData.doorPivot.rotation.y = -2.25;
+        const bird = knot.cage.userData.bird;
+        if (bird) {
+          const wp = new THREE.Vector3(); bird.getWorldPosition(wp);
+          scene.add(bird); bird.position.copy(wp); bird.scale.setScalar(0.85);
+          spawnShards(wp, theme.hex, 20, 1.5, 3.2);
+          freedBirds.push({ mesh: bird, startPos: wp.clone(), prevPos: wp.clone(), age: 0, dir: Math.random() < 0.5 ? 1 : -1, sparkClock: 0 });
+        }
+      }
+
+      const isLast = state.levelIndex >= LEVELS.length - 1;
+      setTimeout(() => {
+        if (state.screen === 'won') {
+          showWinModal(
+            isLast ? 'ALL KNOTS UNTANGLED!' : `KNOT ${state.levelIndex + 1} CLEARED!`,
+            starStr,
+            `Solved in ${state.moves} ${state.moves === 1 ? 'Swap' : 'Swaps'} (Par ${lvl.par}) • ${theme.name} Freed!`,
+            isLast ? 'You mastered all 6 3D Spatial Knots!' : `Next: Level ${state.levelIndex + 2} — ${LEVELS[state.levelIndex + 1].name}`,
+            isLast ? 'PLAY AGAIN' : 'NEXT LEVEL',
+            () => loadLevel(isLast ? 0 : state.levelIndex + 1)
+          );
+        }
+      }, 1150);
+    }
+
+    function updateKnotVisuals(dt) {
+      // Smooth 360° orientation of the entire 3D knot sculpture
+      knot.curYaw   = THREE.MathUtils.lerp(knot.curYaw,   knot.targetYaw,   1 - Math.exp(-12 * dt));
+      knot.curPitch = THREE.MathUtils.lerp(knot.curPitch, knot.targetPitch, 1 - Math.exp(-12 * dt));
+      knotPivot.rotation.set(knot.curPitch, knot.curYaw, 0);
+
+      // Update Anchor Orbs smoothly toward their sockets (unless currently dragged!)
+      let anyMoving = false;
+      knot.orbs.forEach(o => {
+        if (o !== knot.dragOrb) {
+          if (o.pos.distanceToSquared(o.targetPos) > 0.00001) {
+            o.pos.lerp(o.targetPos, 1 - Math.exp(-18 * dt));
+            anyMoving = true;
+          } else {
+            o.pos.copy(o.targetPos);
+          }
+        }
+        o.group.position.copy(o.pos);
+        o.halo.rotation.z += dt * 2.2;
+        o.halo.rotation.x += dt * 1.4;
+
+        const isSel = (o === knot.selectedOrb || o === knot.dragOrb);
+        const isHov = (o === knot.hoveredOrb);
+        o.coreMat.emissive.setHex(isSel ? 0xffffff : PALETTE.amber);
+        o.coreMat.emissiveIntensity = isSel ? 1.5 : isHov ? 1.15 : 0.70;
+        o.haloMat.color.setHex(isSel ? 0x5cffb0 : isHov ? PALETTE.clearGold : PALETTE.clearCyan);
+        const targetS = isSel ? 1.28 : isHov ? 1.15 : 1.0;
+        o.group.scale.lerp(new THREE.Vector3(targetS, targetS, targetS), 1 - Math.exp(-16 * dt));
+      });
+
+      // Highlight hovered/drop-target sockets
+      knot.sockets.forEach(s => {
+        const isDropTarget = (s === knot.hoveredSocket);
+        s.mat.color.setHex(isDropTarget ? 0x5cffb0 : 0x6ce8ff);
+        s.mat.emissiveIntensity = isDropTarget ? 1.4 : s.orb ? 0.35 : 0.72;
+        const sc = isDropTarget ? 1.32 : 1.0;
+        s.ring.scale.lerp(new THREE.Vector3(sc, sc, sc), 1 - Math.exp(-16 * dt));
+      });
+
+      // Update live crossing detection while dragging or gliding
+      if (knot.dragOrb || anyMoving) {
+        evaluateTangles(false);
+      }
+
+      // Position & color every 3D luminous rope between its connected orbs!
+      knot.ropes.forEach(r => {
+        const pA = knot.orbs[r.u].pos;
+        const pB = knot.orbs[r.v].pos;
+        const len = Math.max(0.001, pA.distanceTo(pB));
+        r.mesh.position.copy(pA);
+        r.mesh.lookAt(knotPivot.localToWorld(pB.clone()));
+
+        if (knot.ropesDissolving) {
+          knot.dissolveTimer += dt * 0.1;
+          const fade = Math.max(0, 1 - knot.dissolveTimer);
+          r.mat.color.setHex(PALETTE.clearGold);
+          r.mat.emissive.setHex(PALETTE.clearGold);
+          r.mat.emissiveIntensity = 1.6;
+          r.mat.opacity = fade;
+          r.mesh.scale.set(1.3 * fade, 1.3 * fade, len);
+          return;
+        }
+
+        if (r.tangled) {
+          const col = r.cageHit ? PALETTE.cageRed : PALETTE.tangleRed;
+          const pulse = 1.0 + Math.sin(state.elapsed * 16) * 0.22;
+          r.mat.color.setHex(col);
+          r.mat.emissive.setHex(col);
+          r.mat.emissiveIntensity = 1.25;
+          r.mesh.scale.set(1.22 * pulse, 1.22 * pulse, len);
+        } else {
+          r.mat.color.setHex(PALETTE.clearCyan);
+          r.mat.emissive.setHex(PALETTE.clearCyan);
+          r.mat.emissiveIntensity = 0.80;
+          r.mesh.scale.set(0.95, 0.95, len);
+        }
+      });
+
+      // Spin glowing red Crossing Sparks
+      knot.sparkPool.forEach((sp, i) => {
+        if (!sp.visible) return;
+        sp.rotation.x += dt * 6;
+        sp.rotation.y += dt * 8;
+        sp.scale.setScalar(0.85 + Math.sin(state.elapsed * 18 + i) * 0.30);
+      });
+
+      // Idle bird animation inside central cage
+      if (knot.cage && !knot.cage.userData.unlocked && knot.cage.userData.bird) {
+        const b = knot.cage.userData.bird;
+        b.rotation.y = Math.sin(state.elapsed * 2.4) * 0.5;
+        const fl = Math.sin(state.elapsed * 13) * 0.44;
+        b.userData.wL.rotation.z = fl; b.userData.wR.rotation.z = -fl;
+      }
+    }
+
+    // =========================================================================
+    // DUAL-HAND VR (DIRECT REACH + RAY) & DESKTOP INPUT
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const mouseNorm = new THREE.Vector2(0, 0);
+    const hitPlanePt = new THREE.Vector3();
+    let hoveredDockBtn = null;
+
+    function triggerHaptics(hand, intensity = 0.6, dur = 50) {
+      const g = hand === 'left' ? leftGear : rightGear;
+      try { if (g.gamepad && g.gamepad.hapticActuators && g.gamepad.hapticActuators.length) g.gamepad.hapticActuators[0].pulse(intensity, dur); } catch (_) {}
+    }
+
+    function getHandRay(handId) {
+      const origin = new THREE.Vector3(), dir = new THREE.Vector3();
+      if (state.isVR) {
+        const gear = handId === 'left' ? leftGear : rightGear;
+        gear.tip.getWorldPosition(origin);
+        const q = new THREE.Quaternion();
+        gear.tip.getWorldQuaternion(q);
+        dir.set(0, 0, -1).applyQuaternion(q).normalize();
+      } else {
+        raycaster.setFromCamera(mouseNorm, camera);
+        origin.copy(raycaster.ray.origin);
+        dir.copy(raycaster.ray.direction);
+      }
+      return { origin, dir };
+    }
+
+    function findNearestOrbToPoint(worldPt, maxDist = 0.13) {
+      const localPt = knotPivot.worldToLocal(worldPt.clone());
+      let best = null, bestD = maxDist;
+      for (const o of knot.orbs) {
+        const d = o.pos.distanceTo(localPt);
+        if (d < bestD) { bestD = d; best = o; }
+      }
+      return best;
+    }
+
+    function findNearestSocketToLocal(localPt, maxDist = 0.24) {
+      let best = null, bestD = maxDist;
+      for (const s of knot.sockets) {
+        const d = s.pos.distanceTo(localPt);
+        if (d < bestD) { bestD = d; best = s; }
+      }
+      return best;
+    }
+
+    function updatePointersAndDrag() {
+      if (!state.isVR) {
+        leftGear.root.visible = false; rightGear.root.visible = false;
+        leftGear.beam.visible = false; leftGear.dot.visible = false;
+        rightGear.beam.visible = false; rightGear.dot.visible = false;
+      } else {
+        leftGear.root.visible = leftGear.connected;
+        rightGear.root.visible = rightGear.connected;
+      }
+
+      // 1. Handle VR Grip 360° Free Knot Orbiting!
+      if (knot.orbitGrab && state.isVR) {
+        const hp = new THREE.Vector3();
+        (knot.orbitHand === 'left' ? leftGear : rightGear).tip.getWorldPosition(hp);
+        knot.targetYaw   = knot.orbitStartYaw   + (hp.x - knot.orbitStartX) * 5.2;
+        knot.targetPitch = THREE.MathUtils.clamp(knot.orbitStartPitch - (hp.y - knot.orbitStartY) * 4.0, -1.25, 1.25);
+      }
+
+      // 2. Handle Active 3D Orb Dragging!
+      if (knot.dragOrb) {
+        let newWorldPos = null;
+        if (state.isVR) {
+          const gear = knot.dragHand === 'left' ? leftGear : rightGear;
+          const handPos = new THREE.Vector3();
+          gear.tip.getWorldPosition(handPos);
+          // If hand is close to knot (direct grab), follow hand 1:1 in 3D! Otherwise follow ray on dragPlane!
+          if (handPos.distanceTo(KNOT_WORLD_POS) < 0.78) {
+            newWorldPos = handPos;
+          } else {
+            const { origin, dir } = getHandRay(knot.dragHand);
+            raycaster.set(origin, dir);
+            if (raycaster.ray.intersectPlane(knot.dragPlane, hitPlanePt)) newWorldPos = hitPlanePt.clone();
+          }
+        } else {
+          const { origin, dir } = getHandRay('mouse');
+          raycaster.set(origin, dir);
+          if (raycaster.ray.intersectPlane(knot.dragPlane, hitPlanePt)) newWorldPos = hitPlanePt.clone();
+        }
+
+        if (newWorldPos) {
+          knot.dragMoved += newWorldPos.distanceTo(knot.dragStartWorld);
+          knot.dragStartWorld.copy(newWorldPos);
+          const localPos = knotPivot.worldToLocal(newWorldPos.clone());
+          // Clamp gently inside comfortable 3D sphere shell
+          if (localPos.length() > R * 1.22) localPos.setLength(R * 1.22);
+          knot.dragOrb.pos.copy(localPos);
+          knot.hoveredSocket = findNearestSocketToLocal(localPos, 0.30);
+        }
+        leftGear.beam.visible = false; rightGear.beam.visible = false;
+        leftGear.dot.visible = false; rightGear.dot.visible = false;
+        return;
+      }
+
+      // 3. Normal Hover & Pointer Beams
+      const uiMeshes = [...dockButtons.map(b => b.mesh)];
+      if (worldModal.visible) uiMeshes.push(modalPlane);
+      const orbMeshes = state.screen === 'playing' ? knot.orbs.map(o => o.hitMesh) : [];
+      const sockMeshes = state.screen === 'playing' ? knot.sockets.filter(s => !s.orb).map(s => s.hitMesh) : [];
+      const allTargets = [...uiMeshes, ...orbMeshes, ...sockMeshes];
+
+      let newDock = null;
+      knot.hoveredOrb = null;
+      knot.hoveredSocket = null;
+
+      const evalHands = state.isVR ? ['left', 'right'] : ['mouse'];
+      evalHands.forEach(hid => {
+        const gear = hid === 'left' ? leftGear : rightGear;
+        const { origin, dir } = getHandRay(hid);
+        raycaster.set(origin, dir);
+
+        // Direct hand-touch check first in VR!
+        if (state.isVR && gear.connected && state.screen === 'playing') {
+          const hp = new THREE.Vector3(); gear.tip.getWorldPosition(hp);
+          const nearOrb = findNearestOrbToPoint(hp, 0.11);
+          if (nearOrb) knot.hoveredOrb = nearOrb;
+        }
+
+        const hits = raycaster.intersectObjects(allTargets, false);
+        let hitPt = origin.clone().addScaledVector(dir, 1.8);
+        if (hits.length > 0) {
+          const obj = hits[0].object;
+          hitPt = hits[0].point.clone();
+          if (obj.userData.dockBtn) newDock = obj.userData.dockBtn;
+          else if (obj.userData.orbRef) knot.hoveredOrb = obj.userData.orbRef;
+          else if (obj.userData.socketRef) knot.hoveredSocket = obj.userData.socketRef;
+        }
+
+        const showBeam = state.isVR && gear.connected && state.screen !== 'menu';
+        gear.beam.visible = showBeam;
+        gear.dot.visible = showBeam && hits.length > 0;
+        if (showBeam) {
+          gear.beam.position.copy(origin);
+          gear.beam.lookAt(hitPt);
+          gear.beam.scale.set(1, 1, origin.distanceTo(hitPt));
+          gear.dot.position.copy(hitPt);
+        }
+      });
+
+      if (newDock !== hoveredDockBtn) {
+        if (hoveredDockBtn) { hoveredDockBtn.hovered = false; drawDockBtn(hoveredDockBtn); }
+        hoveredDockBtn = newDock;
+        if (hoveredDockBtn) { hoveredDockBtn.hovered = true; drawDockBtn(hoveredDockBtn); }
+      }
+    }
+
+    function handleTriggerDown(handId) {
+      sfx.init();
+      if (state.screen === 'menu') return;
+
+      const { origin, dir } = getHandRay(handId);
+      raycaster.set(origin, dir);
+
+      // 1. Check Floating Dock & Win Modal first
+      const uiMeshes = [...dockButtons.map(b => b.mesh)];
+      if (worldModal.visible) uiMeshes.push(modalPlane);
+      const uiHits = raycaster.intersectObjects(uiMeshes, false);
+      if (uiHits.length > 0) {
+        const obj = uiHits[0].object;
+        if (obj.userData.dockBtn) {
+          sfx.uiClick();
+          const id = obj.userData.dockBtn.id;
+          if (id === 'spin_l') knot.targetYaw += Math.PI / 3;
+          else if (id === 'spin_r') knot.targetYaw -= Math.PI / 3;
+          else if (id === 'undo') undoLastMove();
+          else if (id === 'reset') loadLevel(state.levelIndex);
+          else if (id === 'next') loadLevel((state.levelIndex + 1) % LEVELS.length);
+          return;
+        }
+        if (obj.userData.isModal && worldModal.visible && worldModal.userData.nextAction) {
+          sfx.uiClick();
+          worldModal.userData.nextAction();
+          return;
+        }
+      }
+
+      if (state.screen !== 'playing') return;
+
+      // 2. Check Direct Hand Touch Orb (VR) OR Raycast Orb / Open Socket
+      let hitOrb = null;
+      let hitEmptySock = null;
+
+      if (state.isVR) {
+        const hp = new THREE.Vector3();
+        (handId === 'left' ? leftGear : rightGear).tip.getWorldPosition(hp);
+        hitOrb = findNearestOrbToPoint(hp, 0.12);
+      }
+      if (!hitOrb) {
+        const orbHits = raycaster.intersectObjects(knot.orbs.map(o => o.hitMesh), false);
+        if (orbHits.length > 0) hitOrb = orbHits[0].object.userData.orbRef;
+      }
+      if (!hitOrb) {
+        const sockHits = raycaster.intersectObjects(knot.sockets.filter(s => !s.orb).map(s => s.hitMesh), false);
+        if (sockHits.length > 0) hitEmptySock = sockHits[0].object.userData.socketRef;
+      }
+
+      // If an orb is already selected (2-Tap Swap mode!) and player taps an empty socket -> Move immediately!
+      if (knot.selectedOrb && hitEmptySock) {
+        moveOrSwapOrbToSocket(knot.selectedOrb, hitEmptySock, true);
+        knot.selectedOrb = null;
+        return;
+      }
+
+      if (hitOrb) {
+        // Begin potential Drag (if released quickly with minimal movement, acts as clean 2-Tap Swap!)
+        knot.dragOrb = hitOrb;
+        knot.dragHand = handId;
+        knot.dragMoved = 0;
+        const orbWorld = new THREE.Vector3();
+        hitOrb.group.getWorldPosition(orbWorld);
+        knot.dragStartWorld.copy(orbWorld);
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+        knot.dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), orbWorld);
+        sfx.orbGrab();
+        if (handId === 'left' || handId === 'right') triggerHaptics(handId, 0.45, 35);
+      } else {
+        knot.selectedOrb = null;
+      }
+    }
+
+    function handleTriggerUp(handId) {
+      if (!knot.dragOrb) return;
+      if (handId && knot.dragHand && handId !== knot.dragHand) return;
+
+      const orb = knot.dragOrb;
+      const moved = knot.dragMoved;
+      const dropSock = knot.hoveredSocket;
+      knot.dragOrb = null;
+      knot.dragHand = null;
+      knot.hoveredSocket = null;
+
+      if (moved < 0.055) {
+        // Quick Tap -> 2-Tap Swap Mode!
+        orb.pos.copy(knot.sockets[orb.socketId].pos);
+        if (!knot.selectedOrb) {
+          knot.selectedOrb = orb;
+          sfx.orbSelect();
+          state.statusHint = 'NOW TAP ANOTHER ORB OR EMPTY SOCKET TO SWAP!';
+          state.hudDirty = true;
+        } else if (knot.selectedOrb === orb) {
+          knot.selectedOrb = null;
+          state.statusHint = 'GRAB & DRAG OR 2-TAP ORBS TO SWAP';
+          state.hudDirty = true;
+        } else {
+          const targetSock = knot.sockets[orb.socketId];
+          moveOrSwapOrbToSocket(knot.selectedOrb, targetSock, true);
+          knot.selectedOrb = null;
+          state.statusHint = 'GRAB & DRAG OR 2-TAP ORBS TO SWAP';
+          state.hudDirty = true;
+        }
+        return;
+      }
+
+      // Drag & Drop release -> Snap to nearest socket (Move or Swap!)
+      knot.selectedOrb = null;
+      const finalSock = dropSock || findNearestSocketToLocal(orb.pos, 0.45) || knot.sockets[orb.socketId];
+      moveOrSwapOrbToSocket(orb, finalSock, true);
+    }
+
+    function handleGripDown(handId) {
+      sfx.init();
+      if (state.screen === 'menu') return;
+      knot.orbitGrab = true;
+      knot.orbitHand = handId;
+      const hp = new THREE.Vector3();
+      (handId === 'left' ? leftGear : rightGear).tip.getWorldPosition(hp);
+      knot.orbitStartX = hp.x;
+      knot.orbitStartY = hp.y;
+      knot.orbitStartYaw = knot.targetYaw;
+      knot.orbitStartPitch = knot.targetPitch;
+    }
+    function handleGripUp(handId) {
+      if (knot.orbitGrab && knot.orbitHand === handId) {
+        knot.orbitGrab = false;
+        knot.orbitHand = null;
+      }
+    }
+
+    function setupVRController(index) {
+      const ctrl = renderer.xr.getController(index);
+      playerRig.add(ctrl);
+      ctrl.userData.handedness = index === 0 ? 'right' : 'left';
+
+      ctrl.addEventListener('connected', (ev) => {
+        const hand = ev.data && ev.data.handedness ? ev.data.handedness : (index === 0 ? 'right' : 'left');
+        ctrl.userData.handedness = hand;
+        const gear = hand === 'left' ? leftGear : rightGear;
+        gear.connected = true;
+        gear.gamepad = ev.data ? ev.data.gamepad : null;
+        ctrl.add(gear.root);
+        gear.root.position.set(0, 0, 0); gear.root.rotation.set(0, 0, 0);
+      });
+      ctrl.addEventListener('disconnected', () => {
+        const gear = ctrl.userData.handedness === 'left' ? leftGear : rightGear;
+        gear.connected = false; gear.gamepad = null;
+        gear.beam.visible = false; gear.dot.visible = false;
+      });
+      ctrl.addEventListener('selectstart',  () => handleTriggerDown(ctrl.userData.handedness));
+      ctrl.addEventListener('selectend',    () => handleTriggerUp(ctrl.userData.handedness));
+      ctrl.addEventListener('squeezestart', () => handleGripDown(ctrl.userData.handedness));
+      ctrl.addEventListener('squeezeend',   () => handleGripUp(ctrl.userData.handedness));
+    }
+    setupVRController(0);
+    setupVRController(1);
+
+    // Desktop Mouse & Keyboard Controls
+    let desktopOrbiting = false;
+    let dStartX = 0, dStartY = 0, dStartYaw = 0, dStartPitch = 0;
+
+    function updateMouse(e) {
+      mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    }
+    window.addEventListener('contextmenu', e => { if (state.screen !== 'menu') e.preventDefault(); });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (state.isVR || state.screen === 'menu') return;
+      if (e.target.closest('#desktop-bar')) return;
+      updateMouse(e);
+      if (e.button === 2) {
+        desktopOrbiting = true;
+        dStartX = e.clientX; dStartY = e.clientY;
+        dStartYaw = knot.targetYaw; dStartPitch = knot.targetPitch;
+        return;
+      }
+      if (e.button === 0) handleTriggerDown('mouse');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (state.isVR) return;
+      updateMouse(e);
+      if (desktopOrbiting) {
+        knot.targetYaw   = dStartYaw   + (e.clientX - dStartX) * 0.010;
+        knot.targetPitch = THREE.MathUtils.clamp(dStartPitch + (e.clientY - dStartY) * 0.008, -1.25, 1.25);
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (state.isVR) return;
+      if (e.button === 2) desktopOrbiting = false;
+      if (e.button === 0) handleTriggerUp('mouse');
+    });
+
+    const keysDown = { KeyA: false, KeyD: false, KeyW: false, KeyS: false, ArrowLeft: false, ArrowRight: false, ArrowUp: false, ArrowDown: false };
+    window.addEventListener('keydown', (e) => {
+      if (e.code in keysDown) keysDown[e.code] = true;
+      if (state.screen === 'menu') return;
+      if (e.code === 'KeyZ') undoLastMove();
+      else if (e.code === 'KeyR') loadLevel(state.levelIndex);
+    });
+    window.addEventListener('keyup', (e) => { if (e.code in keysDown) keysDown[e.code] = false; });
+
+    // =========================================================================
+    // MENU, LEVEL SELECTOR & WEBXR SESSION
+    // =========================================================================
+    const levelGridEl = document.getElementById('level-grid');
+    function renderLevelCards() {
+      levelGridEl.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const best = records[idx] || 0;
+        const stars = best > 0 ? '★'.repeat(best) + '☆'.repeat(3 - best) : '☆☆☆';
+        const card = document.createElement('div');
+        card.className = `level-card${idx === state.selectedLevel ? ' active' : ''}`;
+        card.innerHTML = `
+          <div class="l-top"><span>LEVEL ${idx + 1}</span><span class="l-stars">${stars}</span></div>
+          <div class="l-name">${lvl.name}</div>
+          <div class="l-meta">${lvl.initPerm.length} Orbs • ${lvl.edges.length} Ropes</div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedLevel = idx;
+          renderLevelCards();
+          loadLevel(idx);
+          state.screen = 'menu';
+        });
+        levelGridEl.appendChild(card);
+      });
+    }
+    renderLevelCards();
+
+    function wireSeg(id, cb) {
+      const el = document.getElementById(id);
+      el.querySelectorAll('.seg-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          el.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          cb(b.dataset.val);
+        });
+      });
+    }
+    wireSeg('posture-group', v => { state.posture = v; applyPostureOffset(); });
+    wireSeg('audio-group', v => { state.audioEnabled = (v === 'on'); });
+
+    const overlayEl = document.getElementById('overlay');
+    const desktopBar = document.getElementById('desktop-bar');
+    const vrBtn = document.getElementById('btn-enter-vr');
+    const vrStatusEl = document.getElementById('vr-status');
+
+    document.getElementById('bar-undo').addEventListener('click', undoLastMove);
+    document.getElementById('bar-reset').addEventListener('click', () => loadLevel(state.levelIndex));
+    document.getElementById('bar-next').addEventListener('click', () => loadLevel((state.levelIndex + 1) % LEVELS.length));
+    document.getElementById('bar-menu').addEventListener('click', () => {
+      state.screen = 'menu'; worldModal.visible = false;
+      overlayEl.classList.remove('hidden'); desktopBar.classList.remove('visible');
+    });
+
+    document.getElementById('btn-desktop').addEventListener('click', () => {
+      sfx.init();
+      state.isVR = false;
+      overlayEl.classList.add('hidden');
+      desktopBar.classList.add('visible');
+      applyPostureOffset();
+      loadLevel(state.selectedLevel);
+    });
+
+    async function checkVR() {
+      if (!('xr' in navigator)) {
+        vrBtn.textContent = 'VR Not Available Here'; vrBtn.disabled = true;
+        vrStatusEl.textContent = 'Open this HTTPS page in Meta Quest Browser for VR, or click Play on Desktop.';
+        return;
+      }
+      try {
+        const ok = await navigator.xr.isSessionSupported('immersive-vr');
+        if (ok) {
+          vrBtn.textContent = 'Enter VR'; vrBtn.disabled = false;
+          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose a level and tap Enter VR.';
+        } else {
+          vrBtn.textContent = 'VR Headset Not Detected'; vrBtn.disabled = true;
+          vrStatusEl.textContent = 'No VR headset detected here — preview all 6 3D knots right now on Desktop!';
+        }
+      } catch (_) {
+        vrBtn.textContent = 'VR Unavailable'; vrBtn.disabled = true;
+        vrStatusEl.textContent = 'WebXR requires HTTPS (GitHub Pages) or localhost.';
+      }
+    }
+    checkVR();
+
+    vrBtn.addEventListener('click', async () => {
+      sfx.init();
+      try {
+        const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+        session.addEventListener('end', () => {
+          state.isVR = false; state.screen = 'menu';
+          playerRig.add(leftGear.root, rightGear.root);
+          overlayEl.classList.remove('hidden');
+          applyPostureOffset();
+        });
+        renderer.xr.setReferenceSpaceType('local-floor');
+        await renderer.xr.setSession(session);
+        state.isVR = true;
+        overlayEl.classList.add('hidden');
+        desktopBar.classList.remove('visible');
+        applyPostureOffset();
+        loadLevel(state.selectedLevel);
+      } catch (err) {
+        vrStatusEl.textContent = `Could not start VR session: ${err.message}`;
+      }
+    });
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      state.elapsed += dt;
+
+      motes.rotation.y = Math.sin(state.elapsed * 0.14) * 0.08;
+      leftGear.ring.rotation.z -= dt * 2.2;
+      rightGear.ring.rotation.z += dt * 2.2;
+
+      // Desktop smooth WASD / Arrow 360° orbit
+      if (!state.isVR && state.screen !== 'menu') {
+        const dyaw   = (keysDown.KeyA || keysDown.ArrowLeft ? 1 : 0) - (keysDown.KeyD || keysDown.ArrowRight ? 1 : 0);
+        const dpitch = (keysDown.KeyW || keysDown.ArrowUp   ? 1 : 0) - (keysDown.KeyS || keysDown.ArrowDown  ? 1 : 0);
+        if (dyaw !== 0) knot.targetYaw += dyaw * dt * 2.1;
+        if (dpitch !== 0) knot.targetPitch = THREE.MathUtils.clamp(knot.targetPitch + dpitch * dt * 1.6, -1.25, 1.25);
+      } else if (state.screen === 'menu') {
+        knot.targetYaw += dt * 0.35;
+      }
+
+      // Freed birds soaring into canyon sky
+      for (let i = freedBirds.length - 1; i >= 0; i--) {
+        const fb = freedBirds[i];
+        fb.age += dt;
+        const t = fb.age;
+        fb.prevPos.copy(fb.mesh.position);
+        fb.mesh.position.x = fb.startPos.x + Math.sin(t * 2.5 * fb.dir) * 0.72;
+        fb.mesh.position.y = fb.startPos.y + t * 1.45 + Math.sin(t * 7) * 0.08;
+        fb.mesh.position.z = fb.startPos.z + Math.sin(Math.min(Math.PI, t * 1.4)) * 0.65 - t * 0.45;
+        const vel = fb.mesh.position.clone().sub(fb.prevPos);
+        if (vel.lengthSq() > 0.00001) fb.mesh.lookAt(fb.mesh.position.clone().add(vel));
+        const fl = Math.sin(t * 28) * 0.96;
+        fb.mesh.userData.wL.rotation.z = fl; fb.mesh.userData.wR.rotation.z = -fl;
+        fb.sparkClock += dt;
+        if (fb.sparkClock > 0.08) { fb.sparkClock = 0; spawnShards(fb.mesh.position, fb.mesh.userData.theme.hex, 2, 1.3, 0.9); }
+        if (t > 4.6) { scene.remove(fb.mesh); freedBirds.splice(i, 1); }
+      }
+
+      // Shards pool
+      for (const s of shards) {
+        if (!s.active) continue;
+        s.life += dt;
+        if (s.life >= s.maxLife) { s.active = false; s.mesh.visible = false; continue; }
+        s.vel.y -= 5.2 * dt;
+        s.mesh.position.addScaledVector(s.vel, dt);
+        s.mesh.rotation.x += s.rotVel.x * dt; s.mesh.rotation.y += s.rotVel.y * dt;
+        s.mesh.material.opacity = 1 - s.life / s.maxLife;
+      }
+
+      if (state.screen !== 'menu') {
+        updatePointersAndDrag();
+      }
+      updateKnotVisuals(dt);
+
+      state.hudTimer += dt;
+      if (state.hudDirty && state.hudTimer >= 0.05) {
+        state.hudTimer = 0;
+        updateHUD();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    applyPostureOffset();
+    loadLevel(0);
+    state.screen = 'menu';
+    updateHUD();
+    renderer.setAnimationLoop(animate);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
