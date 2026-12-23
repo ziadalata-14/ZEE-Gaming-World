@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>RoboSort VR — ZEE-R5 CNC Shape Sorter</title>
+  <title>RoboSort VR Pro v4 — ZEE-R5 Advanced CNC Shape Sorter</title>
   <style>
     :root {
-      --bg-panel: rgba(12, 17, 25, 0.86);
-      --border: rgba(56, 189, 248, 0.32);
+      --bg-panel: rgba(11, 16, 24, 0.88);
+      --border: rgba(56, 189, 248, 0.34);
       --accent: #38bdf8;
       --good: #34d399;
       --warn: #f59e0b;
       --bad: #ef4444;
+      --gold: #facc15;
       --text: #eef4fc;
       --muted: #94a8c0;
     }
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #12161d;
+      overflow: hidden; background: #10151d;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       color: var(--text);
     }
@@ -37,11 +38,11 @@
       border-radius: 12px;
       padding: 11px 15px;
       pointer-events: auto;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      box-shadow: 0 10px 32px rgba(0,0,0,0.48);
     }
     .brand-title {
       font-size: 15px; font-weight: 800; letter-spacing: 0.6px;
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .badge {
       font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
@@ -50,24 +51,27 @@
     }
     .badge.warn { background: rgba(245,158,11,0.22); color: #fcd34d; border-color: rgba(245,158,11,0.5); }
     .badge.hard { background: rgba(239,68,68,0.24); color: #fca5a5; border-color: rgba(239,68,68,0.55); }
+    .badge.gold { background: rgba(250,204,21,0.22); color: #fef08a; border-color: rgba(250,204,21,0.55); }
 
-    .stats-row { display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
-    .stat-item { display: flex; flex-direction: column; min-width: 52px; }
+    .stats-row { display: flex; gap: 13px; margin-top: 8px; flex-wrap: wrap; }
+    .stat-item { display: flex; flex-direction: column; min-width: 48px; }
     .stat-label { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: 0.7px; }
-    .stat-value { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-value { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .stat-value.good { color: var(--good); }
     .stat-value.accent { color: var(--accent); }
     .stat-value.warn { color: var(--warn); }
     .stat-value.bad { color: var(--bad); }
+    .stat-value.gold { color: var(--gold); }
 
-    .lvl-bar { display: flex; gap: 5px; margin-top: 9px; }
+    .lvl-bar { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
     .lvl-btn {
-      flex: 1; padding: 5px 8px; font-size: 11px; font-weight: 700; border-radius: 7px;
+      flex: 1; min-width: 60px; padding: 5px 6px; font-size: 10.5px; font-weight: 700; border-radius: 7px;
       background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid rgba(255,255,255,0.14);
       cursor: pointer; transition: all 0.15s;
     }
     .lvl-btn.active { background: rgba(56,189,248,0.24); color: #bae6fd; border-color: #38bdf8; }
-    .lvl-btn.timer-on { background: rgba(245,158,11,0.24); color: #fde68a; border-color: #f59e0b; }
+    .lvl-btn.on-warn { background: rgba(245,158,11,0.24); color: #fde68a; border-color: #f59e0b; }
+    .lvl-btn.on-good { background: rgba(52,211,153,0.22); color: #a7f3d0; border-color: #34d399; }
 
     #holes-strip {
       margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);
@@ -79,19 +83,22 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
     .hole-chip.filled {
-      opacity: 0.5; text-decoration: line-through;
+      opacity: 0.48; text-decoration: line-through;
       border-color: var(--good); background: rgba(52,211,153,0.15);
+    }
+    .hole-chip.cap-needed {
+      border-color: var(--gold); background: rgba(250,204,21,0.18); color: #fef08a;
     }
     .hole-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-    #controls-panel { width: 278px; max-height: calc(100vh - 88px); overflow-y: auto; }
+    #controls-panel { width: 280px; max-height: calc(100vh - 88px); overflow-y: auto; }
     .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .panel-header h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
-    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .btn-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
     button {
       background: rgba(255,255,255,0.08); color: var(--text);
       border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 600;
+      border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 600;
       cursor: pointer; transition: all 0.14s ease;
     }
     button:hover { background: rgba(56,189,248,0.22); border-color: var(--accent); }
@@ -115,7 +122,7 @@
 
     #hud-bottom {
       position: fixed; bottom: 12px; left: 12px;
-      pointer-events: none; z-index: 20; max-width: 540px;
+      pointer-events: none; z-index: 20; max-width: 580px;
     }
     .key-hints { font-size: 11px; color: var(--muted); line-height: 1.5; pointer-events: auto; }
     kbd {
@@ -136,6 +143,7 @@
     #toast.warn { border-color: var(--warn); color: #fde68a; }
     #toast.bad { border-color: var(--bad); color: #fecaca; }
     #toast.good { border-color: var(--good); color: #a7f3d0; }
+    #toast.gold { border-color: var(--gold); color: #fef08a; }
 
     #VRButton {
       bottom: 16px !important; right: 16px !important; left: auto !important;
@@ -147,7 +155,7 @@
       z-index: 25 !important;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 780px) {
       #controls-panel { width: 224px; }
       #hud-bottom { display: none; }
     }
@@ -165,18 +173,23 @@
   <div id="canvas-container"></div>
 
   <div id="hud-top">
-    <div class="panel" style="max-width: 460px;">
+    <div class="panel" style="max-width: 495px;">
       <div class="brand-title">
-        ROBOSORT VR <span class="badge" id="ui-lvl-badge">LVL 1 &bull; BASIC</span>
+        ROBOSORT VR PRO <span class="badge" id="ui-lvl-badge">LVL 1 &bull; BASIC</span>
+        <span class="badge gold hidden" id="ui-slowmo-badge">SLOW-MO BELT</span>
       </div>
       <div class="stats-row">
         <div class="stat-item">
-          <span class="stat-label">Holes Filled</span>
+          <span class="stat-label">Tasks</span>
           <span class="stat-value good" id="ui-filled">0 / 4</span>
         </div>
         <div class="stat-item">
           <span class="stat-label">Score</span>
           <span class="stat-value accent" id="ui-score">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Best</span>
+          <span class="stat-value gold" id="ui-best">0</span>
         </div>
         <div class="stat-item">
           <span class="stat-label">Combo</span>
@@ -187,20 +200,22 @@
           <span class="stat-value" id="ui-timer">OFF</span>
         </div>
         <div class="stat-item">
-          <span class="stat-label">Belt Speed</span>
+          <span class="stat-label">Belt</span>
           <span class="stat-value" id="ui-belt">1.0x</span>
         </div>
       </div>
 
       <div class="lvl-bar">
-        <button class="lvl-btn active" id="btn-lvl-1">Lvl 1 Basic</button>
-        <button class="lvl-btn" id="btn-lvl-2">Lvl 2 Fast</button>
-        <button class="lvl-btn" id="btn-lvl-3">Lvl 3 Timed</button>
+        <button class="lvl-btn active" id="btn-lvl-1">L1 Basic</button>
+        <button class="lvl-btn" id="btn-lvl-2">L2 Roll+QC</button>
+        <button class="lvl-btn" id="btn-lvl-3">L3 Pro+Time</button>
+        <button class="lvl-btn" id="btn-lvl-4">L4 Assembly</button>
+        <button class="lvl-btn" id="btn-rot-toggle">Rot: OFF</button>
         <button class="lvl-btn" id="btn-timer-toggle">Timer: OFF</button>
       </div>
 
       <div id="holes-strip">
-        <span style="color:var(--muted);font-weight:700;">NEEDED:</span>
+        <span style="color:var(--muted);font-weight:700;">PLATE:</span>
         <span id="holes-list" style="display:flex;gap:5px;flex-wrap:wrap;"></span>
       </div>
     </div>
@@ -213,8 +228,9 @@
       <div id="panel-body">
         <div class="btn-row">
           <button id="mode-ik" class="active" style="flex:1;">IK Target</button>
-          <button id="mode-manual" style="flex:1;">Manual Joints</button>
-          <button id="btn-audio" class="active" title="Toggle Audio">SFX</button>
+          <button id="mode-manual" style="flex:1;">Manual</button>
+          <button id="btn-audio" class="active" title="Toggle Servo & SFX">SFX</button>
+          <button id="btn-bgm" title="Toggle Synth Workshop Beat">BGM</button>
         </div>
 
         <div id="ik-controls">
@@ -263,14 +279,15 @@
         </div>
 
         <div class="btn-row">
-          <button id="btn-spawn" class="primary" style="flex:1;">+ Feed Shape (N)</button>
-          <button id="btn-stance" style="flex:1;">Stand/Sit</button>
+          <button id="btn-spawn" class="primary" style="flex:1;">+ Feed (N)</button>
+          <button id="btn-pause" style="flex:1;">Pause Belt</button>
           <button id="btn-reset" class="danger">New Plate</button>
         </div>
         <div class="btn-row" style="margin-bottom:0;">
-          <button id="cam-front" style="flex:1;">Front</button>
-          <button id="cam-side" style="flex:1;">Side</button>
-          <button id="cam-top" style="flex:1;">Top</button>
+          <button id="btn-stance" style="flex:1;">Stand/Sit</button>
+          <button id="cam-front">Front</button>
+          <button id="cam-side">Side</button>
+          <button id="cam-top">Top</button>
         </div>
       </div>
     </div>
@@ -278,17 +295,17 @@
 
   <div id="hud-bottom">
     <div class="panel key-hints">
-      <strong>Goal:</strong> Grab matching shapes off the conveyor (moves Front &rarr; Back) and drop them into the matching CNC holes!<br />
-      <strong>Desktop:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &bull;
-      <kbd>Q</kbd>/<kbd>E</kbd> Up/Down &bull; <kbd>T</kbd>/<kbd>G</kbd> Pitch &bull; <kbd>0</kbd> Level &bull;
-      <kbd>R</kbd>/<kbd>F</kbd> Roll &bull; <kbd>Space</kbd> Grip &bull; <kbd>N</kbd> Feed Shape<br />
+      <strong>Advanced Features:</strong> Twist <kbd>R</kbd>/<kbd>F</kbd> (VR Right Stick X) to align keyed shapes &bull;
+      Toss smoking red <strong>REJECTS</strong> into the Red Scrap Bin for +150 QC &bull;
+      Lock <strong>24K GOLD</strong> parts for 3x Score &amp; Slow-Mo Belt &bull;
+      Pitch <kbd>T</kbd>/<kbd>G</kbd> (Right Stick Y) for sideways cylinders!<br />
       <strong>VR:</strong> <em>Right Grip</em> Move &bull; <em>Right Trigger</em> Clamp &bull;
-      <em>Right Stick</em> Pitch (Y) &amp; Roll (X) &bull; <em>B / Stick Click</em> Level 0° &bull;
+      <em>Right Stick</em> Pitch (Y) / Roll (X) &bull; <em>B / Stick Click</em> Level 0° &bull;
       <em>Left Grip</em> Tilt Pitch &bull; Poke 3D Bench Buttons
     </div>
   </div>
 
-  <div id="toast">Welcome to RoboSort VR! Match shapes from the belt into the CNC holes.</div>
+  <div id="toast">Welcome to RoboSort VR Pro v4! Match shapes, align keyed holes, scrap rejects & catch Gold!</div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -297,18 +314,21 @@
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     // =========================================================================
-    // AUDIO SYNTHESIZER (Servo Whir, Pneumatic Hiss, Mechanical Seat Lock, Buzz)
+    // AUDIO SYNTHESIZER (Servo Hum, Pneumatic Hiss, Scanner Beep, Gold Fanfare, BGM)
     // =========================================================================
     class WorkshopAudio {
       constructor() {
         this.ctx = null;
         this.enabled = true;
+        this.bgmEnabled = false;
+        this.bgmStep = 0;
+        this.bgmTimer = 0;
         this.servoOsc = null;
         this.servoGain = null;
         this.servoFilter = null;
       }
       init() {
-        if (!this.enabled) return;
+        if (!this.enabled && !this.bgmEnabled) return;
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) this.ctx = new AC();
@@ -338,6 +358,30 @@
         this.servoGain.gain.setTargetAtTime(targetGain, now, 0.04);
         this.servoOsc.frequency.setTargetAtTime(125 + clamped * 220, now, 0.04);
         this.servoFilter.frequency.setTargetAtTime(380 + clamped * 900, now, 0.04);
+      }
+      tickBGM(dt, speedMult = 1.0) {
+        if (!this.bgmEnabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const stepDur = Math.max(0.14, 0.23 / Math.sqrt(speedMult));
+        this.bgmTimer -= dt;
+        if (this.bgmTimer > 0) return;
+        this.bgmTimer = stepDur;
+        const bassSeq = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
+        const note = bassSeq[this.bgmStep % bassSeq.length];
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filt = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(note, now);
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(this.bgmStep % 2 === 0 ? 520 : 320, now);
+        g.gain.setValueAtTime(0.032, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + stepDur * 0.88);
+        osc.connect(filt).connect(g).connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + stepDur * 0.9);
+        this.bgmStep++;
       }
       playPneumatic(closing = true) {
         this.init();
@@ -378,11 +422,25 @@
         osc.start(now); osc2.start(now);
         osc.stop(now + 0.16); osc2.stop(now + 0.16);
       }
-      playSlotLock(combo = 1) {
+      playScanBeep(kind = 'good') {
         this.init();
         if (!this.enabled || !this.ctx) return;
         const now = this.ctx.currentTime;
-        // Mechanical hydraulic thud
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = kind === 'reject' ? 'sawtooth' : 'sine';
+        const freq = kind === 'gold' ? 1480 : kind === 'reject' ? 320 : 1040;
+        osc.frequency.setValueAtTime(freq, now);
+        if (kind === 'gold') osc.frequency.exponentialRampToValueAtTime(2090, now + 0.10);
+        g.gain.setValueAtTime(0.045, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.12);
+      }
+      playSlotLock(combo = 1, isGold = false) {
+        this.init();
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
         const thud = this.ctx.createOscillator();
         const tg = this.ctx.createGain();
         thud.type = 'sine';
@@ -393,24 +451,39 @@
         thud.connect(tg).connect(this.ctx.destination);
         thud.start(now); thud.stop(now + 0.13);
 
-        // Bright rising harmonic lock chime scaled by combo
-        const base = 523.25 * Math.pow(1.06, Math.min(8, combo - 1));
-        [base, base * 1.25, base * 1.5].forEach((freq, i) => {
+        const base = (isGold ? 659.25 : 523.25) * Math.pow(1.06, Math.min(8, combo - 1));
+        const notes = isGold ? [base, base * 1.25, base * 1.5, base * 2.0] : [base, base * 1.25, base * 1.5];
+        notes.forEach((freq, i) => {
           const t = now + 0.04 + i * 0.055;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = isGold ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.25);
+        });
+      }
+      playScrapBonus() {
+        this.init();
+        if (!this.enabled || !this.ctx) return;
+        [440, 587.33, 880].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.05;
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.10, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          g.gain.setValueAtTime(0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
           osc.connect(g).connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.23);
+          osc.start(t); osc.stop(t + 0.17);
         });
       }
       playWrongBuzz() {
         this.init();
         if (!this.enabled || !this.ctx) return;
-        [210, 155].forEach((freq, i) => {
+        [210, 150].forEach((freq, i) => {
           const t = this.ctx.currentTime + i * 0.10;
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
@@ -432,7 +505,7 @@
           const g = this.ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.10, t);
+          g.gain.setValueAtTime(0.11, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
           osc.connect(g).connect(this.ctx.destination);
           osc.start(t); osc.stop(t + 0.32);
@@ -533,13 +606,13 @@
       return tex;
     }
 
-    function createHazardStripeTexture() {
+    function createHazardStripeTexture(bg = '#eab308', stripe = '#16181d') {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 64;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#eab308';
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 256, 64);
-      ctx.fillStyle = '#16181d';
+      ctx.fillStyle = stripe;
       for (let x = -64; x < 320; x += 36) {
         ctx.beginPath();
         ctx.moveTo(x, 0); ctx.lineTo(x + 18, 0);
@@ -553,7 +626,6 @@
       return tex;
     }
 
-    // Conveyor belt texture with chevrons pointing AWAY from player (-Z, top of canvas)!
     function createConveyorBeltTexture() {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
@@ -565,7 +637,7 @@
         ctx.fillRect(8, y + 4, 240, 22);
         ctx.fillStyle = '#11151b';
         ctx.fillRect(0, y, 256, 4);
-        // Upward chevron (points toward canvas y=0 => UV v=1 => -Z back!)
+        // Upward chevron (points toward -Z back!)
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
         ctx.lineWidth = 3.5;
         ctx.beginPath();
@@ -599,7 +671,53 @@
       ctx.fillText('ZEE GAMING WORLD', 18, 60);
       ctx.fillStyle = '#f59e0b';
       ctx.font = 'bold 12px monospace';
-      ctx.fillText('5-DOF PNEUMATIC ARM', 18, 82);
+      ctx.fillText('5-DOF PRECISION ARM', 18, 82);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createStudioHeaderSignTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 128;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1024, 0);
+      grad.addColorStop(0, '#0a121e');
+      grad.addColorStop(0.5, '#112238');
+      grad.addColorStop(1, '#0a121e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 128);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(6, 6, 1012, 116);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 42px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('ZEE GAMING WORLD  //  ROBOSORT VR PRO', 512, 58);
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText('CNC SHAPE SORTER  •  LASER QC SCANNER  •  5-DOF PRECISION', 512, 98);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createScrapLabelTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#2a0c0c';
+      ctx.fillRect(0, 0, 256, 96);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(4, 4, 248, 88);
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 30px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('REJECT BIN', 128, 44);
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 19px monospace';
+      ctx.fillText('+150 QC BONUS', 128, 76);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
@@ -638,8 +756,8 @@
     // =========================================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1a2029);
-    scene.fog = new THREE.Fog(0x1a2029, 3.0, 8.2);
+    scene.background = new THREE.Color(0x181e27);
+    scene.fog = new THREE.Fog(0x181e27, 3.0, 8.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -653,7 +771,7 @@
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.72;
+    scene.environmentIntensity = 0.75;
     pmrem.dispose();
 
     const vrBtn = VRButton.createButton(renderer);
@@ -663,40 +781,40 @@
     let standingMode = true;
 
     const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.04, 25);
-    camera.position.set(0.05, BENCH_Y + 0.48, 0.86);
+    camera.position.set(0.04, BENCH_Y + 0.50, 0.88);
 
     const vrRig = new THREE.Group();
     vrRig.position.set(0, 0, 0.68);
     scene.add(vrRig);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.0, BENCH_Y + 0.14, 0.10);
+    controls.target.set(0.0, BENCH_Y + 0.14, 0.11);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.minDistance = 0.35;
-    controls.maxDistance = 2.1;
+    controls.maxDistance = 2.2;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.update();
 
-    // Workshop Studio Lighting
-    scene.add(new THREE.HemisphereLight(0xf6f9ff, 0x5c4a38, 0.55));
-    const keyLight = new THREE.DirectionalLight(0xfff7ec, 1.85);
-    keyLight.position.set(1.1, 2.7, 1.35);
+    // Workshop Three-Point Lighting
+    scene.add(new THREE.HemisphereLight(0xf6f9ff, 0x5c4a38, 0.56));
+    const keyLight = new THREE.DirectionalLight(0xfff7ec, 1.88);
+    keyLight.position.set(1.1, 2.75, 1.35);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 6.2;
-    const sd = 1.15;
+    const sd = 1.2;
     keyLight.shadow.camera.left = -sd; keyLight.shadow.camera.right = sd;
     keyLight.shadow.camera.top = sd; keyLight.shadow.camera.bottom = -sd;
     keyLight.shadow.bias = -0.00035;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7cc4ff, 0.75);
+    const rimLight = new THREE.DirectionalLight(0x7cc4ff, 0.78);
     rimLight.position.set(-1.35, 1.95, -0.75);
     scene.add(rimLight);
 
-    const workSpot = new THREE.PointLight(0xfff1dc, 0.8, 2.6);
+    const workSpot = new THREE.PointLight(0xfff1dc, 0.82, 2.6);
     workSpot.position.set(0.0, BENCH_Y + 0.84, 0.25);
     scene.add(workSpot);
 
@@ -705,7 +823,8 @@
     // =========================================================================
     const cncMaps = createCNCAluminumMaps();
     const blackBump = createAnodizedBlackMap();
-    const hazardTex = createHazardStripeTexture();
+    const hazardTex = createHazardStripeTexture('#eab308', '#16181d');
+    const rejectStripeTex = createHazardStripeTexture('#dc2626', '#1a0a0a');
     const conveyorTex = createConveyorBeltTexture();
 
     const matAluminum = new THREE.MeshStandardMaterial({
@@ -721,6 +840,14 @@
     });
     const matBrass = new THREE.MeshStandardMaterial({
       color: 0xdba948, metalness: 0.9, roughness: 0.24
+    });
+    const matGold = new THREE.MeshStandardMaterial({
+      color: 0xffd700, emissive: 0x6b4f00, emissiveIntensity: 0.35,
+      metalness: 0.96, roughness: 0.14
+    });
+    const matReject = new THREE.MeshStandardMaterial({
+      color: 0xb91c1c, map: rejectStripeTex, emissive: 0x450a0a, emissiveIntensity: 0.45,
+      metalness: 0.45, roughness: 0.55
     });
     const matBlackServo = new THREE.MeshStandardMaterial({
       color: 0x1b2028, bumpMap: blackBump, bumpScale: 0.0015,
@@ -750,29 +877,29 @@
     });
 
     // =========================================================================
-    // WORKSHOP ENVIRONMENT (Bench, Pegboard, Props, Conveyor Front->Back)
+    // WORKSHOP ENVIRONMENT (Bench, Pegboard, Studio Sign, Conveyor + Laser Gate, Scrap Bin)
     // =========================================================================
     const workshop = new THREE.Group();
     scene.add(workshop);
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(10, 10),
-      new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.92 })
+      new THREE.MeshStandardMaterial({ color: 0x20252e, roughness: 0.92 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     workshop.add(floor);
 
     const benchTop = new THREE.Mesh(
-      new THREE.BoxGeometry(1.92, 0.06, 0.98),
+      new THREE.BoxGeometry(1.94, 0.06, 1.00),
       new THREE.MeshStandardMaterial({ map: createWoodTexture(), roughness: 0.60, metalness: 0.04 })
     );
-    benchTop.position.set(0, BENCH_Y - 0.03, 0.02);
+    benchTop.position.set(0, BENCH_Y - 0.03, 0.03);
     benchTop.receiveShadow = true; benchTop.castShadow = true;
     workshop.add(benchTop);
 
     const legMat = new THREE.MeshStandardMaterial({ color: 0x262c35, metalness: 0.6, roughness: 0.55 });
-    [[-0.86, -0.4], [0.86, -0.4], [-0.86, 0.42], [0.86, 0.42]].forEach(([lx, lz]) => {
+    [[-0.87, -0.4], [0.87, -0.4], [-0.87, 0.44], [0.87, 0.44]].forEach(([lx, lz]) => {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, BENCH_Y - 0.06, 0.06), legMat);
       leg.position.set(lx, (BENCH_Y - 0.06) / 2, lz);
       leg.castShadow = true;
@@ -780,7 +907,7 @@
     });
 
     const pegboard = new THREE.Mesh(
-      new THREE.BoxGeometry(1.92, 0.96, 0.026),
+      new THREE.BoxGeometry(1.94, 0.96, 0.026),
       new THREE.MeshStandardMaterial({ map: createPegboardTexture(), roughness: 0.78 })
     );
     pegboard.position.set(0, BENCH_Y + 0.48, -0.45);
@@ -788,16 +915,30 @@
     workshop.add(pegboard);
 
     const frameMat = new THREE.MeshStandardMaterial({ color: 0xb69367, roughness: 0.7 });
-    const topTrim = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.032, 0.042), frameMat);
+    const topTrim = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.032, 0.042), frameMat);
     topTrim.position.set(0, BENCH_Y + 0.96, -0.44);
     workshop.add(topTrim);
 
+    // Illuminated ZEE GAMING WORLD Header Sign above Pegboard
+    const headerFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(1.24, 0.16, 0.028),
+      new THREE.MeshStandardMaterial({ color: 0x0e141d, metalness: 0.6, roughness: 0.4 })
+    );
+    headerFrame.position.set(0, BENCH_Y + 0.85, -0.42);
+    workshop.add(headerFrame);
+    const headerFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.20, 0.145),
+      new THREE.MeshBasicMaterial({ map: createStudioHeaderSignTexture() })
+    );
+    headerFace.position.set(0, BENCH_Y + 0.85, -0.404);
+    workshop.add(headerFace);
+
     function buildWorkshopProps() {
       const tape = new THREE.Mesh(
-        new THREE.TorusGeometry(0.052, 0.017, 14, 28),
+        new THREE.TorusGeometry(0.050, 0.016, 14, 28),
         new THREE.MeshStandardMaterial({ color: 0xe6dec3, roughness: 0.85 })
       );
-      tape.position.set(0.47, BENCH_Y + 0.66, -0.42);
+      tape.position.set(0.54, BENCH_Y + 0.62, -0.42);
       tape.castShadow = true;
       workshop.add(tape);
 
@@ -806,35 +947,32 @@
         const hMat = new THREE.MeshStandardMaterial({ color: handleColor, roughness: 0.52 });
         [-1, 1].forEach(side => {
           const handle = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.08, 6, 10), hMat);
-          handle.position.set(side * 0.017, -0.055, 0);
-          handle.rotation.z = side * 0.15;
+          handle.position.set(side * 0.017, -0.055, 0); handle.rotation.z = side * 0.15;
           g.add(handle);
           const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.045, 0.009), matAluminumDark);
-          jaw.position.set(side * 0.006, 0.025, 0);
-          jaw.rotation.z = -side * 0.14;
+          jaw.position.set(side * 0.006, 0.025, 0); jaw.rotation.z = -side * 0.14;
           g.add(jaw);
         });
         const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 12), matChrome);
-        pivot.rotation.x = Math.PI / 2;
-        g.add(pivot);
+        pivot.rotation.x = Math.PI / 2; g.add(pivot);
         g.position.set(x, y, -0.42);
         workshop.add(g);
       }
-      addPliers(0.46, BENCH_Y + 0.36, 0xb92b27);
-      addPliers(0.58, BENCH_Y + 0.36, 0x1e56a0);
+      addPliers(0.50, BENCH_Y + 0.35, 0xb92b27);
+      addPliers(0.62, BENCH_Y + 0.35, 0x1e56a0);
 
       const rack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.018, 0.04), frameMat);
-      rack.position.set(0.27, BENCH_Y + 0.39, -0.42);
+      rack.position.set(0.30, BENCH_Y + 0.38, -0.42);
       workshop.add(rack);
-      [0.22, 0.27, 0.32].forEach(sx => {
+      [0.25, 0.30, 0.35].forEach(sx => {
         const h = new THREE.Mesh(
           new THREE.CylinderGeometry(0.011, 0.012, 0.075, 10),
           new THREE.MeshStandardMaterial({ color: 0xdfb128, roughness: 0.45 })
         );
-        h.position.set(sx, BENCH_Y + 0.43, -0.41);
+        h.position.set(sx, BENCH_Y + 0.42, -0.41);
         workshop.add(h);
         const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.09, 8), matChrome);
-        shaft.position.set(sx, BENCH_Y + 0.34, -0.41);
+        shaft.position.set(sx, BENCH_Y + 0.33, -0.41);
         workshop.add(shaft);
       });
 
@@ -843,12 +981,10 @@
         new THREE.CapsuleGeometry(0.013, 0.075, 8, 12),
         new THREE.MeshStandardMaterial({ color: 0xb52d26, roughness: 0.45 })
       );
-      sdHandle.rotation.z = Math.PI / 2;
-      sdGroup.add(sdHandle);
+      sdHandle.rotation.z = Math.PI / 2; sdGroup.add(sdHandle);
       const sdShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.11, 8), matChrome);
-      sdShaft.rotation.z = Math.PI / 2; sdShaft.position.x = 0.095;
-      sdGroup.add(sdShaft);
-      sdGroup.position.set(0.56, BENCH_Y + 0.014, 0.18);
+      sdShaft.rotation.z = Math.PI / 2; sdShaft.position.x = 0.095; sdGroup.add(sdShaft);
+      sdGroup.position.set(0.58, BENCH_Y + 0.014, 0.16);
       sdGroup.rotation.y = -0.25;
       sdGroup.traverse(o => { if (o.isMesh) o.castShadow = true; });
       workshop.add(sdGroup);
@@ -872,7 +1008,7 @@
         bolt.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
         binGroup.add(bolt);
       }
-      binGroup.position.set(0.56, BENCH_Y + 0.006, -0.10);
+      binGroup.position.set(0.58, BENCH_Y + 0.006, -0.10);
       binGroup.rotation.y = -0.35;
       workshop.add(binGroup);
 
@@ -886,12 +1022,57 @@
     }
     buildWorkshopProps();
 
-    // --- Motorized Conveyor Belt Moving OPPOSITE WAY: Front (+Z) -> Back (-Z)! ---
+    // --- Red QC Scrap Reject Bin (Centered Reachable Zone: x=0.04, z=0.24) ---
+    const SCRAP_BIN_POS = new THREE.Vector3(0.04, BENCH_Y, 0.24);
+    const scrapBinGroup = new THREE.Group();
+    scrapBinGroup.position.copy(SCRAP_BIN_POS);
+
+    const scrapMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, metalness: 0.45, roughness: 0.52 });
+    const scrapRimMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.35, roughness: 0.3
+    });
+    const sbFloor = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.008, 0.088), scrapMat);
+    sbFloor.position.y = 0.004;
+    scrapBinGroup.add(sbFloor);
+    [
+      [0, 0.026, -0.042, 0.088, 0.044, 0.006],
+      [0, 0.026,  0.042, 0.088, 0.044, 0.006],
+      [-0.042, 0.026, 0, 0.006, 0.044, 0.088],
+      [ 0.042, 0.026, 0, 0.006, 0.044, 0.088]
+    ].forEach(([wx, wy, wz, w, h, d]) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), scrapMat);
+      wall.position.set(wx, wy, wz); wall.castShadow = true;
+      scrapBinGroup.add(wall);
+    });
+    const sbRim = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.005, 0.092), scrapRimMat);
+    sbRim.position.y = 0.049;
+    //Hollow top visually using 4 strips
+    scrapBinGroup.remove(sbRim);
+    [
+      [0, 0.049, -0.043, 0.092, 0.005, 0.007],
+      [0, 0.049,  0.043, 0.092, 0.005, 0.007],
+      [-0.043, 0.049, 0, 0.007, 0.005, 0.092],
+      [ 0.043, 0.049, 0, 0.007, 0.005, 0.092]
+    ].forEach(([wx, wy, wz, w, h, d]) => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), scrapRimMat);
+      strip.position.set(wx, wy, wz);
+      scrapBinGroup.add(strip);
+    });
+    const sbLabel = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.076, 0.029),
+      new THREE.MeshBasicMaterial({ map: createScrapLabelTexture() })
+    );
+    sbLabel.position.set(0, 0.025, 0.0465);
+    scrapBinGroup.add(sbLabel);
+    workshop.add(scrapBinGroup);
+
+    // --- Motorized Conveyor Belt Moving Front (+Z) -> Back (-Z) + Laser QC Scanner Gate! ---
     const BELT_X = 0.23;
     const BELT_Z_CENTER = 0.06;
     const BELT_LEN = 0.44;
-    const BELT_SPAWN_Z = BELT_Z_CENTER + BELT_LEN / 2 - 0.035; // +0.245 (front, near player!)
-    const BELT_EXIT_Z = BELT_Z_CENTER - BELT_LEN / 2 - 0.015;  // -0.175 (rear chute, away from player!)
+    const BELT_SPAWN_Z = BELT_Z_CENTER + BELT_LEN / 2 - 0.032; // +0.248 (Front)
+    const BELT_EXIT_Z = BELT_Z_CENTER - BELT_LEN / 2 - 0.015;  // -0.175 (Rear exit)
+    const SCANNER_Z = 0.145; // Laser scanner bridge Z in world space
     const CONVEYOR_TOP_Y = BENCH_Y + 0.028;
 
     const conveyorGroup = new THREE.Group();
@@ -904,34 +1085,31 @@
 
     [-0.086, 0.086].forEach(rx => {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.036, BELT_LEN), matAluminum);
-      rail.position.set(rx, 0.019, 0);
-      rail.castShadow = true;
+      rail.position.set(rx, 0.019, 0); rail.castShadow = true;
       conveyorGroup.add(rail);
     });
 
-    const convBeltMat = new THREE.MeshStandardMaterial({ map: conveyorTex, roughness: 0.80, metalness: 0.1 });
-    const convBelt = new THREE.Mesh(new THREE.BoxGeometry(0.152, 0.008, BELT_LEN - 0.02), convBeltMat);
-    convBelt.position.y = 0.024;
-    convBelt.receiveShadow = true;
+    const convBelt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.152, 0.008, BELT_LEN - 0.02),
+      new THREE.MeshStandardMaterial({ map: conveyorTex, roughness: 0.80, metalness: 0.1 })
+    );
+    convBelt.position.y = 0.024; convBelt.receiveShadow = true;
     conveyorGroup.add(convBelt);
 
     [-BELT_LEN / 2 + 0.01, BELT_LEN / 2 - 0.01].forEach(rz => {
       const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.16, 16), matChrome);
-      roller.rotation.z = Math.PI / 2;
-      roller.position.set(0, 0.015, rz);
+      roller.rotation.z = Math.PI / 2; roller.position.set(0, 0.015, rz);
       conveyorGroup.add(roller);
     });
 
-    // Front Feeder Arch Gate (+Z end — where new shapes enter the belt!)
+    // Front Feeder Arch Gate (+Z)
     const feederArch = new THREE.Group();
     feederArch.position.set(0, 0.028, BELT_LEN / 2 + 0.012);
     const gateTop = new THREE.Mesh(new THREE.BoxGeometry(0.184, 0.016, 0.044), matBlackServo);
-    gateTop.position.y = 0.072;
-    feederArch.add(gateTop);
+    gateTop.position.y = 0.072; feederArch.add(gateTop);
     [-0.086, 0.086].forEach(gx => {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.072, 0.044), matBlackServo);
-      post.position.set(gx, 0.036, 0);
-      feederArch.add(post);
+      post.position.set(gx, 0.036, 0); feederArch.add(post);
     });
     const gateStrip = new THREE.Mesh(
       new THREE.BoxGeometry(0.15, 0.006, 0.006),
@@ -941,13 +1119,37 @@
     feederArch.add(gateStrip);
     conveyorGroup.add(feederArch);
 
-    // Rear Return / Exit Chute (-Z end — where unpicked shapes drop off!)
+    // Mid-Belt Laser QC Scanner Arch (Scans Good / Gold / Reject parts!)
+    const scannerGroup = new THREE.Group();
+    scannerGroup.position.set(0, 0.028, SCANNER_Z - BELT_Z_CENTER);
+    [-0.088, 0.088].forEach(sx => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.092, 0.020), matBlackServo);
+      pillar.position.set(sx, 0.046, 0);
+      scannerGroup.add(pillar);
+    });
+    const scanBar = new THREE.Mesh(new THREE.BoxGeometry(0.188, 0.016, 0.024), matBlackServo);
+    scanBar.position.y = 0.094;
+    scannerGroup.add(scanBar);
+    const scannerLEDMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8
+    });
+    const scannerLED = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.006, 0.026), scannerLEDMat);
+    scannerLED.position.y = 0.094;
+    scannerGroup.add(scannerLED);
+    const scanCurtainMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+    });
+    const scanCurtain = new THREE.Mesh(new THREE.PlaneGeometry(0.156, 0.086), scanCurtainMat);
+    scanCurtain.position.y = 0.043;
+    scannerGroup.add(scanCurtain);
+    conveyorGroup.add(scannerGroup);
+
+    // Rear Return Chute (-Z)
     const rearLip = new THREE.Mesh(
       new THREE.BoxGeometry(0.175, 0.014, 0.034),
       new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.5 })
     );
-    rearLip.position.set(0, 0.014, -BELT_LEN / 2 - 0.016);
-    rearLip.rotation.x = -0.45;
+    rearLip.position.set(0, 0.014, -BELT_LEN / 2 - 0.016); rearLip.rotation.x = -0.45;
     conveyorGroup.add(rearLip);
 
     const rearBin = new THREE.Mesh(
@@ -956,10 +1158,9 @@
     );
     rearBin.position.set(0, 0.022, -BELT_LEN / 2 - 0.075);
     conveyorGroup.add(rearBin);
-
     workshop.add(conveyorGroup);
 
-    // --- Diegetic 3D Workshop LED Scoreboard ---
+    // --- Diegetic 3D Workshop LED Monitor ---
     const boardCanvas = document.createElement('canvas');
     boardCanvas.width = 640; boardCanvas.height = 320;
     const boardCtx = boardCanvas.getContext('2d');
@@ -970,17 +1171,17 @@
       new THREE.BoxGeometry(0.56, 0.29, 0.025),
       new THREE.MeshStandardMaterial({ color: 0x131820, metalness: 0.55, roughness: 0.45 })
     );
-    boardFrame.position.set(-0.42, BENCH_Y + 0.52, -0.42);
+    boardFrame.position.set(-0.42, BENCH_Y + 0.49, -0.42);
     workshop.add(boardFrame);
 
     const boardScreen = new THREE.Mesh(
       new THREE.PlaneGeometry(0.53, 0.26),
       new THREE.MeshBasicMaterial({ map: boardTex })
     );
-    boardScreen.position.set(-0.42, BENCH_Y + 0.52, -0.406);
+    boardScreen.position.set(-0.42, BENCH_Y + 0.49, -0.406);
     workshop.add(boardScreen);
 
-    function updateDiegeticBoard(filledCount, totalHoles, score, lvlLabel, statusText, statusColor, pitchDeg, timerStr, speedMult, holeSlots) {
+    function updateDiegeticBoard(doneTasks, totalTasks, score, best, lvlLabel, statusText, statusColor, pitchDeg, timerStr, rotOn, holeSlots) {
       const ctx = boardCtx;
       ctx.fillStyle = '#070d15';
       ctx.fillRect(0, 0, 640, 320);
@@ -989,54 +1190,126 @@
       ctx.strokeRect(8, 8, 624, 304);
 
       ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 25px monospace';
-      ctx.fillText(`ROBOSORT VR // ${lvlLabel}`, 24, 44);
+      ctx.font = 'bold 23px monospace';
+      ctx.fillText(`ROBOSORT PRO // ${lvlLabel}`, 24, 42);
 
       ctx.fillStyle = timerStr !== 'OFF' ? '#f59e0b' : '#94a3b8';
-      ctx.font = 'bold 24px monospace';
-      ctx.fillText(`TIME: ${timerStr}`, 445, 44);
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText(`TIME:${timerStr}  ROT:${rotOn ? 'ON' : 'OFF'}`, 372, 42);
 
-      ctx.fillStyle = '#93a7bf';
-      ctx.font = 'bold 17px monospace';
-      ctx.fillText('HOLES FILLED', 24, 88);
-      ctx.fillText('SCORE', 210, 88);
-      ctx.fillText('BELT', 370, 88);
-      ctx.fillText('PITCH', 495, 88);
-
-      ctx.fillStyle = '#34d399';
-      ctx.font = 'bold 46px monospace';
-      ctx.fillText(`${filledCount}/${totalHoles}`, 24, 142);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(`${score}`, 210, 142);
-
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillText(`${speedMult.toFixed(1)}x`, 370, 142);
-
-      ctx.fillStyle = Math.abs(pitchDeg) < 2 ? '#38bdf8' : '#f59e0b';
-      ctx.fillText(`${pitchDeg > 0 ? '+' : ''}${pitchDeg}°`, 495, 142);
-
-      // Active randomized holes overview
       ctx.fillStyle = '#93a7bf';
       ctx.font = 'bold 16px monospace';
-      ctx.fillText('RANDOMIZED PLATE HOLES:', 24, 188);
+      ctx.fillText('TASKS', 24, 84);
+      ctx.fillText('SCORE', 175, 84);
+      ctx.fillText('BEST', 340, 84);
+      ctx.fillText('PITCH', 495, 84);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 44px monospace';
+      ctx.fillText(`${doneTasks}/${totalTasks}`, 24, 136);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(`${score}`, 175, 136);
+
+      ctx.fillStyle = '#facc15';
+      ctx.fillText(`${best}`, 340, 136);
+
+      ctx.fillStyle = Math.abs(pitchDeg) < 2 ? '#38bdf8' : '#f59e0b';
+      ctx.fillText(`${pitchDeg > 0 ? '+' : ''}${pitchDeg}°`, 495, 136);
+
+      ctx.fillStyle = '#93a7bf';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('ACTIVE CNC CAVITIES:', 24, 182);
       let bx = 24;
       holeSlots.forEach((h) => {
-        ctx.fillStyle = h.filled ? '#143627' : '#121d2b';
-        ctx.fillRect(bx, 200, 94, 34);
-        ctx.strokeStyle = h.filled ? '#34d399' : h.def.hexCss;
+        const capWaiting = h.filled && h.capShapeId && !h.capFilled;
+        ctx.fillStyle = h.filled && !capWaiting ? '#143627' : capWaiting ? '#3b2f0b' : '#121d2b';
+        ctx.fillRect(bx, 194, 94, 38);
+        ctx.strokeStyle = h.filled && !capWaiting ? '#34d399' : capWaiting ? '#facc15' : h.def.hexCss;
         ctx.lineWidth = 2.5;
-        ctx.strokeRect(bx, 200, 94, 34);
-        ctx.fillStyle = h.filled ? '#6ee7b7' : '#f1f5f9';
+        ctx.strokeRect(bx, 194, 94, 38);
+        ctx.fillStyle = h.filled && !capWaiting ? '#6ee7b7' : capWaiting ? '#fef08a' : '#f1f5f9';
         ctx.font = 'bold 13px monospace';
-        ctx.fillText(h.filled ? '✓ DONE' : h.def.short, bx + 8, 222);
+        const txt = h.filled && !capWaiting ? '✓ DONE' : capWaiting ? `+${SHAPE_DEFS[h.capShapeId].short}` : h.def.short;
+        ctx.fillText(txt, bx + 8, 218);
         bx += 100;
       });
 
       ctx.fillStyle = statusColor;
-      ctx.font = 'bold 22px monospace';
+      ctx.font = 'bold 21px monospace';
       ctx.fillText(`> ${statusText}`, 24, 286);
       boardTex.needsUpdate = true;
+    }
+
+    // --- 3D Floating Arcade Popup Sprites (Visible right over holes in VR!) ---
+    const popups = [];
+    function spawnPopup(worldPos, text, colorHex = '#34d399', scale = 0.14) {
+      const c = document.createElement('canvas');
+      c.width = 320; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(8, 14, 22, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect(12, 14, 296, 68, 20);
+      ctx.fill();
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.fillStyle = colorHex;
+      ctx.font = 'bold 34px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 160, 49);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      sp.position.copy(worldPos);
+      sp.scale.set(scale * 2.2, scale * 0.66, 1);
+      scene.add(sp);
+      popups.push({ sprite: sp, tex, life: 1.35, maxLife: 1.35 });
+    }
+    function updatePopups(dt) {
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          scene.remove(p.sprite);
+          p.tex.dispose();
+          p.sprite.material.dispose();
+          popups.splice(i, 1);
+          continue;
+        }
+        p.sprite.position.y += 0.085 * dt;
+        p.sprite.material.opacity = Math.min(1, (p.life / p.maxLife) * 1.6);
+      }
+    }
+
+    // Persistent hover alignment badge sprite (e.g. "TWIST ↺" / "ALIGNED!")
+    const hoverCanvas = document.createElement('canvas');
+    hoverCanvas.width = 256; hoverCanvas.height = 76;
+    const hoverCtx = hoverCanvas.getContext('2d');
+    const hoverTex = new THREE.CanvasTexture(hoverCanvas);
+    hoverTex.colorSpace = THREE.SRGBColorSpace;
+    const hoverSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: hoverTex, transparent: true, depthTest: false }));
+    hoverSprite.scale.set(0.16, 0.048, 1);
+    hoverSprite.visible = false;
+    scene.add(hoverSprite);
+    let lastHoverKey = '';
+    function setHoverBadge(visible, worldPos, text = '', color = '#facc15') {
+      hoverSprite.visible = visible;
+      if (!visible) return;
+      hoverSprite.position.set(worldPos.x, worldPos.y + 0.075, worldPos.z);
+      const key = text + color;
+      if (key === lastHoverKey) return;
+      lastHoverKey = key;
+      hoverCtx.clearRect(0, 0, 256, 76);
+      hoverCtx.fillStyle = 'rgba(8, 14, 22, 0.88)';
+      hoverCtx.beginPath(); hoverCtx.roundRect(8, 10, 240, 56, 16); hoverCtx.fill();
+      hoverCtx.strokeStyle = color; hoverCtx.lineWidth = 4; hoverCtx.stroke();
+      hoverCtx.fillStyle = color; hoverCtx.font = 'bold 28px monospace';
+      hoverCtx.textAlign = 'center'; hoverCtx.textBaseline = 'middle';
+      hoverCtx.fillText(text, 128, 39);
+      hoverTex.needsUpdate = true;
     }
 
     // --- Physical 3D Illuminated Workbench Push-Buttons ---
@@ -1048,18 +1321,15 @@
       const g = new THREE.Group();
       g.position.set(x, BENCH_Y, z);
 
-      const housing = new THREE.Mesh(new THREE.BoxGeometry(0.070, 0.018, 0.050), matBlackServo);
-      housing.position.y = 0.009;
-      housing.castShadow = true;
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.018, 0.048), matBlackServo);
+      housing.position.y = 0.009; housing.castShadow = true;
       g.add(housing);
 
       const lc = document.createElement('canvas');
       lc.width = 128; lc.height = 64;
       const lctx = lc.getContext('2d');
-      lctx.fillStyle = '#11161d';
-      lctx.fillRect(0, 0, 128, 64);
-      lctx.fillStyle = '#ffffff';
-      lctx.font = 'bold 24px monospace';
+      lctx.fillStyle = '#11161d'; lctx.fillRect(0, 0, 128, 64);
+      lctx.fillStyle = '#ffffff'; lctx.font = 'bold 23px monospace';
       lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
       lctx.fillText(label, 64, 34);
       const ltex = new THREE.CanvasTexture(lc);
@@ -1068,12 +1338,12 @@
       const capMat = new THREE.MeshStandardMaterial({
         color: colorHex, emissive: colorHex, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.15
       });
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.014, 0.034), capMat);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.014, 0.032), capMat);
       cap.position.y = 0.022;
       g.add(cap);
 
       const labelMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.050, 0.025),
+        new THREE.PlaneGeometry(0.048, 0.024),
         new THREE.MeshBasicMaterial({ map: ltex })
       );
       labelMesh.rotation.x = -Math.PI / 2;
@@ -1089,105 +1359,98 @@
     }
 
     // =========================================================================
-    // SHAPE DEFINITIONS & CNC PUNCHED-HOLE FIXTURE PLATE GENERATOR
+    // 10 CNC SHAPE DEFINITIONS & PUNCHED-HOLE FIXTURE GENERATOR
     // =========================================================================
     const SHAPE_DEFS = {
-      cylinder: {
-        id: 'cylinder', name: 'Cylinder', short: 'CYL', color: 0x38bdf8, hexCss: '#38bdf8',
-        metal: 0.80, rough: 0.24, radius: 0.019, height: 0.044, holeR: 0.0225
-      },
-      cube: {
-        id: 'cube', name: 'Cube', short: 'CUBE', color: 0xf59e0b, hexCss: '#f59e0b',
-        metal: 0.78, rough: 0.25, radius: 0.019, height: 0.038, holeR: 0.0215
-      },
-      sphere: {
-        id: 'sphere', name: 'Sphere', short: 'BALL', color: 0xef4444, hexCss: '#ef4444',
-        metal: 0.85, rough: 0.16, radius: 0.020, height: 0.040, holeR: 0.0225
-      },
-      triangle: {
-        id: 'triangle', name: 'Triangle', short: 'TRI', color: 0x10b981, hexCss: '#10b981',
-        metal: 0.75, rough: 0.26, radius: 0.022, height: 0.042, holeR: 0.0265
-      },
-      hex: {
-        id: 'hex', name: 'Hexagon', short: 'HEX', color: 0xa855f7, hexCss: '#a855f7',
-        metal: 0.78, rough: 0.26, radius: 0.021, height: 0.042, holeR: 0.0245
-      },
-      cross: {
-        id: 'cross', name: 'Cross (+)', short: 'PLUS', color: 0xf97316, hexCss: '#f97316',
-        metal: 0.76, rough: 0.26, radius: 0.022, height: 0.040, holeR: 0.0255
-      },
-      star: {
-        id: 'star', name: 'Star (★)', short: 'STAR', color: 0x2dd4bf, hexCss: '#2dd4bf',
-        metal: 0.78, rough: 0.24, radius: 0.023, height: 0.040, holeR: 0.0270
-      }
+      cylinder: { id: 'cylinder', name: 'Cylinder',  short: 'CYL',   color: 0x38bdf8, hexCss: '#38bdf8', metal: 0.82, rough: 0.24, radius: 0.019, height: 0.044, holeR: 0.0225, symFold: 0 },
+      cube:     { id: 'cube',     name: 'Cube',      short: 'CUBE',  color: 0xf59e0b, hexCss: '#f59e0b', metal: 0.78, rough: 0.25, radius: 0.019, height: 0.038, holeR: 0.0215, symFold: 4 },
+      sphere:   { id: 'sphere',   name: 'Sphere',    short: 'BALL',  color: 0xef4444, hexCss: '#ef4444', metal: 0.85, rough: 0.16, radius: 0.020, height: 0.040, holeR: 0.0225, symFold: 0 },
+      triangle: { id: 'triangle', name: 'Triangle',  short: 'TRI',   color: 0x10b981, hexCss: '#10b981', metal: 0.76, rough: 0.26, radius: 0.022, height: 0.042, holeR: 0.0265, symFold: 3 },
+      hex:      { id: 'hex',      name: 'Hexagon',   short: 'HEX',   color: 0xa855f7, hexCss: '#a855f7', metal: 0.78, rough: 0.26, radius: 0.021, height: 0.042, holeR: 0.0245, symFold: 6 },
+      cross:    { id: 'cross',    name: 'Cross (+)', short: 'PLUS',  color: 0xf97316, hexCss: '#f97316', metal: 0.76, rough: 0.26, radius: 0.021, height: 0.040, holeR: 0.0250, symFold: 4 },
+      star:     { id: 'star',     name: 'Star (★)',  short: 'STAR',  color: 0x2dd4bf, hexCss: '#2dd4bf', metal: 0.78, rough: 0.24, radius: 0.022, height: 0.040, holeR: 0.0265, symFold: 5 },
+      lbracket: { id: 'lbracket', name: 'L-Bracket', short: 'L-BRK', color: 0xe879f9, hexCss: '#e879f9', metal: 0.80, rough: 0.24, radius: 0.020, height: 0.040, holeR: 0.0240, symFold: 1 },
+      dcam:     { id: 'dcam',     name: 'D-Cam',     short: 'D-CAM', color: 0x84cc16, hexCss: '#84cc16', metal: 0.82, rough: 0.24, radius: 0.021, height: 0.042, holeR: 0.0248, symFold: 1 },
+      tbar:     { id: 'tbar',     name: 'T-Bar Key', short: 'T-BAR', color: 0x60a5fa, hexCss: '#60a5fa', metal: 0.82, rough: 0.24, radius: 0.020, height: 0.040, holeR: 0.0240, symFold: 1 }
     };
 
-    // Build 2D contour points (CCW) centered at (cx, cy) for either ExtrudeGeometry shape or hole path
-    function getShape2DPoints(type, r, cx = 0, cy = 0) {
-      const pts = [];
+    // Returns CCW 2D contour points rotated by yawRad and translated to (cx, cy)
+    function getShape2DPoints(type, r, cx = 0, cy = 0, yawRad = 0) {
+      const local = [];
       if (type === 'cylinder' || type === 'sphere') {
-        const segs = 28;
-        for (let i = 0; i < segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          pts.push(new THREE.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 28) * Math.PI * 2;
+          local.push([Math.cos(a) * r, Math.sin(a) * r]);
         }
       } else if (type === 'cube') {
-        const h = r * 0.92;
-        pts.push(
-          new THREE.Vector2(cx - h, cy - h),
-          new THREE.Vector2(cx + h, cy - h),
-          new THREE.Vector2(cx + h, cy + h),
-          new THREE.Vector2(cx - h, cy + h)
-        );
+        const h = r * 0.88;
+        local.push([-h, -h], [h, -h], [h, h], [-h, h]);
       } else if (type === 'triangle') {
         for (let i = 0; i < 3; i++) {
           const a = Math.PI / 2 + (i / 3) * Math.PI * 2;
-          pts.push(new THREE.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
+          local.push([Math.cos(a) * r, Math.sin(a) * r]);
         }
       } else if (type === 'hex') {
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
-          pts.push(new THREE.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
+          local.push([Math.cos(a) * r, Math.sin(a) * r]);
         }
       } else if (type === 'cross') {
-        const arm = r * 0.36;
-        const L = r;
+        const arm = r * 0.36, L = r;
         const raw = [
           [-arm, L], [arm, L], [arm, arm], [L, arm],
           [L, -arm], [arm, -arm], [arm, -L], [-arm, -L],
           [-arm, -arm], [-L, -arm], [-L, arm], [-arm, arm]
         ];
-        // Reverse so CCW
-        raw.reverse().forEach(([px, py]) => pts.push(new THREE.Vector2(cx + px, cy + py)));
+        raw.reverse().forEach(p => local.push(p));
       } else if (type === 'star') {
-        const spikes = 5;
-        const innerR = r * 0.48;
-        for (let i = 0; i < spikes * 2; i++) {
-          const rad = i % 2 === 0 ? r : innerR;
-          const a = Math.PI / 2 + (i / (spikes * 2)) * Math.PI * 2;
-          pts.push(new THREE.Vector2(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad));
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.48;
+          const a = Math.PI / 2 + (i / 10) * Math.PI * 2;
+          local.push([Math.cos(a) * rad, Math.sin(a) * rad]);
         }
+      } else if (type === 'lbracket') {
+        const a = r * 0.85, b = r * 0.12;
+        local.push([-a, -a], [a, -a], [a, -b], [-b, -b], [-b, a], [-a, a]);
+      } else if (type === 'dcam') {
+        const segs = 18;
+        const aStart = -Math.asin(0.32);
+        const aEnd = Math.PI + Math.asin(0.32);
+        for (let i = 0; i <= segs; i++) {
+          const ang = aStart + (i / segs) * (aEnd - aStart);
+          local.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+        }
+      } else if (type === 'tbar') {
+        const w = r * 0.90, hTop = r * 0.80, hMid = r * 0.16, hBot = -r * 0.84, stem = r * 0.34;
+        local.push([-stem, hBot], [stem, hBot], [stem, hMid], [w, hMid], [w, hTop], [-w, hTop], [-w, hMid], [-stem, hMid]);
       }
-      return pts;
+      const c = Math.cos(yawRad), s = Math.sin(yawRad);
+      return local.map(([px, py]) => new THREE.Vector2(cx + px * c - py * s, cy + px * s + py * c));
     }
 
-    function create3DShapeMesh(shapeId) {
+    function create3DShapeMesh(shapeId, variant = 'normal') {
       const def = SHAPE_DEFS[shapeId];
       const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({
-        color: def.color,
-        metalness: def.metal,
-        roughness: def.rough,
-        bumpMap: shapeId === 'sphere' ? null : cncMaps.bump,
-        bumpScale: 0.0006
-      });
+      let mat;
+      if (variant === 'gold') {
+        mat = matGold;
+      } else if (variant === 'reject') {
+        mat = matReject;
+      } else {
+        mat = new THREE.MeshStandardMaterial({
+          color: def.color, metalness: def.metal, roughness: def.rough,
+          bumpMap: shapeId === 'sphere' ? null : cncMaps.bump, bumpScale: 0.0006
+        });
+      }
 
       if (shapeId === 'sphere') {
         const ball = new THREE.Mesh(new THREE.SphereGeometry(def.radius, 32, 24), mat);
         ball.castShadow = true; ball.receiveShadow = true;
         g.add(ball);
-        // Machined metallic equatorial accent ring so rotation is visible
-        const eq = new THREE.Mesh(new THREE.TorusGeometry(def.radius + 0.0004, 0.0016, 8, 28), matChrome);
+        const eq = new THREE.Mesh(
+          new THREE.TorusGeometry(def.radius + 0.0004, 0.0016, 8, 28),
+          variant === 'reject' ? new THREE.MeshBasicMaterial({ color: 0xef4444 }) : matChrome
+        );
         eq.rotation.x = Math.PI / 2;
         g.add(eq);
       } else if (shapeId === 'cylinder') {
@@ -1201,34 +1464,58 @@
         bore.position.y = def.height / 2 - 0.001;
         g.add(bore);
       } else {
-        // Extruded CNC solid prism (Cube, Triangle, Hex, Cross, Star) — exact match to its punched hole!
-        const pts = getShape2DPoints(shapeId, def.radius, 0, 0);
+        const pts = getShape2DPoints(shapeId, def.radius, 0, 0, 0);
         const shp = new THREE.Shape(pts);
         const geo = new THREE.ExtrudeGeometry(shp, {
           depth: def.height - 0.004,
-          bevelEnabled: true,
-          bevelThickness: 0.002,
-          bevelSize: 0.0018,
-          bevelSegments: 2
+          bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0018, bevelSegments: 2
         });
-        // Rotate flat so extrusion goes along +Y, centered at Y=0
         geo.rotateX(-Math.PI / 2);
         geo.translate(0, -(def.height - 0.004) / 2, 0);
         const mesh = new THREE.Mesh(geo, mat);
         mesh.castShadow = true; mesh.receiveShadow = true;
         g.add(mesh);
+
+        // Bright cyan alignment pip on top (+X local side) for asymmetric shapes!
+        if (def.symFold === 1 && variant !== 'reject') {
+          const pip = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.0032, 0.0032, 0.003, 12),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 })
+          );
+          pip.position.set(def.radius * 0.52, def.height / 2 + 0.001, 0);
+          g.add(pip);
+        }
       }
+
+      // Red warning beacon cap on DEFECTIVE REJECT parts!
+      if (variant === 'reject') {
+        const warnRing = new THREE.Mesh(
+          new THREE.TorusGeometry(def.radius + 0.002, 0.0022, 8, 20),
+          new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 1.8 })
+        );
+        warnRing.rotation.x = Math.PI / 2;
+        g.add(warnRing);
+      } else if (variant === 'gold') {
+        // Gleaming golden halo ring on 24K Gold Bonus parts!
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(def.radius + 0.003, 0.0018, 8, 24),
+          new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.8 })
+        );
+        halo.rotation.x = Math.PI / 2;
+        g.add(halo);
+      }
+
       return g;
     }
 
-    // CNC Machined Shape-Sorter Fixture Plate with TRUE Recessed Shaped Holes!
+    // --- CNC Machined Fixture Plate with Randomized Shapes, Rotations & L4 Cap Sockets ---
     const FIXTURE_POS = new THREE.Vector3(-0.16, BENCH_Y, 0.14);
     const PLATE_W = 0.27;
     const PLATE_D = 0.20;
     const BASE_H = 0.012;
     const TOP_H = 0.024;
-    const FIXTURE_TOP_Y = BENCH_Y + BASE_H + TOP_H; // 0.886m
-    const FIXTURE_FLOOR_Y = BENCH_Y + BASE_H;       // 0.862m (bottom of each recessed hole!)
+    const FIXTURE_TOP_Y = BENCH_Y + BASE_H + TOP_H;
+    const FIXTURE_FLOOR_Y = BENCH_Y + BASE_H;
 
     const SLOT_OFFSETS = [
       { ox: -0.078, oz: -0.047 }, { ox: 0.000, oz: -0.047 }, { ox: 0.078, oz: -0.047 },
@@ -1241,36 +1528,29 @@
 
     let activeHoles = [];
 
-    function rebuildFixturePlate(shapeIds) {
-      // Clear previous plate meshes
+    function rebuildFixturePlate(shapeIds, allowRandomYaw = false, capCount = 0) {
       while (fixtureRoot.children.length > 0) {
         const c = fixtureRoot.children.pop();
         c.traverse(o => {
           if (o.geometry) o.geometry.dispose();
-          if (o.material && o.material !== matAluminumDark && o.material !== matFixtureTop && o.material !== matCavityFloor && o.material !== matBlackServo && o.material !== matChrome) {
+          if (o.material && ![matAluminumDark, matFixtureTop, matCavityFloor, matBlackServo, matChrome].includes(o.material)) {
             o.material.dispose();
           }
         });
       }
       activeHoles = [];
 
-      // 1. Solid machined lower base slab (forms dark floor of all recessed holes)
       const lowerSlab = new THREE.Mesh(new THREE.BoxGeometry(PLATE_W + 0.010, BASE_H, PLATE_D + 0.010), matAluminumDark);
-      lowerSlab.position.y = BASE_H / 2;
-      lowerSlab.castShadow = true; lowerSlab.receiveShadow = true;
+      lowerSlab.position.y = BASE_H / 2; lowerSlab.castShadow = true; lowerSlab.receiveShadow = true;
       fixtureRoot.add(lowerSlab);
 
       const darkFloor = new THREE.Mesh(new THREE.PlaneGeometry(PLATE_W - 0.006, PLATE_D - 0.006), matCavityFloor);
-      darkFloor.rotation.x = -Math.PI / 2;
-      darkFloor.position.y = BASE_H + 0.0005;
-      darkFloor.receiveShadow = true;
+      darkFloor.rotation.x = -Math.PI / 2; darkFloor.position.y = BASE_H + 0.0005; darkFloor.receiveShadow = true;
       fixtureRoot.add(darkFloor);
 
-      // 2. Randomly pick & shuffle slot positions on the 3x2 grid!
       const shuffledSlots = [...SLOT_OFFSETS].sort(() => Math.random() - 0.5);
       const chosenSlots = shuffledSlots.slice(0, shapeIds.length);
 
-      // 3. Build upper CNC plate with genuine punched shaped cavities via THREE.Shape + .holes!
       const hw = PLATE_W / 2, hd = PLATE_D / 2, rCorner = 0.012;
       const plateShape = new THREE.Shape();
       plateShape.moveTo(-hw + rCorner, -hd);
@@ -1283,38 +1563,47 @@
       plateShape.lineTo(-hw, -hd + rCorner);
       plateShape.quadraticCurveTo(-hw, -hd, -hw + rCorner, -hd);
 
+      let capsAssigned = 0;
       chosenSlots.forEach((slot, idx) => {
         const shapeId = shapeIds[idx];
         const def = SHAPE_DEFS[shapeId];
-        // Coordinate mapping: rotation.x = -PI/2 maps shape (sx, sy) -> local (sx, y, -sy)
-        const sx = slot.ox;
-        const sy = -slot.oz;
+        const sx = slot.ox, sy = -slot.oz;
 
-        const holePts = getShape2DPoints(shapeId, def.holeR, sx, sy);
-        // Holes must be wound opposite (CW) to outer boundary (CCW)
+        // Randomized hole orientation on advanced levels!
+        const holeYaw = (allowRandomYaw && def.symFold > 0)
+          ? (Math.floor(Math.random() * 4) * Math.PI / 2)
+          : 0;
+
+        const holePts = getShape2DPoints(shapeId, def.holeR, sx, sy, holeYaw);
         const holePath = new THREE.Path(holePts.slice().reverse());
         plateShape.holes.push(holePath);
 
-        // Glowing outline rim around each hole mouth (gives crystal-clear feedback in VR!)
-        const rimPts3D = holePts.map(p => new THREE.Vector3(p.x, BASE_H + TOP_H + 0.0012, -p.y));
-        const rimGeo = new THREE.BufferGeometry().setFromPoints(rimPts3D);
+        const rimPts3D = holePts.map(p => new THREE.Vector3(p.x, BASE_H + TOP_H + 0.0014, -p.y));
         const rimMat = new THREE.LineBasicMaterial({ color: def.color });
-        const rimLoop = new THREE.LineLoop(rimGeo, rimMat);
-        fixtureRoot.add(rimLoop);
+        fixtureRoot.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rimPts3D), rimMat));
 
-        // Inner colored recess floor marker so each hole shape & type pops clearly
         const floorMat = new THREE.MeshStandardMaterial({
-          color: def.color, emissive: def.color, emissiveIntensity: 0.25,
-          roughness: 0.6, metalness: 0.4
+          color: def.color, emissive: def.color, emissiveIntensity: 0.28, roughness: 0.6, metalness: 0.4
         });
-        const innerShape = new THREE.Shape(getShape2DPoints(shapeId, def.holeR * 0.84, 0, 0));
+        const innerShape = new THREE.Shape(getShape2DPoints(shapeId, def.holeR * 0.84, 0, 0, holeYaw));
         const floorGeo = new THREE.ShapeGeometry(innerShape);
         floorGeo.rotateX(-Math.PI / 2);
         const floorMesh = new THREE.Mesh(floorGeo, floorMat);
         floorMesh.position.set(slot.ox, BASE_H + 0.0012, slot.oz);
         fixtureRoot.add(floorMesh);
 
-        // Extra unmistakable visual cue for SPHERE socket: concave cup bowl + 4 radial ball-bearing dimples!
+        // Glowing orientation notch on rim for asymmetric shapes (1-fold symmetry)
+        if (def.symFold === 1) {
+          const notchDist = def.holeR + 0.0045;
+          const notch = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.0032, 0.0032, 0.0025, 10),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.6 })
+          );
+          // Match +X local axis rotated by holeYaw around Y: (cos(yaw), -sin(yaw))
+          notch.position.set(slot.ox + Math.cos(holeYaw) * notchDist, BASE_H + TOP_H + 0.0015, slot.oz - Math.sin(holeYaw) * notchDist);
+          fixtureRoot.add(notch);
+        }
+
         if (shapeId === 'sphere') {
           const cup = new THREE.Mesh(
             new THREE.SphereGeometry(def.holeR * 0.94, 24, 14, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
@@ -1325,8 +1614,6 @@
           );
           cup.position.set(slot.ox, BASE_H + TOP_H - 0.002, slot.oz);
           fixtureRoot.add(cup);
-
-          // 4 tiny chrome alignment beads around rim indicating ball cradle
           for (let k = 0; k < 4; k++) {
             const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
             const bead = new THREE.Mesh(new THREE.SphereGeometry(0.0026, 8, 8), matChrome);
@@ -1335,33 +1622,43 @@
           }
         }
 
+        // Level 4+ Dual-Stage Cap Assembly: flat-topped base shapes can host a Sphere or Cylinder cap!
+        let capShapeId = null;
+        let capRing = null;
+        if (capsAssigned < capCount && ['cube', 'hex', 'cross', 'lbracket', 'tbar'].includes(shapeId)) {
+          capShapeId = capsAssigned % 2 === 0 ? 'sphere' : 'cylinder';
+          capsAssigned++;
+          const capRingMat = new THREE.MeshStandardMaterial({
+            color: SHAPE_DEFS[capShapeId].color,
+            emissive: SHAPE_DEFS[capShapeId].color,
+            emissiveIntensity: 1.3,
+            transparent: true, opacity: 0.85
+          });
+          capRing = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0024, 10, 24), capRingMat);
+          capRing.rotation.x = Math.PI / 2;
+          capRing.position.set(slot.ox, BASE_H + def.height + 0.004, slot.oz);
+          capRing.visible = false; // Appears once the base part locks in!
+          fixtureRoot.add(capRing);
+        }
+
         activeHoles.push({
-          idx, shapeId, def,
+          idx, shapeId, def, holeYaw,
           ox: slot.ox, oz: slot.oz,
           worldPos: new THREE.Vector3(FIXTURE_POS.x + slot.ox, FIXTURE_TOP_Y, FIXTURE_POS.z + slot.oz),
-          filled: false,
-          filledPart: null,
-          rimMat,
-          floorMat,
-          flashTimer: 0,
-          flashColor: def.color
+          filled: false, filledPart: null,
+          capShapeId, capFilled: false, capPart: null, capRing,
+          rimMat, floorMat, flashTimer: 0, flashColor: def.color
         });
       });
 
       const upperGeo = new THREE.ExtrudeGeometry(plateShape, {
-        depth: TOP_H - 0.0015,
-        bevelEnabled: true,
-        bevelThickness: 0.0015,
-        bevelSize: 0.0012,
-        bevelSegments: 2
+        depth: TOP_H - 0.0015, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0012, bevelSegments: 2
       });
       upperGeo.rotateX(-Math.PI / 2);
       const upperPlate = new THREE.Mesh(upperGeo, matFixtureTop);
-      upperPlate.position.y = BASE_H;
-      upperPlate.castShadow = true; upperPlate.receiveShadow = true;
+      upperPlate.position.y = BASE_H; upperPlate.castShadow = true; upperPlate.receiveShadow = true;
       fixtureRoot.add(upperPlate);
 
-      // 4 Corner M4 mounting cap screws on the CNC plate
       [[-hw + 0.012, -hd + 0.012], [hw - 0.012, -hd + 0.012], [-hw + 0.012, hd - 0.012], [hw - 0.012, hd - 0.012]].forEach(([bx, bz]) => {
         const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.004, 10), matBlackServo);
         bolt.position.set(bx, BASE_H + TOP_H + 0.001, bz);
@@ -1370,7 +1667,7 @@
     }
 
     // =========================================================================
-    // ULTRA-REALISTIC CNC 5-DOF ROBOTIC ARM (Photo-Accurate Reference Hardware)
+    // REALISTIC CNC 5-DOF ROBOTIC ARM (Reference Photo Accurate)
     // =========================================================================
     function createStadiumPlate(length, radius, thickness) {
       const shape = new THREE.Shape();
@@ -1379,8 +1676,7 @@
       shape.absarc(0, length, radius, 0, Math.PI, false);
       shape.lineTo(-radius, 0);
       const geo = new THREE.ExtrudeGeometry(shape, {
-        depth: thickness, bevelEnabled: true,
-        bevelThickness: 0.0028, bevelSize: 0.0028, bevelSegments: 3
+        depth: thickness, bevelEnabled: true, bevelThickness: 0.0028, bevelSize: 0.0028, bevelSegments: 3
       });
       geo.translate(0, 0, -thickness / 2);
       return geo;
@@ -1406,63 +1702,48 @@
     robotRoot.position.copy(ROBOT_BASE_POS);
     workshop.add(robotRoot);
 
-    // Base Flange + 4 Corner Flanged Bolts
     const baseFlange = new THREE.Mesh(new THREE.BoxGeometry(0.156, 0.015, 0.156), matAluminum);
-    baseFlange.position.y = 0.0075;
-    baseFlange.castShadow = true; baseFlange.receiveShadow = true;
+    baseFlange.position.y = 0.0075; baseFlange.castShadow = true; baseFlange.receiveShadow = true;
     robotRoot.add(baseFlange);
 
     [[-0.062, -0.062], [0.062, -0.062], [-0.062, 0.062], [0.062, 0.062]].forEach(([bx, bz]) => {
       const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.0025, 14), matChrome);
-      washer.position.set(bx, 0.016, bz);
-      robotRoot.add(washer);
+      washer.position.set(bx, 0.016, bz); robotRoot.add(washer);
       addSocketScrew(robotRoot, bx, 0.019, bz, 0, 0, 0, matBlackServo);
     });
 
     const pedBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.071, 0.044, 36), matAluminum);
-    pedBottom.position.y = 0.036; pedBottom.castShadow = true;
-    robotRoot.add(pedBottom);
+    pedBottom.position.y = 0.036; pedBottom.castShadow = true; robotRoot.add(pedBottom);
     const pedGroove = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.006, 36), matBlackServo);
-    pedGroove.position.y = 0.061;
-    robotRoot.add(pedGroove);
+    pedGroove.position.y = 0.061; robotRoot.add(pedGroove);
     const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(0.067, 0.068, 0.044, 36), matAluminum);
-    pedTop.position.y = 0.086; pedTop.castShadow = true;
-    robotRoot.add(pedTop);
+    pedTop.position.y = 0.086; pedTop.castShadow = true; robotRoot.add(pedTop);
 
     const nameplate = new THREE.Mesh(
       new THREE.PlaneGeometry(0.064, 0.024),
       new THREE.MeshBasicMaterial({ map: createRobotDecalTexture() })
     );
-    nameplate.position.set(0, 0.044, 0.0695);
-    robotRoot.add(nameplate);
+    nameplate.position.set(0, 0.044, 0.0695); robotRoot.add(nameplate);
 
     [-0.048, 0.048].forEach(lx => {
       const led = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 10, 10), matStatusLED);
-      led.position.set(lx, 0.044, 0.052);
-      robotRoot.add(led);
+      led.position.set(lx, 0.044, 0.052); robotRoot.add(led);
     });
 
     const gland = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.010, 0.022, 12), matBlackServo);
-    gland.rotation.x = Math.PI / 2; gland.position.set(0, 0.032, -0.074);
-    robotRoot.add(gland);
+    gland.rotation.x = Math.PI / 2; gland.position.set(0, 0.032, -0.074); robotRoot.add(gland);
     const powerCable = new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
         new THREE.Vector3(0, 0.032, -0.082), new THREE.Vector3(0.02, 0.015, -0.15),
         new THREE.Vector3(0.07, 0.008, -0.25), new THREE.Vector3(0.11, 0.008, -0.36)
-      ]), 18, 0.0055, 8, false),
-      matBlackCable
+      ]), 18, 0.0055, 8, false), matBlackCable
     );
-    powerCable.castShadow = true;
-    robotRoot.add(powerCable);
+    powerCable.castShadow = true; robotRoot.add(powerCable);
 
-    // J1 Turntable
     const j1Group = new THREE.Group();
-    j1Group.position.y = 0.112;
-    robotRoot.add(j1Group);
-
+    j1Group.position.y = 0.112; robotRoot.add(j1Group);
     const turretFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.066, 0.014, 36), matAluminumDark);
-    turretFlange.castShadow = true;
-    j1Group.add(turretFlange);
+    turretFlange.castShadow = true; j1Group.add(turretFlange);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       addSocketScrew(j1Group, Math.cos(a) * 0.054, 0.009, Math.sin(a) * 0.054, 0, 0, 0, matChrome);
@@ -1472,14 +1753,12 @@
     const clevisPlateGeo = createStadiumPlate(shoulderOffsetY + 0.008, 0.030, 0.013);
     [-0.047, 0.047].forEach(side => {
       const p = new THREE.Mesh(clevisPlateGeo, matAluminum);
-      p.rotation.y = Math.PI / 2; p.position.set(side, 0.005, 0); p.castShadow = true;
-      j1Group.add(p);
+      p.rotation.y = Math.PI / 2; p.position.set(side, 0.005, 0); p.castShadow = true; j1Group.add(p);
       const dial = new THREE.Mesh(
         new THREE.CylinderGeometry(0.018, 0.018, 0.004, 24),
         new THREE.MeshStandardMaterial({ map: createJointDialTexture('J2'), metalness: 0.4, roughness: 0.4 })
       );
-      dial.rotation.z = Math.PI / 2;
-      dial.position.set(side + Math.sign(side) * 0.009, shoulderOffsetY, 0);
+      dial.rotation.z = Math.PI / 2; dial.position.set(side + Math.sign(side) * 0.009, shoulderOffsetY, 0);
       j1Group.add(dial);
       [-0.45, 0, 0.45].forEach(ang => {
         addSocketScrew(j1Group, side + Math.sign(side) * 0.008, shoulderOffsetY - Math.cos(ang) * 0.023, Math.sin(ang) * 0.023, 0, 0, Math.PI / 2, matBlackServo);
@@ -1487,76 +1766,56 @@
     });
 
     const shoulderDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.078, 28), matBlackServo);
-    shoulderDrum.rotation.z = Math.PI / 2; shoulderDrum.position.y = shoulderOffsetY;
-    j1Group.add(shoulderDrum);
+    shoulderDrum.rotation.z = Math.PI / 2; shoulderDrum.position.y = shoulderOffsetY; j1Group.add(shoulderDrum);
     for (let rx = -0.028; rx <= 0.028; rx += 0.014) {
       const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.0355, 0.0355, 0.004, 28), matAluminumDark);
-      fin.rotation.z = Math.PI / 2; fin.position.set(rx, shoulderOffsetY, 0);
-      j1Group.add(fin);
+      fin.rotation.z = Math.PI / 2; fin.position.set(rx, shoulderOffsetY, 0); j1Group.add(fin);
     }
 
-    // J2 Shoulder Pitch
     const j2Group = new THREE.Group();
-    j2Group.position.y = shoulderOffsetY;
-    j1Group.add(j2Group);
-
+    j2Group.position.y = shoulderOffsetY; j1Group.add(j2Group);
     const lowerPlateGeo = createStadiumPlate(L1, 0.032, 0.014);
     [-0.047, 0.047].forEach(side => {
       const p = new THREE.Mesh(lowerPlateGeo, matAluminum);
-      p.rotation.y = Math.PI / 2; p.position.set(side, 0, 0); p.castShadow = true;
-      j2Group.add(p);
+      p.rotation.y = Math.PI / 2; p.position.set(side, 0, 0); p.castShadow = true; j2Group.add(p);
       const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.003, L1 * 0.56, 0.028), matAluminumDark);
-      pocket.position.set(side + Math.sign(side) * 0.007, L1 * 0.5, 0);
-      j2Group.add(pocket);
+      pocket.position.set(side + Math.sign(side) * 0.007, L1 * 0.5, 0); j2Group.add(pocket);
       for (let by = 0.045; by <= L1 - 0.045; by += 0.045) {
         addSocketScrew(j2Group, side + Math.sign(side) * 0.008, by, 0.022, 0, 0, Math.PI / 2, matChrome);
         addSocketScrew(j2Group, side + Math.sign(side) * 0.008, by, -0.022, 0, 0, Math.PI / 2, matChrome);
       }
     });
     const lowerCore = new THREE.Mesh(new THREE.BoxGeometry(0.072, L1 * 0.72, 0.048), matAluminumDark);
-    lowerCore.position.y = L1 * 0.5; lowerCore.castShadow = true;
-    j2Group.add(lowerCore);
+    lowerCore.position.y = L1 * 0.5; lowerCore.castShadow = true; j2Group.add(lowerCore);
 
-    // J3 Elbow Pitch + Top Pneumatic Manifold
     const j3Group = new THREE.Group();
-    j3Group.position.y = L1;
-    j2Group.add(j3Group);
-
+    j3Group.position.y = L1; j2Group.add(j3Group);
     const elbowBlock = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.068, 0.070), matBlackServo);
-    elbowBlock.castShadow = true;
-    j3Group.add(elbowBlock);
+    elbowBlock.castShadow = true; j3Group.add(elbowBlock);
 
     [-0.049, 0.049].forEach(side => {
       const dial = new THREE.Mesh(
         new THREE.CylinderGeometry(0.020, 0.020, 0.006, 24),
         new THREE.MeshStandardMaterial({ map: createJointDialTexture('J3'), metalness: 0.45, roughness: 0.4 })
       );
-      dial.rotation.z = Math.PI / 2;
-      dial.position.set(side + Math.sign(side) * 0.008, 0, 0);
+      dial.rotation.z = Math.PI / 2; dial.position.set(side + Math.sign(side) * 0.008, 0, 0);
       j3Group.add(dial);
     });
 
     const manifoldBox = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.046, 0.102), matBlackServo);
-    manifoldBox.position.set(0, 0.056, 0.006); manifoldBox.castShadow = true;
-    j3Group.add(manifoldBox);
-
+    manifoldBox.position.set(0, 0.056, 0.006); manifoldBox.castShadow = true; j3Group.add(manifoldBox);
     const manifoldFace = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.032, 0.012), matAluminum);
-    manifoldFace.position.set(0, 0.056, 0.058);
-    j3Group.add(manifoldFace);
+    manifoldFace.position.set(0, 0.056, 0.058); j3Group.add(manifoldFace);
 
     [-0.020, 0.020].forEach(fx => {
       const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.010, 6), matBrass);
-      nut.rotation.x = Math.PI / 2; nut.position.set(fx, 0.056, 0.066);
-      j3Group.add(nut);
+      nut.rotation.x = Math.PI / 2; nut.position.set(fx, 0.056, 0.066); j3Group.add(nut);
       const collet = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.006, 12), matChrome);
-      collet.rotation.x = Math.PI / 2; collet.position.set(fx, 0.056, 0.073);
-      j3Group.add(collet);
+      collet.rotation.x = Math.PI / 2; collet.position.set(fx, 0.056, 0.073); j3Group.add(collet);
     });
-
     [0.085, 0.125].forEach(cz => {
       const clip = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0024, 8, 16), matBlackCable);
-      clip.position.set(-0.020, 0.052, cz); clip.rotation.y = Math.PI / 2;
-      j3Group.add(clip);
+      clip.position.set(-0.020, 0.052, cz); clip.rotation.y = Math.PI / 2; j3Group.add(clip);
     });
 
     const hoseStartL = new THREE.Object3D(); hoseStartL.position.set(-0.020, 0.056, 0.076); j3Group.add(hoseStartL);
@@ -1568,8 +1827,7 @@
     [-0.046, 0.046].forEach(side => {
       const p = new THREE.Mesh(forearmPlateGeo, matAluminum);
       p.rotation.order = 'YXZ'; p.rotation.x = Math.PI / 2; p.rotation.z = Math.PI / 2;
-      p.position.set(side, 0, 0); p.castShadow = true;
-      j3Group.add(p);
+      p.position.set(side, 0, 0); p.castShadow = true; j3Group.add(p);
       [0.055, 0.110, 0.165].forEach(bz => {
         addSocketScrew(j3Group, side + Math.sign(side) * 0.008, 0.020, bz, 0, 0, Math.PI / 2, matBlackServo);
         addSocketScrew(j3Group, side + Math.sign(side) * 0.008, -0.020, bz, 0, 0, Math.PI / 2, matBlackServo);
@@ -1577,70 +1835,51 @@
     });
 
     const forearmBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, L2 * 0.78, 28), matAluminum);
-    forearmBarrel.rotation.x = Math.PI / 2; forearmBarrel.position.z = L2 * 0.5; forearmBarrel.castShadow = true;
-    j3Group.add(forearmBarrel);
+    forearmBarrel.rotation.x = Math.PI / 2; forearmBarrel.position.z = L2 * 0.5; forearmBarrel.castShadow = true; j3Group.add(forearmBarrel);
 
-    // J4 Wrist Pitch
     const j4Group = new THREE.Group();
-    j4Group.position.set(0, 0, L2);
-    j3Group.add(j4Group);
-
+    j4Group.position.set(0, 0, L2); j3Group.add(j4Group);
     const wristHub = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.076, 28), matAluminum);
-    wristHub.rotation.z = Math.PI / 2; wristHub.castShadow = true;
-    j4Group.add(wristHub);
+    wristHub.rotation.z = Math.PI / 2; wristHub.castShadow = true; j4Group.add(wristHub);
 
     [-0.048, 0.048].forEach(side => {
       const dial = new THREE.Mesh(
         new THREE.CylinderGeometry(0.019, 0.019, 0.006, 24),
         new THREE.MeshStandardMaterial({ map: createJointDialTexture('J4'), metalness: 0.45, roughness: 0.4 })
       );
-      dial.rotation.z = Math.PI / 2;
-      dial.position.set(side + Math.sign(side) * 0.007, 0, 0);
+      dial.rotation.z = Math.PI / 2; dial.position.set(side + Math.sign(side) * 0.007, 0, 0);
       j4Group.add(dial);
     });
 
-    // J5 Wrist Roll + Pneumatic Serrated Parallel Gripper
     const j5Group = new THREE.Group();
-    j5Group.position.set(0, -0.024, 0);
-    j4Group.add(j5Group);
-
+    j5Group.position.set(0, -0.024, 0); j4Group.add(j5Group);
     const wristNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.025, 0.034, 24), matAluminum);
-    wristNeck.position.y = -0.014; wristNeck.castShadow = true;
-    j5Group.add(wristNeck);
-
+    wristNeck.position.y = -0.014; wristNeck.castShadow = true; j5Group.add(wristNeck);
     const wristCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.017, 24), matBlackServo);
-    wristCollar.position.y = -0.036;
-    j5Group.add(wristCollar);
+    wristCollar.position.y = -0.036; j5Group.add(wristCollar);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       addSocketScrew(j5Group, Math.cos(a) * 0.027, -0.036, Math.sin(a) * 0.027, 0, -a, Math.PI / 2, matChrome);
     }
 
     const gripperBody = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.048, 0.044), matAluminum);
-    gripperBody.position.y = -0.066; gripperBody.castShadow = true;
-    j5Group.add(gripperBody);
-
+    gripperBody.position.y = -0.066; gripperBody.castShadow = true; j5Group.add(gripperBody);
     [-0.016, -0.006, 0.006, 0.016].forEach(hx => {
       [-0.056, -0.072].forEach(hy => {
         [0.0225, -0.0225].forEach(hz => {
           const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.002, 8), matBlackServo);
-          hole.rotation.x = Math.PI / 2; hole.position.set(hx, hy, hz);
-          j5Group.add(hole);
+          hole.rotation.x = Math.PI / 2; hole.position.set(hx, hy, hz); j5Group.add(hole);
         });
       });
     });
 
     const linearRail = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.008, 0.018), matChrome);
-    linearRail.position.y = -0.092;
-    j5Group.add(linearRail);
-
+    linearRail.position.y = -0.092; j5Group.add(linearRail);
     [-1, 1].forEach(side => {
       const valve = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.028, 0.026), matWhiteDelrin);
-      valve.position.set(side * 0.040, -0.086, 0); valve.castShadow = true;
-      j5Group.add(valve);
+      valve.position.set(side * 0.040, -0.086, 0); valve.castShadow = true; j5Group.add(valve);
       const elbow = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 8), matBrass);
-      elbow.rotation.z = Math.PI / 2; elbow.position.set(side * 0.053, -0.086, 0);
-      j5Group.add(elbow);
+      elbow.rotation.z = Math.PI / 2; elbow.position.set(side * 0.053, -0.086, 0); j5Group.add(elbow);
     });
 
     const hoseEndL = new THREE.Object3D(); hoseEndL.position.set(-0.058, -0.086, 0); j5Group.add(hoseEndL);
@@ -1650,25 +1889,20 @@
     function buildGripperFinger(side) {
       const fGroup = new THREE.Group();
       const carrier = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.052, 0.024), matAluminum);
-      carrier.position.set(side * 0.004, -0.025, 0); carrier.castShadow = true;
-      fGroup.add(carrier);
+      carrier.position.set(side * 0.004, -0.025, 0); carrier.castShadow = true; fGroup.add(carrier);
       [-0.014, -0.036].forEach(sy => addSocketScrew(fGroup, side * 0.010, sy, 0, 0, 0, Math.PI / 2, matChrome));
       const padBase = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.048, 0.022), matRubber);
-      padBase.position.set(-side * 0.004, -0.027, 0);
-      fGroup.add(padBase);
+      padBase.position.set(-side * 0.004, -0.027, 0); fGroup.add(padBase);
       for (let t = 0; t < 8; t++) {
         const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.0048, 0.0032, 0.021), matRubber);
-        tooth.position.set(-side * 0.009, -0.008 - t * 0.0055, 0);
-        fGroup.add(tooth);
+        tooth.position.set(-side * 0.009, -0.008 - t * 0.0055, 0); fGroup.add(tooth);
       }
       [0.018, -0.018].forEach(lz => {
         const link = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.038, 0.006), matAluminum);
-        link.position.set(-side * 0.009, 0.013, lz); link.rotation.z = side * 0.52;
-        fGroup.add(link);
+        link.position.set(-side * 0.009, 0.013, lz); link.rotation.z = side * 0.52; fGroup.add(link);
         linkageArms.push({ mesh: link, side });
         const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.009, 10), matChrome);
-        pin.rotation.x = Math.PI / 2; pin.position.set(0, -0.001, lz);
-        fGroup.add(pin);
+        pin.rotation.x = Math.PI / 2; pin.position.set(0, -0.001, lz); fGroup.add(pin);
       });
       return fGroup;
     }
@@ -1698,20 +1932,16 @@
         { start: hoseStartL, mid: hoseMidL, end: hoseEndL, mesh: sensorCableMesh, side: -1.15, rad: 0.0028, bow: 0.044 }
       ];
       for (const h of specs) {
-        h.start.getWorldPosition(_p0);
-        h.mid.getWorldPosition(_p1);
-        h.end.getWorldPosition(_p3);
-        _p2.copy(_p1).lerp(_p3, 0.54);
-        _p2.y += 0.016; _p2.x += h.side * h.bow;
+        h.start.getWorldPosition(_p0); h.mid.getWorldPosition(_p1); h.end.getWorldPosition(_p3);
+        _p2.copy(_p1).lerp(_p3, 0.54); _p2.y += 0.016; _p2.x += h.side * h.bow;
         const curve = new THREE.CatmullRomCurve3([_p0.clone(), _p1.clone(), _p2.clone(), _p3.clone()]);
         const newGeo = new THREE.TubeGeometry(curve, 16, h.rad, 7, false);
-        h.mesh.geometry.dispose();
-        h.mesh.geometry = newGeo;
+        h.mesh.geometry.dispose(); h.mesh.geometry = newGeo;
       }
     }
 
     // =========================================================================
-    // ALIGNMENT LASER & CELEBRATION PARTICLES
+    // ALIGNMENT LASER & PARTICLES
     // =========================================================================
     const laserMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 });
     const laserLine = new THREE.Line(
@@ -1769,7 +1999,7 @@
     const targetJoints = { ...joints };
     let gripperClosed = false;
 
-    const ikTarget = new THREE.Vector3(0.06, BENCH_Y + 0.20, 0.14);
+    const ikTarget = new THREE.Vector3(0.06, BENCH_Y + 0.21, 0.14);
     let wristPitchOffset = 0.0;
     const WRIST_PITCH_MIN = -Math.PI * 0.5;
     const WRIST_PITCH_MAX = THREE.MathUtils.degToRad(70);
@@ -1845,164 +2075,216 @@
     }
 
     // =========================================================================
-    // GAME LEVELS, RANDOMIZED HOLE GENERATION & SMART BELT FEEDER
+    // ADVANCED LEVEL PROGRESSION, ROTATION ALIGNMENT, GOLD, REJECTS & CAPS
     // =========================================================================
     const LEVEL_CONFIGS = [
       {
         level: 1, label: 'LVL 1 • BASIC', badgeCls: 'badge',
-        holeCount: 4,
+        holeCount: 4, capCount: 0,
         pool: ['cylinder', 'cube', 'sphere', 'triangle'],
         mustInclude: ['cylinder', 'cube', 'sphere', 'triangle'],
-        beltSpeed: 0.034, speedMult: 1.0, spawnEvery: 3.4, decoyChance: 0.15,
-        defaultTimed: false, timeLimit: 90,
-        desc: 'Level 1: Fill the 4 randomized basic holes (Cylinder, Cube, Sphere, Triangle)!'
+        beltSpeed: 0.034, speedMult: 1.0, spawnEvery: 3.3,
+        decoyChance: 0.12, rejectChance: 0.0, goldChance: 0.14, sidewaysChance: 0.0,
+        defaultRotLock: false, defaultTimed: false, timeLimit: 95,
+        desc: 'Level 1: Match the 4 basic shapes! Watch for 24K Gold bonus parts!'
       },
       {
-        level: 2, label: 'LVL 2 • FAST', badgeCls: 'badge warn',
-        holeCount: 5,
-        pool: ['cylinder', 'cube', 'sphere', 'triangle', 'hex'],
-        mustInclude: ['hex', 'sphere', 'cube', 'triangle'],
-        beltSpeed: 0.056, speedMult: 1.6, spawnEvery: 2.5, decoyChance: 0.30,
-        defaultTimed: false, timeLimit: 85,
-        desc: 'Level 2: Belt is FASTER & Hexagon added! Holes randomized!'
-      },
-      {
-        level: 3, label: 'LVL 3 • TIMED', badgeCls: 'badge hard',
-        holeCount: 6,
+        level: 2, label: 'LVL 2 • ROLL+QC', badgeCls: 'badge warn',
+        holeCount: 5, capCount: 0,
         pool: ['cylinder', 'cube', 'sphere', 'triangle', 'hex', 'cross', 'star'],
-        mustInclude: ['cross', 'star', 'hex', 'sphere'],
-        beltSpeed: 0.070, speedMult: 2.0, spawnEvery: 2.1, decoyChance: 0.35,
-        defaultTimed: true, timeLimit: 90,
-        desc: 'Level 3 TIMED: 6 randomized holes with Cross (+) & Star (★)! Beat the clock!'
+        mustInclude: ['hex', 'cross', 'star', 'triangle'],
+        beltSpeed: 0.052, speedMult: 1.5, spawnEvery: 2.6,
+        decoyChance: 0.22, rejectChance: 0.16, goldChance: 0.16, sidewaysChance: 0.0,
+        defaultRotLock: true, defaultTimed: false, timeLimit: 95,
+        desc: 'Level 2: Twist Wrist Roll to align rotated holes! Toss red REJECTS in Scrap Bin!'
+      },
+      {
+        level: 3, label: 'LVL 3 • PRO CNC', badgeCls: 'badge hard',
+        holeCount: 6, capCount: 0,
+        pool: ['cylinder', 'cube', 'sphere', 'triangle', 'hex', 'cross', 'star', 'lbracket', 'dcam', 'tbar'],
+        mustInclude: ['lbracket', 'dcam', 'tbar', 'cylinder'],
+        beltSpeed: 0.064, speedMult: 1.9, spawnEvery: 2.2,
+        decoyChance: 0.26, rejectChance: 0.18, goldChance: 0.18, sidewaysChance: 0.40,
+        defaultRotLock: true, defaultTimed: true, timeLimit: 105,
+        desc: 'Level 3 TIMED: New L-Bracket, D-Cam & T-Bar! Pitch wrist for sideways cylinders!'
+      },
+      {
+        level: 4, label: 'LVL 4 • ASSEMBLY', badgeCls: 'badge hard',
+        holeCount: 6, capCount: 2,
+        pool: ['cylinder', 'cube', 'sphere', 'hex', 'cross', 'lbracket', 'dcam', 'tbar'],
+        mustInclude: ['lbracket', 'tbar', 'cube', 'hex', 'dcam'],
+        beltSpeed: 0.072, speedMult: 2.1, spawnEvery: 2.0,
+        decoyChance: 0.25, rejectChance: 0.20, goldChance: 0.20, sidewaysChance: 0.45,
+        defaultRotLock: true, defaultTimed: true, timeLimit: 115,
+        desc: 'Level 4 MASTER ASSEMBLY: Fill base cavities AND lock glowing Top Caps!'
       }
     ];
 
     let currentLevelNum = 1;
     let activeConfig = LEVEL_CONFIGS[0];
     let timerEnabled = false;
-    let timeRemaining = 90;
+    let rotLockEnabled = false;
+    let beltPaused = false;
+    let slowMoTimer = 0;
+    let timeRemaining = 95;
     let gameOver = false;
     let totalScore = 0;
+    let highScore = 0;
+    try { highScore = parseInt(localStorage.getItem('robosort_vr_highscore') || '0', 10) || 0; } catch (_) {}
     let combo = 1;
     let platesCleared = 0;
-    let spawnClock = 0.6;
+    let spawnClock = 0.5;
     let levelAdvanceCooldown = 0;
     let statusMsg = 'READY TO SORT';
     let statusCol = '#34d399';
     let statusTimer = 0;
     let ledFlashTimer = 0;
+    let scannerFlashTimer = 0;
 
     const parts = [];
     let heldPart = null;
     let heldLocalOffset = new THREE.Vector3();
     let heldRelQuat = new THREE.Quaternion();
 
-    function flashBaseLED(hex) {
-      matStatusLED.color.setHex(hex);
-      matStatusLED.emissive.setHex(hex);
-      ledFlashTimer = 1.2;
+    function saveHighScore() {
+      if (totalScore > highScore) {
+        highScore = totalScore;
+        try { localStorage.setItem('robosort_vr_highscore', String(highScore)); } catch (_) {}
+      }
     }
 
+    function flashBaseLED(hex) {
+      matStatusLED.color.setHex(hex); matStatusLED.emissive.setHex(hex);
+      ledFlashTimer = 1.2;
+    }
     function setStatus(msg, col = '#34d399', dur = 2.4) {
       statusMsg = msg; statusCol = col; statusTimer = dur;
     }
 
     function getLevelConfig(lvlNum) {
-      if (lvlNum <= 3) return LEVEL_CONFIGS[lvlNum - 1];
-      // Endless Level 4+: progressively faster belt & tighter timer!
-      const extra = lvlNum - 3;
-      const speedMult = Math.min(3.2, 2.0 + extra * 0.25);
+      if (lvlNum <= 4) return LEVEL_CONFIGS[lvlNum - 1];
+      const extra = lvlNum - 4;
+      const speedMult = Math.min(3.2, 2.1 + extra * 0.22);
       return {
-        level: lvlNum,
-        label: `LVL ${lvlNum} • PRO`,
-        badgeCls: 'badge hard',
-        holeCount: 6,
-        pool: ['cylinder', 'cube', 'sphere', 'triangle', 'hex', 'cross', 'star'],
-        mustInclude: ['cross', 'star', 'hex'],
-        beltSpeed: 0.034 * speedMult,
-        speedMult,
-        spawnEvery: Math.max(1.4, 2.1 - extra * 0.15),
-        decoyChance: 0.38,
-        defaultTimed: true,
-        timeLimit: Math.max(55, 90 - extra * 5),
-        desc: `Level ${lvlNum}: Belt ${speedMult.toFixed(1)}x speed! Fresh randomized CNC plate!`
+        level: lvlNum, label: `LVL ${lvlNum} • MASTER`, badgeCls: 'badge hard',
+        holeCount: 6, capCount: Math.min(3, 2 + Math.floor(extra / 2)),
+        pool: ['cylinder', 'cube', 'sphere', 'triangle', 'hex', 'cross', 'star', 'lbracket', 'dcam', 'tbar'],
+        mustInclude: ['lbracket', 'dcam', 'tbar', 'cross', 'star'],
+        beltSpeed: 0.034 * speedMult, speedMult,
+        spawnEvery: Math.max(1.4, 2.0 - extra * 0.12),
+        decoyChance: 0.26, rejectChance: 0.22, goldChance: 0.20, sidewaysChance: 0.45,
+        defaultRotLock: true, defaultTimed: true, timeLimit: Math.max(70, 115 - extra * 5),
+        desc: `Level ${lvlNum}: Belt ${speedMult.toFixed(1)}x! Full 10-shape CNC Master Assembly!`
       };
     }
 
     function pickRandomHoleShapes(cfg) {
       const chosen = [];
       const must = [...cfg.mustInclude].sort(() => Math.random() - 0.5);
-      for (const s of must) {
-        if (chosen.length < cfg.holeCount) chosen.push(s);
-      }
+      for (const s of must) if (chosen.length < cfg.holeCount) chosen.push(s);
       while (chosen.length < cfg.holeCount) {
-        const pick = cfg.pool[Math.floor(Math.random() * cfg.pool.length)];
-        chosen.push(pick);
+        chosen.push(cfg.pool[Math.floor(Math.random() * cfg.pool.length)]);
       }
       return chosen.sort(() => Math.random() - 0.5);
+    }
+
+    function getTaskProgress() {
+      let total = 0, done = 0;
+      for (const h of activeHoles) {
+        total++;
+        if (h.filled) done++;
+        if (h.capShapeId) {
+          total++;
+          if (h.capFilled) done++;
+        }
+      }
+      return { done, total };
+    }
+
+    function getNeededShapeIds() {
+      const needed = [];
+      for (const h of activeHoles) {
+        if (!h.filled) needed.push(h.shapeId);
+        else if (h.capShapeId && !h.capFilled) needed.push(h.capShapeId);
+      }
+      return needed;
     }
 
     function renderHolesStripUI() {
       const el = document.getElementById('holes-list');
       el.innerHTML = '';
       activeHoles.forEach(h => {
+        const capWaiting = h.filled && h.capShapeId && !h.capFilled;
+        const allDone = h.filled && (!h.capShapeId || h.capFilled);
         const chip = document.createElement('span');
-        chip.className = 'hole-chip' + (h.filled ? ' filled' : '');
-        chip.innerHTML = `<span class="hole-dot" style="background:${h.def.hexCss}"></span>${h.def.short}`;
+        chip.className = 'hole-chip' + (allDone ? ' filled' : capWaiting ? ' cap-needed' : '');
+        if (capWaiting) {
+          const capDef = SHAPE_DEFS[h.capShapeId];
+          chip.innerHTML = `<span class="hole-dot" style="background:${capDef.hexCss}"></span>CAP:${capDef.short}`;
+        } else {
+          chip.innerHTML = `<span class="hole-dot" style="background:${h.def.hexCss}"></span>${h.def.short}`;
+        }
         el.appendChild(chip);
       });
     }
 
-    function spawnBeltShape(forcedId = null, startZ = BELT_SPAWN_Z) {
-      // Prevent spawning directly on top of another part right at the front gate
+    function spawnBeltShape(forcedId = null, startZ = BELT_SPAWN_Z, forcedVariant = null) {
       const frontCrowded = parts.some(p => p.onBelt && Math.abs(p.pos.z - startZ) < 0.072);
       if (frontCrowded && !forcedId) return null;
 
+      const needed = getNeededShapeIds();
+      let variant = forcedVariant;
+      if (!variant) {
+        const r = Math.random();
+        if (r < activeConfig.rejectChance) variant = 'reject';
+        else if (r < activeConfig.rejectChance + activeConfig.goldChance) variant = 'gold';
+        else variant = 'normal';
+      }
+
       let shapeId = forcedId;
       if (!shapeId) {
-        const emptyHoles = activeHoles.filter(h => !h.filled);
-        if (emptyHoles.length > 0 && Math.random() >= activeConfig.decoyChance) {
-          // Favor shapes needed by currently empty holes that aren't already riding the belt
-          const beltIds = new Set(parts.filter(p => p.onBelt).map(p => p.shapeId));
-          const missingOnBelt = emptyHoles.filter(h => !beltIds.has(h.shapeId));
-          const pickFrom = missingOnBelt.length > 0 ? missingOnBelt : emptyHoles;
-          shapeId = pickFrom[Math.floor(Math.random() * pickFrom.length)].shapeId;
+        if (needed.length > 0 && (variant === 'gold' || Math.random() >= activeConfig.decoyChance)) {
+          const beltNormalIds = new Set(parts.filter(p => p.onBelt && p.variant !== 'reject').map(p => p.shapeId));
+          const missing = needed.filter(id => !beltNormalIds.has(id));
+          const pickFrom = missing.length > 0 ? missing : needed;
+          shapeId = pickFrom[Math.floor(Math.random() * pickFrom.length)];
         } else {
-          // Occasional decoy from full pool so player must read shapes!
           const allIds = Object.keys(SHAPE_DEFS);
           shapeId = allIds[Math.floor(Math.random() * allIds.length)];
         }
       }
 
       const def = SHAPE_DEFS[shapeId];
-      const mesh = create3DShapeMesh(shapeId);
+      const mesh = create3DShapeMesh(shapeId, variant);
+      const isSideways = (shapeId === 'cylinder' && variant !== 'reject' && Math.random() < activeConfig.sidewaysChance);
+
       const pos = new THREE.Vector3(
-        BELT_X + (Math.random() - 0.5) * 0.036,
-        CONVEYOR_TOP_Y + def.height / 2 + 0.004,
+        BELT_X + (Math.random() - 0.5) * 0.034,
+        CONVEYOR_TOP_Y + (isSideways ? def.radius : def.height / 2) + 0.004,
         startZ
       );
       const quat = new THREE.Quaternion();
-      if (shapeId !== 'sphere' && shapeId !== 'cylinder') {
-        quat.setFromEuler(new THREE.Euler(0, (Math.random() - 0.5) * 0.5, 0));
+      if (isSideways) {
+        // Lay flat along arm radial axis so pitching wrist forward scoops it cleanly!
+        const angleToBelt = Math.atan2(BELT_X - ROBOT_BASE_POS.x, startZ - ROBOT_BASE_POS.z);
+        quat.setFromEuler(new THREE.Euler(Math.PI / 2, angleToBelt, 0, 'YXZ'));
+      } else if (def.symFold > 0) {
+        const initYaw = rotLockEnabled ? ((Math.random() * 2 - 1) * Math.PI) : ((Math.random() - 0.5) * 0.5);
+        quat.setFromEuler(new THREE.Euler(0, initYaw, 0));
       }
-      mesh.position.copy(pos);
-      mesh.quaternion.copy(quat);
+      mesh.position.copy(pos); mesh.quaternion.copy(quat);
       scene.add(mesh);
 
       const part = {
         id: Math.random().toString(36).slice(2, 8),
-        shapeId, def, mesh,
-        pos: pos.clone(),
-        vel: new THREE.Vector3(),
-        quat,
-        radius: def.radius,
-        height: def.height,
-        onBelt: true,
-        seatedHole: null,
-        seatingAnim: 0,
-        seatStartPos: new THREE.Vector3(),
-        seatTargetPos: new THREE.Vector3(),
-        seatStartQuat: new THREE.Quaternion()
+        shapeId, def, variant, mesh,
+        pos: pos.clone(), vel: new THREE.Vector3(), quat,
+        radius: def.radius, height: def.height,
+        onBelt: true, scanned: false, sideways: isSideways,
+        seatedHole: null, seatingAnim: 0,
+        seatStartPos: new THREE.Vector3(), seatTargetPos: new THREE.Vector3(),
+        seatStartQuat: new THREE.Quaternion(), seatTargetQuat: new THREE.Quaternion(),
+        smokeTick: 0
       };
       parts.push(part);
       return part;
@@ -2012,79 +2294,111 @@
       currentLevelNum = lvlNum;
       activeConfig = getLevelConfig(lvlNum);
       if (!keepScore) {
-        totalScore = 0;
-        platesCleared = 0;
-        combo = 1;
+        totalScore = 0; platesCleared = 0; combo = 1;
       }
 
-      // Clear old parts
       heldPart = null;
       setGripperState(false);
       for (const p of parts) scene.remove(p.mesh);
       parts.length = 0;
 
       gameOver = false;
+      beltPaused = false;
+      slowMoTimer = 0;
       levelAdvanceCooldown = 0;
       spawnClock = 0.5;
 
-      // Enable timer automatically on Level 3+ (or respect player's Timer toggle on Lvl 1-2)
-      if (activeConfig.defaultTimed) {
-        timerEnabled = true;
-      }
+      rotLockEnabled = activeConfig.defaultRotLock;
+      if (activeConfig.defaultTimed) timerEnabled = true;
       timeRemaining = activeConfig.timeLimit;
 
-      // Randomly punch fresh shaped holes into the CNC plate!
       const shapeIds = pickRandomHoleShapes(activeConfig);
-      rebuildFixturePlate(shapeIds);
+      rebuildFixturePlate(shapeIds, rotLockEnabled, activeConfig.capCount);
 
-      // Seed 2 starter shapes spaced along the front half of the belt (moving Front -> Back!)
-      spawnBeltShape(shapeIds[0], BELT_SPAWN_Z - 0.01);
-      spawnBeltShape(shapeIds[1 % shapeIds.length], BELT_SPAWN_Z - 0.11);
+      spawnBeltShape(shapeIds[0], BELT_SPAWN_Z - 0.01, 'normal');
+      spawnBeltShape(shapeIds[1 % shapeIds.length], BELT_SPAWN_Z - 0.11, 'normal');
 
-      // Update UI badges & buttons
       const badge = document.getElementById('ui-lvl-badge');
       badge.textContent = activeConfig.label;
       badge.className = activeConfig.badgeCls;
-      document.getElementById('btn-lvl-1').classList.toggle('active', lvlNum === 1);
-      document.getElementById('btn-lvl-2').classList.toggle('active', lvlNum === 2);
-      document.getElementById('btn-lvl-3').classList.toggle('active', lvlNum >= 3);
-      updateTimerButtonUI();
+      for (let k = 1; k <= 4; k++) {
+        document.getElementById(`btn-lvl-${k}`).classList.toggle('active', lvlNum === k || (k === 4 && lvlNum >= 4));
+      }
+      updateToggleButtonsUI();
       renderHolesStripUI();
 
       showToast(activeConfig.desc, lvlNum >= 3 ? 'warn' : 'good');
       setStatus(activeConfig.label, '#38bdf8', 2.5);
     }
 
-    function updateTimerButtonUI() {
-      const btn = document.getElementById('btn-timer-toggle');
-      btn.textContent = timerEnabled ? 'Timer: ON' : 'Timer: OFF';
-      btn.classList.toggle('timer-on', timerEnabled);
+    function updateToggleButtonsUI() {
+      const tBtn = document.getElementById('btn-timer-toggle');
+      tBtn.textContent = timerEnabled ? 'Timer: ON' : 'Timer: OFF';
+      tBtn.classList.toggle('on-warn', timerEnabled);
+
+      const rBtn = document.getElementById('btn-rot-toggle');
+      rBtn.textContent = rotLockEnabled ? 'Rot: ON' : 'Rot: OFF';
+      rBtn.classList.toggle('on-good', rotLockEnabled);
+
+      const pBtn = document.getElementById('btn-pause');
+      pBtn.textContent = beltPaused ? 'Resume Belt' : 'Pause Belt';
+      pBtn.classList.toggle('active', beltPaused);
     }
 
     function toggleTimerMode() {
       timerEnabled = !timerEnabled;
       if (timerEnabled && timeRemaining <= 0) timeRemaining = activeConfig.timeLimit;
-      updateTimerButtonUI();
-      showToast(timerEnabled ? `Countdown Timer ON (${Math.ceil(timeRemaining)}s)` : 'Countdown Timer OFF (Relaxed Mode)');
+      updateToggleButtonsUI();
+      showToast(timerEnabled ? `Countdown Timer ON (${Math.ceil(timeRemaining)}s)` : 'Countdown Timer OFF');
     }
 
-    // Wire up Physical 3D Illuminated Workbench Push-Buttons (VR Poke & Desktop Click!)
-    create3DBenchButton('LVL 1', -0.48, 0.34, 0x38bdf8, () => { audio.playClick(); timerEnabled = false; startLevel(1, false); });
-    create3DBenchButton('LVL 2', -0.39, 0.34, 0xf59e0b, () => { audio.playClick(); startLevel(2, false); });
-    create3DBenchButton('LVL 3', -0.30, 0.34, 0xef4444, () => { audio.playClick(); startLevel(3, false); });
-    create3DBenchButton('TIMER', -0.21, 0.34, 0xa855f7, () => { audio.playClick(); toggleTimerMode(); });
-    create3DBenchButton('FEED',   0.32, 0.36, 0x22c55e, () => { audio.playClick(); spawnBeltShape(null, BELT_SPAWN_Z); });
-    create3DBenchButton('LVL 0°', 0.41, 0.36, 0x0ea5e9, () => { audio.playClick(); wristPitchOffset = 0; showToast('Wrist leveled to 0°'); });
-    create3DBenchButton('NEW',    0.50, 0.36, 0xef4444, () => { audio.playClick(); startLevel(currentLevelNum, false); });
+    function toggleRotLock() {
+      rotLockEnabled = !rotLockEnabled;
+      updateToggleButtonsUI();
+      showToast(rotLockEnabled ? 'Rotation Alignment Lock ON — Twist Wrist Roll (J5)!' : 'Rotation Lock OFF (Auto-Align)');
+    }
+
+    // Wire up 10 Illuminated 3D Workbench Push-Buttons along Front Apron!
+    create3DBenchButton('LVL 1',  -0.52, 0.37, 0x38bdf8, () => { audio.playClick(); timerEnabled = false; startLevel(1, false); });
+    create3DBenchButton('LVL 2',  -0.43, 0.37, 0xf59e0b, () => { audio.playClick(); startLevel(2, false); });
+    create3DBenchButton('LVL 3',  -0.34, 0.37, 0xef4444, () => { audio.playClick(); startLevel(3, false); });
+    create3DBenchButton('LVL 4',  -0.25, 0.37, 0xe879f9, () => { audio.playClick(); startLevel(4, false); });
+    create3DBenchButton('ROT',    -0.16, 0.37, 0x10b981, () => { audio.playClick(); toggleRotLock(); });
+
+    create3DBenchButton('TIMER',   0.14, 0.37, 0xa855f7, () => { audio.playClick(); toggleTimerMode(); });
+    create3DBenchButton('PAUSE',   0.23, 0.37, 0xf59e0b, () => { audio.playClick(); beltPaused = !beltPaused; updateToggleButtonsUI(); showToast(beltPaused ? 'Conveyor PAUSED' : 'Conveyor RUNNING'); });
+    create3DBenchButton('FEED',    0.32, 0.37, 0x22c55e, () => { audio.playClick(); spawnBeltShape(null, BELT_SPAWN_Z); });
+    create3DBenchButton('LVL 0°',  0.41, 0.37, 0x0ea5e9, () => { audio.playClick(); wristPitchOffset = 0; showToast('Wrist leveled to 0°'); });
+    create3DBenchButton('NEW',     0.50, 0.37, 0xef4444, () => { audio.playClick(); startLevel(currentLevelNum, false); });
 
     // =========================================================================
-    // PHYSICS, CONVEYOR (FRONT -> BACK!) & HOLE-MATCHING LOGIC
+    // ORIENTATION MATH, HOLE LOCKING, CAP ASSEMBLY & REJECT SCRAP BIN
     // =========================================================================
+    const _xAxis = new THREE.Vector3(1, 0, 0);
+    const _upVec = new THREE.Vector3(0, 1, 0);
+
+    function getPartYaw(quat) {
+      const vx = _xAxis.clone().applyQuaternion(quat);
+      return Math.atan2(-vx.z, vx.x);
+    }
+
+    function checkRotationAlignment(part, hole) {
+      if (!rotLockEnabled || part.def.symFold === 0) return { aligned: true, errRad: 0 };
+      const partYaw = getPartYaw(part.quat);
+      const period = (Math.PI * 2) / part.def.symFold;
+      let diff = ((partYaw - hole.holeYaw) % period + period * 1.5) % period - period * 0.5;
+      const tol = THREE.MathUtils.degToRad(26);
+      return { aligned: Math.abs(diff) <= tol, errRad: diff };
+    }
+
     function isInsidePlate(x, z) {
       return Math.abs(x - FIXTURE_POS.x) <= PLATE_W / 2 && Math.abs(z - FIXTURE_POS.z) <= PLATE_D / 2;
     }
     function isOverBelt(x, z) {
       return Math.abs(x - BELT_X) <= 0.082 && z >= BELT_EXIT_Z && z <= BELT_Z_CENTER + BELT_LEN / 2 + 0.01;
+    }
+    function isOverScrapBin(x, z) {
+      return Math.abs(x - SCRAP_BIN_POS.x) <= 0.052 && Math.abs(z - SCRAP_BIN_POS.z) <= 0.052;
     }
     function getSurfaceY(x, z) {
       if (isInsidePlate(x, z)) return FIXTURE_TOP_Y;
@@ -2101,9 +2415,36 @@
       return best;
     }
 
-    function seatPartInHole(part, hole) {
-      hole.filled = true;
-      hole.filledPart = part;
+    function checkPlateCompleted() {
+      const { done, total } = getTaskProgress();
+      if (done >= total && levelAdvanceCooldown <= 0) {
+        platesCleared++;
+        const clearBonus = 350 * currentLevelNum;
+        totalScore += clearBonus;
+        saveHighScore();
+        audio.playLevelClear();
+        activeHoles.forEach(h => {
+          emitParticles(new THREE.Vector3(h.worldPos.x, FIXTURE_TOP_Y + 0.02, h.worldPos.z), 16, 0x38bdf8);
+        });
+        spawnPopup(new THREE.Vector3(FIXTURE_POS.x, FIXTURE_TOP_Y + 0.09, FIXTURE_POS.z), `PLATE CLEAR +${clearBonus}!`, '#38bdf8', 0.17);
+        showToast(`PLATE CLEARED! +${clearBonus} Bonus! Advancing to Level ${currentLevelNum + 1}...`, 'good');
+        setStatus(`PLATE CLEARED! +${clearBonus}`, '#34d399', 3.0);
+        levelAdvanceCooldown = 2.7;
+      }
+    }
+
+    function lockPartInTarget(part, hole, isCap = false) {
+      const isGold = part.variant === 'gold';
+      if (isCap) {
+        hole.capFilled = true;
+        hole.capPart = part;
+        if (hole.capRing) hole.capRing.visible = false;
+      } else {
+        hole.filled = true;
+        hole.filledPart = part;
+        if (hole.capRing) hole.capRing.visible = true; // Reveal Level 4+ top cap socket!
+      }
+
       part.seatedHole = hole;
       part.onBelt = false;
       part.vel.set(0, 0, 0);
@@ -2111,78 +2452,172 @@
       part.seatStartPos.copy(part.pos);
       part.seatStartQuat.copy(part.quat);
 
-      // Flush recessed seated height inside the CNC hole cavity!
-      const seatedY = part.shapeId === 'sphere'
-        ? FIXTURE_FLOOR_Y + part.radius * 0.92
-        : FIXTURE_FLOOR_Y + part.height / 2 + 0.001;
-      part.seatTargetPos.set(hole.worldPos.x, seatedY, hole.worldPos.z);
+      let targetY;
+      if (isCap) {
+        const baseTop = FIXTURE_FLOOR_Y + hole.def.height + 0.001;
+        targetY = baseTop + (part.shapeId === 'sphere' ? part.radius * 0.90 : part.height / 2);
+      } else {
+        targetY = part.shapeId === 'sphere'
+          ? FIXTURE_FLOOR_Y + part.radius * 0.92
+          : FIXTURE_FLOOR_Y + part.height / 2 + 0.001;
+      }
+      part.seatTargetPos.set(hole.worldPos.x, targetY, hole.worldPos.z);
+      part.seatTargetQuat.setFromEuler(new THREE.Euler(0, isCap ? 0 : hole.holeYaw, 0));
 
-      hole.rimMat.color.setHex(0x34d399);
-      hole.floorMat.emissiveIntensity = 0.75;
+      hole.rimMat.color.setHex(hole.capShapeId && !hole.capFilled ? 0xfacc15 : 0x34d399);
+      hole.floorMat.emissiveIntensity = 0.78;
       hole.flashTimer = 0;
 
-      // Score + Combo + Time Bonus!
-      const pts = 100 * combo + (currentLevelNum - 1) * 40;
+      const mult = isGold ? 3 : 1;
+      const pts = (100 * combo + (currentLevelNum - 1) * 40 + (isCap ? 100 : 0)) * mult;
       totalScore += pts;
+      saveHighScore();
       combo = Math.min(8, combo + 1);
-      if (timerEnabled) timeRemaining += 3;
+      if (timerEnabled) timeRemaining += isGold ? 6 : 3;
 
-      audio.playSlotLock(combo);
-      flashBaseLED(0x34d399);
-      triggerHaptics(vrState.rightSource, 0.75, 85);
-      emitParticles(new THREE.Vector3(hole.worldPos.x, FIXTURE_TOP_Y + 0.01, hole.worldPos.z), 22, hole.def.color);
+      if (isGold) {
+        slowMoTimer = 6.0;
+        document.getElementById('ui-slowmo-badge').classList.remove('hidden');
+      }
+
+      audio.playSlotLock(combo, isGold);
+      flashBaseLED(isGold ? 0xfacc15 : 0x34d399);
+      triggerHaptics(vrState.rightSource, isGold ? 0.9 : 0.75, 90);
+      emitParticles(new THREE.Vector3(hole.worldPos.x, targetY + 0.015, hole.worldPos.z), isGold ? 34 : 22, isGold ? 0xfacc15 : hole.def.color);
       renderHolesStripUI();
 
-      const bonusTxt = timerEnabled ? ', +3s' : '';
-      showToast(`LOCKED ${part.def.name}! +${pts} pts (x${combo}${bonusTxt})`, 'good');
-      setStatus(`LOCKED ${part.def.short} (+${pts})`, '#34d399', 2.0);
+      const popTxt = isGold ? `GOLD 3x! +${pts}` : isCap ? `CAP LOCK! +${pts}` : `+${pts} (x${combo})`;
+      spawnPopup(new THREE.Vector3(hole.worldPos.x, targetY + 0.055, hole.worldPos.z), popTxt, isGold ? '#facc15' : '#34d399', isGold ? 0.16 : 0.13);
 
-      // Check if ALL holes on this randomized plate are filled!
-      if (activeHoles.every(h => h.filled)) {
-        platesCleared++;
-        const clearBonus = 300 * currentLevelNum;
-        totalScore += clearBonus;
-        audio.playLevelClear();
-        activeHoles.forEach(h => {
-          emitParticles(new THREE.Vector3(h.worldPos.x, FIXTURE_TOP_Y + 0.015, h.worldPos.z), 16, 0x38bdf8);
-        });
-        showToast(`PLATE CLEARED! +${clearBonus} Bonus! Next Level (Faster & New Holes)...`, 'good');
-        setStatus(`PLATE CLEARED! +${clearBonus}`, '#34d399', 3.0);
-        levelAdvanceCooldown = 2.6;
+      if (isGold) {
+        showToast(`24K GOLD LOCK! +${pts} pts + 6s SLOW-MO BELT!`, 'gold');
+        setStatus(`GOLD 3x + SLOW-MO!`, '#facc15', 2.4);
+      } else if (!isCap && hole.capShapeId) {
+        showToast(`Base locked! Now cap it with a ${SHAPE_DEFS[hole.capShapeId].name}!`, 'gold');
+        setStatus(`ADD ${SHAPE_DEFS[hole.capShapeId].short} CAP!`, '#facc15', 2.4);
+      } else {
+        showToast(`LOCKED ${part.def.name}! +${pts} pts`, 'good');
+        setStatus(`LOCKED ${part.def.short} (+${pts})`, '#34d399', 2.0);
+      }
+
+      checkPlateCompleted();
+    }
+
+    function scrapPartInBin(part) {
+      scene.remove(part.mesh);
+      const idx = parts.indexOf(part);
+      if (idx >= 0) parts.splice(idx, 1);
+
+      if (part.variant === 'reject') {
+        const bonus = 150 * Math.min(4, combo);
+        totalScore += bonus;
+        saveHighScore();
+        combo = Math.min(8, combo + 1);
+        if (timerEnabled) timeRemaining += 2;
+        audio.playScrapBonus();
+        flashBaseLED(0x34d399);
+        triggerHaptics(vrState.rightSource, 0.7, 75);
+        emitParticles(new THREE.Vector3(SCRAP_BIN_POS.x, BENCH_Y + 0.055, SCRAP_BIN_POS.z), 24, 0xfacc15);
+        spawnPopup(new THREE.Vector3(SCRAP_BIN_POS.x, BENCH_Y + 0.11, SCRAP_BIN_POS.z), `QC BONUS +${bonus}!`, '#facc15', 0.14);
+        showToast(`DEFECT SCRAPPED! +${bonus} QC Bonus!`, 'good');
+        setStatus(`QC SCRAP BONUS +${bonus}`, '#facc15', 2.0);
+      } else {
+        audio.playClink(0.5, 420);
+        emitParticles(new THREE.Vector3(SCRAP_BIN_POS.x, BENCH_Y + 0.05, SCRAP_BIN_POS.z), 10, 0x94a3b8);
+        spawnPopup(new THREE.Vector3(SCRAP_BIN_POS.x, BENCH_Y + 0.10, SCRAP_BIN_POS.z), `DISCARDED`, '#94a3b8', 0.11);
       }
     }
 
-    function rejectWrongShape(part, hole) {
-      combo = 1;
+    function rejectDrop(part, hole, reason, popTxt = 'WRONG!') {
+      if (reason !== 'align') combo = 1;
       hole.flashTimer = 0.75;
-      hole.flashColor = 0xef4444;
+      hole.flashColor = reason === 'align' ? 0xf59e0b : 0xef4444;
       audio.playWrongBuzz();
-      flashBaseLED(0xef4444);
-      triggerHaptics(vrState.rightSource, 0.85, 110);
-      // Gently bounce part off the rim so it clearly won't fit!
+      flashBaseLED(reason === 'align' ? 0xf59e0b : 0xef4444);
+      triggerHaptics(vrState.rightSource, 0.8, 100);
       const dx = part.pos.x - hole.worldPos.x;
       const dz = part.pos.z - hole.worldPos.z;
       const len = Math.hypot(dx, dz) || 1;
-      part.vel.set((dx / len) * 0.22, 0.28, (dz / len) * 0.22);
-      showToast(`Wrong hole! ${part.def.name} doesn't fit ${hole.def.name} cavity!`, 'bad');
-      setStatus(`WRONG SHAPE FOR ${hole.def.short}!`, '#ef4444', 2.2);
+      part.vel.set((dx / len) * 0.18, 0.25, (dz / len) * 0.18);
+      spawnPopup(new THREE.Vector3(hole.worldPos.x, FIXTURE_TOP_Y + 0.06, hole.worldPos.z), popTxt, reason === 'align' ? '#f59e0b' : '#ef4444', 0.13);
+      if (reason === 'reject') {
+        showToast('DEFECTIVE REJECT! Toss red-striped parts into the RED SCRAP BIN!', 'bad');
+        setStatus('TOSS REJECT IN SCRAP BIN!', '#ef4444', 2.4);
+      } else if (reason === 'align') {
+        showToast('Right shape — twist Wrist Roll (Right Stick X / R-F) to align!', 'warn');
+        setStatus('ROTATE WRIST ROLL TO FIT!', '#f59e0b', 2.2);
+      } else {
+        showToast(`Wrong cavity! ${part.def.name} does not fit here.`, 'bad');
+        setStatus(`WRONG SHAPE!`, '#ef4444', 2.0);
+      }
+    }
+
+    function tryEvaluateDropAtHole(part, hole) {
+      if (!hole) return false;
+      if (part.variant === 'reject') {
+        rejectDrop(part, hole, 'reject', 'DEFECTIVE!');
+        return true;
+      }
+      // Case A: Empty base cavity
+      if (!hole.filled) {
+        if (hole.shapeId !== part.shapeId) {
+          rejectDrop(part, hole, 'wrong', 'WRONG HOLE!');
+          return true;
+        }
+        const rotCheck = checkRotationAlignment(part, hole);
+        if (!rotCheck.aligned) {
+          rejectDrop(part, hole, 'align', rotCheck.errRad > 0 ? 'TWIST ↻' : 'TWIST ↺');
+          return true;
+        }
+        lockPartInTarget(part, hole, false);
+        return true;
+      }
+      // Case B: Level 4+ Top Cap Assembly Socket waiting!
+      if (hole.filled && hole.capShapeId && !hole.capFilled) {
+        if (hole.capShapeId !== part.shapeId) {
+          rejectDrop(part, hole, 'wrong', `NEED ${SHAPE_DEFS[hole.capShapeId].short}!`);
+          return true;
+        }
+        lockPartInTarget(part, hole, true);
+        return true;
+      }
+      return false;
     }
 
     const GRAVITY = -3.8;
     function stepPhysics(dt) {
-      // Scroll conveyor texture in OPPOSITE direction: Front (+Z) -> Back (-Z)!
-      // (Offset Y decreases => canvas features move toward UV v=1 => -Z back!)
-      if (!gameOver) {
-        conveyorTex.offset.y -= activeConfig.beltSpeed * dt * 5.2;
+      const effectiveBeltSpeed = (gameOver || beltPaused) ? 0 : activeConfig.beltSpeed * (slowMoTimer > 0 ? 0.55 : 1.0);
+      if (effectiveBeltSpeed > 0) {
+        conveyorTex.offset.y -= effectiveBeltSpeed * dt * 5.2;
       }
 
-      // Update hover highlight rings on every empty hole!
+      // Scanner LED recovery
+      if (scannerFlashTimer > 0) {
+        scannerFlashTimer -= dt;
+        if (scannerFlashTimer <= 0) {
+          scannerLEDMat.color.setHex(0x38bdf8); scannerLEDMat.emissive.setHex(0x38bdf8);
+          scanCurtainMat.color.setHex(0x38bdf8); scanCurtainMat.opacity = 0.22;
+        }
+      }
+
+      // Animate glowing Level 4+ Cap Rings
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
+      for (const h of activeHoles) {
+        if (h.capRing && h.capRing.visible) {
+          h.capRing.material.emissiveIntensity = 0.8 + pulse * 1.2;
+          h.capRing.scale.setScalar(0.95 + pulse * 0.08);
+        }
+      }
+
+      // Hover rim & 3D Alignment Hint Badge!
       const gp = new THREE.Vector3();
       graspPoint.getWorldPosition(gp);
       const hoverHole = heldPart ? findNearestHole(heldPart.pos.x, heldPart.pos.z, 0.036) : null;
+      let showBadge = false;
 
       for (const h of activeHoles) {
-        if (h.filled) {
+        const capWaiting = h.filled && h.capShapeId && !h.capFilled;
+        if (h.filled && !capWaiting) {
           h.rimMat.color.setHex(0x34d399);
           continue;
         }
@@ -2190,14 +2625,44 @@
           h.flashTimer -= dt;
           h.rimMat.color.setHex(h.flashColor);
         } else if (hoverHole === h && heldPart) {
-          const isMatch = heldPart.shapeId === h.shapeId;
-          h.rimMat.color.setHex(isMatch ? 0x34d399 : 0xef4444);
-          h.floorMat.emissiveIntensity = isMatch ? 0.85 : 0.15;
+          if (heldPart.variant === 'reject') {
+            h.rimMat.color.setHex(0xef4444);
+            setHoverBadge(true, h.worldPos, 'SCRAP IT!', '#ef4444');
+            showBadge = true;
+          } else if (capWaiting) {
+            const match = heldPart.shapeId === h.capShapeId;
+            h.rimMat.color.setHex(match ? 0x34d399 : 0xef4444);
+            setHoverBadge(true, h.worldPos, match ? 'CAP READY!' : `NEED ${SHAPE_DEFS[h.capShapeId].short}`, match ? '#34d399' : '#ef4444');
+            showBadge = true;
+          } else if (heldPart.shapeId === h.shapeId) {
+            const rc = checkRotationAlignment(heldPart, h);
+            if (rc.aligned) {
+              h.rimMat.color.setHex(0x34d399);
+              h.floorMat.emissiveIntensity = 0.88;
+              setHoverBadge(true, h.worldPos, 'ALIGNED!', '#34d399');
+            } else {
+              h.rimMat.color.setHex(0xf59e0b);
+              h.floorMat.emissiveIntensity = 0.55;
+              setHoverBadge(true, h.worldPos, rc.errRad > 0 ? 'TWIST ↻' : 'TWIST ↺', '#facc15');
+            }
+            showBadge = true;
+          } else {
+            h.rimMat.color.setHex(0xef4444);
+            h.floorMat.emissiveIntensity = 0.15;
+            setHoverBadge(true, h.worldPos, 'WRONG!', '#ef4444');
+            showBadge = true;
+          }
         } else {
-          h.rimMat.color.setHex(h.def.color);
+          h.rimMat.color.setHex(capWaiting ? 0xfacc15 : h.def.color);
           h.floorMat.emissiveIntensity = 0.28;
         }
       }
+
+      if (!showBadge && heldPart && heldPart.variant === 'reject' && isOverScrapBin(heldPart.pos.x, heldPart.pos.z)) {
+        setHoverBadge(true, new THREE.Vector3(SCRAP_BIN_POS.x, BENCH_Y + 0.05, SCRAP_BIN_POS.z), 'DROP +150!', '#facc15');
+        showBadge = true;
+      }
+      if (!showBadge) setHoverBadge(false);
 
       // Update held part transform
       if (heldPart) {
@@ -2206,8 +2671,7 @@
         const worldOff = heldLocalOffset.clone().applyQuaternion(gq);
         heldPart.pos.copy(gp).add(worldOff);
         heldPart.quat.copy(gq).multiply(heldRelQuat);
-
-        const minSurf = getSurfaceY(heldPart.pos.x, heldPart.pos.z) + heldPart.height * 0.48;
+        const minSurf = getSurfaceY(heldPart.pos.x, heldPart.pos.z) + heldPart.radius * 0.85;
         if (heldPart.pos.y < minSurf) heldPart.pos.y = minSurf;
         heldPart.vel.set(0, 0, 0);
         heldPart.onBelt = false;
@@ -2220,42 +2684,49 @@
         const p = parts[i];
         if (p === heldPart) continue;
 
-        // Smooth hydraulic seating animation into a matched hole!
         if (p.seatedHole) {
           if (p.seatingAnim < 1) {
             p.seatingAnim = Math.min(1, p.seatingAnim + dt * 6.5);
             const ease = 1 - Math.pow(1 - p.seatingAnim, 3);
             p.pos.lerpVectors(p.seatStartPos, p.seatTargetPos, ease);
-            // Smoothly snap orientation upright and aligned to the CNC hole!
-            p.quat.slerpQuaternions(p.seatStartQuat, new THREE.Quaternion(), ease);
+            p.quat.slerpQuaternions(p.seatStartQuat, p.seatTargetQuat, ease);
             p.mesh.position.copy(p.pos);
             p.mesh.quaternion.copy(p.quat);
           }
           continue;
         }
 
-        // Standard gravity & velocity
+        // Subtle warning sparks on Defective Reject parts!
+        if (p.variant === 'reject') {
+          p.smokeTick -= dt;
+          if (p.smokeTick <= 0) {
+            p.smokeTick = 0.28;
+            emitParticles(new THREE.Vector3(p.pos.x, p.pos.y + 0.02, p.pos.z), 2, 0xef4444);
+          }
+        }
+
         p.vel.y += GRAVITY * dt;
         p.pos.addScaledVector(p.vel, dt);
 
+        // Check Red Scrap Bin drop!
+        if (isOverScrapBin(p.pos.x, p.pos.z) && p.pos.y <= BENCH_Y + 0.068) {
+          scrapPartInBin(p);
+          continue;
+        }
+
+        const localUp = _upVec.clone().applyQuaternion(p.quat);
+        const uprightDot = Math.abs(localUp.y);
+        const halfH = THREE.MathUtils.lerp(p.radius, p.height / 2, uprightDot);
         const surfY = getSurfaceY(p.pos.x, p.pos.z);
-        const halfH = p.height / 2;
 
         if (p.pos.y - halfH <= surfY) {
           const impact = -p.vel.y;
           p.pos.y = surfY + halfH;
 
-          // Check if dropped onto a CNC hole on the fixture plate!
           if (isInsidePlate(p.pos.x, p.pos.z) && !gameOver) {
             const hole = findNearestHole(p.pos.x, p.pos.z, 0.032);
-            if (hole && !hole.filled) {
-              if (hole.shapeId === p.shapeId) {
-                seatPartInHole(p, hole);
-                continue;
-              } else if (impact > 0.08) {
-                rejectWrongShape(p, hole);
-                continue;
-              }
+            if (hole && impact > 0.05) {
+              if (tryEvaluateDropAtHole(p, hole)) continue;
             }
           }
 
@@ -2264,18 +2735,32 @@
           p.vel.x *= Math.pow(0.02, dt);
           p.vel.z *= Math.pow(0.02, dt);
 
-          // Settle flat upright
-          const flatEuler = new THREE.Euler().setFromQuaternion(p.quat);
-          const uprightQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, flatEuler.y, 0));
-          p.quat.slerp(uprightQuat, Math.min(1, dt * 12));
+          if (uprightDot > 0.72) {
+            const flatY = getPartYaw(p.quat);
+            p.quat.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, flatY, 0)), Math.min(1, dt * 12));
+            p.sideways = false;
+          }
 
-          // Conveyor Belt Motion: FRONT (+Z) -> BACK (-Z)!!
+          // Conveyor Belt Motion: Front (+Z) -> Back (-Z)!
           if (isOverBelt(p.pos.x, p.pos.z)) {
             p.onBelt = true;
-            if (!gameOver) {
-              p.pos.z -= activeConfig.beltSpeed * dt;
+            if (effectiveBeltSpeed > 0) {
+              p.pos.z -= effectiveBeltSpeed * dt;
             }
-            // Dropped off the REAR end (-Z) into the return chute!
+            // Trigger Laser QC Scanner Gate as part crosses SCANNER_Z!
+            if (!p.scanned && p.pos.z <= SCANNER_Z) {
+              p.scanned = true;
+              const col = p.variant === 'gold' ? 0xfacc15 : p.variant === 'reject' ? 0xef4444 : 0x34d399;
+              scannerLEDMat.color.setHex(col); scannerLEDMat.emissive.setHex(col);
+              scanCurtainMat.color.setHex(col); scanCurtainMat.opacity = 0.45;
+              scannerFlashTimer = 0.45;
+              audio.playScanBeep(p.variant);
+              if (p.variant === 'gold') {
+                spawnPopup(new THREE.Vector3(BELT_X, CONVEYOR_TOP_Y + 0.11, SCANNER_Z), '24K GOLD 3x!', '#facc15', 0.12);
+              } else if (p.variant === 'reject') {
+                spawnPopup(new THREE.Vector3(BELT_X, CONVEYOR_TOP_Y + 0.11, SCANNER_Z), 'REJECT!', '#ef4444', 0.12);
+              }
+            }
             if (p.pos.z < BELT_EXIT_Z) {
               scene.remove(p.mesh);
               parts.splice(i, 1);
@@ -2286,7 +2771,6 @@
           }
         }
 
-        // Prevent unseated parts from piling infinitely off-bench
         p.pos.x = THREE.MathUtils.clamp(p.pos.x, -0.75, 0.75);
         p.pos.z = THREE.MathUtils.clamp(p.pos.z, -0.35, 0.42);
         p.mesh.position.copy(p.pos);
@@ -2295,7 +2779,7 @@
     }
 
     // =========================================================================
-    // GRASP & RELEASE
+    // GRASP & RELEASE (With Sideways Cylinder Pitch Check!)
     // =========================================================================
     function setGripperState(closed, hapticSource = null) {
       if (gripperClosed === closed) return;
@@ -2307,24 +2791,48 @@
       if (closed) {
         const gp = new THREE.Vector3();
         graspPoint.getWorldPosition(gp);
-        let best = null, bestDist = 0.062;
+        let best = null, bestDist = 0.064;
         for (const p of parts) {
-          if (p.seatedHole) continue; // Locked shapes stay seated in their holes!
+          if (p.seatedHole) continue;
           const d = gp.distanceTo(p.pos);
           if (d < bestDist) { bestDist = d; best = p; }
         }
         if (best) {
+          // Sideways cylinder requires forward Wrist Pitch (J4) to grab cleanly!
+          const uprightDot = Math.abs(_upVec.clone().applyQuaternion(best.quat).y);
+          const curPitch = controlMode === 'ik' ? wristPitchOffset : (joints.j2 + joints.j3 + joints.j4);
+          if (uprightDot < 0.45 && curPitch > -0.62) {
+            showToast('Sideways cylinder! Pitch wrist forward (Right Stick Up / T) to grab!', 'warn');
+            spawnPopup(best.pos.clone().add(new THREE.Vector3(0, 0.06, 0)), 'PITCH WRIST!', '#f59e0b', 0.12);
+            triggerHaptics(hapticSource, 0.4, 55);
+            audio.playClink(0.3, 330);
+            return;
+          }
+
           heldPart = best;
           const gq = new THREE.Quaternion();
           graspPoint.getWorldQuaternion(gq);
           const invG = gq.clone().invert();
           heldLocalOffset.copy(best.pos).sub(gp).applyQuaternion(invG);
-          heldLocalOffset.x *= 0.25;
-          heldLocalOffset.z *= 0.25;
-          heldRelQuat.copy(invG).multiply(best.quat);
-          audio.playClink(0.4, 880);
-          triggerHaptics(hapticSource, 0.6, 55);
-          showToast(`Grabbed ${best.def.name} — drop into the ${best.def.name} hole!`);
+          heldLocalOffset.x *= 0.25; heldLocalOffset.z *= 0.25;
+
+          if (uprightDot < 0.45) {
+            heldRelQuat.identity();
+            heldLocalOffset.set(0, -0.004, 0);
+            best.sideways = false;
+            showToast(`Scooped sideways ${best.def.name}! Press B / 0 to stand upright!`, 'good');
+          } else {
+            heldRelQuat.copy(invG).multiply(best.quat);
+            if (best.variant === 'reject') {
+              showToast('Grabbed REJECT — toss into the Red Scrap Bin for +150 QC!', 'warn');
+            } else if (best.variant === 'gold') {
+              showToast(`Grabbed 24K GOLD ${best.def.name} — 3x Score & Slow-Mo!`, 'gold');
+            } else {
+              showToast(`Grabbed ${best.def.name}`);
+            }
+          }
+          audio.playClink(0.45, best.variant === 'gold' ? 1120 : 880);
+          triggerHaptics(hapticSource, 0.62, 55);
         } else {
           triggerHaptics(hapticSource, 0.2, 30);
         }
@@ -2334,15 +2842,14 @@
           heldPart = null;
           triggerHaptics(hapticSource, 0.35, 35);
 
-          // Instant forgiving snap check if released right over its matching hole!
           if (!gameOver) {
+            if (isOverScrapBin(released.pos.x, released.pos.z) && released.pos.y - BENCH_Y < 0.14) {
+              scrapPartInBin(released);
+              return;
+            }
             const hole = findNearestHole(released.pos.x, released.pos.z, 0.036);
-            if (hole && !hole.filled && released.pos.y - FIXTURE_TOP_Y < 0.095) {
-              if (hole.shapeId === released.shapeId) {
-                seatPartInHole(released, hole);
-              } else {
-                rejectWrongShape(released, hole);
-              }
+            if (hole && released.pos.y - FIXTURE_TOP_Y < 0.105) {
+              tryEvaluateDropAtHole(released, hole);
             }
           }
         }
@@ -2361,15 +2868,9 @@
     // =========================================================================
     const vrControllers = [];
     const vrState = {
-      clutchActive: false,
-      ctrlStartPos: new THREE.Vector3(),
-      ikStartPos: new THREE.Vector3(),
-      pitchClutchActive: false,
-      leftStartPitch: 0,
-      wristStartPitch: 0,
-      levelPressedPrev: false,
-      rightSource: null,
-      leftSource: null
+      clutchActive: false, ctrlStartPos: new THREE.Vector3(), ikStartPos: new THREE.Vector3(),
+      pitchClutchActive: false, leftStartPitch: 0, wristStartPitch: 0,
+      levelPressedPrev: false, rightSource: null, leftSource: null
     };
 
     const _vrEuler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -2401,12 +2902,8 @@
 
         ctrl.addEventListener('selectstart', () => {
           const src = ctrl.userData.inputSource;
-          if (src?.handedness === 'left') {
-            spawnBeltShape(null, BELT_SPAWN_Z);
-            audio.playClink(0.3, 950);
-          } else {
-            setGripperState(true, src);
-          }
+          if (src?.handedness === 'left') { spawnBeltShape(null, BELT_SPAWN_Z); audio.playClink(0.3, 950); }
+          else setGripperState(true, src);
         });
         ctrl.addEventListener('selectend', () => {
           const src = ctrl.userData.inputSource;
@@ -2447,14 +2944,12 @@
     }
 
     renderer.xr.addEventListener('sessionstart', () => {
-      vrRig.add(camera);
-      camera.position.set(0, 0, 0);
-      applyStanceHeight();
+      vrRig.add(camera); camera.position.set(0, 0, 0); applyStanceHeight();
     });
     renderer.xr.addEventListener('sessionend', () => {
       scene.add(camera);
-      camera.position.set(0.05, BENCH_Y + 0.48, 0.86);
-      controls.target.set(0.0, BENCH_Y + 0.14, 0.10);
+      camera.position.set(0.04, BENCH_Y + 0.50, 0.88);
+      controls.target.set(0.0, BENCH_Y + 0.14, 0.11);
       controls.update();
     });
 
@@ -2481,14 +2976,11 @@
         if (!src) continue;
         const axes = src.gamepad?.axes;
         const btns = src.gamepad?.buttons;
-        if (btns && ((btns[3] && btns[3].pressed) || (btns[5] && btns[5].pressed))) {
-          levelBtnDown = true;
-        }
+        if (btns && ((btns[3] && btns[3].pressed) || (btns[5] && btns[5].pressed))) levelBtnDown = true;
 
         if (src.handedness === 'left') {
           if (vrState.pitchClutchActive) {
-            const deltaPitch = getControllerPitch(ctrl) - vrState.leftStartPitch;
-            wristPitchOffset = vrState.wristStartPitch - deltaPitch * 1.25;
+            wristPitchOffset = vrState.wristStartPitch - (getControllerPitch(ctrl) - vrState.leftStartPitch) * 1.25;
             clampWristPitch();
           }
           if (axes && axes.length >= 4) {
@@ -2497,14 +2989,13 @@
           }
         } else if (src.handedness === 'right' || (!vrState.rightSource && ctrl === vrControllers[0])) {
           if (vrState.clutchActive) {
-            const delta = ctrlPos.clone().sub(vrState.ctrlStartPos);
-            ikTarget.copy(vrState.ikStartPos).addScaledVector(delta, 1.15);
+            ikTarget.copy(vrState.ikStartPos).addScaledVector(ctrlPos.clone().sub(vrState.ctrlStartPos), 1.15);
             clampIKTarget();
           }
           if (axes && axes.length >= 4) {
             const sx = Math.abs(axes[2]) > 0.15 ? axes[2] : 0;
             const sy = Math.abs(axes[3]) > 0.15 ? axes[3] : 0;
-            if (sx !== 0) targetJoints.j5 = THREE.MathUtils.clamp(targetJoints.j5 - sx * 2.3 * dt, -Math.PI, Math.PI);
+            if (sx !== 0) targetJoints.j5 = THREE.MathUtils.clamp(targetJoints.j5 - sx * 2.4 * dt, -Math.PI, Math.PI);
             if (sy !== 0) { wristPitchOffset += sy * 1.65 * dt; clampWristPitch(); }
           }
         }
@@ -2531,7 +3022,7 @@
     });
 
     // =========================================================================
-    // DESKTOP KEYBOARD, JOG BUTTONS, SLIDERS & UI
+    // DESKTOP INPUT & UI BINDINGS
     // =========================================================================
     const keys = {};
     const activeJogs = new Set();
@@ -2542,6 +3033,7 @@
       if (k === 'Space') { e.preventDefault(); setGripperState(!gripperClosed); }
       else if (k === 'KeyN') { spawnBeltShape(null, BELT_SPAWN_Z); }
       else if (k === 'KeyX') { startLevel(currentLevelNum, false); }
+      else if (k === 'KeyP') { beltPaused = !beltPaused; updateToggleButtonsUI(); }
       else if (k === 'Digit0' || k === 'Numpad0') { wristPitchOffset = 0; showToast('Wrist Pitch leveled to 0°'); }
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -2549,15 +3041,23 @@
     document.getElementById('btn-lvl-1').onclick = () => { timerEnabled = false; startLevel(1, false); };
     document.getElementById('btn-lvl-2').onclick = () => startLevel(2, false);
     document.getElementById('btn-lvl-3').onclick = () => startLevel(3, false);
+    document.getElementById('btn-lvl-4').onclick = () => startLevel(4, false);
+    document.getElementById('btn-rot-toggle').onclick = () => toggleRotLock();
     document.getElementById('btn-timer-toggle').onclick = () => toggleTimerMode();
     document.getElementById('btn-grip').onclick = () => setGripperState(!gripperClosed);
     document.getElementById('btn-spawn').onclick = () => spawnBeltShape(null, BELT_SPAWN_Z);
+    document.getElementById('btn-pause').onclick = () => { beltPaused = !beltPaused; updateToggleButtonsUI(); };
     document.getElementById('btn-reset').onclick = () => startLevel(currentLevelNum, false);
     document.getElementById('btn-stance').onclick = () => { standingMode = !standingMode; applyStanceHeight(); };
     document.getElementById('btn-audio').onclick = (e) => {
       audio.enabled = !audio.enabled;
       e.target.classList.toggle('active', audio.enabled);
       if (!audio.enabled && audio.servoGain) audio.servoGain.gain.value = 0.0001;
+    };
+    document.getElementById('btn-bgm').onclick = (e) => {
+      audio.bgmEnabled = !audio.bgmEnabled;
+      e.target.classList.toggle('active', audio.bgmEnabled);
+      if (audio.bgmEnabled) audio.init();
     };
 
     const modeIkBtn = document.getElementById('mode-ik');
@@ -2581,8 +3081,8 @@
     };
 
     document.getElementById('cam-front').onclick = () => {
-      camera.position.set(0.05, BENCH_Y + 0.48, 0.86);
-      controls.target.set(0.0, BENCH_Y + 0.14, 0.10);
+      camera.position.set(0.04, BENCH_Y + 0.50, 0.88);
+      controls.target.set(0.0, BENCH_Y + 0.14, 0.11);
     };
     document.getElementById('cam-side').onclick = () => {
       camera.position.set(-0.72, BENCH_Y + 0.40, 0.48);
@@ -2649,8 +3149,8 @@
       if (keys['KeyE'] || keys['ControlLeft'] || activeJogs.has('down')) ikTarget.y -= speed * dt;
       if (keys['KeyT'] || activeJogs.has('pitchUp')) { wristPitchOffset -= 1.65 * dt; clampWristPitch(); }
       if (keys['KeyG'] || activeJogs.has('pitchDn')) { wristPitchOffset += 1.65 * dt; clampWristPitch(); }
-      if (keys['KeyR'] || activeJogs.has('rollL')) targetJoints.j5 += 2.1 * dt;
-      if (keys['KeyF'] || activeJogs.has('rollR')) targetJoints.j5 -= 2.1 * dt;
+      if (keys['KeyR'] || activeJogs.has('rollL')) targetJoints.j5 += 2.2 * dt;
+      if (keys['KeyF'] || activeJogs.has('rollR')) targetJoints.j5 -= 2.2 * dt;
       targetJoints.j5 = THREE.MathUtils.clamp(targetJoints.j5, -Math.PI, Math.PI);
       clampIKTarget();
     }
@@ -2661,7 +3161,7 @@
       el.textContent = msg;
       el.className = 'show' + (tone ? ' ' + tone : '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3300);
     }
 
     function formatTime(sec) {
@@ -2681,9 +3181,20 @@
 
       let col = 0x38bdf8;
       if (heldPart) {
-        const h = findNearestHole(gp.x, gp.z, 0.036);
-        if (h && !h.filled) col = h.shapeId === heldPart.shapeId ? 0x34d399 : 0xef4444;
-        else col = heldPart.def.color;
+        if (heldPart.variant === 'reject') {
+          col = isOverScrapBin(gp.x, gp.z) ? 0xfacc15 : 0xef4444;
+        } else {
+          const h = findNearestHole(gp.x, gp.z, 0.036);
+          if (h && !h.filled) {
+            if (h.shapeId === heldPart.shapeId) {
+              col = checkRotationAlignment(heldPart, h).aligned ? 0x34d399 : 0xf59e0b;
+            } else col = 0xef4444;
+          } else if (h && h.filled && h.capShapeId && !h.capFilled) {
+            col = h.capShapeId === heldPart.shapeId ? 0x34d399 : 0xef4444;
+          } else {
+            col = heldPart.variant === 'gold' ? 0xfacc15 : heldPart.def.color;
+          }
+        }
       }
       laserMat.color.setHex(col);
       reticle.material.color.setHex(col);
@@ -2708,22 +3219,25 @@
 
       updateDesktopInput(dt);
       updateVRInput(dt);
+      audio.tickBGM(dt, activeConfig.speedMult * (slowMoTimer > 0 ? 0.65 : 1.0));
+
+      if (slowMoTimer > 0) {
+        slowMoTimer -= dt;
+        if (slowMoTimer <= 0) document.getElementById('ui-slowmo-badge').classList.add('hidden');
+      }
 
       for (const b of benchButtons) {
         if (b.cooldown > 0) b.cooldown -= dt;
         if (b.pressAnim > 0) {
           b.pressAnim = Math.max(0, b.pressAnim - dt * 5);
           b.cap.position.y = b.baseY - Math.sin(b.pressAnim * Math.PI) * 0.006;
-        } else {
-          b.cap.position.y = b.baseY;
-        }
+        } else b.cap.position.y = b.baseY;
       }
 
       if (ledFlashTimer > 0) {
         ledFlashTimer -= dt;
         if (ledFlashTimer <= 0) {
-          matStatusLED.color.setHex(0x34d399);
-          matStatusLED.emissive.setHex(0x34d399);
+          matStatusLED.color.setHex(0x34d399); matStatusLED.emissive.setHex(0x34d399);
         }
       }
 
@@ -2752,10 +3266,11 @@
       stepPhysics(dt);
       updateAlignmentLaser();
       updateParticles(dt);
+      updatePopups(dt);
 
-      // Continuous Belt Spawner & Optional Countdown Timer
-      if (!gameOver && levelAdvanceCooldown <= 0) {
-        spawnClock -= dt;
+      // Conveyor Spawner & Countdown Timer
+      if (!gameOver && levelAdvanceCooldown <= 0 && !beltPaused) {
+        spawnClock -= dt * (slowMoTimer > 0 ? 0.65 : 1.0);
         const onBeltCount = parts.filter(p => p.onBelt).length;
         if (spawnClock <= 0 && onBeltCount < 5) {
           spawnBeltShape();
@@ -2766,9 +3281,10 @@
           if (timeRemaining <= 0) {
             timeRemaining = 0;
             gameOver = true;
+            saveHighScore();
             audio.playWrongBuzz();
             flashBaseLED(0xef4444);
-            showToast(`TIME'S UP! Final Score: ${totalScore} (${platesCleared} plates). Poke NEW or press X!`, 'bad');
+            showToast(`SHIFT OVER! Score: ${totalScore} (Best: ${highScore}). Poke NEW or press X!`, 'bad');
             setStatus(`TIME UP! SCORE ${totalScore}`, '#ef4444', 12);
           }
         }
@@ -2776,9 +3292,7 @@
 
       if (levelAdvanceCooldown > 0) {
         levelAdvanceCooldown -= dt;
-        if (levelAdvanceCooldown <= 0) {
-          startLevel(currentLevelNum + 1, true);
-        }
+        if (levelAdvanceCooldown <= 0) startLevel(currentLevelNum + 1, true);
       }
 
       if (!renderer.xr.isPresenting) controls.update();
@@ -2787,28 +3301,29 @@
       hudTick += dt;
       if (hudTick >= 0.14) {
         hudTick = 0;
-        const filledCount = activeHoles.filter(h => h.filled).length;
-        const totalHoles = activeHoles.length;
+        const { done, total } = getTaskProgress();
         const timerStr = timerEnabled ? formatTime(timeRemaining) : 'OFF';
+        const dispSpeed = activeConfig.speedMult * (slowMoTimer > 0 ? 0.55 : 1.0);
 
-        document.getElementById('ui-filled').textContent = `${filledCount} / ${totalHoles}`;
+        document.getElementById('ui-filled').textContent = `${done} / ${total}`;
         document.getElementById('ui-score').textContent = `${totalScore}`;
+        document.getElementById('ui-best').textContent = `${highScore}`;
         document.getElementById('ui-combo').textContent = `x${combo}`;
         document.getElementById('ui-timer').textContent = timerStr;
         document.getElementById('ui-timer').className = 'stat-value' + (timerEnabled && timeRemaining <= 15 ? ' bad' : timerEnabled ? ' warn' : '');
-        document.getElementById('ui-belt').textContent = `${activeConfig.speedMult.toFixed(1)}x`;
+        document.getElementById('ui-belt').textContent = beltPaused ? 'HOLD' : `${dispSpeed.toFixed(1)}x`;
 
         const pitchDeg = Math.round(THREE.MathUtils.radToDeg(
           controlMode === 'ik' ? wristPitchOffset : (joints.j2 + joints.j3 + joints.j4)
         ));
         const msg = statusTimer > 0 ? statusMsg
-          : heldPart ? `HOLDING ${heldPart.def.name.toUpperCase()}`
+          : heldPart ? (heldPart.variant === 'reject' ? 'TOSS REJECT IN SCRAP BIN!' : `HOLDING ${heldPart.def.name.toUpperCase()}`)
           : 'GRAB SHAPE FROM BELT';
-        const col = statusTimer > 0 ? statusCol : heldPart ? '#38bdf8' : '#34d399';
+        const col = statusTimer > 0 ? statusCol : heldPart?.variant === 'reject' ? '#ef4444' : heldPart ? '#38bdf8' : '#34d399';
 
         updateDiegeticBoard(
-          filledCount, totalHoles, totalScore, activeConfig.label,
-          msg, col, pitchDeg, timerStr, activeConfig.speedMult, activeHoles
+          done, total, totalScore, highScore, activeConfig.label,
+          msg, col, pitchDeg, timerStr, rotLockEnabled, activeHoles
         );
       }
 
