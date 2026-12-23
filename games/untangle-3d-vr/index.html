@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Untangle 3D VR: V5 Birds & Brilliant Geometry — ZEE GAMES WORLD</title>
+  <title>Untangle 3D VR: V6 Centre Flight — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -344,7 +344,7 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIVING CANOPY • V5</div>
+      <div class="brand">ZEE GAMES WORLD • LIVING CANOPY • V6</div>
       <h1>UNTANGLE 3D</h1>
       <div class="tagline">Steady side controls • Garden birds • Brilliant geometry</div>
       <p class="subtitle">
@@ -1157,7 +1157,7 @@
     iCtx.fillStyle = titleGrad;
     iCtx.fillText('UNTANGLE 3D', 384, 186);
     iCtx.fillStyle = '#a8ecff'; iCtx.font = '700 24px Segoe UI, sans-serif';
-    iCtx.fillText('LIVING CANOPY • V5', 384, 246);
+    iCtx.fillText('LIVING CANOPY • V6', 384, 246);
     const introTex = new THREE.CanvasTexture(introC); introTex.colorSpace = THREE.SRGBColorSpace;
     const introCard = new THREE.Mesh(
       new THREE.PlaneGeometry(1.36, 0.56),
@@ -1787,6 +1787,95 @@
 
     const freedBirds = [];
 
+    // V6 rescue flight: leave the rotated cage, return to the middle of the
+    // stage, then climb along WORLD x=0 through the open mountain corridor.
+    // Do not rotate this route with knotPivot or add a random sideways drift.
+    // Cubic control hulls keep the entire outbound flight inside that corridor.
+    function buildRescueFlight(start, cageExitDirection) {
+      const exitDirection = cageExitDirection.clone().normalize();
+      if (exitDirection.lengthSq() < 0.5) exitDirection.set(0, 0, 1);
+      const exitSeconds = 0.70, centreSeconds = 1.70, climbSeconds = 6.60;
+      const exitSpeed = 0.34;
+      const exit = start.clone().addScaledVector(exitDirection, 0.34);
+      const centre = new THREE.Vector3(0, Math.max(2.45, start.y + 1.10), -0.55);
+      const climbVelocity = new THREE.Vector3(0, 0.85, -0.35);
+      const skyExit = new THREE.Vector3(0, 16, -48);
+      const segments = [
+        { seconds: exitSeconds, points: [
+          start.clone(),
+          start.clone().addScaledVector(exitDirection, 0.025),
+          exit.clone().addScaledVector(exitDirection, -exitSpeed * exitSeconds / 3),
+          exit.clone()
+        ] },
+        { seconds: centreSeconds, points: [
+          exit.clone(),
+          exit.clone().addScaledVector(exitDirection, exitSpeed * centreSeconds / 3),
+          centre.clone().addScaledVector(climbVelocity, -centreSeconds / 3),
+          centre.clone()
+        ] },
+        { seconds: climbSeconds, points: [
+          centre.clone(),
+          centre.clone().addScaledVector(climbVelocity, climbSeconds / 3),
+          new THREE.Vector3(0, 11.5, -23),
+          skyExit
+        ] }
+      ];
+      return { segments, duration: exitSeconds + centreSeconds + climbSeconds,
+        centreTime: exitSeconds + centreSeconds, centre };
+    }
+
+    // Explicit cubic sampling avoids spline overshoot into either mountainside.
+    // Position and time-scaled tangent both agree at the two segment joins.
+    function sampleRescueFlight(flight, age, out) {
+      let remaining = Math.max(0, age);
+      for (let i = 0; i < flight.segments.length; i++) {
+        const segment = flight.segments[i];
+        if (remaining <= segment.seconds || i === flight.segments.length - 1) {
+          const t = Math.min(1, remaining / segment.seconds), u = 1 - t;
+          const p = segment.points;
+          return out.copy(p[0]).multiplyScalar(u * u * u)
+            .addScaledVector(p[1], 3 * u * u * t)
+            .addScaledVector(p[2], 3 * u * t * t)
+            .addScaledVector(p[3], t * t * t);
+        }
+        remaining -= segment.seconds;
+      }
+      return out.copy(flight.centre);
+    }
+
+    function updateFreedBirds(dt) {
+      for (let i = freedBirds.length - 1; i >= 0; i--) {
+        const fb = freedBirds[i];
+        fb.age += dt;
+        const t = fb.age;
+        fb.prevPos.copy(fb.mesh.position);
+        sampleRescueFlight(fb.flight, t, fb.mesh.position);
+        sampleRescueFlight(fb.flight, Math.min(t + 0.045, fb.flight.duration), fb.ahead);
+        if (fb.ahead.distanceToSquared(fb.mesh.position) > 0.0000001) {
+          fb.facing.position.copy(fb.mesh.position);
+          fb.facing.lookAt(fb.ahead);
+          fb.mesh.quaternion.slerp(fb.facing.quaternion, 1 - Math.exp(-12 * dt));
+        }
+        animateBird(fb.mesh, t, true);
+        fb.sparkClock += dt;
+        if (t < 1.3 && fb.sparkClock > .16) {
+          fb.sparkClock = 0;
+          spawnShards(fb.mesh.position, fb.mesh.userData.theme.hex, 1, .6, .4);
+        }
+        // Fade only once far away; no abrupt disappearance beside the mountains.
+        const fade = Math.min(1, Math.max(0, (fb.flight.duration - t) / .9));
+        if (fade < 1) {
+          for (const material of fb.flightMaterials) {
+            if (!material.transparent) { material.transparent = true; material.needsUpdate = true; }
+            material.opacity = fade;
+          }
+        }
+        if (t >= fb.flight.duration) {
+          scene.remove(fb.mesh); disposeVisualTree(fb.mesh); freedBirds.splice(i, 1);
+        }
+      }
+    }
+
     // =========================================================================
     // 3D SPATIAL KNOT ENGINE + SMART HINT SOLVER + LOCKED STONE ANCHORS
     // =========================================================================
@@ -2272,7 +2361,12 @@
           const wp = new THREE.Vector3(); bird.getWorldPosition(wp);
           scene.attach(bird); bird.position.copy(wp); bird.scale.setScalar(0.80);
           spawnShards(wp, 0xe4c587, 9, .55, 1.6);
-          freedBirds.push({ mesh: bird, exitDir: knot.cage.getWorldDirection(new THREE.Vector3()), startPos: wp.clone(), prevPos: wp.clone(), age: 0, dir: Math.random() < 0.5 ? 1 : -1, sparkClock: 0 });
+          const exitDir = knot.cage.getWorldDirection(new THREE.Vector3());
+          const flightMaterials = new Set();
+          bird.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => flightMaterials.add(m)); });
+          freedBirds.push({ mesh: bird, exitDir, startPos: wp.clone(), prevPos: wp.clone(),
+            flight: buildRescueFlight(wp, exitDir), ahead: new THREE.Vector3(),
+            facing: new THREE.Object3D(), flightMaterials, age: 0, sparkClock: 0 });
         }
       }
 
@@ -2926,24 +3020,7 @@
         knot.targetYaw += dt * 0.35;
       }
 
-      for (let i = freedBirds.length - 1; i >= 0; i--) {
-        const fb = freedBirds[i];
-        fb.age += dt;
-        const t = fb.age;
-        fb.prevPos.copy(fb.mesh.position);
-        const depart=Math.max(0,t-.6);
-        const exit=Math.min(t/.6,1)*.28;
-        fb.mesh.position.x=fb.startPos.x+fb.exitDir.x*exit+Math.sin(Math.min(depart*.7,1.6))*depart*.70*fb.dir;
-        fb.mesh.position.y=fb.startPos.y+fb.exitDir.y*exit+Math.min(t,.6)*.08+depart*.46+Math.sin(t*6)*.008;
-        fb.mesh.position.z=fb.startPos.z+fb.exitDir.z*exit-depart*depart*.42;
-        const vel=fb.mesh.position.clone().sub(fb.prevPos);
-        if(vel.lengthSq()>.000001)fb.mesh.lookAt(fb.mesh.position.clone().add(vel));
-        animateBird(fb.mesh,t,true);
-        fb.sparkClock+=dt;
-        if(t<1.3&&fb.sparkClock>.16){fb.sparkClock=0;spawnShards(fb.mesh.position,fb.mesh.userData.theme.hex,1,.6,.4);}
-        if(t>8){scene.remove(fb.mesh);disposeVisualTree(fb.mesh);freedBirds.splice(i,1);}
-
-      }
+      updateFreedBirds(dt);
 
       for (const s of shards) {
         if (!s.active) continue;
@@ -2982,9 +3059,9 @@
     state.screen = 'menu';
     updateHUD();
     syncSidePanels();
-    window.ZEE_UNTANGLE_BUILD='V5.0 Birds & Brilliant Geometry';
-    window.ZEE_UNTANGLE_DIAGNOSTICS=()=>({build:window.ZEE_UNTANGLE_BUILD,quality:visualPrefs.quality,level:state.levelIndex+1,screen:state.screen,tangles:state.tangleCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,xr:renderer.xr.isPresenting,panels:panelsHidden?'hidden':'side-mounted',floor:'separated radial stones',rocks:'fractured bedrock',lineStyle:visualPrefs.lineStyle,menuSurface:'single opaque atlas',wildlife:{perched:natureBirds.visiblePerched,flying:natureBirds.visibleFlying,flocks:natureBirds.visibleFlocks}});
-    if(new URLSearchParams(location.search).get('qa')==='1')window.__UNTANGLE_QA={THREE,scene,camera,renderer,state,knot,LEVELS,BIRD_THEMES,loadLevel,evaluateTangles,countTanglesForPerm,computeAndShowHint,moveOrSwapOrbToSocket,undoLastMove,updateKnotVisuals,createBird,animateBird,createBraidedRope,updateBraidedRope,applyVisualQuality,knotPivot,hudMesh,dockGroup,worldModal,envGroup,freedBirds,updateScenery,finishIntro,layoutSidePanels,frameDesktopPuzzle,setPanelsHidden,syncSidePanels,getActiveUiTargets,DOCK_SPECS,dockButtons,modalPlane,pavingStone,floorTopology,pavingMesh,platform,cliffs,rockGeometry,stoneFbm,stoneNoise,natureBirds,updateNatureBirds,treePerches,LINE_STYLES,lineStyle,applyLineStyle,drawDockBtn,redrawDockAtlas,dockC,dockBacking,dockMaterial,settleDockHover,resetDockHover,handleTriggerDown,handleTriggerUp,updatePointersAndDrag,leftGear,rightGear,playerRig,visualPrefs,ambientWingGeometry};
+    window.ZEE_UNTANGLE_BUILD='V6.0 Centre Flight';
+    window.ZEE_UNTANGLE_DIAGNOSTICS=()=>({build:window.ZEE_UNTANGLE_BUILD,quality:visualPrefs.quality,level:state.levelIndex+1,screen:state.screen,tangles:state.tangleCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,xr:renderer.xr.isPresenting,panels:panelsHidden?'hidden':'side-mounted',floor:'separated radial stones',rocks:'fractured bedrock',lineStyle:visualPrefs.lineStyle,menuSurface:'single opaque atlas',rescueFlight:'centre-first mountain corridor',wildlife:{perched:natureBirds.visiblePerched,flying:natureBirds.visibleFlying,flocks:natureBirds.visibleFlocks}});
+    if(new URLSearchParams(location.search).get('qa')==='1')window.__UNTANGLE_QA={THREE,scene,camera,renderer,state,knot,LEVELS,BIRD_THEMES,loadLevel,evaluateTangles,countTanglesForPerm,computeAndShowHint,moveOrSwapOrbToSocket,undoLastMove,updateKnotVisuals,createBird,animateBird,createBraidedRope,updateBraidedRope,applyVisualQuality,knotPivot,hudMesh,dockGroup,worldModal,envGroup,freedBirds,updateScenery,finishIntro,layoutSidePanels,frameDesktopPuzzle,setPanelsHidden,syncSidePanels,getActiveUiTargets,DOCK_SPECS,dockButtons,modalPlane,pavingStone,floorTopology,pavingMesh,platform,cliffs,rockGeometry,stoneFbm,stoneNoise,natureBirds,updateNatureBirds,treePerches,LINE_STYLES,lineStyle,applyLineStyle,drawDockBtn,redrawDockAtlas,dockC,dockBacking,dockMaterial,settleDockHover,resetDockHover,handleTriggerDown,handleTriggerUp,updatePointersAndDrag,leftGear,rightGear,playerRig,visualPrefs,ambientWingGeometry,buildRescueFlight,sampleRescueFlight,updateFreedBirds,triggerKnotVictory,arch,trunks,land};
     renderer.setAnimationLoop(animate);
 
     window.addEventListener('resize', () => {
