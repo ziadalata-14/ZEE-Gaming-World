@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Untangle 3D VR: V3 Living Sanctuary — ZEE GAMES WORLD</title>
+  <title>Untangle 3D VR: V4 Clear View Sanctuary — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -266,14 +266,87 @@
     .level-card {border-color:rgba(152,180,156,.23);}
     .level-card.active {border-color:#d9c38a;}
     @media(max-height:820px){.panel{padding:15px 22px}.subtitle{margin-bottom:8px;font-size:12px}.controls-grid{gap:8px;margin-bottom:8px}.level-grid{max-height:240px;overflow-y:auto}.tips{font-size:11px}.option-box{padding:6px 9px}}
+
+    /* V4: the center belongs to the puzzle, not to interface panels. */
+    #overlay { background:linear-gradient(90deg,rgba(5,15,18,.45),transparent 34%,transparent 66%,rgba(5,15,18,.45));
+      align-items:center;justify-content:space-between;gap:20px;padding:18px;pointer-events:none; }
+    #overlay.hidden { visibility:hidden; }
+    #overlay .panel { pointer-events:auto;width:clamp(270px,26vw,365px);max-height:calc(100dvh - 36px);
+      overflow:auto;padding:19px 18px;text-align:left;border-radius:16px;
+      border:1px solid rgba(182,198,163,.38);box-shadow:0 10px 38px rgba(0,0,0,.27);backdrop-filter:blur(12px); }
+    #overlay .level-panel { width:clamp(260px,24vw,340px); }
+    #overlay h1 { font-size:29px;letter-spacing:.03em; }
+    #overlay .tagline { font-size:10px;line-height:1.6;letter-spacing:.08em; }
+    #overlay .subtitle { font-size:12px;line-height:1.55;margin:10px 0 14px; }
+    #overlay .controls-grid { grid-template-columns:1fr;gap:8px; }
+    #overlay .level-grid { grid-template-columns:1fr 1fr;max-height:calc(100dvh - 188px);margin:0; }
+    #overlay .btn-row { display:grid;gap:8px; }
+    #overlay .action-btn { width:100%;padding:11px 9px;font-size:12px; }
+    #overlay .tips { font-size:10.5px;line-height:1.6; }
+    .side-title {font-size:11px;font-weight:800;letter-spacing:.18em;color:#e4cc99;margin-bottom:10px;}
+    .level-panel h2 {font-size:21px;margin-bottom:6px;}
+    .level-panel .subtitle {color:#b8cabc;}
+    #desktop-status, #desktop-bar {position:fixed;top:50%;bottom:auto;transform:translateY(-50%);
+      display:none;width:190px;padding:15px;border-radius:14px;white-space:normal;
+      background:rgba(12,28,29,.88);border:1px solid rgba(185,204,167,.42);
+      box-shadow:0 12px 28px rgba(0,0,0,.2);backdrop-filter:blur(10px);z-index:10;}
+    #desktop-status {left:16px;max-height:calc(100dvh - 32px);overflow:auto;pointer-events:none;}
+    #desktop-status.visible {display:block;}
+    #desktop-bar {left:auto;right:16px;gap:8px;align-items:stretch;}
+    #desktop-bar.visible {display:flex;flex-direction:column;}
+    #desktop-bar span {display:block;font-size:10px;color:#b6c9bd;line-height:1.5;}
+    #desktop-bar .mini-btn {min-height:38px;border-radius:8px;padding:9px 8px;font-size:11px;}
+    #desktop-bar .button-pair {display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+    #desktop-bar .mini-btn {border-color:rgba(182,201,159,.33);background:rgba(55,77,64,.65);}
+    #desktop-bar .hint-btn {background:#43694e;border-color:#97c69f;color:#fff;}
+    #desktop-bar .next-btn {background:#8b6c39;border-color:#cfb57d;}
+    #desktop-bar .quiet-btn {background:transparent;color:#c6d4ca;}
+    #status-level {font-size:10px;font-weight:800;letter-spacing:.15em;color:#d2bb89;margin-bottom:7px;}
+    #status-name {font-size:18px;line-height:1.2;font-weight:800;margin-bottom:16px;color:#f4eddd;}
+    .tangle-number {font-size:43px;font-weight:800;line-height:1.05;color:#fa8b87;}
+    .tangle-label {font-size:10px;letter-spacing:.1em;margin:5px 0 8px;color:#e4c4bc;}
+    #status-breakdown {font-size:10px;color:#adc0b6;line-height:1.5;margin-bottom:14px;}
+    .status-stats {display:grid;grid-template-columns:1fr 1fr;gap:12px 6px;border-top:1px solid #536655;padding-top:13px;}
+    .status-stats dt {font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#aebeb2;}
+    .status-stats dd {font-size:20px;font-weight:800;color:#f1e7cb;margin-top:3px;}
+    #status-instruction {margin-top:14px;border-top:1px solid #536655;padding-top:12px;font-size:10px;line-height:1.6;color:#b5d6be;}
+    #desktop-result {display:none;pointer-events:auto;}
+    #desktop-result h2 {font-size:20px;color:#e3f5d8;margin:7px 0 12px;}
+    #desktop-result p {font-size:12px;line-height:1.65;color:#ccdbcf;margin:8px 0;}
+    #result-stars {font-size:28px;color:#edcf83;}
+    #result-next {width:100%;margin-top:12px;min-height:40px;background:#9b7b43;border:1px solid #cfb57d;border-radius:8px;color:#fff;font-weight:800;cursor:pointer;}
+    body.clear-view #desktop-status {display:none;}
+    body.clear-view #desktop-bar {width:150px;background:rgba(12,28,29,.55);padding:7px;}
+    body.clear-view #desktop-bar > :not(#bar-view) {display:none;}
+    @media(max-width:1000px){
+      #desktop-status,#desktop-bar {width:155px;padding:11px;}
+      #desktop-status{left:8px;}#desktop-bar{right:8px;}
+      #status-name{font-size:15px;}#status-instruction{font-size:9px;}
+      #overlay {padding:10px;gap:10px;}
+      #overlay .panel {width:280px;max-height:calc(100dvh - 20px);padding:14px;}
+      #overlay .level-panel{width:260px;}
+    }
+    @media(max-width:650px){
+      #overlay {background:rgba(5,15,18,.8);display:block;overflow-y:auto;pointer-events:auto;}
+      #overlay .panel,#overlay .level-panel {width:100%;max-height:none;margin:0 0 12px;overflow:visible;}
+      #overlay .level-grid {max-height:290px;grid-template-columns:repeat(3,1fr);}
+      #desktop-status,#desktop-bar{width:112px;padding:8px;top:10px;transform:none;}
+      #desktop-status{left:6px;}#desktop-bar{right:6px;gap:5px;}
+      #desktop-bar .mini-btn{font-size:9px;min-height:32px;padding:5px 2px;}
+      #status-name{font-size:12px;margin-bottom:10px;}.tangle-number{font-size:28px;}
+      #desktop-bar .side-title,#desktop-bar .controls-note,#status-breakdown,#status-instruction {display:none;}
+      .status-stats{gap:7px}.status-stats dd{font-size:16px;}
+      .side-title,#status-level{font-size:8px;letter-spacing:.06em;}
+    }
+
   </style>
 </head>
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • LIVING SANCTUARY • V3</div>
+      <div class="brand">ZEE GAMES WORLD • CLEAR VIEW SANCTUARY • V4</div>
       <h1>UNTANGLE 3D</h1>
-      <div class="tagline">Feathered Birds • Braided Rope • Waterfall Garden</div>
+      <div class="tagline">Clear view • Side controls • Fractured stone garden</div>
       <p class="subtitle">
         Untangle real three-strand rope in a sunlit waterfall garden. A <strong>red tracer strand</strong> marks a tangle; a <strong>turquoise tracer</strong> marks a clear rope. Free a beautifully feathered bird in each of the 18 puzzles. Levels 7–12 introduce fixed <strong>Locked Stone Anchors</strong>. Six new remixes await beyond them.
       </p>
@@ -310,10 +383,6 @@
           </div>
         </div>
       </div>
-      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Starting Constellation (Classic • Stone Anchors • Remix Challenges)</div>
-      <div id="campaign-progress" style="color:#ffd15c;font-size:12px;margin-bottom:8px"></div>
-      <div class="level-grid" id="level-grid"></div>
-
       <div class="btn-row">
         <button id="btn-enter-vr" class="action-btn btn-vr" disabled>Checking VR...</button>
         <button id="btn-desktop" class="action-btn btn-desktop">Play on Desktop</button>
@@ -325,15 +394,44 @@
         <strong>Desktop Controls:</strong> <strong>Left-Click &amp; Drag</strong> (or <strong>Click → Click</strong>) to swap • <strong>Right-Click Drag</strong> or <strong>WASD</strong> to spin 360° • <strong>H</strong> Hint • <strong>Z</strong> Undo • <strong>R</strong> Reset.
       </div>
     </div>
+    <div class="panel level-panel">
+      <div class="side-title">YOUR NEXT RESCUE</div>
+      <h2>Choose a constellation</h2>
+      <p class="subtitle">18 puzzles. Classic knots, locked anchors and remix challenges.</p>
+      <div id="campaign-progress" style="color:#e9cf91;font-size:11px;margin-bottom:12px"></div>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
   </div>
 
-  <div id="desktop-bar">
-    <span>DRAG OR 2-CLICK ORBS • RIGHT-DRAG/WASD: SPIN</span>
+
+  <aside id="desktop-status" aria-label="Puzzle status">
+    <div id="desktop-live-status">
+      <div class="side-title">RESCUE STATUS</div>
+      <div id="status-level"></div><div id="status-name"></div>
+      <div class="tangle-number" id="status-tangles">0</div><div class="tangle-label">TANGLES REMAINING</div>
+      <div id="status-breakdown"></div>
+      <dl class="status-stats">
+        <div><dt>Moves</dt><dd id="status-moves">0</dd></div>
+        <div><dt>Par</dt><dd id="status-par">0</dd></div>
+        <div><dt>Time</dt><dd id="status-time">0:00</dd></div>
+        <div><dt>Hints</dt><dd id="status-hints">0</dd></div>
+      </dl><div id="status-instruction"></div>
+    </div>
+    <section id="desktop-result" aria-label="Rescue complete">
+      <div class="side-title">RESCUE COMPLETE</div><h2 id="result-title"></h2>
+      <div id="result-stars"></div><p id="result-line1"></p><p id="result-line2"></p>
+      <button id="result-next">Next level</button>
+    </section>
+  </aside>
+  <div id="desktop-bar" aria-label="Puzzle actions">
+    <div class="side-title">PUZZLE CONTROLS</div>
     <button class="mini-btn hint-btn" id="bar-hint">Hint (H)</button>
-    <button class="mini-btn" id="bar-undo">Undo (Z)</button>
-    <button class="mini-btn" id="bar-reset">Reset (R)</button>
-    <button class="mini-btn" id="bar-next">Next Lvl</button>
-    <button class="mini-btn" id="bar-menu">Menu</button>
+    <div class="button-pair"><button class="mini-btn" id="bar-undo">Undo (Z)</button><button class="mini-btn" id="bar-reset">Reset (R)</button></div>
+    <div class="button-pair"><button class="mini-btn" id="bar-spin-left">Spin left</button><button class="mini-btn" id="bar-spin-right">Spin right</button></div>
+    <button class="mini-btn next-btn" id="bar-next">Next level</button>
+    <button class="mini-btn quiet-btn" id="bar-menu">Main menu</button>
+    <span class="controls-note">Drag or tap two orbs to swap.<br>Right-drag / WASD to rotate.</span>
+    <button class="mini-btn quiet-btn" id="bar-view">Hide panels (V)</button>
   </div>
 
   <script type="importmap">
@@ -611,7 +709,7 @@
     // =========================================================================
     // RENDERER, SCENE, CAMERA & RIG
     // =========================================================================
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, precision: 'highp', powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -626,7 +724,7 @@
     const playerRig = new THREE.Group();
     scene.add(playerRig);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.04, 80);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.06, 80);
     camera.position.set(0, 1.38, 0.36);
     playerRig.add(camera);
 
@@ -639,7 +737,9 @@
         playerRig.position.set(0, 0, 0);
         camera.position.set(0, 1.38, 0.36);
         camera.lookAt(KNOT_WORLD_POS);
+        frameDesktopPuzzle();
       }
+      uiCalibrated=false;uiCalibrationFrames=0;
     }
 
     // =========================================================================
@@ -678,7 +778,8 @@
           pos.push(p.getX(i), p.getY(i), p.getZ(i));
           norm.push(n ? n.getX(i) : 0, n ? n.getY(i) : 1, n ? n.getZ(i) : 0);
           uv.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0);
-          col.push(c.r, c.g, c.b);
+          const vc=part.vertexColors ? geo.attributes.color : null;
+          col.push(c.r*(vc?vc.getX(i):1),c.g*(vc?vc.getY(i):1),c.b*(vc?vc.getZ(i):1));
         }
         geo.dispose();
         if (part.dispose) part.geo.dispose();
@@ -700,20 +801,32 @@
       geo.applyMatrix4(new THREE.Matrix4().compose(av.add(bv).multiplyScalar(.5),q,new THREE.Vector3(1,1,1)));
       return geo;
     }
-    const stoneTex = canvasTexture(512, (ctx,s) => {
-      const image = ctx.createImageData(s,s), rand=seedRandom(425);
-      for(let y=0;y<s;y++) for(let x=0;x<s;x++) {
-        const coarse = Math.sin(x*.031 + Math.sin(y*.026)*2) * Math.sin(y*.042+x*.008);
-        const grain = Math.sin(x*.43+y*.3)*7 + (rand()-.5)*23;
-        const vein = Math.pow(Math.max(0,Math.sin(y*.070+Math.sin(x*.014)*2.5)),10)*21;
-        const q=127+coarse*25+grain-vein, i=(y*s+x)*4;
-        image.data[i]=q*1.04;image.data[i+1]=q*1.03;image.data[i+2]=q*.94;image.data[i+3]=255;
-      } ctx.putImageData(image,0,0);
+
+    function stoneHash(x,y,seed=0){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(seed,69069);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;}
+    function stoneNoise(x,y,seed=0){const ix=Math.floor(x),iy=Math.floor(y);let u=x-ix,v=y-iy;u=u*u*(3-2*u);v=v*v*(3-2*v);
+      return (stoneHash(ix,iy,seed)*(1-u)+stoneHash(ix+1,iy,seed)*u)*(1-v)+(stoneHash(ix,iy+1,seed)*(1-u)+stoneHash(ix+1,iy+1,seed)*u)*v;}
+    function stoneFbm(x,y,seed=0){return .52*stoneNoise(x,y,seed)+.26*stoneNoise(x*2.07,y*2.07,seed+1)+.14*stoneNoise(x*4.13,y*4.13,seed+2)+.08*stoneNoise(x*8.31,y*8.31,seed+3);}
+    const stoneHeight=new Float32Array(1024*1024);
+    const stoneTex=canvasTexture(1024,(ctx,size)=>{
+      const image=ctx.createImageData(size,size);
+      for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+        const u=x/size,v=y/size;
+        const warp=stoneFbm(u*5,v*5,29),large=stoneFbm(u*7+warp*1.5,v*7,15);
+        const grain=stoneFbm(u*85,v*85,51),mineral=stoneNoise(u*22+warp*2,v*22,77);
+        const seam=Math.abs(stoneNoise(u*11+warp*3,v*2.8,21)-.49);
+        const crack=Math.pow(Math.max(0,1-seam/.025),2)*.24;
+        const fleck=Math.max(0,mineral-.61)*.28;
+        const q=.32+large*.35+grain*.16-crack+fleck;
+        const warmth=Math.max(0,stoneFbm(u*12,v*12,84)-.49);
+        const i=(y*size+x)*4;
+        image.data[i]=(q+warmth*.20)*255;image.data[i+1]=(q+warmth*.08)*249;image.data[i+2]=(q-warmth*.13)*235;image.data[i+3]=255;
+        stoneHeight[y*size+x]=.5+large*.12+grain*.12-crack*.40;
+      }ctx.putImageData(image,0,0);
     });
-    const stoneBump=stoneTex.clone(); stoneBump.colorSpace=THREE.NoColorSpace; stoneBump.needsUpdate=true;
-    const lockedStoneTex = stoneTex;
-    const cliffMat = new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneBump,bumpScale:.065,vertexColors:true,roughness:.96});
-    const darkStoneMat = new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneBump,bumpScale:.022,color:0x67675a,roughness:.92});
+    const stoneBump=canvasTexture(1024,(ctx,size)=>{const d=ctx.createImageData(size,size);for(let i=0;i<size*size;i++){const q=stoneHeight[i]*255;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=q;d.data[i*4+3]=255;}ctx.putImageData(d,0,0);},false);
+    const lockedStoneTex=stoneTex;
+    const cliffMat=new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneBump,bumpScale:.018,vertexColors:true,roughness:.97,metalness:0});
+    const darkStoneMat = new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneBump,bumpScale:.007,color:0x999489,roughness:.92});
     const mossMat = new THREE.MeshStandardMaterial({color:0x6c8a37,roughness:1});
     const barkTex=canvasTexture(256,(ctx,s)=>{
       ctx.fillStyle='#817367';ctx.fillRect(0,0,s,s);const rand=seedRandom(8);
@@ -747,7 +860,7 @@
     const softDiscTex=canvasTexture(128,(ctx,s)=>{
       const g=ctx.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,.82)');g.addColorStop(.2,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
     });
-    const envGroup = new THREE.Group(); envGroup.name='V3 Living Waterfall Sanctuary'; scene.add(envGroup);
+    const envGroup = new THREE.Group(); envGroup.name='V4 Clear View Sanctuary'; scene.add(envGroup);
     const hemi=new THREE.HemisphereLight(0xd5eeff,0x736644,1.7);scene.add(hemi);
     const sunLight=new THREE.DirectionalLight(0xffe2b2,3.0);sunLight.position.set(-7,13,5);sunLight.target.position.set(0,0,-4);scene.add(sunLight,sunLight.target);
     sunLight.castShadow=true;sunLight.shadow.mapSize.set(1024,1024);sunLight.shadow.camera.left=-13;sunLight.shadow.camera.right=13;
@@ -768,16 +881,42 @@
     const cloudTex=canvasTexture(256,(ctx,s)=>{const rand=seedRandom(57);for(let i=0;i<36;i++){const x=45+rand()*170,y=80+rand()*85,r=20+rand()*38;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,255,255,.17)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}});
     const cloudGroup=new THREE.Group();envGroup.add(cloudGroup);
     for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const cloud=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0xf4f4e8,transparent:true,opacity:.58,depthWrite:false,fog:false}));cloud.position.set(Math.cos(a)*43,13+natureRandom()*10,Math.sin(a)*43);cloud.scale.set(16+natureRandom()*9,8+natureRandom()*4,1);cloudGroup.add(cloud);}
-    const platform=new THREE.Mesh(new THREE.CylinderGeometry(2.25,2.42,.30,64),darkStoneMat);platform.position.set(0,-.17,-.15);platform.receiveShadow=true;envGroup.add(platform);
-    // Individually chamfered radial paving stones, not one flat untextured disc.
-    const paving=[];
-    for(let row=0;row<3;row++)for(let i=0;i<24;i++){
-      const r=.47+row*.57,a=i/24*Math.PI*2;
-      const geo=new THREE.BoxGeometry(.34+row*.115,.035,.49);
-      paving.push({geo,matrix:transformAt(Math.sin(a)*r,.003+row*.001,Math.cos(a)*r-.15,1,1,1,0,a,0),color:i%3===0?0xaaa593:0x8c9380,dispose:true});
+
+    // V4 FLOOR FIX: one solid under-slab and non-overlapping sector stones.
+    // Unlike V3's 24 overlapping rectangular blocks per ring, no two top faces share an area.
+    const platform=new THREE.Mesh(new THREE.CylinderGeometry(2.25,2.42,.30,80),darkStoneMat);
+    platform.name='Stable foundation below paving';platform.position.set(0,-.19,-.15);platform.receiveShadow=true;envGroup.add(platform);
+    const floorTopology=[];
+    function pavingStone(r0,r1,a0,a1,top=.018){
+      const pos=[],uv=[],nSeg=8,bottom=-.045,bevel=.005;
+      function vertex(r,a,h){return [Math.sin(a)*r,h,Math.cos(a)*r-.15];}
+      function tri(a,b,c){for(const p of [a,b,c]){pos.push(...p);uv.push(p[0]*.65,p[2]*.65);}}
+      function quad(a,b,c,d){tri(a,b,c);tri(a,c,d);}
+      const outer=[],inner=[];
+      for(let j=0;j<=nSeg;j++){const a=a0+(a1-a0)*j/nSeg;outer.push(vertex(r1,a,top-bevel));}
+      for(let j=nSeg;j>=0;j--){const a=a0+(a1-a0)*j/nSeg;outer.push(vertex(r0,a,top-bevel));}
+      const da=bevel/Math.max(r0,.15);
+      for(let j=0;j<=nSeg;j++){const a=a0+da+(a1-a0-2*da)*j/nSeg;inner.push(vertex(r1-bevel,a,top));}
+      for(let j=nSeg;j>=0;j--){const a=a0+da+(a1-a0-2*da)*j/nSeg;inner.push(vertex(r0+bevel,a,top));}
+      for(let j=0;j<nSeg;j++)quad(inner[j],inner[j+1],inner[2*nSeg-j],inner[2*nSeg+1-j]);
+      for(let j=0;j<outer.length;j++){const k=(j+1)%outer.length;quad(outer[j],outer[k],inner[k],inner[j]);
+        const bj=[outer[j][0],bottom,outer[j][2]],bk=[outer[k][0],bottom,outer[k][2]];quad(bj,bk,outer[k],outer[j]);}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+      floorTopology.push({r0,r1,a0,a1,top,bottom});return g;
     }
-    const pavingMesh=new THREE.Mesh(mergeParts(paving),cliffMat);pavingMesh.receiveShadow=true;envGroup.add(pavingMesh);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(2.2,.045,8,80),darkStoneMat);rim.rotation.x=Math.PI/2;rim.position.set(0,.01,-.15);envGroup.add(rim);
+    const paving=[];const floorRandom=seedRandom(613);
+    for(const [r0,r1,count,phase] of [[.345,.89,12,.08],[.915,1.49,20,.04],[1.515,2.11,28,.13]]){
+      for(let i=0;i<count;i++){
+        const gap=.014/r0,a=phase+i/count*Math.PI*2;
+        const geo=pavingStone(r0,r1,a+gap/2,a+Math.PI*2/count-gap/2);
+        const shade=.79+floorRandom()*.15;
+        paving.push({geo,color:new THREE.Color(shade,shade*.98,shade*.91),dispose:true});
+      }
+    }
+    const floorMat=cliffMat.clone();floorMat.bumpScale=.004;floorMat.roughness=1;
+    const pavingMesh=new THREE.Mesh(mergeParts(paving),floorMat);pavingMesh.name='60 separated bevelled paving stones';pavingMesh.receiveShadow=true;envGroup.add(pavingMesh);
+    const centerStone=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.06,48),darkStoneMat);centerStone.position.set(0,-.012,-.15);centerStone.receiveShadow=true;envGroup.add(centerStone);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(2.20,.033,12,96),darkStoneMat);rim.rotation.x=Math.PI/2;rim.position.set(0,-.008,-.15);envGroup.add(rim);
     const altarCol=new THREE.Mesh(new THREE.CylinderGeometry(.23,.31,.67,32),darkStoneMat);altarCol.position.set(0,.335,KNOT_WORLD_POS.z);altarCol.receiveShadow=true;envGroup.add(altarCol);
     const bronzeMat=new THREE.MeshStandardMaterial({color:0xa17f44,metalness:.73,roughness:.4});
     const altarRing=new THREE.Mesh(new THREE.TorusGeometry(.24,.012,10,48),bronzeMat);altarRing.rotation.x=Math.PI/2;altarRing.position.set(0,.68,KNOT_WORLD_POS.z);envGroup.add(altarRing);
@@ -791,30 +930,83 @@
     const gp=landGeo.attributes.position,landColors=[];
     for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i)-12,y=groundHeight(x,z);gp.setXYZ(i,x,y,z);const c=new THREE.Color().setHSL(.20+.015*Math.sin(x),.30,.24+.055*Math.sin(z*.9+x*.4));landColors.push(c.r,c.g,c.b);}
     landGeo.setAttribute('color',new THREE.Float32BufferAttribute(landColors,3));landGeo.computeVertexNormals();
-    const land=new THREE.Mesh(landGeo,new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneBump,bumpScale:.035,vertexColors:true,roughness:1}));land.receiveShadow=true;envGroup.add(land);
+    const land=new THREE.Mesh(landGeo,new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneBump,bumpScale:.010,vertexColors:true,roughness:1}));land.receiveShadow=true;envGroup.add(land);
     const waterMat=new THREE.ShaderMaterial({uniforms:{uTime:sceneryTime},
       vertexShader:`uniform float uTime;varying vec3 vWorld;void main(){vec3 p=position;p.z+=sin(p.x*.8+uTime*.8)*.014+sin(p.y*1.1-uTime*.6)*.009;vec4 w=modelMatrix*vec4(p,1.);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
       fragmentShader:`uniform float uTime;varying vec3 vWorld;void main(){vec2 p=vWorld.xz;vec3 N=normalize(vec3(-.035*cos(p.x*.8+uTime*.8),1.,-.026*cos(p.y*1.1-uTime*.6)));vec3 V=normalize(cameraPosition-vWorld);float f=pow(1.-max(dot(N,V),0.),3.);float c=sin(p.x*5.+sin(p.y*4.+uTime)*1.1+uTime)*sin(p.y*5.2+sin(p.x*4.7-uTime*.7));vec3 col=mix(vec3(.025,.19,.16),vec3(.38,.61,.63),f);col+=vec3(.07,.12,.07)*pow(max(c,0.),8.)*.45;vec3 H=normalize(V+normalize(vec3(-.48,.72,.35)));col+=vec3(1.,.85,.55)*pow(max(dot(N,H),0.),130.)*.75;float d=min(length(p-vec2(-4.5,-8.5)),length(p-vec2(5.3,-12.)));float rip=pow(.5+.5*sin(d*19.-uTime*3.),18.)*exp(-d*1.5);col+=vec3(.14,.22,.19)*rip;float fog=smoothstep(17.,63.,length(cameraPosition-vWorld));col=mix(col,vec3(.56,.73,.66),fog);gl_FragColor=vec4(col,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
     const water=new THREE.Mesh(new THREE.PlaneGeometry(100,100,48,48),waterMat);water.rotation.x=-Math.PI/2;water.position.set(0,-.49,-10);envGroup.add(water);
-    // Organic rock clusters with stratified surfaces and moss on their upper faces.
-    function rockGeometry(seed) {
-      const geo=new THREE.IcosahedronGeometry(1,2);const p=geo.attributes.position;
-      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const d=1+.10*Math.sin(x*7+seed)*Math.sin(z*6+y*3)+.055*Math.cos(y*13+z*4+seed);p.setXYZ(i,x*d,y*d,z*d);}
-      geo.computeVertexNormals();return geo;
+
+    // V4: fractured blocks and bedrock outcrops, NOT stretched icosphere piles.
+    // The low-cost mesh is cut by seeded planes before smaller weathering is applied.
+    function rockGeometry(seed,divisions=10){
+      const rand=seedRandom(seed*7417+9181),cuts=[];
+      for(let i=0;i<7;i++){
+        const n=new THREE.Vector3(rand()-.5,(rand()-.5)*.75,rand()-.5).normalize();
+        cuts.push({n,d:.88+rand()*.33});
+      }
+      const p=[],uv=[],colors=[],indices=[],lookup=new Map();
+      const faceFrames=[[[1,0,0],[0,0,-1],[0,1,0]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]];
+      function point(v){
+        const x=v[0],y=v[1],z=v[2],len=Math.hypot(x,y,z);
+        let q=new THREE.Vector3(x,y,z).multiplyScalar(.69+.31/len);
+        for(const c of cuts){const over=q.dot(c.n)-c.d;if(over>0)q.addScaledVector(c.n,-over);}
+        const n1=stoneFbm(x*2.3+seed*.31,z*2.3+y*.8,seed)-.5;
+        const n2=stoneFbm(x*8.4+y*2.7,z*8.4,seed+17)-.5;
+        const bed=(y+.14*x+.08*z)*5.3+stoneNoise(x*1.1+seed,z*1.1,7)*1.4;
+        const strata=Math.sin(bed*6.283)*.016;
+        q.multiplyScalar(1+n1*.20+n2*.043+strata);
+        q.x+=y*.12*Math.sin(seed*1.73);q.z+=y*.08*Math.cos(seed*.51);
+        // Flat buried underside, gently eroded rather than a round beach-ball base.
+        q.y=Math.max(q.y,-.80);
+        return q;
+      }
+      // Keep UV charts separate; shared-position normals are averaged after construction.
+      for(const [N,U,V] of faceFrames){
+        const start=p.length/3;
+        for(let iy=0;iy<=divisions;iy++)for(let ix=0;ix<=divisions;ix++){
+          const u=ix/divisions*2-1,v=iy/divisions*2-1;
+          const raw=N.map((n,k)=>n+U[k]*u+V[k]*v),q=point(raw);
+          p.push(q.x,q.y,q.z);uv.push(u*.62+seed*.137,v*.62+seed*.071);
+          const grain=stoneFbm(q.x*3.1+seed,q.z*3.1+q.y*1.8,seed+91);
+          const top=THREE.MathUtils.smoothstep(q.y,.10,.85);
+          const moss=top*THREE.MathUtils.smoothstep(grain,.43,.69)*.56;
+          const damp=.72+.28*THREE.MathUtils.smoothstep(q.y,-.7,.13);
+          const mineral=THREE.MathUtils.smoothstep(grain,.62,.88)*.1;
+          colors.push((.89-moss*.31+mineral)*damp,(.88-moss*.17+mineral*.5)*damp,(.82-moss*.43)*damp);
+        }
+        for(let iy=0;iy<divisions;iy++)for(let ix=0;ix<divisions;ix++){
+          const a=start+iy*(divisions+1)+ix,b=a+1,c=a+divisions+1,d=c+1;indices.push(a,b,d,a,d,c);
+        }
+      }
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();
+      // Remove artificial lighting seams at the six chart borders.
+      const normals=g.attributes.normal,positions=g.attributes.position;
+      for(let i=0;i<positions.count;i++){const key=[positions.getX(i),positions.getY(i),positions.getZ(i)].map(x=>Math.round(x*1e5)).join(',');let list=lookup.get(key);if(!list){list=[];lookup.set(key,list);}list.push(i);}
+      for(const ids of lookup.values())if(ids.length>1){const n=new THREE.Vector3();ids.forEach(i=>n.add(new THREE.Vector3(normals.getX(i),normals.getY(i),normals.getZ(i))));n.normalize();ids.forEach(i=>normals.setXYZ(i,n.x,n.y,n.z));}
+      return g;
     }
     const rockParts=[];
-    function rock(x,y,z,sx,sy,sz,seed,color=0x849079){rockParts.push({geo:rockGeometry(seed),matrix:transformAt(x,y,z,sx,sy,sz,seed*.1,seed*.41,seed*.04),color,dispose:true});}
-    for(let side of [-1,1])for(let i=0;i<22;i++){
-      const z=-2-i*.95,x=side*(4.4+natureRandom()*4.2),sy=.7+natureRandom()*1.1;
-      rock(x,groundHeight(x,z)+sy*.25,z,1+natureRandom(),sy,1+natureRandom(),i+side*61,i%3?0x8f927f:0x63754c);
+    function rock(x,y,z,sx,sy,sz,seed,color=0xffffff,detail=10,yaw=seed*.731){
+      rockParts.push({geo:rockGeometry(seed,detail),matrix:transformAt(x,y,z,sx,sy,sz,0,yaw,0),color,vertexColors:true,dispose:true});
     }
-    for(let side of [-1,1]){
-      const x=side<0?-4.5:5.3,z=side<0?-9.0:-12.5,h=side<0?5.6:7.4;
-      for(let i=0;i<7;i++)rock(x+(natureRandom()-.5)*1.5,(i*.84)-.1,z+.3,1.8-(i*.1),.9,.9,i+side*9,i>4?0x6c8052:0x9d9d88);
-      rock(x,h-.15,z,1.4,.5,1.25,side*84,0x657b44);
+    // Low, partially buried outcrops trace the water's banks. No regular stacks.
+    for(const side of [-1,1])for(let i=0;i<18;i++){
+      const z=-2-i*1.22,x=side*(4.2+natureRandom()*3.7),h=.55+natureRandom()*1.05;
+      rock(x,groundHeight(x,z)+h*.24,z,.92+natureRandom()*1.05,h,.60+natureRandom(),i+side*113,0xf1eee7,8);
     }
-    for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=3.5+natureRandom()*.5;rock(Math.sin(a)*r,-.36,Math.cos(a)*r-.2,.28+natureRandom()*.35,.27,.3,i,0x7b806b);}
-    const cliffs=new THREE.Mesh(mergeParts(rockParts),cliffMat);cliffs.castShadow=true;cliffs.receiveShadow=true;envGroup.add(cliffs);
+    // Broad escarpments behind each waterfall, with broken ledges and side spurs.
+    for(const [side,x,z,h] of [[-1,-4.5,-8.5,5.5],[1,5.3,-12,7.3]]){
+      rock(x,h*.43-.42,z-1.85,2.25,h*.55,1.32,side*41,0xe1ddd0,14,0);
+      rock(x-side*1.65,h*.22-.32,z-.90,.95,h*.31,.72,side*52,0xe4e0d5,12,side*.1);
+      rock(x+side*1.65,h*.18-.25,z-.85,.90,h*.27,.78,side*61,0xe9e4d9,12,-side*.12);
+      rock(x,h-.37,z-.64,1.10,.37,.68,side*70,0xdddccf,10,0);
+      for(let j=0;j<4;j++)rock(x+(natureRandom()-.5)*3.2,-.25,z+.4+natureRandom(),.45+natureRandom()*.55,.40+natureRandom()*.3,.45+natureRandom()*.5,side*81+j,0xdfded5,8);
+    }
+    for(let i=0;i<28;i++){
+      const a=i/28*Math.PI*2+.07*natureRandom(),r=3.0+natureRandom()*.55;
+      rock(Math.sin(a)*r,-.34,Math.cos(a)*r-.2,.22+natureRandom()*.25,.20+natureRandom()*.22,.20+natureRandom()*.3,231+i,0xe7e2d8,8);
+    }
+    const cliffs=new THREE.Mesh(mergeParts(rockParts),cliffMat);cliffs.name='Fractured bedrock with mineral grain and moss';cliffs.castShadow=true;cliffs.receiveShadow=true;envGroup.add(cliffs);
     // Worn arch at the far end of the garden, assembled from stone voussoirs.
     const archParts=[];
     for(let side of [-1,1])for(let i=0;i<5;i++)archParts.push({geo:new THREE.BoxGeometry(.58,.46,.62),matrix:transformAt(side*1.7,.23+i*.46,-15,1,1,1,0,.03*side,0),color:0x8f9980,dispose:true});
@@ -879,7 +1071,7 @@
     const fernMesh=new THREE.InstancedMesh(mergeParts(fernParts),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),52);
     for(let i=0;i<52;i++){const a=natureRandom()*Math.PI*2,r=2.7+natureRandom()*7.0,x=Math.sin(a)*r,z=Math.cos(a)*r-1;const y=Math.max(-.16,groundHeight(x,z));const s=.65+natureRandom()*.75;fernMesh.setMatrixAt(i,transformAt(x,y,z,s,s,s,0,a,0));}fernMesh.instanceMatrix.needsUpdate=true;fernMesh.computeBoundingSphere();envGroup.add(fernMesh);
     // Foreground contact shadow under the floating puzzle's pedestal.
-    const contact=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:softDiscTex,color:0x18231b,transparent:true,opacity:.32,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.set(0,.024,KNOT_WORLD_POS.z);envGroup.add(contact);
+    const contact=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:softDiscTex,color:0x18231b,transparent:true,opacity:.24,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));contact.rotation.x=-Math.PI/2;contact.position.set(0,.034,KNOT_WORLD_POS.z);envGroup.add(contact);
     const moteGeo=new THREE.BufferGeometry(),motePos=new Float32Array(75*3);
     for(let i=0;i<75;i++){motePos[i*3]=(natureRandom()-.5)*15;motePos[i*3+1]=.4+natureRandom()*5;motePos[i*3+2]=-2-natureRandom()*13;}
     moteGeo.setAttribute('position',new THREE.BufferAttribute(motePos,3));
@@ -947,7 +1139,7 @@
     iCtx.fillStyle = titleGrad;
     iCtx.fillText('UNTANGLE 3D', 384, 186);
     iCtx.fillStyle = '#a8ecff'; iCtx.font = '700 24px Segoe UI, sans-serif';
-    iCtx.fillText('LIVING SANCTUARY • V3', 384, 246);
+    iCtx.fillText('CLEAR VIEW SANCTUARY • V4', 384, 246);
     const introTex = new THREE.CanvasTexture(introC); introTex.colorSpace = THREE.SRGBColorSpace;
     const introCard = new THREE.Mesh(
       new THREE.PlaneGeometry(1.36, 0.56),
@@ -972,123 +1164,151 @@
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; ctx.lineWidth = 1.5; ctx.strokeRect(14, 14, w - 28, h - 28);
     }
 
-    const hudC = document.createElement('canvas'); hudC.width = 800; hudC.height = 175;
-    const hudCtx = hudC.getContext('2d');
-    const hudTex = new THREE.CanvasTexture(hudC); hudTex.colorSpace = THREE.SRGBColorSpace;
-    const hudMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.36, 0.30),
-      new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthWrite: false })
-    );
-    hudMesh.position.set(0, 2.02, -1.22);
-    scene.add(hudMesh);
-
-    function updateHUD() {
-      const lvl = LEVELS[state.levelIndex];
-      const clear = state.tangleCount === 0;
-      const borderCol = clear ? '#5cffb0' : state.tutorialStep > 0 ? '#4bff9c' : '#ff4d6a';
-      drawTechHudFrame(hudCtx, 800, 175, borderCol);
-
-      hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 29px Segoe UI, sans-serif';
-      const lockBadge = lvl.locked.length > 0 ? `  [${lvl.locked.length} LOCKED]` : '';
-      hudCtx.fillText(`LVL ${state.levelIndex + 1}/${LEVELS.length}: ${lvl.name.toUpperCase()}${lockBadge}`, 28, 56, 510);
-
-      hudCtx.fillStyle = clear ? '#5cffb0' : '#ff6b86';
-      hudCtx.font = '900 27px Segoe UI, sans-serif';
-      hudCtx.fillText(clear ? 'ALL ROPES UNTANGLED!' : `RED TANGLES: ${state.tangleCount}  (CAGE: ${state.cageHitCount} • ROPES: ${state.ropeHitCount})`, 28, 104, 510);
-
-      hudCtx.fillStyle = state.tutorialStep > 0 ? '#6effb3' : '#8ad6ec';
-      hudCtx.font = '800 20px Segoe UI, sans-serif';
-      hudCtx.fillText(state.statusHint, 28, 144, 740);
-
-      hudCtx.textAlign = 'right';
-      hudCtx.fillStyle = '#ffd15c'; hudCtx.font = '900 36px Segoe UI, sans-serif';
-      hudCtx.fillText(`MOVES: ${state.moves}`, 770, 72);
-      hudCtx.fillStyle = '#bfe6f5'; hudCtx.font = '700 20px Segoe UI, sans-serif';
-      hudCtx.fillText(`PAR ${lvl.par}  •  ${clockText(state.playSeconds)}`, 770, 114);
-      hudCtx.textAlign = 'left';
-
-      hudTex.needsUpdate = true;
-      state.hudDirty = false;
+    // V4 side-mounted UI. Nothing here is head-locked or drawn over the central knot.
+    let panelsHidden=false,uiCalibrationFrames=0,uiCalibrated=false,sideUiSignature='';
+    const hudC=document.createElement('canvas');hudC.width=640;hudC.height=880;
+    const hudCtx=hudC.getContext('2d');
+    const hudTex=new THREE.CanvasTexture(hudC);hudTex.colorSpace=THREE.SRGBColorSpace;
+    const uiMaterial=texture=>new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,depthTest:true,toneMapped:false});
+    const hudMesh=new THREE.Mesh(new THREE.PlaneGeometry(.48,.66),uiMaterial(hudTex));
+    hudMesh.name='Left side - rescue status';scene.add(hudMesh);
+    function wrapText(ctx,text,x,y,width,lineHeight,maxLines=4){
+      const lines=[];let line='';
+      for(const word of String(text).split(/\s+/)){const test=line?line+' '+word:word;
+        if(ctx.measureText(test).width>width&&line){lines.push(line);line=word;}else line=test;}
+      if(line)lines.push(line);
+      if(lines.length>maxLines){let tail=lines[maxLines-1];while(tail.length&&ctx.measureText(tail+'...').width>width)tail=tail.slice(0,-1);lines[maxLines-1]=tail+'...';}
+      for(const row of lines.slice(0,maxLines)){ctx.fillText(row,x,y);y+=lineHeight;}return y;
     }
-
-    // Floating In-VR Control Dock (Now with glowing green HINT button!)
-    const dockGroup = new THREE.Group();
-    dockGroup.position.set(0, 0.68, -0.78);
-    dockGroup.rotation.x = -0.48;
-    scene.add(dockGroup);
-
-    const dockButtons = [];
-    const DOCK_SPECS = [
-      { id: 'spin_l', label: '⟲ SPIN',  x: -0.52, w: 0.17 },
-      { id: 'spin_r', label: 'SPIN ⟳',  x: -0.33, w: 0.17 },
-      { id: 'hint',   label: '★ HINT',  x: -0.12, w: 0.19, accent: 'hint' },
-      { id: 'undo',   label: 'UNDO',    x:  0.09, w: 0.17 },
-      { id: 'reset',  label: 'RESET',   x:  0.28, w: 0.17 },
-      { id: 'next',   label: 'NEXT LVL',x:  0.49, w: 0.20 }
+    function matteFrame(ctx,w,h){
+      ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(14,29,29,.93)';ctx.beginPath();ctx.roundRect(5,5,w-10,h-10,22);ctx.fill();
+      ctx.strokeStyle='rgba(192,205,172,.68)';ctx.lineWidth=2.5;ctx.stroke();
+      ctx.fillStyle='#d8c38f';ctx.fillRect(34,31,44,4);
+    }
+    const textEl=id=>document.getElementById(id);
+    function updateHUD(){
+      const lvl=LEVELS[state.levelIndex],clear=state.tangleCount===0,c=hudCtx;
+      matteFrame(c,640,880);c.textAlign='left';
+      c.fillStyle='#d8c38f';c.font='800 22px Segoe UI, sans-serif';c.fillText('RESCUE STATUS',34,76);
+      c.fillStyle='#aebfb5';c.font='700 23px Segoe UI, sans-serif';c.fillText(`CONSTELLATION ${state.levelIndex+1} / ${LEVELS.length}`,34,127);
+      c.fillStyle='#fff2dc';c.font='800 38px Segoe UI, sans-serif';wrapText(c,lvl.name,34,184,570,43,2);
+      c.fillStyle=clear?'#b9e0b6':'#f5968c';c.font='800 108px Segoe UI, sans-serif';c.fillText(String(state.tangleCount),34,352);
+      c.font='800 23px Segoe UI, sans-serif';c.fillText(clear?'BIRD IS FREE':'TANGLES REMAINING',36,392);
+      c.fillStyle='#aebfb5';c.font='600 22px Segoe UI, sans-serif';c.fillText(`Cage: ${state.cageHitCount}   Ropes: ${state.ropeHitCount}`,36,435);
+      c.strokeStyle='#4d6255';c.lineWidth=1.5;c.beginPath();c.moveTo(34,468);c.lineTo(606,468);c.stroke();
+      const stats=[['MOVES',String(state.moves),34,514],['PAR',String(lvl.par),330,514],['TIME',clockText(state.playSeconds),34,617],['HINTS',String(state.hintsUsed),330,617]];
+      for(const [label,value,x,y] of stats){c.fillStyle='#aebfb5';c.font='700 21px Segoe UI, sans-serif';c.fillText(label,x,y);c.fillStyle='#f1e5c7';c.font='800 46px Segoe UI, sans-serif';c.fillText(value,x,y+51);}
+      c.fillStyle='#b9d9bc';c.font='700 24px Segoe UI, sans-serif';wrapText(c,state.statusHint,34,748,570,34,3);
+      if(lvl.locked.length){c.fillStyle='#d8bf89';c.font='600 20px Segoe UI, sans-serif';c.fillText(`${lvl.locked.length} fixed stone anchors`,34,852);}
+      hudTex.needsUpdate=true;state.hudDirty=false;
+      textEl('status-level').textContent=`LEVEL ${state.levelIndex+1} / ${LEVELS.length}`;
+      textEl('status-name').textContent=lvl.name;
+      textEl('status-tangles').textContent=state.tangleCount;
+      textEl('status-tangles').style.color=clear?'#b9e0b6':'#fa8b87';
+      textEl('status-breakdown').textContent=`Cage: ${state.cageHitCount} | Ropes: ${state.ropeHitCount}`+(lvl.locked.length?` | ${lvl.locked.length} fixed anchors`:'');
+      textEl('status-moves').textContent=state.moves;textEl('status-par').textContent=lvl.par;
+      textEl('status-time').textContent=clockText(state.playSeconds);textEl('status-hints').textContent=state.hintsUsed;
+      textEl('status-instruction').textContent=state.statusHint;
+    }
+    const dockGroup=new THREE.Group();dockGroup.name='Right side - controls';scene.add(dockGroup);
+    const dockC=document.createElement('canvas');dockC.width=640;dockC.height=880;
+    const dockCtx=dockC.getContext('2d');matteFrame(dockCtx,640,880);
+    dockCtx.fillStyle='#d8c38f';dockCtx.font='800 25px Segoe UI, sans-serif';dockCtx.fillText('PUZZLE CONTROLS',34,82);
+    dockCtx.fillStyle='#adc2b5';dockCtx.font='600 21px Segoe UI, sans-serif';dockCtx.fillText('AIM + TRIGGER TO SELECT',34,836);
+    const dockTex=new THREE.CanvasTexture(dockC);dockTex.colorSpace=THREE.SRGBColorSpace;
+    const dockBacking=new THREE.Mesh(new THREE.PlaneGeometry(.52,.715),uiMaterial(dockTex));dockBacking.position.z=-.008;dockGroup.add(dockBacking);
+    const dockButtons=[];
+    const DOCK_SPECS=[
+      {id:'hint',label:'HINT',x:0,y:.213,w:.444,h:.094,accent:'hint'},
+      {id:'undo',label:'UNDO',x:-.116,y:.096,w:.212,h:.094},
+      {id:'reset',label:'RESET',x:.116,y:.096,w:.212,h:.094},
+      {id:'spin_l',label:'SPIN LEFT',x:-.116,y:-.021,w:.212,h:.094},
+      {id:'spin_r',label:'SPIN RIGHT',x:.116,y:-.021,w:.212,h:.094},
+      {id:'next',label:'NEXT LEVEL',x:0,y:-.138,w:.444,h:.094,accent:'next'},
+      {id:'view',label:'HIDE PANELS',x:0,y:-.255,w:.444,h:.080,accent:'quiet'}
     ];
-
-    function drawDockBtn(b) {
-      const ctx = b.ctx;
-      ctx.clearRect(0, 0, 220, 74);
-      const isHint = b.accent === 'hint';
-      ctx.fillStyle = b.hovered ? 'rgba(255, 210, 92, 0.95)' : isHint ? 'rgba(24, 128, 68, 0.92)' : 'rgba(14, 38, 52, 0.90)';
-      ctx.fillRect(3, 3, 214, 68);
-      ctx.strokeStyle = b.hovered ? '#ffffff' : isHint ? '#6effb3' : '#38d4ff';
-      ctx.lineWidth = 4; ctx.strokeRect(3, 3, 214, 68);
-      ctx.fillStyle = b.hovered ? '#140f04' : isHint ? '#eafff2' : '#eef8ff';
-      ctx.font = '800 24px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(b.label, 110, 46); ctx.textAlign = 'left';
-      b.tex.needsUpdate = true;
+    function drawDockBtn(b){
+      const c=b.ctx,w=c.canvas.width,h=c.canvas.height;c.clearRect(0,0,w,h);
+      const accent=b.accent==='hint'?'#3d644b':b.accent==='next'?'#80663b':'#263e35';
+      c.fillStyle=b.hovered?'#d8c28c':accent;c.beginPath();c.roundRect(3,3,w-6,h-6,12);c.fill();
+      c.strokeStyle=b.hovered?'#fff1cd':'#9dac8c';c.lineWidth=2;c.stroke();
+      c.textAlign='center';c.textBaseline='middle';c.fillStyle=b.hovered?'#1a251d':'#f4f0df';
+      c.font=`800 ${b.w<.3?23:29}px Segoe UI, sans-serif`;c.fillText(b.label,w/2,h/2,w-18);c.textBaseline='alphabetic';b.tex.needsUpdate=true;
     }
-
-    DOCK_SPECS.forEach(sp => {
-      const c = document.createElement('canvas'); c.width = 220; c.height = 74;
-      const ctx = c.getContext('2d');
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(sp.w, 0.072), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-      m.position.set(sp.x, 0, 0);
-      const bObj = { ...sp, mesh: m, ctx, tex, hovered: false };
-      m.userData.dockBtn = bObj;
-      drawDockBtn(bObj);
-      dockGroup.add(m);
-      dockButtons.push(bObj);
-    });
-
-    // World-Space Level Win Modal
-    const worldModal = new THREE.Group();
-    worldModal.position.set(.68, 1.50, -1.38);
-    worldModal.rotation.y=-.28;
-    worldModal.scale.setScalar(.82);
-    worldModal.visible = false;
-    scene.add(worldModal);
-
-    const modalC = document.createElement('canvas'); modalC.width = 680; modalC.height = 360;
-    const modalCtx = modalC.getContext('2d');
-    const modalTex = new THREE.CanvasTexture(modalC); modalTex.colorSpace = THREE.SRGBColorSpace;
-    const modalPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.52), new THREE.MeshBasicMaterial({ map: modalTex, transparent: true }));
-    modalPlane.userData.isModal = true;
-    worldModal.add(modalPlane);
-
-    function showWinModal(title, starsStr, line1, line2, btnText, onNext) {
-      drawTechHudFrame(modalCtx, 680, 360, '#5cffb0');
-      modalCtx.textAlign = 'center';
-      modalCtx.fillStyle = '#fff0b8'; modalCtx.font = '900 38px Segoe UI, sans-serif';
-      modalCtx.fillText(title, 340, 80);
-      modalCtx.fillStyle = '#ffd15c'; modalCtx.font = '900 44px Segoe UI, sans-serif';
-      modalCtx.fillText(starsStr, 340, 138);
-      modalCtx.fillStyle = '#ffffff'; modalCtx.font = '700 23px Segoe UI, sans-serif';
-      modalCtx.fillText(line1, 340, 186);
-      modalCtx.fillStyle = '#9fe2ff'; modalCtx.font = '600 20px Segoe UI, sans-serif';
-      modalCtx.fillText(line2, 340, 222);
-      modalCtx.fillStyle = '#f5a623'; modalCtx.fillRect(190, 254, 300, 68);
-      modalCtx.strokeStyle = '#fff0b8'; modalCtx.lineWidth = 3; modalCtx.strokeRect(190, 254, 300, 68);
-      modalCtx.fillStyle = '#181004'; modalCtx.font = '900 24px Segoe UI, sans-serif';
-      modalCtx.fillText(btnText, 340, 297);
-      modalCtx.textAlign = 'left';
-      modalTex.needsUpdate = true;
-      worldModal.userData.nextAction = onNext;
-      worldModal.visible = true;
+    for(const sp of DOCK_SPECS){
+      const c=document.createElement('canvas');c.width=Math.round(sp.w*1200);c.height=Math.round(sp.h*1200);
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+      const mesh=new THREE.Mesh(new THREE.PlaneGeometry(sp.w,sp.h),uiMaterial(tex));mesh.position.set(sp.x,sp.y,0);
+      const btn={...sp,mesh,ctx:c.getContext('2d'),tex,hovered:false};mesh.userData.dockBtn=btn;drawDockBtn(btn);dockGroup.add(mesh);dockButtons.push(btn);
     }
+    const worldModal=new THREE.Group();worldModal.name='Left side - rescue result';worldModal.visible=false;scene.add(worldModal);
+    const modalC=document.createElement('canvas');modalC.width=640;modalC.height=880;
+    const modalCtx=modalC.getContext('2d');const modalTex=new THREE.CanvasTexture(modalC);modalTex.colorSpace=THREE.SRGBColorSpace;
+    const modalPlane=new THREE.Mesh(new THREE.PlaneGeometry(.48,.66),uiMaterial(modalTex));modalPlane.userData.isModal=true;worldModal.add(modalPlane);
+    function showWinModal(title,starsStr,line1,line2,btnText,onNext){
+      const c=modalCtx;matteFrame(c,640,880);c.textAlign='left';c.fillStyle='#d8c38f';c.font='800 24px Segoe UI, sans-serif';c.fillText('RESCUE COMPLETE',34,86);
+      c.fillStyle='#e2f0d3';c.font='800 43px Segoe UI, sans-serif';wrapText(c,title,34,184,570,54,2);
+      c.fillStyle='#e8c56c';c.font='800 89px Segoe UI, sans-serif';c.fillText(starsStr,34,370);
+      c.fillStyle='#f0e8d3';c.font='700 29px Segoe UI, sans-serif';wrapText(c,line1,34,458,570,43,3);
+      c.fillStyle='#b6cbbb';c.font='600 27px Segoe UI, sans-serif';wrapText(c,line2,34,600,570,38,3);
+      c.fillStyle='#91733f';c.beginPath();c.roundRect(34,743,572,89,13);c.fill();c.fillStyle='#fff4dc';c.font='800 31px Segoe UI, sans-serif';c.textAlign='center';c.fillText(btnText,320,800);c.textAlign='left';modalTex.needsUpdate=true;
+      textEl('result-title').textContent=title;textEl('result-stars').textContent=starsStr;
+      textEl('result-line1').textContent=line1;textEl('result-line2').textContent=line2;textEl('result-next').textContent=btnText;
+      worldModal.userData.nextAction=onNext;worldModal.visible=true;setPanelsHidden(false);syncSidePanels();
+    }
+    function layoutSidePanels(eyeHeight=1.55){
+      const y=THREE.MathUtils.clamp(eyeHeight-.20,1.05,1.60);
+      hudMesh.position.set(-1.18,y,-.85);dockGroup.position.set(1.18,y,-.85);
+      // Both matte panels face the play position; never follow head rotation.
+      const target=new THREE.Vector3(0,eyeHeight,.12);
+      hudMesh.lookAt(target);dockGroup.lookAt(target);
+      worldModal.position.copy(hudMesh.position);worldModal.quaternion.copy(hudMesh.quaternion);
+    }
+    function frameDesktopPuzzle(){
+      if(state.isVR)return;
+      const w=innerWidth,h=innerHeight,panelW=w<=650?112:w<=1000?155:190;
+      const menu=state.screen==='menu',panels=[...document.querySelectorAll('#overlay > .panel')];
+      const occupied=menu&&w>650 ? panels.reduce((sum,p)=>sum+p.getBoundingClientRect().width,0)+66 : panelsHidden&&!menu?40:(panelW+27)*2;
+      const freeWidth=Math.max(100,w-occupied);
+      const distance=Math.max(1.18,(R+.105)/(Math.tan(camera.fov*Math.PI/360)*(freeWidth/h)));
+      camera.position.set(0,1.38,KNOT_WORLD_POS.z+distance);camera.lookAt(KNOT_WORLD_POS);
+    }
+    function setPanelsHidden(value){
+      panelsHidden=!!value;document.body.classList.toggle('clear-view',panelsHidden);
+      textEl('bar-view').textContent=panelsHidden?'Show panels (V)':'Hide panels (V)';
+      const b=dockButtons.find(b=>b.id==='view');b.label=panelsHidden?'SHOW PANELS':'HIDE PANELS';drawDockBtn(b);syncSidePanels();
+    }
+    function syncSidePanels(){
+      const active=state.screen==='playing'||state.screen==='won',vr=state.isVR&&active;
+      const signature=[state.screen,state.isVR,panelsHidden,worldModal.visible].join('|');
+      if(signature!==sideUiSignature){sideUiSignature=signature;
+      frameDesktopPuzzle();
+      hudMesh.visible=vr&&!panelsHidden&&!worldModal.visible;
+      dockGroup.visible=vr;dockBacking.visible=!panelsHidden;
+      for(const b of dockButtons)b.mesh.visible=!panelsHidden||b.id==='view';
+      modalPlane.visible=vr&&!panelsHidden&&worldModal.visible;
+      const desktop=active&&!state.isVR;
+      textEl('desktop-status').classList.toggle('visible',desktop&&!panelsHidden);
+      textEl('desktop-bar').classList.toggle('visible',desktop);
+      const result=desktop&&worldModal.visible;
+      textEl('desktop-live-status').style.display=result?'none':'block';textEl('desktop-result').style.display=result?'block':'none';
+      }
+      if(state.isVR&&!uiCalibrated&&++uiCalibrationFrames>8){
+        const eye=renderer.xr.getCamera().getWorldPosition(new THREE.Vector3());
+        if(eye.y>.3){layoutSidePanels(eye.y);uiCalibrated=true;}
+      }
+    }
+    function isUiVisible(object){for(let o=object;o;o=o.parent)if(!o.visible)return false;return true;}
+    function getActiveUiTargets(){
+      if(!state.isVR)return [];
+      const targets=dockButtons.filter(b=>isUiVisible(b.mesh)).map(b=>b.mesh);
+      if(worldModal.visible&&isUiVisible(modalPlane))targets.push(modalPlane);return targets;
+    }
+    textEl('bar-view').addEventListener('click',()=>setPanelsHidden(!panelsHidden));
+    textEl('bar-spin-left').addEventListener('click',()=>{knot.targetYaw+=Math.PI/3;});
+    textEl('bar-spin-right').addEventListener('click',()=>{knot.targetYaw-=Math.PI/3;});
+    textEl('result-next').addEventListener('click',()=>{if(worldModal.visible&&worldModal.userData.nextAction)worldModal.userData.nextAction();});
+    layoutSidePanels();
 
     // =========================================================================
     // DUAL HANDS, SHARDS, POPUPS, BIRD & CAGE
@@ -2091,8 +2311,7 @@
         return;
       }
 
-      const uiMeshes = [...dockButtons.map(b => b.mesh)];
-      if (worldModal.visible) uiMeshes.push(modalPlane);
+      const uiMeshes = getActiveUiTargets();
       const orbMeshes = state.screen === 'playing' ? knot.orbs.map(o => o.hitMesh) : [];
       const sockMeshes = state.screen === 'playing' ? knot.sockets.filter(s => !s.orb).map(s => s.hitMesh) : [];
       const allTargets = [...uiMeshes, ...orbMeshes, ...sockMeshes];
@@ -2148,8 +2367,7 @@
       const { origin, dir } = getHandRay(handId);
       raycaster.set(origin, dir);
 
-      const uiMeshes = [...dockButtons.map(b => b.mesh)];
-      if (worldModal.visible) uiMeshes.push(modalPlane);
+      const uiMeshes = getActiveUiTargets();
       const uiHits = raycaster.intersectObjects(uiMeshes, false);
       if (uiHits.length > 0) {
         const obj = uiHits[0].object;
@@ -2162,6 +2380,7 @@
           else if (id === 'undo') undoLastMove();
           else if (id === 'reset') loadLevel(state.levelIndex);
           else if (id === 'next') loadLevel((state.levelIndex + 1) % LEVELS.length);
+          else if (id === 'view') setPanelsHidden(!panelsHidden);
           return;
         }
         if (obj.userData.isModal && worldModal.visible && worldModal.userData.nextAction) {
@@ -2292,7 +2511,7 @@
     window.addEventListener('contextmenu', e => { if (state.screen !== 'menu') e.preventDefault(); });
     window.addEventListener('pointerdown', (e) => {
       if (state.isVR || state.screen === 'menu') return;
-      if (e.target.closest('#desktop-bar')) return;
+      if (e.target.closest('#desktop-bar, #desktop-status, #overlay')) return;
       updateMouse(e);
       if (e.button === 2) { desktopOrbiting = true; dStartX = e.clientX; dStartY = e.clientY; dStartYaw = knot.targetYaw; dStartPitch = knot.targetPitch; return; }
       if (e.button === 0) handleTriggerDown('mouse');
@@ -2319,6 +2538,7 @@
       if (e.code === 'KeyH') computeAndShowHint(false);
       else if (e.code === 'KeyZ') undoLastMove();
       else if (e.code === 'KeyR') loadLevel(state.levelIndex);
+      else if (e.code === 'KeyV' && !e.repeat) setPanelsHidden(!panelsHidden);
     });
     window.addEventListener('keyup', (e) => { if (e.code in keysDown) keysDown[e.code] = false; });
 
@@ -2420,7 +2640,7 @@
       try {
         const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
         session.addEventListener('end', () => {
-          state.isVR = false; state.screen = 'menu';
+          state.isVR = false; state.screen = 'menu';worldModal.visible=false;
           introGroup.visible = false; knotPivot.visible = true; dockGroup.visible = true; hudMesh.visible = true;
           playerRig.add(leftGear.root, rightGear.root);
           overlayEl.classList.remove('hidden');
@@ -2522,6 +2742,7 @@
         updateHUD();
       }
 
+      syncSidePanels();
       renderer.render(scene, camera);
     }
 
@@ -2529,15 +2750,17 @@
     loadLevel(0);
     state.screen = 'menu';
     updateHUD();
-    window.ZEE_UNTANGLE_BUILD='V3.0 Living Sanctuary';
-    window.ZEE_UNTANGLE_DIAGNOSTICS=()=>({build:window.ZEE_UNTANGLE_BUILD,quality:visualPrefs.quality,level:state.levelIndex+1,screen:state.screen,tangles:state.tangleCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,xr:renderer.xr.isPresenting});
-    if(new URLSearchParams(location.search).get('qa')==='1')window.__UNTANGLE_QA={THREE,scene,camera,renderer,state,knot,LEVELS,BIRD_THEMES,loadLevel,evaluateTangles,countTanglesForPerm,computeAndShowHint,moveOrSwapOrbToSocket,undoLastMove,updateKnotVisuals,createBird,animateBird,createBraidedRope,updateBraidedRope,applyVisualQuality,knotPivot,hudMesh,dockGroup,worldModal,envGroup,freedBirds,updateScenery,finishIntro};
+    syncSidePanels();
+    window.ZEE_UNTANGLE_BUILD='V4.0 Clear View Sanctuary';
+    window.ZEE_UNTANGLE_DIAGNOSTICS=()=>({build:window.ZEE_UNTANGLE_BUILD,quality:visualPrefs.quality,level:state.levelIndex+1,screen:state.screen,tangles:state.tangleCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,xr:renderer.xr.isPresenting,panels:panelsHidden?'hidden':'side-mounted',floor:'separated radial stones',rocks:'fractured bedrock'});
+    if(new URLSearchParams(location.search).get('qa')==='1')window.__UNTANGLE_QA={THREE,scene,camera,renderer,state,knot,LEVELS,BIRD_THEMES,loadLevel,evaluateTangles,countTanglesForPerm,computeAndShowHint,moveOrSwapOrbToSocket,undoLastMove,updateKnotVisuals,createBird,animateBird,createBraidedRope,updateBraidedRope,applyVisualQuality,knotPivot,hudMesh,dockGroup,worldModal,envGroup,freedBirds,updateScenery,finishIntro,layoutSidePanels,frameDesktopPuzzle,setPanelsHidden,syncSidePanels,getActiveUiTargets,DOCK_SPECS,dockButtons,modalPlane,pavingStone,floorTopology,pavingMesh,platform,cliffs,rockGeometry,stoneFbm,stoneNoise};
     renderer.setAnimationLoop(animate);
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      frameDesktopPuzzle();
     });
   </script>
 </body>
