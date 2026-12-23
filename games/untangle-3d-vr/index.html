@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Untangle 3D VR: Full Edition — ZEE GAMES WORLD</title>
+  <title>Untangle 3D VR: Sanctuary Edition — ZEE GAMES WORLD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -23,7 +23,7 @@
       position: fixed;
       inset: 0;
       display: flex;
-      align-items: center;
+      align-items: safe center;
       justify-content: center;
       background: radial-gradient(circle at 50% 20%, rgba(44, 78, 74, 0.80), rgba(7, 16, 24, 0.96));
       z-index: 20;
@@ -33,7 +33,7 @@
     }
     #overlay.hidden { opacity: 0; pointer-events: none; }
     .panel {
-      width: min(720px, 95vw);
+      width: min(840px, 95vw);
       padding: 22px 26px;
       border-radius: 18px;
       background: linear-gradient(160deg, rgba(16, 36, 48, 0.95), rgba(8, 19, 27, 0.98));
@@ -125,6 +125,7 @@
     @media (max-width: 600px) {
       .level-grid { grid-template-columns: repeat(2, 1fr); }
     }
+    .level-grid { max-height: 43vh; overflow-y: auto; padding: 3px; }
     .level-card {
       padding: 7px 8px;
       border-radius: 10px;
@@ -253,6 +254,7 @@
       border-color: #9effc7;
       color: #071f11;
     }
+    @media(max-width:800px){ #desktop-bar { max-width:96vw; flex-wrap:wrap; justify-content:center; border-radius:16px; } #desktop-bar span { display:none; } }
     .mini-btn:hover { background: rgba(56, 212, 255, 0.35); }
     .mini-btn.hint-btn:hover { background: #48e58d; }
   </style>
@@ -260,11 +262,11 @@
 <body>
   <div id="overlay">
     <div class="panel">
-      <div class="brand">ZEE GAMES WORLD • FULL VR EDITION</div>
+      <div class="brand">ZEE GAMES WORLD • SANCTUARY EDITION • V2</div>
       <h1>UNTANGLE 3D</h1>
-      <div class="tagline">12 Spatial Knots • Guided Tutorial • Smart Hints • Locked Stone Anchors</div>
+      <div class="tagline">12 Original Knots + 6 Remix Challenges • Personal Records</div>
       <p class="subtitle">
-        Untwist glowing 3D rope constellations floating right in front of your hands to turn every red crossing into pure cyan and liberate the captive birds. Levels 7–12 introduce fixed <strong>Locked Stone Anchors</strong>!
+        Untwist glowing 3D rope constellations floating right in front of your hands to turn every red crossing into pure cyan and liberate the captive birds. Levels 7–12 introduce fixed <strong>Locked Stone Anchors</strong>. Six new remixes await beyond them.
       </p>
 
       <div class="controls-grid">
@@ -284,7 +286,8 @@
         </div>
       </div>
 
-      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Starting Constellation (Levels 1–6 Classic • Levels 7–12 Locked Stone Anchors)</div>
+      <div class="option-label" style="text-align:left; margin-bottom:6px;">Select Starting Constellation (Classic • Stone Anchors • Remix Challenges)</div>
+      <div id="campaign-progress" style="color:#ffd15c;font-size:12px;margin-bottom:8px"></div>
       <div class="level-grid" id="level-grid"></div>
 
       <div class="btn-row">
@@ -470,6 +473,18 @@
       }
     ];
 
+    // Deterministic remixes preserve the original solved geometry and locked anchors.
+    for (const [base, name, shift] of [[0,'Emerald Echo',1],[2,'Crystal Vault',3],[4,'Aurora Crown',3],[7,'Obsidian Gate',2],[9,'Moonlit Lock',3],[11,'Astral Sanctuary',4]]) {
+      const src = LEVELS[base];
+      const movable = src.initPerm.map((_,i)=>i).filter(i=>!src.locked.includes(i));
+      const perm = src.initPerm.slice();
+      movable.forEach((i,j)=>perm[i]=src.initPerm[movable[(j+shift)%movable.length]]);
+      LEVELS.push({...src,name,initPerm:perm,tutorial:false,par:movable.length});
+    }
+    const detailKey = STORAGE_KEY + '_sanctuary';
+    let personal = {};
+    try { personal = JSON.parse(localStorage.getItem(detailKey)||'{}') || {}; } catch (_) {}
+    const clockText = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
     const state = {
       screen: 'menu',       // 'menu' | 'intro' | 'playing' | 'won'
       isVR: false,
@@ -480,6 +495,8 @@
       introPlayed: false,
       introTimer: 0,
       moves: 0,
+      playSeconds: 0,
+      runId: 0,
       hintsUsed: 0,
       history: [],
       tangleCount: 0,
@@ -763,21 +780,21 @@
 
       hudCtx.fillStyle = '#fff0b8'; hudCtx.font = '900 29px Segoe UI, sans-serif';
       const lockBadge = lvl.locked.length > 0 ? `  [${lvl.locked.length} LOCKED]` : '';
-      hudCtx.fillText(`LVL ${state.levelIndex + 1}/12: ${lvl.name.toUpperCase()}${lockBadge}`, 28, 56);
+      hudCtx.fillText(`LVL ${state.levelIndex + 1}/${LEVELS.length}: ${lvl.name.toUpperCase()}${lockBadge}`, 28, 56, 510);
 
       hudCtx.fillStyle = clear ? '#5cffb0' : '#ff6b86';
       hudCtx.font = '900 27px Segoe UI, sans-serif';
-      hudCtx.fillText(clear ? 'ALL ROPES UNTANGLED!' : `RED TANGLES: ${state.tangleCount}  (CAGE: ${state.cageHitCount} • ROPES: ${state.ropeHitCount})`, 28, 104);
+      hudCtx.fillText(clear ? 'ALL ROPES UNTANGLED!' : `RED TANGLES: ${state.tangleCount}  (CAGE: ${state.cageHitCount} • ROPES: ${state.ropeHitCount})`, 28, 104, 510);
 
       hudCtx.fillStyle = state.tutorialStep > 0 ? '#6effb3' : '#8ad6ec';
       hudCtx.font = '800 20px Segoe UI, sans-serif';
-      hudCtx.fillText(state.statusHint, 28, 144);
+      hudCtx.fillText(state.statusHint, 28, 144, 740);
 
       hudCtx.textAlign = 'right';
       hudCtx.fillStyle = '#ffd15c'; hudCtx.font = '900 36px Segoe UI, sans-serif';
       hudCtx.fillText(`MOVES: ${state.moves}`, 770, 72);
       hudCtx.fillStyle = '#bfe6f5'; hudCtx.font = '700 20px Segoe UI, sans-serif';
-      hudCtx.fillText(`PAR: ${lvl.par} SWAPS`, 770, 114);
+      hudCtx.fillText(`PAR ${lvl.par}  •  ${clockText(state.playSeconds)}`, 770, 114);
       hudCtx.textAlign = 'left';
 
       hudTex.needsUpdate = true;
@@ -1133,6 +1150,10 @@
           if (si === oi) homeBonus += 2.2;
           if (sockB.orb && orbA.socketId === sockB.orb.id) homeBonus += 2.2;
 
+          // Every suggested non-winning move must increase canonical placements.
+          // This prevents cycling, even when a temporary increase in crossings is needed.
+          const homes = p => p.reduce((n,v,i)=>n+(v===i),0);
+          if (newT !== 0 && homes(testPerm) <= homes(curPerm)) continue;
           let score = (curTangles - newT) * 10 + homeBonus;
           if (newT === 0) score += 1000;
 
@@ -1144,7 +1165,7 @@
       }
 
       // Fallback guarantee: if greedy is tied/flat, pick any misplaced movable orb -> its canonical home socket!
-      if (!bestMove || (bestMove.newT >= curTangles && bestScore < 1.5)) {
+      if (!bestMove) {
         for (let oi = 0; oi < knot.orbs.length; oi++) {
           const orbA = knot.orbs[oi];
           if (!orbA.locked && orbA.socketId !== oi) {
@@ -1163,7 +1184,7 @@
         if (!isTutorial) {
           state.hintsUsed++;
           sfx.hintChime();
-          state.statusHint = 'HINT: SWAP THE TWO PULSING GREEN ORBS!';
+          state.statusHint = 'HINT: MOVE GREEN ORB TO GREEN TARGET!';
           state.hudDirty = true;
         }
       }
@@ -1188,6 +1209,8 @@
 
       state.screen = 'playing';
       state.moves = 0;
+      state.playSeconds = 0;
+      state.runId++;
       state.hintsUsed = 0;
       state.history = [];
       state.tutorialStep = lvl.tutorial ? 1 : 0;
@@ -1394,8 +1417,11 @@
       if (otherOrb) otherOrb.pos.copy(otherOrb.targetPos);
 
       const before = state.tangleCount;
-      evaluateTangles(true);
-      const improved = state.tangleCount < before;
+      // Judge the committed socket arrangement, not an intermediate drag pose.
+      const committed = countTanglesForPerm(LEVELS[state.levelIndex], knot.orbs.map(o=>o.socketId));
+      evaluateTangles(false);
+      if (committed === 0 && state.screen === 'playing') triggerKnotVictory();
+      const improved = committed < before;
       if (state.screen === 'playing') {
         sfx.orbSnap(improved);
         triggerHaptics('left', improved ? 0.65 : 0.35, 50);
@@ -1453,6 +1479,11 @@
         saveRecords(records);
         renderLevelCards();
       }
+      const old = personal[state.levelIndex];
+      const seconds = Math.floor(state.playSeconds);
+      personal[state.levelIndex] = {moves: Math.min(old?.moves ?? Infinity,state.moves), seconds: Math.min(old?.seconds ?? Infinity,seconds)};
+      try { localStorage.setItem(detailKey,JSON.stringify(personal)); } catch (_) {}
+      renderLevelCards();
       const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
 
       knot.orbs.forEach(o => {
@@ -1474,13 +1505,14 @@
       }
 
       const isLast = state.levelIndex >= LEVELS.length - 1;
+      const wonRun = state.runId;
       setTimeout(() => {
-        if (state.screen === 'won') {
+        if (state.screen === 'won' && state.runId === wonRun) {
           showWinModal(
-            isLast ? 'ALL 12 KNOTS MASTERED!' : `KNOT ${state.levelIndex + 1} CLEARED!`,
+            isLast ? 'FINAL KNOT CLEARED!' : `KNOT ${state.levelIndex + 1} CLEARED!`,
             starStr,
-            `Solved in ${state.moves} ${state.moves === 1 ? 'Swap' : 'Swaps'} (Par ${lvl.par}) • ${theme.name} Freed!`,
-            isLast ? 'You liberated every bird in ZEE GAMES WORLD!' : `Next: Level ${state.levelIndex + 2} — ${LEVELS[state.levelIndex + 1].name}`,
+            `Solved in ${state.moves} swaps • ${clockText(state.playSeconds)} • ${state.hintsUsed} hints`,
+            isLast ? 'Sanctuary finale complete! Explore any remaining knots.' : `Next: Level ${state.levelIndex + 2} — ${LEVELS[state.levelIndex + 1].name}`,
             isLast ? 'PLAY AGAIN' : 'NEXT LEVEL',
             () => loadLevel(isLast ? 0 : state.levelIndex + 1)
           );
@@ -1965,6 +1997,7 @@
     const levelGridEl = document.getElementById('level-grid');
     function renderLevelCards() {
       levelGridEl.innerHTML = '';
+      document.getElementById('campaign-progress').textContent = `${LEVELS.filter((_,i)=>records[i]>0).length}/${LEVELS.length} birds rescued • ${LEVELS.reduce((n,_,i)=>n+(records[i]||0),0)}/${LEVELS.length*3} stars`;
       LEVELS.forEach((lvl, idx) => {
         const best = records[idx] || 0;
         const stars = best > 0 ? '★'.repeat(best) + '☆'.repeat(3 - best) : '☆☆☆';
@@ -1975,6 +2008,7 @@
           <div class="l-top"><span>LVL ${idx + 1}</span><span class="l-stars">${stars}</span></div>
           <div class="l-name">${lvl.name}</div>
           <div class="l-meta">${lvl.initPerm.length} Orbs • ${isLockedTier ? lvl.locked.length + ' Locked' : lvl.edges.length + ' Ropes'}</div>
+          <div class="l-meta">${personal[idx] ? `Best: ${personal[idx].moves} swaps • ${clockText(personal[idx].seconds)}` : idx >= 12 ? 'REMIX CHALLENGE' : 'Awaiting rescue'}</div>
         `;
         card.addEventListener('click', () => {
           state.selectedLevel = idx;
@@ -2034,10 +2068,10 @@
         const ok = await navigator.xr.isSessionSupported('immersive-vr');
         if (ok) {
           vrBtn.textContent = 'Enter VR'; vrBtn.disabled = false;
-          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose any of the 12 levels and tap Enter VR.';
+          vrStatusEl.textContent = 'Meta Quest / WebXR Ready! Choose any of the 18 levels and tap Enter VR.';
         } else {
           vrBtn.textContent = 'VR Headset Not Detected'; vrBtn.disabled = true;
-          vrStatusEl.textContent = 'No VR headset detected here — preview all 12 3D knots right now on Desktop!';
+          vrStatusEl.textContent = 'No VR headset detected here — preview all 18 3D knots right now on Desktop!';
         }
       } catch (_) {
         vrBtn.textContent = 'VR Unavailable'; vrBtn.disabled = true;
@@ -2077,6 +2111,11 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       state.elapsed += dt;
+      if (state.screen === 'playing') {
+        const previousSecond = Math.floor(state.playSeconds);
+        state.playSeconds += dt;
+        if (Math.floor(state.playSeconds) !== previousSecond) state.hudDirty = true;
+      }
 
       motes.rotation.y = Math.sin(state.elapsed * 0.14) * 0.08;
       leftGear.ring.rotation.z -= dt * 2.2;
