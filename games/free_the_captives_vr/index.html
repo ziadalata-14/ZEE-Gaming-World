@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Ball Roll VR — Ultimate WebXR &amp; Mixed Reality Edition</title>
+  <title>Ball Roll VR — Ultimate WebXR &amp; Mixed Reality Edition (v4)</title>
   <style>
     :root {
       --bg-panel: rgba(30, 19, 12, 0.86);
@@ -262,12 +262,14 @@
           <option value="brass">⚙️ Brass</option>
           <option value="neon">⚡ Neon</option>
         </select>
-        <button class="btn" id="btn-vr-view" title="Toggle seated VR tabletop camera">🥽 View</button>
+        <button class="btn" id="btn-posture" title="Switch Seated / Standing workbench height (P)">🪑 Seated</button>
+        <button class="btn" id="btn-autofit" title="Auto-Fit board to eye level &amp; recenter (F)">🎯 Fit</button>
+        <button class="btn" id="btn-vr-view" title="Toggle VR tabletop camera preview">🥽 View</button>
         <button class="btn" id="btn-mute" title="Toggle sound effects (M)">🔊</button>
         <button class="btn vr-btn" id="btn-enter-vr">⚡ Enter VR</button>
         <button class="btn mr-btn" id="btn-enter-mr">🪟 Enter MR</button>
       </div>
-      <div class="help-tip">Click/drag wood tiles · Click brass turntables to rotate 90° · Z Undo · T Tilt Mode · In VR/MR: laser, pinch/poke bare hands, thumbsticks adjust height/reach</div>
+      <div class="help-tip">Click/drag wood tiles · Click brass turntables to rotate 90° · P Seated/Standing · F Auto-Fit · Z Undo · T Tilt · VR/MR: thumbsticks adjust height/reach, click stick to Auto-Fit</div>
     </div>
   </div>
 
@@ -1252,10 +1254,14 @@
     scene.environmentIntensity = 0.55;
 
     const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.04, 35);
-    const DESK_Y = 0.78;
-    const BASE_BOARD_Z = -0.74;
+    const POSTURE_PRESETS = {
+      seated:   { y: 0.78, z: -0.70, pitch: 0.06, label: 'Seated' },
+      standing: { y: 1.08, z: -0.66, pitch: 0.10, label: 'Standing' },
+    };
+    const DESK_Y = POSTURE_PRESETS.seated.y;
+    const BASE_BOARD_Z = POSTURE_PRESETS.seated.z;
 
-    // PlayRig allows seamless VR/MR height + reach adjustment while keeping plaque aligned!
+    // PlayRig allows seamless Seated/Standing, Auto-Fit & thumbstick height/reach/yaw adjustments!
     const playRig = new THREE.Group();
     playRig.position.set(0, DESK_Y, BASE_BOARD_Z);
     scene.add(playRig);
@@ -1266,20 +1272,20 @@
     const boardGroup = new THREE.Group();
     boardPivot.add(boardGroup);
 
-    function getCameraPreset(vrView = false, gridSpan = 3) {
+    function getCameraPreset(vrView = false, gridSpan = 3, rigY = playRig.position.y, rigZ = playRig.position.z) {
       const boardMeters = gridSpan * TILE_SIZE + 0.14;
       const aspect = window.innerWidth / Math.max(1, window.innerHeight);
       const portraitBoost = aspect < 1 ? (1 / aspect) * 0.78 : 1;
       if (vrView) {
         return {
-          pos: new THREE.Vector3(0, DESK_Y + boardMeters * 0.62 + 0.18, BASE_BOARD_Z + boardMeters * 0.78 + 0.12),
-          target: new THREE.Vector3(0, DESK_Y + 0.06, BASE_BOARD_Z - 0.06)
+          pos: new THREE.Vector3(0, rigY + boardMeters * 0.62 + 0.18, rigZ + boardMeters * 0.78 + 0.12),
+          target: new THREE.Vector3(0, rigY + 0.06, rigZ - 0.06)
         };
       }
       const dist = boardMeters * 0.96 * portraitBoost;
       return {
-        pos: new THREE.Vector3(0, DESK_Y + dist * 0.96, BASE_BOARD_Z + dist * 0.62),
-        target: new THREE.Vector3(0, DESK_Y + 0.02, BASE_BOARD_Z + 0.02)
+        pos: new THREE.Vector3(0, rigY + dist * 0.96, rigZ + dist * 0.62),
+        target: new THREE.Vector3(0, rigY + 0.02, rigZ + 0.02)
       };
     }
 
@@ -1318,19 +1324,53 @@
 
     // Virtual Workshop Environment (Hidden automatically in Mixed Reality Passthrough!)
     const envGroup = new THREE.Group();
+    const workbenchGroup = new THREE.Group();
+    const workbenchTopGroup = new THREE.Group();
+    const workbenchLegs = [];
     let dustPoints = null;
-    function buildEnvironment() {
-      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.07, 1.95), MATS.tabletop);
-      tableTop.position.set(0, DESK_Y - 0.035, -0.78);
-      tableTop.receiveShadow = true;
-      envGroup.add(tableTop);
 
-      const legGeo = new THREE.BoxGeometry(0.095, DESK_Y - 0.07, 0.095);
-      for (const [lx, lz] of [[-1.24, -1.62], [1.24, -1.62], [-1.24, 0.04], [1.24, 0.04]]) {
-        const leg = new THREE.Mesh(legGeo, MATS.walnutFrame);
-        leg.position.set(lx, (DESK_Y - 0.07) / 2, lz);
-        envGroup.add(leg);
+    function buildEnvironment() {
+      // Height-adjustable telescoping workbench synced live to playRig (Seated & Standing!)
+      workbenchGroup.add(workbenchTopGroup);
+
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.07, 1.95), MATS.tabletop);
+      tableTop.position.set(0, -0.035, -0.04);
+      tableTop.receiveShadow = true;
+      tableTop.castShadow = true;
+      workbenchTopGroup.add(tableTop);
+
+      // Brass under-frame rail trim
+      const apron = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.032, 1.78), MATS.walnutFrame);
+      apron.position.set(0, -0.082, -0.04);
+      workbenchTopGroup.add(apron);
+
+      // 4 telescoping legs: floor-anchored outer sleeve + brass collar + rising walnut post
+      const outerLegGeo = new THREE.BoxGeometry(0.115, 0.44, 0.115);
+      const collarGeo   = new THREE.BoxGeometry(0.132, 0.026, 0.132);
+      const footGeo     = new THREE.BoxGeometry(0.145, 0.02, 0.145);
+      const innerLegGeo = new THREE.BoxGeometry(0.084, 1.0, 0.084);
+
+      for (const [lx, lz] of [[-1.24, -0.88], [1.24, -0.88], [-1.24, 0.80], [1.24, 0.80]]) {
+        const foot = new THREE.Mesh(footGeo, MATS.brass);
+        foot.position.set(lx, 0.01, lz);
+        workbenchGroup.add(foot);
+
+        const outerLeg = new THREE.Mesh(outerLegGeo, MATS.walnutFrame);
+        outerLeg.position.set(lx, 0.22, lz);
+        outerLeg.receiveShadow = true;
+        workbenchGroup.add(outerLeg);
+
+        const collar = new THREE.Mesh(collarGeo, MATS.brass);
+        collar.position.set(lx, 0.44, lz);
+        workbenchGroup.add(collar);
+
+        const innerLeg = new THREE.Mesh(innerLegGeo, MATS.steel);
+        innerLeg.position.set(lx, 0.4, lz);
+        workbenchGroup.add(innerLeg);
+        workbenchLegs.push(innerLeg);
       }
+
+      envGroup.add(workbenchGroup);
 
       const floor = new THREE.Mesh(new THREE.CircleGeometry(5.5, 48), MATS.floorMat);
       floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
@@ -1360,6 +1400,25 @@
       scene.add(envGroup);
     }
     buildEnvironment();
+
+    function syncWorkbench() {
+      const rigY = playRig.position.y;
+      workbenchGroup.position.set(playRig.position.x, 0, playRig.position.z);
+      workbenchGroup.rotation.y = playRig.rotation.y;
+      workbenchTopGroup.position.y = rigY;
+
+      const topBottomY = Math.max(0.46, rigY - 0.068);
+      const span = Math.max(0.08, topBottomY - 0.20);
+      for (const leg of workbenchLegs) {
+        leg.scale.y = span;
+        leg.position.y = 0.20 + span * 0.5;
+      }
+      if (workshopLamp) {
+        workshopLamp.position.set(playRig.position.x, rigY + 1.25, playRig.position.z);
+      }
+      keyLight.target.position.copy(playRig.position);
+    }
+    syncWorkbench();
 
     // =========================================================================
     // 6. VR-SAFE 3D PARTICLE SYSTEM (Confetti, Star Pickups, Portal Sparks, Trail)
@@ -1414,45 +1473,62 @@
     plaqueTex.colorSpace = THREE.SRGBColorSpace;
 
     const plaqueButtons = [];
+    const plaqueButtonMap = {};
+
+    function drawPlaqueButtonCanvas(ctx, label, active = false) {
+      ctx.fillStyle = active ? '#f0c46c' : '#d9a96c';
+      ctx.fillRect(0, 0, 180, 64);
+      ctx.strokeStyle = active ? '#256b49' : '#6c3e18';
+      ctx.lineWidth = 7; ctx.strokeRect(3, 3, 174, 58);
+      ctx.fillStyle = '#2b1508';
+      ctx.font = 'bold 23px Segoe UI, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, 90, 33);
+    }
+
+    function updatePlaqueButton(action, label, active = false) {
+      const btn = plaqueButtonMap[action];
+      if (!btn) return;
+      drawPlaqueButtonCanvas(btn.userData.btnCtx, label, active);
+      btn.userData.btnTex.needsUpdate = true;
+    }
 
     function buildPlaque() {
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.31, 0.024), MATS.walnutFrame);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.31, 0.024), MATS.walnutFrame);
       back.castShadow = true; back.receiveShadow = true;
       plaqueGroup.add(back);
 
-      for (const [px, py] of [[-0.315, 0.13], [0.315, 0.13], [-0.315, -0.13], [0.315, -0.13]]) {
+      for (const [px, py] of [[-0.355, 0.13], [0.355, 0.13], [-0.355, -0.13], [0.355, -0.13]]) {
         const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.028, 12), MATS.brass);
         pin.rotation.x = Math.PI / 2; pin.position.set(px, py, 0.002);
         plaqueGroup.add(pin);
       }
 
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.61, 0.138), new THREE.MeshBasicMaterial({ map: plaqueTex }));
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.69, 0.138), new THREE.MeshBasicMaterial({ map: plaqueTex }));
       screen.position.set(0, 0.062, 0.0135);
       plaqueGroup.add(screen);
 
       const row1 = [
-        { action: 'prev',  label: '◀ PREV',  x: -0.244 },
-        { action: 'undo',  label: '↶ UNDO',  x: -0.122 },
+        { action: 'prev',  label: '◀ PREV',  x: -0.272 },
+        { action: 'undo',  label: '↶ UNDO',  x: -0.136 },
         { action: 'reset', label: '↻ RESET', x:  0.000 },
-        { action: 'hint',  label: '💡 HINT', x:  0.122 },
-        { action: 'next',  label: 'NEXT ▶',  x:  0.244 },
+        { action: 'hint',  label: '💡 HINT', x:  0.136 },
+        { action: 'next',  label: 'NEXT ▶',  x:  0.272 },
       ];
       const row2 = [
-        { action: 'solve',  label: '🤖 SOLVE', x: -0.195 },
-        { action: 'random', label: '🎲 RND',   x: -0.065 },
-        { action: 'tilt',   label: '⚖ TILT',   x:  0.065 },
-        { action: 'theme',  label: '🎨 THEME', x:  0.195 },
+        { action: 'solve',   label: '🤖 SOLVE', x: -0.285 },
+        { action: 'random',  label: '🎲 RND',   x: -0.171 },
+        { action: 'tilt',    label: '⚖ TILT',   x: -0.057 },
+        { action: 'posture', label: '🪑 SEAT',  x:  0.057 },
+        { action: 'autofit', label: '🎯 FIT',   x:  0.171 },
+        { action: 'theme',   label: '🎨 THEME', x:  0.285 },
       ];
 
       const makeBtn = (spec, y, w) => {
         const c = document.createElement('canvas');
         c.width = 180; c.height = 64;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#d9a96c'; ctx.fillRect(0, 0, 180, 64);
-        ctx.strokeStyle = '#6c3e18'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 174, 58);
-        ctx.fillStyle = '#2b1508'; ctx.font = 'bold 25px Segoe UI, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(spec.label, 90, 33);
+        drawPlaqueButtonCanvas(ctx, spec.label, false);
         const bTex = new THREE.CanvasTexture(c); bTex.colorSpace = THREE.SRGBColorSpace;
         const bMesh = new THREE.Mesh(
           new THREE.BoxGeometry(w, 0.042, 0.018),
@@ -1460,13 +1536,14 @@
         );
         bMesh.position.set(spec.x, y, 0.016);
         bMesh.castShadow = true;
-        bMesh.userData = { isPlaqueButton: true, action: spec.action, baseZ: 0.016 };
+        bMesh.userData = { isPlaqueButton: true, action: spec.action, baseZ: 0.016, btnCtx: ctx, btnTex: bTex };
         plaqueGroup.add(bMesh);
         plaqueButtons.push(bMesh);
+        plaqueButtonMap[spec.action] = bMesh;
       };
 
-      row1.forEach(s => makeBtn(s, -0.044, 0.112));
-      row2.forEach(s => makeBtn(s, -0.102, 0.120));
+      row1.forEach(s => makeBtn(s, -0.044, 0.126));
+      row2.forEach(s => makeBtn(s, -0.102, 0.106));
     }
     buildPlaque();
 
@@ -1505,10 +1582,11 @@
         24, 118
       );
 
-      const modeTag = `Tilt: ${state.tiltMode ? 'ON' : 'OFF'}  ·  Theme: ${currentTheme.toUpperCase()}`;
+      const postureTag = `${state.postureMode === 'standing' ? 'STANDING' : 'SEATED'} ${playRig.position.y.toFixed(2)}m`;
+      const modeTag = `${postureTag} · Tilt: ${state.tiltMode ? 'ON' : 'OFF'} · ${currentTheme.toUpperCase()}`;
       ctx.fillStyle = statusOverride ? '#68f2b2' : '#bfa07d';
-      ctx.font = '600 23px Segoe UI, sans-serif';
-      ctx.fillText(statusOverride || `${lvl.subtitle}  (${modeTag})`, 24, 184);
+      ctx.font = '600 22px Segoe UI, sans-serif';
+      ctx.fillText(statusOverride || modeTag, 24, 184);
 
       plaqueTex.needsUpdate = true;
     }
@@ -1517,8 +1595,14 @@
     // 8. GAME STATE, RECORDS, UNDO STACK, SOLVER & RANDOM GENERATOR
     // =========================================================================
     const STORAGE_KEY = 'ball_roll_vr_progress_v3';
+    const SETTINGS_KEY = 'ball_roll_vr_settings_v4';
     let savedRecords = {};
+    let savedSettings = { postureMode: 'seated' };
     try { savedRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+    try { savedSettings = { ...savedSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch {}
+    function saveSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ postureMode: state.postureMode })); } catch {}
+    }
 
     function getSavedRecord(levelId) {
       return savedRecords[levelId] || { stars: 0, bestTime: null, bestMoves: null };
@@ -1562,6 +1646,9 @@
       tiltActive: false,   // True when solved in tiltMode and player is physically tilting!
       tiltRx: 0, tiltRz: 0,
       targetTiltRx: 0, targetTiltRz: 0,
+      postureMode: savedSettings.postureMode === 'standing' ? 'standing' : 'seated',
+      basePitchX: savedSettings.postureMode === 'standing' ? POSTURE_PRESETS.standing.pitch : POSTURE_PRESETS.seated.pitch,
+      rigLerp: null,
       hintTile: null,
       hintArrow: null,
       hoveredTile: null,
@@ -1602,7 +1689,7 @@
       state.hoveredTile = null;
       state.tiltActive = false;
       state.tiltRx = state.tiltRz = state.targetTiltRx = state.targetTiltRz = 0;
-      boardPivot.rotation.set(0, 0, 0);
+      boardPivot.rotation.set(state.basePitchX, 0, 0);
       document.getElementById('tilt-banner').classList.remove('show');
     }
 
@@ -1653,10 +1740,12 @@
       plaqueGroup.position.set(0, 0.34, backEdgeZ - 0.17);
     }
 
-    function smoothFrameCamera(instant = false) {
+    function smoothFrameCamera(instant = false, overrideY = null, overrideZ = null) {
       if (renderer.xr.isPresenting) return;
       const span = Math.max(state.rows, state.cols);
-      const goal = getCameraPreset(state.vrPreview, span);
+      const useY = overrideY !== null ? overrideY : (state.rigLerp ? state.rigLerp.toPos.y : playRig.position.y);
+      const useZ = overrideZ !== null ? overrideZ : (state.rigLerp ? state.rigLerp.toPos.z : playRig.position.z);
+      const goal = getCameraPreset(state.vrPreview, span, useY, useZ);
       if (instant) {
         camera.position.copy(goal.pos);
         controls.target.copy(goal.target);
@@ -2461,26 +2550,136 @@
       const btn = document.getElementById('btn-tilt');
       btn.textContent = state.tiltMode ? '⚖ Tilt: On' : '⚖ Tilt: Off';
       btn.classList.toggle('active-toggle', state.tiltMode);
+      updatePlaqueButton('tilt', state.tiltMode ? '⚖ ON' : '⚖ TILT', state.tiltMode);
       showToast(state.tiltMode ? 'Tilt-to-Roll ON: Tilt board once track connects!' : 'Auto-Roll ON');
       updatePlaqueDisplay();
+    }
+
+    function syncPostureUI() {
+      const isStand = state.postureMode === 'standing';
+      const btn = document.getElementById('btn-posture');
+      btn.textContent = isStand ? '🧍 Standing' : '🪑 Seated';
+      btn.classList.toggle('active-toggle', isStand);
+      updatePlaqueButton('posture', isStand ? '🧍 STAND' : '🪑 SEAT', isStand);
+    }
+
+    function startRigTransition(targetPos, targetYaw, targetPitch, instant = false) {
+      if (instant) {
+        playRig.position.copy(targetPos);
+        playRig.rotation.y = targetYaw;
+        state.basePitchX = targetPitch;
+        boardPivot.rotation.x = state.basePitchX + state.tiltRx;
+        state.rigLerp = null;
+        syncWorkbench();
+        updateBoardPlane();
+        return;
+      }
+      // Wrap yaw delta to shortest angular path [-PI, PI]
+      let dy = targetYaw - playRig.rotation.y;
+      while (dy >  Math.PI) dy -= Math.PI * 2;
+      while (dy < -Math.PI) dy += Math.PI * 2;
+      state.rigLerp = {
+        fromPos: playRig.position.clone(),
+        toPos: targetPos.clone(),
+        fromYaw: playRig.rotation.y,
+        toYaw: playRig.rotation.y + dy,
+        fromPitch: state.basePitchX,
+        toPitch: targetPitch,
+        t: 0,
+      };
+    }
+
+    function applyPosturePreset(mode, animate = true, preserveHorizontalInXR = false) {
+      state.postureMode = mode === 'standing' ? 'standing' : 'seated';
+      saveSettings();
+      const preset = POSTURE_PRESETS[state.postureMode];
+
+      let targetPos;
+      let targetYaw;
+      if (preserveHorizontalInXR && renderer.xr.isPresenting) {
+        targetPos = new THREE.Vector3(playRig.position.x, preset.y, playRig.position.z);
+        targetYaw = playRig.rotation.y;
+      } else {
+        targetPos = new THREE.Vector3(0, preset.y, preset.z);
+        targetYaw = 0;
+      }
+
+      startRigTransition(targetPos, targetYaw, preset.pitch, !animate);
+      syncPostureUI();
+      if (!renderer.xr.isPresenting) {
+        smoothFrameCamera(!animate, targetPos.y, targetPos.z);
+      }
+      updatePlaqueDisplay(`${preset.label} Height (${preset.y.toFixed(2)}m)`);
+    }
+
+    function togglePostureMode(controller = null) {
+      const next = state.postureMode === 'seated' ? 'standing' : 'seated';
+      applyPosturePreset(next, true, true);
+      pulseHaptic(controller, 0.35, 30);
+      showToast(next === 'standing' ? '🧍 Standing Workbench (1.08 m)' : '🪑 Seated Desk Height (0.78 m)');
+    }
+
+    function autoFitToEyeLevel(controller = null) {
+      sound.playClick();
+      pulseHaptic(controller, 0.45, 35);
+
+      if (renderer.xr.isPresenting) {
+        const xrCam = renderer.xr.getCamera();
+        const headPos = new THREE.Vector3();
+        const headQuat = new THREE.Quaternion();
+        xrCam.getWorldPosition(headPos);
+        xrCam.getWorldQuaternion(headQuat);
+
+        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(headQuat);
+        fwd.y = 0;
+        if (fwd.lengthSq() < 0.0001) fwd.set(0, 0, -1);
+        fwd.normalize();
+
+        const eyeY = headPos.y;
+        const detectedStanding = eyeY >= 1.38;
+        state.postureMode = detectedStanding ? 'standing' : 'seated';
+        saveSettings();
+
+        const targetY = detectedStanding
+          ? THREE.MathUtils.clamp(eyeY - 0.56, 0.94, 1.32)
+          : THREE.MathUtils.clamp(eyeY - 0.44, 0.56, 0.92);
+        const reach = detectedStanding ? 0.66 : 0.68;
+        const targetPos = new THREE.Vector3(
+          headPos.x + fwd.x * reach,
+          targetY,
+          headPos.z + fwd.z * reach
+        );
+        const targetYaw = Math.atan2(-fwd.x, -fwd.z);
+        const targetPitch = detectedStanding ? POSTURE_PRESETS.standing.pitch : POSTURE_PRESETS.seated.pitch;
+
+        startRigTransition(targetPos, targetYaw, targetPitch, false);
+        syncPostureUI();
+        updatePlaqueDisplay(`🎯 Auto-Fit: ${state.postureMode.toUpperCase()} (${targetY.toFixed(2)}m)`);
+      } else {
+        applyPosturePreset(state.postureMode, true, false);
+        const p = POSTURE_PRESETS[state.postureMode];
+        showToast(`🎯 Recentered for ${p.label} (${p.y.toFixed(2)} m)`);
+      }
     }
 
     function triggerPlaqueAction(action, controller = null) {
       sound.playClick();
       pulseHaptic(controller, 0.4, 25);
-      if (action === 'prev')   loadLevel(state.levelIdx - 1);
-      if (action === 'next')   loadLevel(state.levelIdx + 1);
-      if (action === 'reset')  loadLevelObject(state.activeLevel, false);
-      if (action === 'undo')   undoMove(controller);
-      if (action === 'hint')   showHint();
-      if (action === 'solve')  watchSolution();
+      if (action === 'prev')    loadLevel(state.levelIdx - 1);
+      if (action === 'next')    loadLevel(state.levelIdx + 1);
+      if (action === 'reset')   loadLevelObject(state.activeLevel, false);
+      if (action === 'undo')    undoMove(controller);
+      if (action === 'hint')    showHint();
+      if (action === 'solve')   watchSolution();
       if (action === 'random') {
         const sz = state.activeLevel.isRandom ? state.activeLevel.randomSize : state.rows;
         loadLevelObject(generateRandomLevel(sz), false);
         showToast(`Generated new ${sz}×${sz} solvable puzzle!`);
       }
-      if (action === 'tilt')   toggleTiltMode();
-      if (action === 'theme')  cycleTheme();
+      if (action === 'tilt')    toggleTiltMode();
+      if (action === 'posture') togglePostureMode(controller);
+      if (action === 'autofit') autoFitToEyeLevel(controller);
+      if (action === 'theme')   cycleTheme();
     }
 
     function pressPlaqueButton(hitObj, controller = null) {
@@ -2715,7 +2914,7 @@
         new THREE.LineBasicMaterial({ color: 0xffd57a, transparent: true, opacity: 0.78 })
       );
       controller.add(beam);
-      controller.userData = { beam, inputSource: null, prevBtn4: false, prevBtn5: false, gripping: false, gripStartEuler: new THREE.Euler() };
+      controller.userData = { beam, inputSource: null, prevBtn3: false, prevBtn4: false, prevBtn5: false, gripping: false, gripStartEuler: new THREE.Euler() };
 
       const reticle = new THREE.Mesh(new THREE.SphereGeometry(0.01, 14, 14), new THREE.MeshBasicMaterial({ color: 0xffdf7e }));
       reticle.visible = false; scene.add(reticle);
@@ -2800,16 +2999,47 @@
           state.targetTiltRz = THREE.MathUtils.clamp(-axX * 0.28, -0.28, 0.28);
           state.targetTiltRx = THREE.MathUtils.clamp(axY * 0.28, -0.28, 0.28);
         } else if (!state.tiltActive) {
+          let movedRig = false;
+          const yaw = playRig.rotation.y;
+          const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
+          const backX  = Math.sin(yaw), backZ  =  Math.cos(yaw);
+
           if (handedness === 'left') {
-            if (axY !== 0) playRig.position.y = THREE.MathUtils.clamp(playRig.position.y - axY * dt * 0.45, 0.45, 1.35);
-            if (axX !== 0) playRig.position.x = THREE.MathUtils.clamp(playRig.position.x + axX * dt * 0.45, -0.6, 0.6);
+            if (axY !== 0) {
+              playRig.position.y = THREE.MathUtils.clamp(playRig.position.y - axY * dt * 0.48, 0.45, 1.40);
+              movedRig = true;
+            }
+            if (axX !== 0) {
+              playRig.position.x += rightX * axX * dt * 0.45;
+              playRig.position.z += rightZ * axX * dt * 0.45;
+              movedRig = true;
+            }
           } else {
-            if (axY !== 0) playRig.position.z = THREE.MathUtils.clamp(playRig.position.z + axY * dt * 0.48, -1.35, -0.35);
-            if (axX !== 0) boardPivot.rotation.x = THREE.MathUtils.clamp(boardPivot.rotation.x + axX * dt * 0.45, -0.15, 0.48);
+            if (axY !== 0) {
+              playRig.position.x += backX * axY * dt * 0.48;
+              playRig.position.z += backZ * axY * dt * 0.48;
+              movedRig = true;
+            }
+            if (axX !== 0) {
+              state.basePitchX = THREE.MathUtils.clamp(state.basePitchX + axX * dt * 0.45, -0.12, 0.48);
+              boardPivot.rotation.x = state.basePitchX + state.tiltRx;
+              movedRig = true;
+            }
+          }
+          if (movedRig) {
+            state.rigLerp = null;
+            syncWorkbench();
           }
         }
 
-        // 4. Face buttons A/X (button 4) & B/Y (button 5)
+        // 4. Thumbstick click (button 3) -> Auto-Fit to Eye Level!
+        const b3 = gp.buttons[3] && gp.buttons[3].pressed;
+        if (b3 && !c.userData.prevBtn3) {
+          autoFitToEyeLevel(c);
+        }
+        c.userData.prevBtn3 = !!b3;
+
+        // 5. Face buttons A/X (button 4) & B/Y (button 5)
         const b4 = gp.buttons[4] && gp.buttons[4].pressed;
         const b5 = gp.buttons[5] && gp.buttons[5].pressed;
         if (b4 && !c.userData.prevBtn4) {
@@ -3057,6 +3287,8 @@
       e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
       e.currentTarget.classList.toggle('active-toggle', sound.muted);
     };
+    document.getElementById('btn-posture').onclick = () => { sound.playClick(); togglePostureMode(null); };
+    document.getElementById('btn-autofit').onclick = () => autoFitToEyeLevel(null);
     document.getElementById('btn-vr-view').onclick = (e) => {
       sound.playClick();
       state.vrPreview = !state.vrPreview;
@@ -3082,6 +3314,8 @@
       if (e.key === 'h' || e.key === 'H') showHint();
       if (e.key === 'z' || e.key === 'Z') undoMove(null);
       if (e.key === 't' || e.key === 'T') toggleTiltMode();
+      if (e.key === 'p' || e.key === 'P') { sound.playClick(); togglePostureMode(null); }
+      if (e.key === 'f' || e.key === 'F') autoFitToEyeLevel(null);
       if (e.key === 'm' || e.key === 'M') document.getElementById('btn-mute').click();
       if (e.key === '[') loadLevel(state.levelIdx - 1);
       if (e.key === ']') loadLevel(state.levelIdx + 1);
@@ -3160,12 +3394,28 @@
         state.targetTiltRx =  kz * 0.25;
       }
 
-      // Smoothly tilt boardPivot (returns to level when not tilting)
+      // Smooth Seated / Standing / Auto-Fit rig & workbench glide
+      if (state.rigLerp) {
+        state.rigLerp.t = Math.min(1, state.rigLerp.t + dt * 3.4);
+        const k = 1 - Math.pow(1 - state.rigLerp.t, 3);
+        playRig.position.lerpVectors(state.rigLerp.fromPos, state.rigLerp.toPos, k);
+        playRig.rotation.y = THREE.MathUtils.lerp(state.rigLerp.fromYaw, state.rigLerp.toYaw, k);
+        state.basePitchX = THREE.MathUtils.lerp(state.rigLerp.fromPitch, state.rigLerp.toPitch, k);
+        boardPivot.rotation.x = state.basePitchX + state.tiltRx;
+        syncWorkbench();
+        if (state.rigLerp.t >= 1) {
+          state.rigLerp = null;
+          updateBoardPlane();
+          updatePlaqueDisplay();
+        }
+      }
+
+      // Smoothly tilt boardPivot around comfort basePitchX (returns smoothly after Tilt Mode)
       if (state.tiltActive || Math.abs(state.tiltRx) > 0.001 || Math.abs(state.tiltRz) > 0.001) {
         const rate = Math.min(1, dt * 8);
         state.tiltRx = THREE.MathUtils.lerp(state.tiltRx, state.targetTiltRx, rate);
         state.tiltRz = THREE.MathUtils.lerp(state.tiltRz, state.targetTiltRz, rate);
-        boardPivot.rotation.x = state.tiltRx;
+        boardPivot.rotation.x = state.basePitchX + state.tiltRx;
         boardPivot.rotation.z = state.tiltRz;
       }
 
@@ -3319,7 +3569,8 @@
       renderer.render(scene, camera);
     });
 
-    // Boot Level 1!
+    // Boot with saved Seated / Standing posture & Level 1!
+    applyPosturePreset(state.postureMode, false, false);
     loadLevel(0, true);
   </script>
 </body>

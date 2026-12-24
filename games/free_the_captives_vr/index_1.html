@@ -1,0 +1,3326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Ball Roll VR — Ultimate WebXR &amp; Mixed Reality Edition</title>
+  <style>
+    :root {
+      --bg-panel: rgba(30, 19, 12, 0.86);
+      --border-wood: rgba(218, 170, 110, 0.44);
+      --accent-gold: #f6bf49;
+      --accent-green: #42e69c;
+      --accent-cyan: #4cd8ff;
+      --text-main: #fff6e9;
+      --text-muted: #d7bfa2;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #18100a;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+    #canvas-container {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      touch-action: none;
+    }
+
+    #hud {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 11px 14px; z-index: 10;
+    }
+    body.xr-active #hud { display: none; }
+
+    .hud-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand-card, .stats-card, .controls-bar, .sub-bar {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-wood);
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+    }
+    .brand-card {
+      padding: 8px 13px; display: flex; align-items: center; gap: 10px;
+    }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #e4e8ee 45%, #8f9ba8 100%);
+      box-shadow: inset -4px -5px 8px rgba(0,0,0,0.35), 0 0 12px rgba(245,185,66,0.45);
+    }
+    .brand-title {
+      font-size: 1.02rem; font-weight: 800; letter-spacing: 0.4px;
+      color: #ffd070; line-height: 1.1; text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .brand-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .grid-badge {
+      display: inline-block; margin-left: 5px; padding: 1px 6px;
+      font-size: 0.66rem; font-weight: 700; border-radius: 999px;
+      background: rgba(245, 185, 66, 0.22); border: 1px solid rgba(245, 185, 66, 0.45);
+      color: #ffde8b; vertical-align: middle;
+    }
+
+    .stats-card {
+      padding: 7px 13px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .stat-item { text-align: center; min-width: 44px; }
+    .stat-label {
+      font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.75px;
+      color: var(--text-muted);
+    }
+    .stat-value { font-size: 0.98rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .stars-inline { font-size: 0.98rem; letter-spacing: 1px; color: #554032; }
+    .stars-inline .lit { color: var(--accent-gold); text-shadow: 0 0 8px rgba(245,185,66,0.6); }
+
+    .hud-bottom {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .level-pills {
+      pointer-events: auto; display: flex; gap: 4px; flex-wrap: wrap;
+      justify-content: center; background: rgba(22, 13, 8, 0.8);
+      padding: 4px 7px; border-radius: 999px;
+      border: 1px solid rgba(212, 163, 106, 0.28); max-width: 97vw;
+    }
+    .lvl-pill {
+      border: 1px solid transparent; background: rgba(255, 236, 210, 0.08);
+      color: var(--text-muted); border-radius: 999px; padding: 3px 8px; min-width: 30px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; gap: 3px;
+    }
+    .lvl-pill:hover { background: rgba(245, 185, 66, 0.22); color: #fff; }
+    .lvl-pill.active {
+      background: linear-gradient(135deg, #e79c3a, #c76924);
+      color: #fff; border-color: #ffd78a; box-shadow: 0 2px 10px rgba(231, 156, 58, 0.45);
+    }
+    .lvl-pill.big-board { border-color: rgba(147, 171, 255, 0.32); }
+    .lvl-pill.special { border-color: rgba(76, 216, 255, 0.45); }
+    .pill-stars { font-size: 0.58rem; color: #ffe08a; letter-spacing: -1px; }
+
+    .controls-bar {
+      padding: 6px 9px; display: flex; align-items: center; gap: 6px;
+      flex-wrap: wrap; justify-content: center; max-width: 98vw;
+    }
+    .btn {
+      border: 1px solid rgba(212, 163, 106, 0.35);
+      background: rgba(255, 238, 214, 0.1);
+      color: var(--text-main); padding: 6px 10px; border-radius: 9px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(245, 185, 66, 0.22); border-color: rgba(245, 185, 66, 0.7); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.42; cursor: default; transform: none; }
+    .btn.primary { background: linear-gradient(135deg, #2e9e6f, #1f7450); border-color: #6ce5b0; color: #fff; }
+    .btn.primary:hover { background: linear-gradient(135deg, #37b882, #25875e); }
+    .btn.vr-btn { background: linear-gradient(135deg, #4b6cf7, #3248c5); border-color: #93abff; color: #fff; }
+    .btn.vr-btn:hover { background: linear-gradient(135deg, #5c7cff, #3b54df); }
+    .btn.mr-btn { background: linear-gradient(135deg, #0ea5a4, #0a7378); border-color: #6ef3ef; color: #fff; }
+    .btn.mr-btn:hover { background: linear-gradient(135deg, #15bdbb, #0e8b91); }
+    .btn.unsupported { background: rgba(95, 104, 130, 0.38); border-color: rgba(160, 170, 200, 0.28); color: #cbd2e6; }
+    .btn.active-toggle { background: rgba(245, 185, 66, 0.34); border-color: var(--accent-gold); color: #ffe399; }
+    .btn.rnd-btn { background: linear-gradient(135deg, #8b4fe3, #5f2db5); border-color: #c8a2ff; color: #fff; }
+    .btn.rnd-btn:hover { background: linear-gradient(135deg, #9d63f5, #713ad1); }
+
+    select.theme-select {
+      background: rgba(26, 16, 10, 0.9); color: var(--text-main);
+      border: 1px solid rgba(212, 163, 106, 0.42); border-radius: 9px;
+      padding: 6px 8px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+
+    .help-tip {
+      font-size: 0.7rem; color: rgba(255, 235, 210, 0.78);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); text-align: center;
+    }
+
+    /* Tilt-to-Roll HUD Banner */
+    #tilt-banner {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(16, 94, 72, 0.94), rgba(14, 61, 50, 0.94));
+      border: 1px solid #68f5be; color: #eafff6;
+      padding: 8px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 24;
+      display: none; align-items: center; gap: 10px; pointer-events: auto;
+    }
+    #tilt-banner.show { display: flex; }
+    body.xr-active #tilt-banner { display: none; }
+
+    #toast {
+      position: fixed; top: 114px; left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(28, 17, 10, 0.94); border: 1px solid var(--accent-gold);
+      color: #ffe6b3; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all 0.24s ease; z-index: 26; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Victory Modal */
+    #victory-modal, #random-modal {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(12, 7, 4, 0.64); backdrop-filter: blur(5px);
+      z-index: 30; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    #victory-modal.show, #random-modal.show { opacity: 1; pointer-events: auto; }
+    body.xr-active #victory-modal, body.xr-active #random-modal { display: none; }
+
+    .modal-card {
+      background: linear-gradient(180deg, #3a2315 0%, #24140b 100%);
+      border: 2px solid #dfa458; border-radius: 20px; padding: 24px 28px;
+      width: min(92vw, 410px); text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.68);
+      transform: scale(0.92); transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+    #victory-modal.show .modal-card, #random-modal.show .modal-card { transform: scale(1); }
+    .modal-title { font-size: 1.5rem; font-weight: 800; color: #ffd06d; margin: 0 0 6px; }
+    .modal-sub { font-size: 0.88rem; color: var(--text-muted); margin: 0 0 14px; }
+    .modal-stars { font-size: 2.2rem; letter-spacing: 8px; margin: 6px 0 12px; color: #543e2d; }
+    .modal-stars .lit { color: #ffca47; text-shadow: 0 0 18px rgba(255, 202, 71, 0.78); }
+    .modal-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-bottom: 18px; padding: 10px; background: rgba(0, 0, 0, 0.28); border-radius: 12px;
+    }
+    .modal-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .rnd-grid-opts {
+      display: flex; justify-content: center; gap: 10px; margin: 14px 0 18px;
+    }
+
+    @media (max-width: 720px) {
+      #hud { padding: 7px; }
+      .brand-card, .stats-card { padding: 6px 10px; }
+      .brand-title { font-size: 0.9rem; }
+      .btn { padding: 5px 8px; font-size: 0.72rem; }
+      .lvl-pill { padding: 2px 6px; min-width: 24px; font-size: 0.68rem; }
+      .help-tip { display: none; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="brand-card">
+        <div class="brand-badge"></div>
+        <div>
+          <div class="brand-title">BALL ROLL VR</div>
+          <div class="brand-sub" id="hud-level-name">Level 1 · First Roll <span class="grid-badge">3×3</span></div>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stat-item">
+          <div class="stat-label">Time</div>
+          <div class="stat-value" id="hud-timer">00:00.0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Moves / Par</div>
+          <div class="stat-value" id="hud-moves">0 / 5</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Groove ★</div>
+          <div class="stat-value" id="hud-groove-stars">0 / 3</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Best</div>
+          <div class="stars-inline" id="hud-best-stars">★★★</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Total ★</div>
+          <div class="stat-value" id="hud-total-stars">0/45</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="level-pills" id="level-pills"></div>
+      <div class="controls-bar">
+        <button class="btn" id="btn-prev" title="Previous level ([)">◀</button>
+        <button class="btn" id="btn-undo" title="Undo last move (Z)">↶ Undo</button>
+        <button class="btn" id="btn-reset" title="Restart level (R)">↻ Reset</button>
+        <button class="btn" id="btn-hint" title="Highlight optimal next move (H)">💡 Hint</button>
+        <button class="btn" id="btn-solve" title="Animate optimal remaining moves">🤖 Solve</button>
+        <button class="btn" id="btn-next" title="Next level (])">▶</button>
+        <button class="btn rnd-btn" id="btn-random" title="Generate endless solvable puzzle">🎲 Random</button>
+        <button class="btn" id="btn-tilt" title="Toggle Manual Tilt-to-Roll physics (T)">⚖ Tilt: Off</button>
+        <select class="theme-select" id="select-theme" title="Workshop visual theme">
+          <option value="maple">🪵 Maple</option>
+          <option value="brass">⚙️ Brass</option>
+          <option value="neon">⚡ Neon</option>
+        </select>
+        <button class="btn" id="btn-vr-view" title="Toggle seated VR tabletop camera">🥽 View</button>
+        <button class="btn" id="btn-mute" title="Toggle sound effects (M)">🔊</button>
+        <button class="btn vr-btn" id="btn-enter-vr">⚡ Enter VR</button>
+        <button class="btn mr-btn" id="btn-enter-mr">🪟 Enter MR</button>
+      </div>
+      <div class="help-tip">Click/drag wood tiles · Click brass turntables to rotate 90° · Z Undo · T Tilt Mode · In VR/MR: laser, pinch/poke bare hands, thumbsticks adjust height/reach</div>
+    </div>
+  </div>
+
+  <div id="tilt-banner">
+    <span>⚖ Track Ready! Tilt board to roll: <b>WASD / Arrows</b> or <b>Drag Background</b></span>
+    <button class="btn primary" id="btn-autoroll-now" style="padding:4px 9px;font-size:0.74rem;">Auto-Roll ▶</button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="victory-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">Track Complete!</h2>
+      <p class="modal-sub" id="modal-sub">Level 1: First Roll</p>
+      <div class="modal-stars" id="modal-stars">★★★</div>
+      <div class="modal-stats">
+        <div class="stat-item">
+          <div class="stat-label">Moves / Par</div>
+          <div class="stat-value" id="modal-moves">5 / 5</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Time</div>
+          <div class="stat-value" id="modal-time">00:12.4</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Groove ★</div>
+          <div class="stat-value" id="modal-gstars">3 / 3</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="modal-replay">↻ Replay</button>
+        <button class="btn primary" id="modal-next">Next Level ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="random-modal">
+    <div class="modal-card">
+      <h2 class="modal-title">🎲 Endless Generator</h2>
+      <p class="modal-sub">Every generated board is scrambled and verified solvable via BFS with collectible stars &amp; steel tracks.</p>
+      <div class="rnd-grid-opts">
+        <button class="btn primary" data-rnd="3">3×3 Quick</button>
+        <button class="btn primary" data-rnd="4">4×4 Classic</button>
+        <button class="btn primary" data-rnd="5">5×5 Grand</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="rnd-close">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+    import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
+
+    // =========================================================================
+    // 1. 15 VERIFIED LEVELS (3x3, 4x4 & 5x5 + Stars, Turntables, Cross, Portals)
+    // =========================================================================
+    const S    = (rot)             => ({ type: 'start',            rot,     fixed: true,  kind: 'terracotta', star: false, portalId: null });
+    const G    = (rot)             => ({ type: 'goal',             rot,     fixed: true,  kind: 'terracotta', star: false, portalId: null });
+    const ST   = (rot, star=false) => ({ type: 'straight',         rot,     fixed: false, kind: 'wood',       star,        portalId: null });
+    const CV   = (rot, star=false) => ({ type: 'curve',            rot,     fixed: false, kind: 'wood',       star,        portalId: null });
+    const BL   = ()                => ({ type: 'blank',            rot: 0,  fixed: false, kind: 'wood',       star: false, portalId: null });
+    const F_ST = (rot, star=false) => ({ type: 'straight',         rot,     fixed: true,  kind: 'steel',      star,        portalId: null });
+    const F_CV = (rot, star=false) => ({ type: 'curve',            rot,     fixed: true,  kind: 'steel',      star,        portalId: null });
+    const F_BL = ()                => ({ type: 'blank',            rot: 0,  fixed: true,  kind: 'steel',      star: false, portalId: null });
+    const CR   = (fixed=true, star=false) => ({ type: 'cross',     rot: 0,  fixed,        kind: fixed ? 'steel' : 'wood', star, portalId: null });
+    const R_ST = (rot, star=false) => ({ type: 'rotator_straight', rot: rot % 2, fixed: true, kind: 'brass',  star,        portalId: null });
+    const R_CV = (rot, star=false) => ({ type: 'rotator_curve',    rot: rot % 4, fixed: true, kind: 'brass',  star,        portalId: null });
+    const PT   = (rot, pid='A')    => ({ type: 'portal',           rot,     fixed: true,  kind: 'portal',     star: false, portalId: pid });
+
+    const LEVELS = [
+      // --- 3x3 CLASSICS ---
+      {
+        id: 1, name: 'First Roll', subtitle: 'Classic 3×3 warm-up · collect 3 stars', par: 5,
+        grid: [
+          [CV(1, true), CV(2),       S(0)],
+          [ST(1),       null,        F_CV(3, true)],
+          [G(3),        CV(3, true), ST(1)],
+        ]
+      },
+      {
+        id: 2, name: 'Corner Pocket', subtitle: 'Route around the steel corner', par: 6,
+        grid: [
+          [S(3),  ST(0, true), null],
+          [BL(),  CV(2, true), ST(1)],
+          [G(3),  ST(1),       F_CV(3, true)],
+        ]
+      },
+
+      // --- 4x4 WORKSHOP + NEW MECHANICS ---
+      {
+        id: 3, name: 'Crossroads', subtitle: '4×4 double-gap slide', par: 10,
+        grid: [
+          [S(0),        BL(),  CV(2, true), BL()],
+          [CV(0, true), ST(0), null,        ST(1)],
+          [ST(1),       null,  CV(0),       CV(2)],
+          [BL(),        CV(1), ST(0, true), G(1)],
+        ]
+      },
+      {
+        id: 4, name: 'Steel Bridge', subtitle: 'Link both bolted steel tracks', par: 9,
+        grid: [
+          [BL(),        CV(0),          BL(),   S(0)],
+          [CV(1, true), ST(1),          CV(2),  F_CV(3, true)],
+          [ST(0),       F_ST(0, true),  null,   CV(3)],
+          [G(3),        ST(1),          null,   BL()],
+        ]
+      },
+      {
+        id: 5, name: 'Iron Labyrinth', subtitle: 'Loop across the steel girder', par: 10,
+        grid: [
+          [F_BL(), S(0),           BL(),  G(0)],
+          [CV(3),  CV(1, true),    ST(0), ST(0, true)],
+          [CV(1),  CV(0),          CV(3), CV(3)],
+          [null,   F_ST(1, true),  null,  BL()],
+        ]
+      },
+      {
+        id: 6, name: 'Double Helix', subtitle: 'Weave through the steel elbow', par: 11,
+        grid: [
+          [S(3),        CV(1),  CV(2, true),   ST(0)],
+          [null,        CV(2),  F_CV(3, true), CV(3)],
+          [CV(0, true), F_BL(), CV(0),         CV(1)],
+          [null,        BL(),   BL(),          G(1)],
+        ]
+      },
+      {
+        id: 7, name: 'Turntable Gears', subtitle: 'Click brass discs to rotate 90°!', par: 6, special: true,
+        grid: [
+          [S(3),   R_CV(3, true), BL(),          BL()],
+          [null,   CV(0),         R_CV(1, true), BL()],
+          [BL(),   R_CV(3, true), CV(3),         null],
+          [F_BL(), CV(0),         ST(1),         G(1)],
+        ]
+      },
+      {
+        id: 8, name: 'Overpass Crossing', subtitle: 'Cross the overpass bridge TWICE!', par: 7, special: true,
+        grid: [
+          [S(3),  null,        CV(2),          CV(2)],
+          [CV(1), ST(1, true), CR(true, true), CV(3, true)],
+          [BL(),  ST(0),       BL(),           CV(0)],
+          [G(3),  null,        CV(3),          F_BL()],
+        ]
+      },
+      {
+        id: 9, name: 'The Switchback', subtitle: 'Navigate bolted iron blocks', par: 15,
+        grid: [
+          [S(3),   CV(2, true), ST(1, true), F_BL()],
+          [BL(),   ST(0, true), null,        CV(1)],
+          [CV(3),  BL(),        ST(1),       null],
+          [F_BL(), CV(0),       CV(3),       G(1)],
+        ]
+      },
+      {
+        id: 10, name: 'Master Craftsman', subtitle: '12-tile 4×4 tabletop run', par: 17,
+        grid: [
+          [S(0),  BL(),        BL(),          null],
+          [ST(1), ST(1),       F_CV(3, true), CV(1)],
+          [null,  CV(0, true), F_CV(1, true), CV(2)],
+          [G(3),  CV(3),       CV(3),         ST(0)],
+        ]
+      },
+
+      // --- 5x5 GRAND BOARDS ---
+      {
+        id: 11, name: 'Grand Workshop', subtitle: 'First oversized 5×5 board', par: 7,
+        grid: [
+          [S(3),   ST(1, true), CV(2),          BL(),    BL()],
+          [BL(),   BL(),        F_ST(0, true),  BL(),    CV(2)],
+          [F_BL(), CV(0),       ST(1),          null,    ST(1)],
+          [BL(),   null,        BL(),           F_BL(),  ST(0, true)],
+          [G(3),   ST(1),       ST(1),          null,    CV(3)],
+        ]
+      },
+      {
+        id: 12, name: 'Twin Bridges', subtitle: 'Connect two bolted steel spans', par: 9,
+        grid: [
+          [BL(),   null,          ST(1),   BL(),           S(0)],
+          [F_BL(), BL(),          ST(0),   F_ST(1, true),  CV(3)],
+          [BL(),   CV(1, true),   ST(1),   BL(),           BL()],
+          [BL(),   F_CV(0, true), null,    CV(3),          CV(2)],
+          [G(3),   ST(1),         null,    ST(1),          F_BL()],
+        ]
+      },
+      {
+        id: 13, name: 'The Serpent', subtitle: '15-tile winding S-curve run', par: 10,
+        grid: [
+          [S(0),        BL(),  null,  F_BL(),         BL()],
+          [CV(0, true), ST(1), ST(1), CV(2),          null],
+          [CV(1),       BL(),  ST(1), F_CV(3, true),  BL()],
+          [F_BL(),      ST(1), null,  ST(1, true),    CV(2)],
+          [BL(),        CV(0), G(3),  ST(1),          CV(3)],
+        ]
+      },
+      {
+        id: 14, name: 'Royal Clockwork', subtitle: '17-tile grand run across 3 steel tracks', par: 13,
+        grid: [
+          [null,          ST(1), S(1),   BL(),           BL()],
+          [CV(1),         ST(0), F_BL(), CV(2),          null],
+          [F_CV(0, true), ST(1), CV(1),  BL(),           null],
+          [CV(0),         BL(),  CV(2),  F_CV(3, true),  ST(0)],
+          [G(3),          ST(1), ST(1),  F_ST(1, true),  CV(3)],
+        ]
+      },
+      {
+        id: 15, name: 'Portal Foundry', subtitle: 'Portals + Cross-Bridge + Turntables!', par: 11, special: true,
+        grid: [
+          [S(3),   ST(1, true), PT(1, 'A'),     BL(),           BL()],
+          [null,   CV(1),       R_CV(3),        BL(),           null],
+          [ST(0),  ST(1),       CR(true, true), CV(2),          CV(2)],
+          [ST(0),  CV(1),       CV(3),          R_CV(1, true),  null],
+          [G(2),   CV(0),       BL(),           F_BL(),         PT(2, 'A')],
+        ]
+      }
+    ];
+
+    const DIRS = {
+      N: { dr: -1, dc:  0, opp: 'S', edge: [ 0, -0.5] },
+      E: { dr:  0, dc:  1, opp: 'W', edge: [ 0.5,  0] },
+      S: { dr:  1, dc:  0, opp: 'N', edge: [ 0,  0.5] },
+      W: { dr:  0, dc: -1, opp: 'E', edge: [-0.5,  0] },
+    };
+
+    function getPorts(tile) {
+      if (!tile) return [];
+      const r = ((tile.rot % 4) + 4) % 4;
+      if (tile.type === 'start' || tile.type === 'goal' || tile.type === 'portal') return [['S'], ['W'], ['N'], ['E']][r];
+      if (tile.type === 'straight' || tile.type === 'rotator_straight') return [['N', 'S'], ['E', 'W']][r % 2];
+      if (tile.type === 'curve' || tile.type === 'rotator_curve') return [['N', 'E'], ['E', 'S'], ['S', 'W'], ['W', 'N']][r];
+      if (tile.type === 'cross') return ['N', 'E', 'S', 'W'];
+      return [];
+    }
+
+    function isRotator(tile) {
+      return tile && (tile.type === 'rotator_straight' || tile.type === 'rotator_curve');
+    }
+
+    function exitFromTile(tile, enterDir) {
+      if (!tile) return null;
+      if (tile.type === 'cross') return DIRS[enterDir].opp;
+      const ports = getPorts(tile);
+      if (!ports.includes(enterDir)) return null;
+      if (tile.type === 'goal') return 'GOAL';
+      if (tile.type === 'portal') return { portal: tile.portalId };
+      return ports.find(p => p !== enterDir) || null;
+    }
+
+    // =========================================================================
+    // 2. MATERIAL-AWARE SYNTHESIZED WEB AUDIO ENGINE
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.rollNode = null;
+        this.rollGain = null;
+        this.rollFilter = null;
+        this.metalOsc = null;
+        this.metalGain = null;
+        this.dragNode = null;
+        this.dragGain = null;
+        this.dragFilter = null;
+      }
+
+      unlock() {
+        if (this.muted) return;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      }
+
+      createNoiseBuffer(duration = 0.8) {
+        const sr = this.ctx.sampleRate;
+        const len = Math.floor(sr * duration);
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+
+      // Continuous velocity-modulated wood scrape while dragging
+      startDragScrape() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx || this.dragNode) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(1.0);
+        src.loop = true;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass'; filter.frequency.value = 450; filter.Q.value = 2.8;
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.0001;
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start();
+        this.dragNode = src; this.dragFilter = filter; this.dragGain = gain;
+      }
+
+      updateDragScrape(velocity) {
+        if (!this.dragGain || !this.ctx || this.muted) return;
+        const v = Math.min(1, velocity * 14);
+        this.dragGain.gain.setTargetAtTime(v * 0.14, this.ctx.currentTime, 0.025);
+        this.dragFilter.frequency.setTargetAtTime(320 + v * 520, this.ctx.currentTime, 0.025);
+      }
+
+      stopDragScrape() {
+        if (this.dragNode && this.ctx) {
+          try {
+            this.dragGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.02);
+            const n = this.dragNode;
+            setTimeout(() => { try { n.stop(); } catch {} }, 80);
+          } catch {}
+        }
+        this.dragNode = null; this.dragFilter = null; this.dragGain = null;
+      }
+
+      playSlide() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(0.18);
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(640, now);
+        filter.frequency.exponentialRampToValueAtTime(320, now + 0.14);
+        filter.Q.value = 2.5;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.15, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(now); src.stop(now + 0.16);
+      }
+
+      playSnap() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(245, now);
+        osc.frequency.exponentialRampToValueAtTime(88, now + 0.055);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.07);
+      }
+
+      playRatchet() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [0, 0.032, 0.064].forEach((off, i) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(360 + i * 95, now + off);
+          osc.frequency.exponentialRampToValueAtTime(140, now + off + 0.024);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.11, now + off);
+          g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.026);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now + off); osc.stop(now + off + 0.03);
+        });
+      }
+
+      playBump() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(142, now);
+        osc.frequency.exponentialRampToValueAtTime(64, now + 0.085);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      }
+
+      playClick() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.045);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.06);
+      }
+
+      playStar(index = 0) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const base = [659.25, 783.99, 1046.5][index % 3];
+        [base, base * 1.5].forEach((f, j) => {
+          const t = now + j * 0.055;
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.16, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.38);
+        });
+      }
+
+      playPortal() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.28);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.2, now + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.32);
+      }
+
+      startRolling() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        this.stopRolling();
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(1.2);
+        src.loop = true;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass'; filter.frequency.value = 420; filter.Q.value = 3.0;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.13, this.ctx.currentTime + 0.12);
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start();
+
+        // Metallic track resonance layer (faded in on steel/brass tiles!)
+        const mOsc = this.ctx.createOscillator();
+        mOsc.type = 'sine'; mOsc.frequency.value = 310;
+        const mGain = this.ctx.createGain();
+        mGain.gain.value = 0.0001;
+        mOsc.connect(mGain).connect(this.ctx.destination);
+        mOsc.start();
+
+        this.rollNode = src; this.rollFilter = filter; this.rollGain = gain;
+        this.metalOsc = mOsc; this.metalGain = mGain;
+      }
+
+      updateRolling(speedNorm, isMetal = false) {
+        if (!this.rollFilter || !this.ctx || this.muted) return;
+        const s = Math.max(0, Math.min(1.6, speedNorm));
+        const now = this.ctx.currentTime;
+        this.rollFilter.frequency.setTargetAtTime(240 + s * 440, now, 0.04);
+        this.rollGain.gain.setTargetAtTime(Math.min(0.16, 0.02 + s * 0.13), now, 0.04);
+        if (this.metalGain && this.metalOsc) {
+          this.metalOsc.frequency.setTargetAtTime(260 + s * 220, now, 0.04);
+          this.metalGain.gain.setTargetAtTime(isMetal ? Math.min(0.075, s * 0.06) : 0.0001, now, 0.05);
+        }
+      }
+
+      stopRolling() {
+        if (this.rollNode && this.ctx) {
+          try {
+            const now = this.ctx.currentTime;
+            this.rollGain.gain.setTargetAtTime(0.0001, now, 0.03);
+            if (this.metalGain) this.metalGain.gain.setTargetAtTime(0.0001, now, 0.03);
+            const rNode = this.rollNode, mNode = this.metalOsc;
+            setTimeout(() => { try { rNode.stop(); } catch {} try { mNode && mNode.stop(); } catch {} }, 100);
+          } catch {}
+        }
+        this.rollNode = null; this.rollFilter = null; this.rollGain = null;
+        this.metalOsc = null; this.metalGain = null;
+      }
+
+      playVictory() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+          const t = now + i * 0.085;
+          const osc = this.ctx.createOscillator();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
+          const ov = this.ctx.createOscillator();
+          ov.type = 'sine'; ov.frequency.setValueAtTime(freq * 2, t);
+          const g1 = this.ctx.createGain();
+          g1.gain.setValueAtTime(0.001, t);
+          g1.gain.linearRampToValueAtTime(0.16, t + 0.015);
+          g1.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          const g2 = this.ctx.createGain();
+          g2.gain.setValueAtTime(0.001, t);
+          g2.gain.linearRampToValueAtTime(0.05, t + 0.015);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+          osc.connect(g1).connect(this.ctx.destination);
+          ov.connect(g2).connect(this.ctx.destination);
+          osc.start(t); ov.start(t); osc.stop(t + 0.6); ov.stop(t + 0.35);
+        });
+      }
+    }
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 3. PROCEDURAL PBR TEXTURES & 3 LIVE WORKSHOP THEMES
+    // =========================================================================
+    function makeWoodTexture(baseHex, grainHex, highlightHex, seed = 1, repeat = 1) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+
+      let s = seed * 9301 + 49297;
+      const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+
+      for (let i = 0; i < 150; i++) {
+        const y = rand() * 512;
+        const h = 1 + rand() * 4;
+        ctx.fillStyle = rand() > 0.38 ? grainHex : highlightHex;
+        ctx.globalAlpha = 0.06 + rand() * 0.14;
+        ctx.beginPath(); ctx.moveTo(0, y);
+        const amp = 2 + rand() * 8, freq = 0.006 + rand() * 0.012, phase = rand() * Math.PI * 2;
+        for (let x = 0; x <= 512; x += 24) ctx.lineTo(x, y + Math.sin(x * freq + phase) * amp);
+        ctx.lineTo(512, y + h); ctx.lineTo(0, y + h); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 0.08; ctx.fillStyle = grainHex;
+      for (let i = 0; i < 500; i++) ctx.fillRect(rand() * 512, rand() * 512, 6 + rand() * 20, 1);
+      ctx.globalAlpha = 1;
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeat, repeat);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeSteelTexture(c1 = '#c6ccd4', c2 = '#9fa8b4', c3 = '#bcc3cc') {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, c1); grad.addColorStop(0.5, c2); grad.addColorStop(1, c3);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 800; i++) {
+        const y = Math.random() * 512;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(20,30,45,0.08)';
+        ctx.fillRect(0, y, 512, 1 + Math.random() * 1.5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeNeonGridTexture(bg, line) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = line; ctx.lineWidth = 3; ctx.globalAlpha = 0.28;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const TEX_SETS = {
+      maple: {
+        bg: 0x21150d, floor: 0x2b1b11, lamp: 0xffcf87,
+        wood: makeWoodTexture('#e7c391', '#b47f45', '#f7dfb8', 11),
+        groove: makeWoodTexture('#8a5228', '#522b11', '#a86938', 23),
+        grooveEmissive: 0x000000, grooveEmissiveInt: 0,
+        terracotta: makeWoodTexture('#be5d3b', '#7b321b', '#d97a54', 37),
+        steel: makeSteelTexture('#c6ccd4', '#9fa8b4', '#bcc3cc'),
+        frame: makeWoodTexture('#4e2e1a', '#2b160a', '#6d4428', 53),
+        bed: makeWoodTexture('#6b4123', '#422410', '#845431', 71, 2),
+        table: makeWoodTexture('#7c4d2b', '#4d2b14', '#9e683d', 97, 4),
+        brass: 0xd9a84e, ball: 0xf7f9fc, ballEmissive: 0x000000,
+        plaqueBg: '#24140a', plaqueBorder: '#b98344', plaqueTitle: '#ffd070',
+      },
+      brass: {
+        bg: 0x161414, floor: 0x1f1b1a, lamp: 0xffb766,
+        wood: makeWoodTexture('#9c8671', '#5c4b3c', '#bfa890', 17),
+        groove: makeWoodTexture('#4a3525', '#261a11', '#694d37', 29),
+        grooveEmissive: 0x1c0d04, grooveEmissiveInt: 0.2,
+        terracotta: makeSteelTexture('#c97646', '#944a24', '#de905e'),
+        steel: makeSteelTexture('#7a828f', '#4e5561', '#8b93a0'),
+        frame: makeSteelTexture('#383432', '#221f1e', '#4c4643'),
+        bed: makeWoodTexture('#3b2f26', '#211914', '#524236', 77, 2),
+        table: makeWoodTexture('#42362d', '#241c16', '#5e4f43', 89, 4),
+        brass: 0xe6b95c, ball: 0xe9edf2, ballEmissive: 0x000000,
+        plaqueBg: '#1c1816', plaqueBorder: '#d9a44a', plaqueTitle: '#ffcf73',
+      },
+      neon: {
+        bg: 0x070a14, floor: 0x0b0f1e, lamp: 0x6ce8ff,
+        wood: makeNeonGridTexture('#192138', '#3df2ff'),
+        groove: makeNeonGridTexture('#0a293d', '#00f0ff'),
+        grooveEmissive: 0x0a5e78, grooveEmissiveInt: 0.55,
+        terracotta: makeNeonGridTexture('#4a123f', '#ff47c2'),
+        steel: makeNeonGridTexture('#26324d', '#7aa4ff'),
+        frame: makeNeonGridTexture('#0f1426', '#5c7cff'),
+        bed: makeNeonGridTexture('#0d1222', '#2b3a66'),
+        table: makeNeonGridTexture('#10172b', '#263a6e'),
+        brass: 0x45f2ff, ball: 0xffffff, ballEmissive: 0x47e8ff,
+        plaqueBg: '#0b1021', plaqueBorder: '#3de8ff', plaqueTitle: '#5df5ff',
+      }
+    };
+
+    const MATS = {
+      maple: new THREE.MeshStandardMaterial({ map: TEX_SETS.maple.wood, roughness: 0.48, metalness: 0.06 }),
+      grooveWood: new THREE.MeshStandardMaterial({ map: TEX_SETS.maple.groove, roughness: 0.6, metalness: 0.06 }),
+      terracotta: new THREE.MeshStandardMaterial({ map: TEX_SETS.maple.terracotta, roughness: 0.44, metalness: 0.1 }),
+      steel: new THREE.MeshStandardMaterial({ map: TEX_SETS.maple.steel, roughness: 0.28, metalness: 0.82 }),
+      walnutFrame: new THREE.MeshStandardMaterial({ map: TEX_SETS.maple.frame, roughness: 0.5, metalness: 0.1 }),
+      boardBed: new THREE.MeshStandardMaterial({ map: TEX_SETS.maple.bed, roughness: 0.7, metalness: 0.06 }),
+      tabletop: new THREE.MeshStandardMaterial({ map: TEX_SETS.maple.table, roughness: 0.64, metalness: 0.06 }),
+      screw: new THREE.MeshStandardMaterial({ color: 0xdce2ea, roughness: 0.24, metalness: 0.9 }),
+      screwSlot: new THREE.MeshStandardMaterial({ color: 0x353c45, roughness: 0.7, metalness: 0.4 }),
+      brass: new THREE.MeshStandardMaterial({ color: 0xd9a84e, roughness: 0.24, metalness: 0.88 }),
+      ball: new THREE.MeshStandardMaterial({ color: 0xf7f9fc, roughness: 0.12, metalness: 0.28 }),
+      goalRing: new THREE.MeshStandardMaterial({ color: 0xffc84a, emissive: 0xd98a1c, emissiveIntensity: 0.65, roughness: 0.24, metalness: 0.75 }),
+      starGold: new THREE.MeshStandardMaterial({ color: 0xffdc5e, emissive: 0xd98a14, emissiveIntensity: 0.65, roughness: 0.18, metalness: 0.85 }),
+      portalGlow: new THREE.MeshStandardMaterial({ color: 0x3df5ff, emissive: 0x14b8e8, emissiveIntensity: 1.25, roughness: 0.15, metalness: 0.4 }),
+      hoverGlow: new THREE.MeshBasicMaterial({ color: 0xffd56b, transparent: true, opacity: 0.68, side: THREE.DoubleSide }),
+      hintGlow: new THREE.MeshBasicMaterial({ color: 0x45f5a6, transparent: true, opacity: 0.88, side: THREE.DoubleSide }),
+      floorMat: new THREE.MeshStandardMaterial({ color: 0x2b1b11, roughness: 0.9 }),
+    };
+
+    let currentTheme = 'maple';
+    let workshopLamp = null;
+
+    function applyTheme(themeKey) {
+      const t = TEX_SETS[themeKey] || TEX_SETS.maple;
+      currentTheme = themeKey;
+      MATS.maple.map = t.wood; MATS.maple.needsUpdate = true;
+      MATS.grooveWood.map = t.groove;
+      MATS.grooveWood.emissive.setHex(t.grooveEmissive);
+      MATS.grooveWood.emissiveIntensity = t.grooveEmissiveInt;
+      MATS.grooveWood.needsUpdate = true;
+      MATS.terracotta.map = t.terracotta; MATS.terracotta.needsUpdate = true;
+      MATS.steel.map = t.steel; MATS.steel.needsUpdate = true;
+      MATS.walnutFrame.map = t.frame; MATS.walnutFrame.needsUpdate = true;
+      MATS.boardBed.map = t.bed; MATS.boardBed.needsUpdate = true;
+      MATS.tabletop.map = t.table; MATS.tabletop.needsUpdate = true;
+      MATS.brass.color.setHex(t.brass);
+      MATS.ball.color.setHex(t.ball);
+      MATS.ball.emissive.setHex(t.ballEmissive);
+      MATS.ball.emissiveIntensity = themeKey === 'neon' ? 0.45 : 0;
+      MATS.floorMat.color.setHex(t.floor);
+      if (workshopLamp) workshopLamp.color.setHex(t.lamp);
+
+      if (!isMRSession) {
+        scene.background = new THREE.Color(t.bg);
+        scene.fog = new THREE.FogExp2(t.bg, 0.1);
+      }
+      document.getElementById('select-theme').value = themeKey;
+      updatePlaqueDisplay();
+    }
+
+    // =========================================================================
+    // 4. TRUE 3D CARVED GROOVE GEOMETRY (Includes Cross, Turntable, Portal, Star)
+    // =========================================================================
+    const TILE_SIZE = 0.21;
+    const BASE_H    = 0.11;
+    const WALL_H    = 0.135;
+    const HS        = 0.472;
+    const GW        = 0.188;
+    const BEVEL     = 0.014;
+    const BALL_R    = 0.135;
+
+    const EXTRUDE_OPT = {
+      depth: WALL_H, bevelEnabled: true, bevelThickness: BEVEL,
+      bevelSize: BEVEL, bevelSegments: 3, curveSegments: 24,
+    };
+
+    function roundedRectShape(x, y, w, h, r) {
+      const s = new THREE.Shape();
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+
+    function starShape(outerR, innerR, pts = 5) {
+      const s = new THREE.Shape();
+      for (let i = 0; i < pts * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / pts - Math.PI / 2;
+        const x = Math.cos(a) * r, y = Math.sin(a) * r;
+        if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+      }
+      s.closePath();
+      return s;
+    }
+
+    const GEOS = {};
+    function buildTileGeometries() {
+      const s = HS - BEVEL;
+      const gw = GW + BEVEL;
+
+      const baseShape = roundedRectShape(-s, -s, s * 2, s * 2, 0.04);
+      GEOS.base = new THREE.ExtrudeGeometry(baseShape, {
+        depth: BASE_H, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2,
+      });
+      GEOS.base.rotateX(-Math.PI / 2);
+
+      // Straight walls
+      const westWall = roundedRectShape(-s, -s, (s - gw), s * 2, 0.025);
+      const eastWall = roundedRectShape(gw, -s, (s - gw), s * 2, 0.025);
+      GEOS.straightW = new THREE.ExtrudeGeometry(westWall, EXTRUDE_OPT); GEOS.straightW.rotateX(-Math.PI / 2);
+      GEOS.straightE = new THREE.ExtrudeGeometry(eastWall, EXTRUDE_OPT); GEOS.straightE.rotateX(-Math.PI / 2);
+
+      // Cross-Bridge 4 corner pillars
+      const pW = s - gw;
+      const pNW = roundedRectShape(-s, gw, pW, pW, 0.024);
+      const pNE = roundedRectShape(gw, gw, pW, pW, 0.024);
+      const pSW = roundedRectShape(-s, -s, pW, pW, 0.024);
+      const pSE = roundedRectShape(gw, -s, pW, pW, 0.024);
+      GEOS.crossPillars = [pNW, pNE, pSW, pSE].map(sh => {
+        const g = new THREE.ExtrudeGeometry(sh, EXTRUDE_OPT);
+        g.rotateX(-Math.PI / 2);
+        return g;
+      });
+
+      // Curve walls
+      const rin = 0.5 - GW - BEVEL, rout = 0.5 + GW + BEVEL, dx = 0.5 - s;
+      const tIn = Math.sqrt(Math.max(0.0001, rin * rin - dx * dx));
+      const a1 = Math.atan2(s - 0.5, -tIn), a2 = Math.atan2(-tIn, s - 0.5);
+      const innerIsland = new THREE.Shape();
+      innerIsland.moveTo(s, s); innerIsland.lineTo(0.5 - tIn, s);
+      innerIsland.absarc(0.5, 0.5, rin, a1, a2, false); innerIsland.lineTo(s, s);
+      GEOS.curveIn = new THREE.ExtrudeGeometry(innerIsland, EXTRUDE_OPT); GEOS.curveIn.rotateX(-Math.PI / 2);
+
+      const tOut = Math.sqrt(Math.max(0.0001, rout * rout - dx * dx));
+      const b1 = Math.atan2(s - 0.5, -tOut), b2 = Math.atan2(-tOut, s - 0.5);
+      const outerBody = new THREE.Shape();
+      outerBody.moveTo(-s, -s); outerBody.lineTo(s, -s); outerBody.lineTo(s, 0.5 - tOut);
+      outerBody.absarc(0.5, 0.5, rout, b2, b1, true); outerBody.lineTo(-s, s); outerBody.closePath();
+      GEOS.curveOut = new THREE.ExtrudeGeometry(outerBody, EXTRUDE_OPT); GEOS.curveOut.rotateX(-Math.PI / 2);
+
+      // Start / Goal / Portal U-pocket
+      const capShape = new THREE.Shape();
+      capShape.moveTo(-s, -s); capShape.lineTo(-gw, -s); capShape.lineTo(-gw, 0);
+      capShape.absarc(0, 0, gw, Math.PI, 0, true);
+      capShape.lineTo(gw, -s); capShape.lineTo(s, -s); capShape.lineTo(s, s); capShape.lineTo(-s, s);
+      capShape.closePath();
+      GEOS.cap = new THREE.ExtrudeGeometry(capShape, EXTRUDE_OPT); GEOS.cap.rotateX(-Math.PI / 2);
+
+      // Blank block
+      GEOS.blank = new THREE.ExtrudeGeometry(baseShape, {
+        depth: BASE_H + WALL_H, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 3,
+      });
+      GEOS.blank.rotateX(-Math.PI / 2);
+
+      // Collectible 3D Star
+      GEOS.star = new THREE.ExtrudeGeometry(starShape(0.115, 0.052, 5), {
+        depth: 0.035, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 2,
+      });
+      GEOS.star.center();
+
+      // Portal brass arch & glowing core
+      GEOS.portalArch = new THREE.TorusGeometry(0.195, 0.042, 12, 24, Math.PI);
+      GEOS.portalDisc = new THREE.CircleGeometry(0.165, 22);
+
+      // Turntable circular brass bezel
+      GEOS.rotatorRing = new THREE.TorusGeometry(0.445, 0.026, 12, 36);
+
+      // Corner screws
+      GEOS.screwHead = new THREE.CylinderGeometry(0.05, 0.05, 0.022, 16);
+      GEOS.screwSlot = new THREE.BoxGeometry(0.066, 0.012, 0.014);
+    }
+    buildTileGeometries();
+
+    function addCornerScrews(group, yTop) {
+      for (const [x, z] of [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]]) {
+        const sGroup = new THREE.Group();
+        sGroup.position.set(x, yTop, z);
+        const head = new THREE.Mesh(GEOS.screwHead, MATS.screw);
+        const slot1 = new THREE.Mesh(GEOS.screwSlot, MATS.screwSlot); slot1.position.y = 0.008;
+        const slot2 = new THREE.Mesh(GEOS.screwSlot, MATS.screwSlot); slot2.position.y = 0.008; slot2.rotation.y = Math.PI / 2;
+        sGroup.add(head, slot1, slot2);
+        sGroup.rotation.y = x * 3 + z * 5;
+        group.add(sGroup);
+      }
+    }
+
+    function createTileMesh(tileData) {
+      const group = new THREE.Group();
+      const topMat =
+        tileData.kind === 'terracotta' ? MATS.terracotta :
+        tileData.kind === 'steel'      ? MATS.steel :
+        tileData.kind === 'portal'     ? MATS.steel : MATS.maple;
+
+      const visualPivot = new THREE.Group();
+      const addMesh = (geo, mat, y = 0, parent = visualPivot) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.y = y; m.castShadow = true; m.receiveShadow = true;
+        parent.add(m); return m;
+      };
+
+      if (tileData.type === 'blank') {
+        addMesh(GEOS.blank, topMat, 0);
+        const inset = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.018, 0.56), tileData.fixed ? MATS.screwSlot : MATS.grooveWood);
+        inset.position.y = BASE_H + WALL_H + 0.008; inset.receiveShadow = true;
+        visualPivot.add(inset);
+        if (tileData.fixed) addCornerScrews(visualPivot, BASE_H + WALL_H + BEVEL + 0.004);
+      } else if (isRotator(tileData)) {
+        // Fixed dark base + circular brass turntable collar + rotating inner groove disc!
+        addMesh(GEOS.base, MATS.walnutFrame, 0, group);
+        addCornerScrews(group, BASE_H + 0.02);
+
+        const bezel = new THREE.Mesh(GEOS.rotatorRing, MATS.brass);
+        bezel.rotation.x = Math.PI / 2;
+        bezel.position.y = BASE_H + WALL_H + 0.005;
+        group.add(bezel);
+
+        // Rotating inner groove assembly
+        const rotorGroup = new THREE.Group();
+        rotorGroup.scale.set(0.92, 1, 0.92);
+        addMesh(GEOS.base, MATS.grooveWood, 0.008, rotorGroup);
+        if (tileData.type === 'rotator_straight') {
+          addMesh(GEOS.straightW, MATS.maple, BASE_H + 0.006, rotorGroup);
+          addMesh(GEOS.straightE, MATS.maple, BASE_H + 0.006, rotorGroup);
+        } else {
+          addMesh(GEOS.curveIn, MATS.maple, BASE_H + 0.006, rotorGroup);
+          addMesh(GEOS.curveOut, MATS.maple, BASE_H + 0.006, rotorGroup);
+        }
+        // Small brass pointer nubs on the turntable walls
+        const nub = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.03, 12), MATS.brass);
+        nub.position.set(-0.28, BASE_H + WALL_H + 0.025, 0.28);
+        rotorGroup.add(nub);
+
+        visualPivot.add(rotorGroup);
+      } else {
+        addMesh(GEOS.base, MATS.grooveWood, 0);
+
+        if (tileData.type === 'straight') {
+          addMesh(GEOS.straightW, topMat, BASE_H);
+          addMesh(GEOS.straightE, topMat, BASE_H);
+        } else if (tileData.type === 'curve') {
+          addMesh(GEOS.curveIn, topMat, BASE_H);
+          addMesh(GEOS.curveOut, topMat, BASE_H);
+        } else if (tileData.type === 'cross') {
+          GEOS.crossPillars.forEach(pg => addMesh(pg, topMat, BASE_H));
+          // Brass overpass rivets on each of the 4 pillars
+          for (const [cx, cz] of [[-0.33, -0.33], [0.33, -0.33], [-0.33, 0.33], [0.33, 0.33]]) {
+            const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.026, 12), MATS.brass);
+            stud.position.set(cx, BASE_H + WALL_H + BEVEL + 0.008, cz);
+            visualPivot.add(stud);
+          }
+        } else if (tileData.type === 'start' || tileData.type === 'goal' || tileData.type === 'portal') {
+          addMesh(GEOS.cap, topMat, BASE_H);
+          if (tileData.type === 'goal') {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.022, 12, 24), MATS.goalRing);
+            ring.rotation.x = Math.PI / 2; ring.position.y = BASE_H + 0.016;
+            visualPivot.add(ring);
+          } else if (tileData.type === 'portal') {
+            const arch = new THREE.Mesh(GEOS.portalArch, MATS.brass);
+            arch.position.set(0, BASE_H + 0.06, 0.14);
+            visualPivot.add(arch);
+            const disc = new THREE.Mesh(GEOS.portalDisc, MATS.portalGlow);
+            disc.position.set(0, BASE_H + 0.14, 0.04);
+            visualPivot.add(disc);
+            tileData.portalDiscMesh = disc;
+          }
+        }
+        if (tileData.fixed && tileData.type !== 'cross') {
+          addCornerScrews(visualPivot, BASE_H + WALL_H + BEVEL + 0.004);
+        }
+      }
+
+      visualPivot.rotation.y = -tileData.rot * (Math.PI / 2);
+      group.add(visualPivot);
+
+      // Embedded Collectible Golden Star floating in groove!
+      let starMesh = null;
+      if (tileData.star) {
+        starMesh = new THREE.Mesh(GEOS.star, MATS.starGold);
+        starMesh.position.set(0, BASE_H + 0.15, 0);
+        starMesh.castShadow = true;
+        group.add(starMesh);
+      }
+
+      // Hover & Hint rims
+      const rimShape = new THREE.Shape();
+      const o = HS + 0.015, inn = HS - 0.032;
+      rimShape.moveTo(-o, -o); rimShape.lineTo(o, -o); rimShape.lineTo(o, o); rimShape.lineTo(-o, o); rimShape.closePath();
+      const hole = new THREE.Path();
+      hole.moveTo(-inn, -inn); hole.lineTo(inn, -inn); hole.lineTo(inn, inn); hole.lineTo(-inn, inn); hole.closePath();
+      rimShape.holes.push(hole);
+      const rimGeo = new THREE.ShapeGeometry(rimShape);
+      rimGeo.rotateX(-Math.PI / 2);
+
+      const hoverRim = new THREE.Mesh(rimGeo, MATS.hoverGlow);
+      hoverRim.position.y = BASE_H + WALL_H + BEVEL + 0.018; hoverRim.visible = false;
+      group.add(hoverRim);
+
+      const hintRim = new THREE.Mesh(rimGeo, MATS.hintGlow);
+      hintRim.position.y = BASE_H + WALL_H + BEVEL + 0.022; hintRim.visible = false;
+      group.add(hintRim);
+
+      const hitMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(HS * 2, BASE_H + WALL_H + 0.05, HS * 2),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.y = (BASE_H + WALL_H) * 0.5;
+      hitMesh.userData.isTileHitbox = true;
+      group.add(hitMesh);
+
+      group.scale.setScalar(TILE_SIZE);
+      group.userData = {
+        tileData, visualPivot, hoverRim, hintRim, hitMesh, starMesh,
+        shakeTime: 0,
+        targetRotY: visualPivot.rotation.y,
+      };
+      hitMesh.userData.tileGroup = group;
+      return group;
+    }
+
+    // =========================================================================
+    // 5. THREE.JS SCENE, PLAY RIG, MIXED REALITY ALPHA & LIGHTING
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.xr.enabled = true;
+    renderer.xr.setReferenceSpaceType('local-floor');
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(TEX_SETS.maple.bg);
+    scene.fog = new THREE.FogExp2(TEX_SETS.maple.bg, 0.1);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.04, 35);
+    const DESK_Y = 0.78;
+    const BASE_BOARD_Z = -0.74;
+
+    // PlayRig allows seamless VR/MR height + reach adjustment while keeping plaque aligned!
+    const playRig = new THREE.Group();
+    playRig.position.set(0, DESK_Y, BASE_BOARD_Z);
+    scene.add(playRig);
+
+    const boardPivot = new THREE.Group();
+    playRig.add(boardPivot);
+
+    const boardGroup = new THREE.Group();
+    boardPivot.add(boardGroup);
+
+    function getCameraPreset(vrView = false, gridSpan = 3) {
+      const boardMeters = gridSpan * TILE_SIZE + 0.14;
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const portraitBoost = aspect < 1 ? (1 / aspect) * 0.78 : 1;
+      if (vrView) {
+        return {
+          pos: new THREE.Vector3(0, DESK_Y + boardMeters * 0.62 + 0.18, BASE_BOARD_Z + boardMeters * 0.78 + 0.12),
+          target: new THREE.Vector3(0, DESK_Y + 0.06, BASE_BOARD_Z - 0.06)
+        };
+      }
+      const dist = boardMeters * 0.96 * portraitBoost;
+      return {
+        pos: new THREE.Vector3(0, DESK_Y + dist * 0.96, BASE_BOARD_Z + dist * 0.62),
+        target: new THREE.Vector3(0, DESK_Y + 0.02, BASE_BOARD_Z + 0.02)
+      };
+    }
+
+    const initCam = getCameraPreset(false, 3);
+    camera.position.copy(initCam.pos);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(initCam.target);
+    controls.enableDamping = true; controls.dampingFactor = 0.08;
+    controls.minDistance = 0.45; controls.maxDistance = 2.7;
+    controls.maxPolarAngle = Math.PI * 0.47;
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+    controls.update();
+
+    const hemiLight = new THREE.HemisphereLight(0xfff1dc, 0x3b2416, 0.74);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.25);
+    keyLight.position.set(1.5, 3.1, 0.9);
+    keyLight.target.position.set(0, DESK_Y, BASE_BOARD_Z);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5; keyLight.shadow.camera.far = 7.5;
+    keyLight.shadow.camera.left = -1.7; keyLight.shadow.camera.right = 1.7;
+    keyLight.shadow.camera.top = 1.7; keyLight.shadow.camera.bottom = -1.7;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight); scene.add(keyLight.target);
+
+    const rimLight = new THREE.DirectionalLight(0xffb974, 0.75);
+    rimLight.position.set(-1.6, 1.6, -2.1);
+    scene.add(rimLight);
+
+    // Running groove light that travels with the ball!
+    const ballGlowLight = new THREE.PointLight(0xffd269, 0, 0.55);
+    boardGroup.add(ballGlowLight);
+
+    // Virtual Workshop Environment (Hidden automatically in Mixed Reality Passthrough!)
+    const envGroup = new THREE.Group();
+    let dustPoints = null;
+    function buildEnvironment() {
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.07, 1.95), MATS.tabletop);
+      tableTop.position.set(0, DESK_Y - 0.035, -0.78);
+      tableTop.receiveShadow = true;
+      envGroup.add(tableTop);
+
+      const legGeo = new THREE.BoxGeometry(0.095, DESK_Y - 0.07, 0.095);
+      for (const [lx, lz] of [[-1.24, -1.62], [1.24, -1.62], [-1.24, 0.04], [1.24, 0.04]]) {
+        const leg = new THREE.Mesh(legGeo, MATS.walnutFrame);
+        leg.position.set(lx, (DESK_Y - 0.07) / 2, lz);
+        envGroup.add(leg);
+      }
+
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(5.5, 48), MATS.floorMat);
+      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+      envGroup.add(floor);
+
+      workshopLamp = new THREE.PointLight(TEX_SETS.maple.lamp, 0.9, 5.5);
+      workshopLamp.position.set(0, DESK_Y + 1.25, BASE_BOARD_Z);
+      envGroup.add(workshopLamp);
+
+      // Soft floating workshop dust motes (pure Points — 100% WebXR stereo safe!)
+      const dustCount = 90;
+      const posArr = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        posArr[i * 3]     = (Math.random() - 0.5) * 2.2;
+        posArr[i * 3 + 1] = DESK_Y + 0.12 + Math.random() * 1.1;
+        posArr[i * 3 + 2] = BASE_BOARD_Z + (Math.random() - 0.5) * 1.8;
+      }
+      const dGeo = new THREE.BufferGeometry();
+      dGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+      const dMat = new THREE.PointsMaterial({
+        color: 0xffe4ad, size: 0.011, transparent: true, opacity: 0.42,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      dustPoints = new THREE.Points(dGeo, dMat);
+      envGroup.add(dustPoints);
+
+      scene.add(envGroup);
+    }
+    buildEnvironment();
+
+    // =========================================================================
+    // 6. VR-SAFE 3D PARTICLE SYSTEM (Confetti, Star Pickups, Portal Sparks, Trail)
+    // =========================================================================
+    const particles = [];
+    const particleGeo = new THREE.BoxGeometry(0.016, 0.016, 0.005);
+    const sparkGeo = new THREE.OctahedronGeometry(0.011, 0);
+
+    function spawnBurst(localPos, count = 24, palette = [0xffd24a, 0x45f5a6, 0xff6b8b, 0x52dcff], isConfetti = false) {
+      for (let i = 0; i < count; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: palette[i % palette.length],
+          transparent: true, opacity: 1
+        });
+        const m = new THREE.Mesh(isConfetti ? particleGeo : sparkGeo, mat);
+        m.position.copy(localPos);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (isConfetti ? 0.55 : 0.35) + Math.random() * 0.75;
+        const vy = (isConfetti ? 0.95 : 0.55) + Math.random() * 0.85;
+        boardGroup.add(m);
+        particles.push({
+          mesh: m,
+          vel: new THREE.Vector3(Math.cos(angle) * speed, vy, Math.sin(angle) * speed),
+          rotVel: new THREE.Vector3(Math.random() * 10, Math.random() * 10, Math.random() * 10),
+          life: 0,
+          maxLife: (isConfetti ? 1.55 : 0.75) + Math.random() * 0.5,
+          gravity: isConfetti ? 1.85 : 2.1,
+        });
+      }
+    }
+
+    // Running groove light orbs along the solved path
+    let pathPulseOrbs = [];
+    function clearPathPulse() {
+      pathPulseOrbs.forEach(o => boardGroup.remove(o));
+      pathPulseOrbs = [];
+    }
+
+    // =========================================================================
+    // 7. DIEGETIC 3D WOODEN CONTROL PLAQUE (9 Interactive Buttons for VR/MR!)
+    // =========================================================================
+    const plaqueGroup = new THREE.Group();
+    plaqueGroup.position.set(0, 0.34, -0.58);
+    plaqueGroup.rotation.x = 0.22;
+    plaqueGroup.scale.setScalar(1.22);
+    playRig.add(plaqueGroup);
+
+    const plaqueCanvas = document.createElement('canvas');
+    plaqueCanvas.width = 720; plaqueCanvas.height = 240;
+    const plaqueCtx = plaqueCanvas.getContext('2d');
+    const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
+    plaqueTex.colorSpace = THREE.SRGBColorSpace;
+
+    const plaqueButtons = [];
+
+    function buildPlaque() {
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.31, 0.024), MATS.walnutFrame);
+      back.castShadow = true; back.receiveShadow = true;
+      plaqueGroup.add(back);
+
+      for (const [px, py] of [[-0.315, 0.13], [0.315, 0.13], [-0.315, -0.13], [0.315, -0.13]]) {
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.028, 12), MATS.brass);
+        pin.rotation.x = Math.PI / 2; pin.position.set(px, py, 0.002);
+        plaqueGroup.add(pin);
+      }
+
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.61, 0.138), new THREE.MeshBasicMaterial({ map: plaqueTex }));
+      screen.position.set(0, 0.062, 0.0135);
+      plaqueGroup.add(screen);
+
+      const row1 = [
+        { action: 'prev',  label: '◀ PREV',  x: -0.244 },
+        { action: 'undo',  label: '↶ UNDO',  x: -0.122 },
+        { action: 'reset', label: '↻ RESET', x:  0.000 },
+        { action: 'hint',  label: '💡 HINT', x:  0.122 },
+        { action: 'next',  label: 'NEXT ▶',  x:  0.244 },
+      ];
+      const row2 = [
+        { action: 'solve',  label: '🤖 SOLVE', x: -0.195 },
+        { action: 'random', label: '🎲 RND',   x: -0.065 },
+        { action: 'tilt',   label: '⚖ TILT',   x:  0.065 },
+        { action: 'theme',  label: '🎨 THEME', x:  0.195 },
+      ];
+
+      const makeBtn = (spec, y, w) => {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#d9a96c'; ctx.fillRect(0, 0, 180, 64);
+        ctx.strokeStyle = '#6c3e18'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 174, 58);
+        ctx.fillStyle = '#2b1508'; ctx.font = 'bold 25px Segoe UI, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(spec.label, 90, 33);
+        const bTex = new THREE.CanvasTexture(c); bTex.colorSpace = THREE.SRGBColorSpace;
+        const bMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(w, 0.042, 0.018),
+          new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.45, metalness: 0.08 })
+        );
+        bMesh.position.set(spec.x, y, 0.016);
+        bMesh.castShadow = true;
+        bMesh.userData = { isPlaqueButton: true, action: spec.action, baseZ: 0.016 };
+        plaqueGroup.add(bMesh);
+        plaqueButtons.push(bMesh);
+      };
+
+      row1.forEach(s => makeBtn(s, -0.044, 0.112));
+      row2.forEach(s => makeBtn(s, -0.102, 0.120));
+    }
+    buildPlaque();
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const t = Math.floor((sec * 10) % 10);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${t}`;
+    }
+
+    function updatePlaqueDisplay(statusOverride = null) {
+      const lvl = state.activeLevel;
+      if (!lvl) return;
+      const th = TEX_SETS[currentTheme];
+      const ctx = plaqueCtx;
+      ctx.fillStyle = th.plaqueBg; ctx.fillRect(0, 0, 720, 240);
+      ctx.strokeStyle = th.plaqueBorder; ctx.lineWidth = 6; ctx.strokeRect(6, 6, 708, 228);
+
+      ctx.fillStyle = th.plaqueTitle;
+      ctx.font = 'bold 31px Segoe UI, sans-serif'; ctx.textAlign = 'left';
+      const titleText = lvl.isRandom
+        ? `RANDOM ${state.rows}×${state.cols}: ${lvl.name.toUpperCase()}`
+        : `LVL ${lvl.id}/${LEVELS.length}: ${lvl.name.toUpperCase()}`;
+      ctx.fillText(titleText, 24, 54);
+
+      const best = lvl.isRandom ? 0 : getSavedRecord(lvl.id).stars;
+      ctx.textAlign = 'right'; ctx.font = 'bold 36px Segoe UI, sans-serif';
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i < best ? '#ffca47' : '#533b28';
+        ctx.fillText('★', 618 + i * 36, 54);
+      }
+
+      ctx.fillStyle = '#e7cfb4'; ctx.font = '600 25px Segoe UI, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(
+        `Time: ${formatTime(state.elapsedSec)}  |  Moves: ${state.moves}/${lvl.par}  |  ★ ${state.collectedStars}/${state.totalGrooveStars}`,
+        24, 118
+      );
+
+      const modeTag = `Tilt: ${state.tiltMode ? 'ON' : 'OFF'}  ·  Theme: ${currentTheme.toUpperCase()}`;
+      ctx.fillStyle = statusOverride ? '#68f2b2' : '#bfa07d';
+      ctx.font = '600 23px Segoe UI, sans-serif';
+      ctx.fillText(statusOverride || `${lvl.subtitle}  (${modeTag})`, 24, 184);
+
+      plaqueTex.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 8. GAME STATE, RECORDS, UNDO STACK, SOLVER & RANDOM GENERATOR
+    // =========================================================================
+    const STORAGE_KEY = 'ball_roll_vr_progress_v3';
+    let savedRecords = {};
+    try { savedRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+
+    function getSavedRecord(levelId) {
+      return savedRecords[levelId] || { stars: 0, bestTime: null, bestMoves: null };
+    }
+    function getTotalStars() {
+      return LEVELS.reduce((acc, l) => acc + getSavedRecord(l.id).stars, 0);
+    }
+    function saveRecord(levelId, stars, timeSec, moves) {
+      const cur = getSavedRecord(levelId);
+      savedRecords[levelId] = {
+        stars: Math.max(cur.stars, stars),
+        bestTime: cur.bestTime === null ? timeSec : Math.min(cur.bestTime, timeSec),
+        bestMoves: cur.bestMoves === null ? moves : Math.min(cur.bestMoves, moves),
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRecords)); } catch {}
+    }
+
+    const state = {
+      levelIdx: 0,
+      activeLevel: LEVELS[0],
+      rows: 3, cols: 3,
+      grid: [],
+      moves: 0,
+      undoStack: [],
+      timerRunning: false,
+      elapsedSec: 0,
+      totalGrooveStars: 0,
+      collectedStars: 0,
+      locked: false,
+      solved: false,
+      autoSolving: false,
+      animatingTiles: [],
+      rotatingTiles: [],
+      ballMesh: null,
+      ballPath: null,      // Array of { pos: Vector3, r, c, isMetal, portalJump, starTile }
+      ballArcLens: [],
+      ballTotalLen: 0,
+      ballDist: 0,
+      ballVel: 0,
+      tiltMode: false,
+      tiltActive: false,   // True when solved in tiltMode and player is physically tilting!
+      tiltRx: 0, tiltRz: 0,
+      targetTiltRx: 0, targetTiltRz: 0,
+      hintTile: null,
+      hintArrow: null,
+      hoveredTile: null,
+      hoveredButton: null,
+      vrPreview: false,
+      camLerp: null,
+      lastPlaqueSec: -1,
+    };
+
+    const boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DESK_Y);
+    function updateBoardPlane() {
+      boardGroup.updateMatrixWorld(true);
+      const normal = new THREE.Vector3(0, 1, 0).applyQuaternion(boardGroup.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      const pt = new THREE.Vector3(0, 0.04, 0).applyMatrix4(boardGroup.matrixWorld);
+      boardPlane.setFromNormalAndCoplanarPoint(normal, pt);
+    }
+
+    function gridToLocal(r, c) {
+      return new THREE.Vector3(
+        (c - (state.cols - 1) / 2) * TILE_SIZE,
+        0.018,
+        (r - (state.rows - 1) / 2) * TILE_SIZE
+      );
+    }
+
+    function clearBoard() {
+      while (boardGroup.children.length > 0) boardGroup.remove(boardGroup.children[0]);
+      boardGroup.add(ballGlowLight);
+      ballGlowLight.intensity = 0;
+      particles.length = 0;
+      pathPulseOrbs = [];
+      state.animatingTiles = [];
+      state.rotatingTiles = [];
+      state.ballMesh = null;
+      state.ballPath = null;
+      state.hintTile = null;
+      state.hintArrow = null;
+      state.hoveredTile = null;
+      state.tiltActive = false;
+      state.tiltRx = state.tiltRz = state.targetTiltRx = state.targetTiltRz = 0;
+      boardPivot.rotation.set(0, 0, 0);
+      document.getElementById('tilt-banner').classList.remove('show');
+    }
+
+    function buildBoardFrame(rows, cols) {
+      const innerW = cols * TILE_SIZE + 0.016;
+      const innerD = rows * TILE_SIZE + 0.016;
+      const border = 0.056;
+      const wallH  = TILE_SIZE * (BASE_H + WALL_H) + 0.022;
+
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(innerW + border * 1.6, 0.02, innerD + border * 1.6), MATS.boardBed);
+      bed.position.y = 0.01; bed.receiveShadow = true;
+      boardGroup.add(bed);
+
+      const gridMat = new THREE.MeshBasicMaterial({ color: 0x3b200d, transparent: true, opacity: 0.45 });
+      for (let r = 1; r < rows; r++) {
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(innerW - 0.01, 0.004), gridMat);
+        line.rotation.x = -Math.PI / 2; line.position.set(0, 0.0205, (r - rows / 2) * TILE_SIZE);
+        boardGroup.add(line);
+      }
+      for (let c = 1; c < cols; c++) {
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(0.004, innerD - 0.01), gridMat);
+        line.rotation.x = -Math.PI / 2; line.position.set((c - cols / 2) * TILE_SIZE, 0.0205, 0);
+        boardGroup.add(line);
+      }
+
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(innerW + border * 2, wallH, border), MATS.walnutFrame);
+      topRail.position.set(0, wallH / 2, -(innerD + border) / 2);
+      const botRail = topRail.clone(); botRail.position.z = (innerD + border) / 2;
+
+      const leftRail = new THREE.Mesh(new THREE.BoxGeometry(border, wallH, innerD), MATS.walnutFrame);
+      leftRail.position.set(-(innerW + border) / 2, wallH / 2, 0);
+      const rightRail = leftRail.clone(); rightRail.position.x = (innerW + border) / 2;
+
+      for (const rail of [topRail, botRail, leftRail, rightRail]) {
+        rail.castShadow = true; rail.receiveShadow = true;
+        boardGroup.add(rail);
+      }
+
+      const cornerGeo = new THREE.BoxGeometry(border * 0.72, 0.005, border * 0.72);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const cap = new THREE.Mesh(cornerGeo, MATS.brass);
+        cap.position.set(sx * (innerW + border) / 2, wallH + 0.0025, sz * (innerD + border) / 2);
+        boardGroup.add(cap);
+      }
+
+      // Auto-position plaque cleanly behind the back edge in playRig local space
+      const backEdgeZ = -(innerD / 2 + border);
+      plaqueGroup.position.set(0, 0.34, backEdgeZ - 0.17);
+    }
+
+    function smoothFrameCamera(instant = false) {
+      if (renderer.xr.isPresenting) return;
+      const span = Math.max(state.rows, state.cols);
+      const goal = getCameraPreset(state.vrPreview, span);
+      if (instant) {
+        camera.position.copy(goal.pos);
+        controls.target.copy(goal.target);
+        controls.update();
+        state.camLerp = null;
+      } else {
+        state.camLerp = {
+          fromPos: camera.position.clone(), fromTarget: controls.target.clone(),
+          toPos: goal.pos.clone(), toTarget: goal.target.clone(), t: 0
+        };
+      }
+    }
+
+    function loadLevelObject(lvl, instantCam = false) {
+      sound.stopRolling();
+      sound.stopDragScrape();
+      hideVictoryModal();
+      clearBoard();
+
+      const prevSpan = Math.max(state.rows, state.cols);
+      state.activeLevel = lvl;
+      state.rows = lvl.grid.length;
+      state.cols = lvl.grid[0].length;
+      state.moves = 0;
+      state.undoStack = [];
+      state.timerRunning = false;
+      state.elapsedSec = 0;
+      state.totalGrooveStars = 0;
+      state.collectedStars = 0;
+      state.locked = false;
+      state.solved = false;
+      state.autoSolving = false;
+
+      buildBoardFrame(state.rows, state.cols);
+
+      state.grid = [];
+      let startCell = null;
+      for (let r = 0; r < state.rows; r++) {
+        const rowArr = [];
+        for (let c = 0; c < state.cols; c++) {
+          const spec = lvl.grid[r][c];
+          if (!spec) { rowArr.push(null); continue; }
+          const tileObj = { ...spec, r, c, starCollected: false };
+          if (tileObj.star) state.totalGrooveStars++;
+          const mesh = createTileMesh(tileObj);
+          mesh.position.copy(gridToLocal(r, c));
+          tileObj.mesh = mesh;
+          boardGroup.add(mesh);
+          rowArr.push(tileObj);
+          if (tileObj.type === 'start') startCell = tileObj;
+        }
+        state.grid.push(rowArr);
+      }
+
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * TILE_SIZE, 28, 28), MATS.ball);
+      ball.castShadow = true; ball.receiveShadow = true;
+      if (startCell) {
+        const p = gridToLocal(startCell.r, startCell.c);
+        ball.position.set(p.x, p.y + (BASE_H + BALL_R) * TILE_SIZE, p.z);
+      }
+      boardGroup.add(ball);
+      state.ballMesh = ball;
+
+      const arrowGroup = new THREE.Group();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.052, 12), MATS.hintGlow);
+      cone.rotation.x = Math.PI / 2;
+      arrowGroup.add(cone);
+      arrowGroup.visible = false;
+      boardGroup.add(arrowGroup);
+      state.hintArrow = arrowGroup;
+
+      if (instantCam || Math.max(state.rows, state.cols) !== prevSpan) {
+        smoothFrameCamera(instantCam);
+      }
+      updateHUD();
+      updatePlaqueDisplay();
+    }
+
+    function loadLevel(idx, instantCam = false) {
+      state.levelIdx = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
+      loadLevelObject(LEVELS[state.levelIdx], instantCam);
+    }
+
+    function getAdjacentEmpties(r, c) {
+      const empties = [];
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && state.grid[nr][nc] === null) {
+          empties.push({ r: nr, c: nc, dr, dc });
+        }
+      }
+      return empties;
+    }
+
+    function clearHint() {
+      if (state.hintTile) {
+        state.hintTile.mesh.userData.hintRim.visible = false;
+        state.hintTile = null;
+      }
+      if (state.hintArrow) state.hintArrow.visible = false;
+    }
+
+    function pushUndoSnapshot() {
+      const snap = state.grid.map(row => row.map(t => t ? { ref: t, rot: t.rot } : null));
+      state.undoStack.push(snap);
+      if (state.undoStack.length > 200) state.undoStack.shift();
+    }
+
+    function undoMove(controller = null) {
+      if (state.locked || state.autoSolving || state.undoStack.length === 0) {
+        sound.playBump();
+        return;
+      }
+      clearHint();
+      sound.playClick();
+      pulseHaptic(controller, 0.3, 25);
+
+      const snap = state.undoStack.pop();
+      state.animatingTiles = [];
+      state.rotatingTiles = [];
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const item = snap[r][c];
+          if (!item) {
+            state.grid[r][c] = null;
+          } else {
+            const tile = item.ref;
+            tile.r = r; tile.c = c; tile.rot = item.rot;
+            state.grid[r][c] = tile;
+            const targetPos = gridToLocal(r, c);
+            if (tile.mesh.position.distanceTo(targetPos) > 0.001) {
+              state.animatingTiles.push({
+                tile, startPos: tile.mesh.position.clone(), endPos: targetPos, t: 0, duration: 0.12
+              });
+            }
+            const targetRotY = -tile.rot * (Math.PI / 2);
+            tile.mesh.userData.targetRotY = targetRotY;
+            tile.mesh.userData.visualPivot.rotation.y = targetRotY;
+          }
+        }
+      }
+      state.moves = Math.max(0, state.moves - 1);
+      updateHUD();
+      updatePlaqueDisplay();
+    }
+
+    function commitSlide(tile, targetR, targetC, controller = null, recordUndo = true) {
+      if (state.locked || tile.fixed) return false;
+      if (state.grid[targetR][targetC] !== null) return false;
+      clearHint();
+      if (recordUndo) pushUndoSnapshot();
+      if (!state.timerRunning) state.timerRunning = true;
+
+      const oldR = tile.r, oldC = tile.c;
+      state.grid[oldR][oldC] = null;
+      state.grid[targetR][targetC] = tile;
+      tile.r = targetR; tile.c = targetC;
+      state.moves++;
+
+      sound.playSlide();
+      pulseHaptic(controller, 0.34, 35);
+
+      const startPos = tile.mesh.position.clone();
+      const endPos = gridToLocal(targetR, targetC);
+
+      state.animatingTiles = state.animatingTiles.filter(a => a.tile !== tile);
+      state.animatingTiles.push({
+        tile, startPos, endPos, t: 0, duration: 0.13,
+        onDone: () => {
+          sound.playSnap();
+          pulseHaptic(controller, 0.55, 22);
+          checkAndTriggerSolution();
+        }
+      });
+
+      updateHUD();
+      updatePlaqueDisplay();
+      return true;
+    }
+
+    function commitRotate(tile, controller = null, recordUndo = true) {
+      if (state.locked || !isRotator(tile)) return false;
+      clearHint();
+      if (recordUndo) pushUndoSnapshot();
+      if (!state.timerRunning) state.timerRunning = true;
+
+      const mod = tile.type === 'rotator_straight' ? 2 : 4;
+      tile.rot = (tile.rot + 1) % mod;
+      state.moves++;
+
+      sound.playRatchet();
+      pulseHaptic(controller, 0.48, 30);
+
+      const pivot = tile.mesh.userData.visualPivot;
+      const startY = pivot.rotation.y;
+      const endY = startY - Math.PI / 2;
+      state.rotatingTiles = state.rotatingTiles.filter(a => a.tile !== tile);
+      state.rotatingTiles.push({
+        tile, pivot, startY, endY, t: 0, duration: 0.15,
+        onDone: () => {
+          pivot.rotation.y = -tile.rot * (Math.PI / 2);
+          checkAndTriggerSolution();
+        }
+      });
+
+      updateHUD();
+      updatePlaqueDisplay();
+      return true;
+    }
+
+    function checkSolvedGrid(grid, rows, cols) {
+      let startTile = null;
+      const portals = {};
+      let totalStars = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const t = grid[r][c];
+          if (!t) continue;
+          if (t.type === 'start') startTile = { r, c, tile: t };
+          if (t.type === 'portal') {
+            if (!portals[t.portalId]) portals[t.portalId] = [];
+            portals[t.portalId].push({ r, c, tile: t });
+          }
+          if (t.star) totalStars++;
+        }
+      }
+      if (!startTile) return null;
+
+      let { r, c } = startTile;
+      let outDir = getPorts(startTile.tile)[0];
+      const path = [{ r, c, enter: null, exit: outDir, tile: startTile.tile }];
+      const visited = new Set([`${r},${c},START`]);
+      const starSet = new Set();
+      if (startTile.tile.star) starSet.add(`${r},${c}`);
+
+      for (let guard = 0; guard < rows * cols * 4; guard++) {
+        const d = DIRS[outDir];
+        const nr = r + d.dr, nc = c + d.dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) return null;
+        const ntile = grid[nr][nc];
+        if (!ntile) return null;
+        const res = exitFromTile(ntile, d.opp);
+        if (!res) return null;
+        if (ntile.star) starSet.add(`${nr},${nc}`);
+
+        if (res === 'GOAL') {
+          path.push({ r: nr, c: nc, enter: d.opp, exit: null, tile: ntile });
+          return { path, starsOnPath: starSet.size, totalStars };
+        }
+        if (typeof res === 'object' && res.portal) {
+          const pair = portals[res.portal] || [];
+          const other = pair.find(p => p.r !== nr || p.c !== nc);
+          if (!other) return null;
+          const kIn = `${nr},${nc},PIN`, kOut = `${other.r},${other.c},POUT`;
+          if (visited.has(kIn) || visited.has(kOut)) return null;
+          visited.add(kIn); visited.add(kOut);
+          path.push({ r: nr, c: nc, enter: d.opp, exit: 'PORTAL_IN', tile: ntile });
+          const pOut = getPorts(other.tile)[0];
+          path.push({ r: other.r, c: other.c, enter: 'PORTAL_OUT', exit: pOut, tile: other.tile });
+          r = other.r; c = other.c; outDir = pOut;
+          continue;
+        }
+        const axis = (d.opp === 'N' || d.opp === 'S') ? 'NS' : 'EW';
+        const vkey = ntile.type === 'cross' ? `${nr},${nc},${axis}` : `${nr},${nc},ANY`;
+        if (visited.has(vkey)) return null;
+        visited.add(vkey);
+        path.push({ r: nr, c: nc, enter: d.opp, exit: res, tile: ntile });
+        r = nr; c = nc; outDir = res;
+      }
+      return null;
+    }
+
+    function buildBallPathSamples(pathSteps) {
+      const pts = [];
+      const y = 0.018 + (BASE_H + BALL_R) * TILE_SIZE;
+      const pushPt = (x, z, step, portalJump = false) => {
+        const isMetal = step.tile && (step.tile.kind === 'steel' || step.tile.kind === 'brass' || step.tile.kind === 'portal');
+        pts.push({ pos: new THREE.Vector3(x, y, z), tile: step.tile, isMetal, portalJump });
+      };
+
+      for (const step of pathSteps) {
+        const base = gridToLocal(step.r, step.c);
+        if (!step.enter) {
+          const e = DIRS[step.exit].edge;
+          for (let i = 0; i <= 8; i++) {
+            const f = i / 8;
+            pushPt(base.x + e[0] * TILE_SIZE * f, base.z + e[1] * TILE_SIZE * f, step);
+          }
+        } else if (!step.exit) {
+          const e = DIRS[step.enter].edge;
+          for (let i = 1; i <= 8; i++) {
+            const f = 1 - i / 8;
+            pushPt(base.x + e[0] * TILE_SIZE * f, base.z + e[1] * TILE_SIZE * f, step);
+          }
+        } else if (step.exit === 'PORTAL_IN') {
+          const e = DIRS[step.enter].edge;
+          for (let i = 1; i <= 6; i++) {
+            const f = 1 - i / 6;
+            pushPt(base.x + e[0] * TILE_SIZE * f, base.z + e[1] * TILE_SIZE * f, step);
+          }
+        } else if (step.enter === 'PORTAL_OUT') {
+          const e = DIRS[step.exit].edge;
+          // Jump point!
+          pushPt(base.x, base.z, step, true);
+          for (let i = 1; i <= 6; i++) {
+            const f = i / 6;
+            pushPt(base.x + e[0] * TILE_SIZE * f, base.z + e[1] * TILE_SIZE * f, step);
+          }
+        } else {
+          const eIn = DIRS[step.enter].edge, eOut = DIRS[step.exit].edge;
+          const isStraight = (eIn[0] === -eOut[0] && eIn[1] === -eOut[1]);
+          if (isStraight) {
+            for (let i = 1; i <= 10; i++) {
+              const f = i / 10;
+              pushPt(
+                base.x + (eIn[0] + (eOut[0] - eIn[0]) * f) * TILE_SIZE,
+                base.z + (eIn[1] + (eOut[1] - eIn[1]) * f) * TILE_SIZE,
+                step
+              );
+            }
+          } else {
+            const cx = eIn[0] + eOut[0], cz = eIn[1] + eOut[1];
+            const aStart = Math.atan2(eIn[1] - cz, eIn[0] - cx);
+            let aEnd = Math.atan2(eOut[1] - cz, eOut[0] - cx);
+            let diff = aEnd - aStart;
+            while (diff >  Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            for (let i = 1; i <= 14; i++) {
+              const ang = aStart + diff * (i / 14);
+              pushPt(
+                base.x + (cx + Math.cos(ang) * 0.5) * TILE_SIZE,
+                base.z + (cz + Math.sin(ang) * 0.5) * TILE_SIZE,
+                step
+              );
+            }
+          }
+        }
+      }
+
+      // Compute arc lengths (zero length across portal jump)
+      const lens = [0];
+      let total = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const d = pts[i].portalJump ? 0.0001 : pts[i].pos.distanceTo(pts[i - 1].pos);
+        total += d;
+        lens.push(total);
+      }
+      return { pts, lens, total };
+    }
+
+    function spawnPathPulseOrbs(pts) {
+      clearPathPulse();
+      const orbGeo = new THREE.SphereGeometry(0.011, 10, 10);
+      for (let i = 0; i < pts.length; i += 6) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: currentTheme === 'neon' ? 0x45f5ff : 0xffd260,
+          transparent: true, opacity: 0.45
+        });
+        const orb = new THREE.Mesh(orbGeo, mat);
+        orb.position.copy(pts[i].pos);
+        orb.position.y -= BALL_R * TILE_SIZE * 0.65;
+        orb.userData.phase = i * 0.2;
+        boardGroup.add(orb);
+        pathPulseOrbs.push(orb);
+      }
+    }
+
+    function checkAndTriggerSolution() {
+      if (state.solved) return;
+      const result = checkSolvedGrid(state.grid, state.rows, state.cols);
+      if (!result) return;
+
+      state.solved = true;
+      state.locked = true;
+      state.autoSolving = false;
+      clearHint();
+
+      const built = buildBallPathSamples(result.path);
+      state.ballPath = built.pts;
+      state.ballArcLens = built.lens;
+      state.ballTotalLen = built.total;
+      state.ballDist = 0;
+      state.ballVel = 0;
+      spawnPathPulseOrbs(built.pts);
+      ballGlowLight.intensity = 1.6;
+
+      if (state.tiltMode) {
+        state.tiltActive = true;
+        updatePlaqueDisplay('⚖ TRACK READY! TILT BOARD TO ROLL!');
+        document.getElementById('tilt-banner').classList.add('show');
+        sound.startRolling();
+        sound.updateRolling(0, false);
+        pulseAllHaptics(0.45, 70);
+      } else {
+        updatePlaqueDisplay('Track Complete! Rolling...');
+        sound.startRolling();
+        pulseAllHaptics(0.4, 80);
+      }
+    }
+
+    function collectGrooveStar(tile) {
+      if (!tile || !tile.star || tile.starCollected) return;
+      tile.starCollected = true;
+      state.collectedStars++;
+      if (tile.mesh.userData.starMesh) {
+        tile.mesh.userData.starMesh.visible = false;
+      }
+      const p = gridToLocal(tile.r, tile.c);
+      p.y += (BASE_H + 0.14) * TILE_SIZE;
+      spawnBurst(p, 16, [0xffe066, 0xffaa22, 0xffffff], false);
+      sound.playStar(state.collectedStars - 1);
+      pulseAllHaptics(0.5, 45);
+      updateHUD();
+      updatePlaqueDisplay();
+    }
+
+    function finishVictory() {
+      sound.stopRolling();
+      sound.playVictory();
+      pulseAllHaptics(0.85, 160);
+
+      state.timerRunning = false;
+      state.tiltActive = false;
+      state.targetTiltRx = state.targetTiltRz = 0;
+      document.getElementById('tilt-banner').classList.remove('show');
+      clearPathPulse();
+
+      // Big 3D confetti celebration from the Goal pocket!
+      if (state.ballMesh) {
+        spawnBurst(state.ballMesh.position.clone().add(new THREE.Vector3(0, 0.04, 0)), 52,
+          [0xffd24a, 0x45f5a6, 0xff5e8a, 0x52dcff, 0xffffff], true);
+      }
+
+      const lvl = state.activeLevel;
+      const allStars = state.totalGrooveStars === 0 || state.collectedStars >= state.totalGrooveStars;
+      let stars = 1;
+      if (allStars || state.moves <= lvl.par + 4) stars = 2;
+      if (allStars && state.moves <= lvl.par + 1) stars = 3;
+
+      if (!lvl.isRandom) saveRecord(lvl.id, stars, state.elapsedSec, state.moves);
+      updateHUD();
+      updatePlaqueDisplay(`${'★'.repeat(stars)} SOLVED IN ${state.moves} MOVES (${formatTime(state.elapsedSec)})!`);
+
+      if (!renderer.xr.isPresenting) {
+        document.getElementById('modal-title').textContent = stars === 3 ? 'Masterful Roll!' : 'Track Complete!';
+        document.getElementById('modal-sub').textContent = lvl.isRandom
+          ? `Random ${state.rows}×${state.cols} Puzzle Solved!`
+          : `Level ${lvl.id}: ${lvl.name} (${state.rows}×${state.cols})`;
+        document.getElementById('modal-moves').textContent = `${state.moves} / ${lvl.par}`;
+        document.getElementById('modal-time').textContent = formatTime(state.elapsedSec);
+        document.getElementById('modal-gstars').textContent = `${state.collectedStars} / ${state.totalGrooveStars}`;
+        document.getElementById('modal-stars').innerHTML =
+          [0, 1, 2].map(i => `<span class="${i < stars ? 'lit' : ''}">★</span>`).join('');
+        document.getElementById('modal-next').textContent = lvl.isRandom
+          ? 'New Random 🎲'
+          : (state.levelIdx < LEVELS.length - 1 ? 'Next Level ▶' : 'Play Again ↻');
+        document.getElementById('victory-modal').classList.add('show');
+      }
+    }
+
+    // =========================================================================
+    // 9. FULL BFS SOLVER (Slides + Turntable Rotations + Full Sequence for Solve!)
+    // =========================================================================
+    function solveFromCurrentState(maxStates = 48000, preferAllStars = true) {
+      const rows = state.rows, cols = state.cols;
+      const encode = (g) => {
+        let s = '';
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const t = g[r][c];
+            s += t ? `${t.type[0]}${t.type === 'rotator_curve' ? 'c' : t.type === 'rotator_straight' ? 's' : ''}${t.rot}${t.fixed ? 1 : 0}${t.star ? 1 : 0}${t.portalId || ''}|` : '_|';
+          }
+        }
+        return s;
+      };
+
+      const startGrid = state.grid.map(row => row.map(t => t ? {
+        type: t.type, rot: t.rot, fixed: t.fixed, star: t.star, portalId: t.portalId
+      } : null));
+      const startKey = encode(startGrid);
+
+      const queue = [{ grid: startGrid, key: startKey }];
+      const parent = new Map([[startKey, null]]);
+      const moveTaken = new Map();
+      let head = 0;
+      let fallbackKey = null;
+
+      const reconstruct = (k) => {
+        const moves = [];
+        let cur = k;
+        while (parent.get(cur) !== null) {
+          moves.push(moveTaken.get(cur));
+          cur = parent.get(cur);
+        }
+        moves.reverse();
+        return moves;
+      };
+
+      while (head < queue.length && parent.size < maxStates) {
+        const cur = queue[head++];
+        const g = cur.grid;
+
+        // 1. Slides
+        for (let er = 0; er < rows; er++) {
+          for (let ec = 0; ec < cols; ec++) {
+            if (g[er][ec] !== null) continue;
+            for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+              const tr = er + dr, tc = ec + dc;
+              if (tr < 0 || tr >= rows || tc < 0 || tc >= cols) continue;
+              const tile = g[tr][tc];
+              if (!tile || tile.fixed) continue;
+
+              const ng = g.map(row => row.slice());
+              ng[er][ec] = tile; ng[tr][tc] = null;
+              const key = encode(ng);
+              if (parent.has(key)) continue;
+              parent.set(key, cur.key);
+              moveTaken.set(key, { kind: 'slide', fromR: tr, fromC: tc, toR: er, toC: ec });
+
+              const sol = checkSolvedGrid(ng, rows, cols);
+              if (sol) {
+                if (!preferAllStars || sol.starsOnPath === sol.totalStars) return reconstruct(key);
+                if (!fallbackKey) fallbackKey = key;
+              }
+              queue.push({ grid: ng, key });
+            }
+          }
+        }
+
+        // 2. Turntable rotations
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const tile = g[r][c];
+            if (!isRotator(tile)) continue;
+            const mod = tile.type === 'rotator_straight' ? 2 : 4;
+            const nt = { ...tile, rot: (tile.rot + 1) % mod };
+            const ng = g.map(row => row.slice());
+            ng[r][c] = nt;
+            const key = encode(ng);
+            if (parent.has(key)) continue;
+            parent.set(key, cur.key);
+            moveTaken.set(key, { kind: 'rotate', r, c });
+
+            const sol = checkSolvedGrid(ng, rows, cols);
+            if (sol) {
+              if (!preferAllStars || sol.starsOnPath === sol.totalStars) return reconstruct(key);
+              if (!fallbackKey) fallbackKey = key;
+            }
+            queue.push({ grid: ng, key });
+          }
+        }
+      }
+      return fallbackKey ? reconstruct(fallbackKey) : null;
+    }
+
+    function showHint() {
+      if (state.locked || state.autoSolving) return;
+      clearHint();
+      sound.playClick();
+      const seq = solveFromCurrentState(state.rows >= 5 ? 60000 : 32000, true);
+      if (!seq || seq.length === 0) {
+        showToast('Too many moves away — try Reset or Undo!');
+        updatePlaqueDisplay('Tip: Press RESET or UNDO');
+        return;
+      }
+      const m = seq[0];
+      if (m.kind === 'rotate') {
+        const tile = state.grid[m.r][m.c];
+        if (!tile) return;
+        state.hintTile = tile;
+        tile.mesh.userData.hintRim.visible = true;
+        showToast('Rotate the highlighted brass turntable!');
+        updatePlaqueDisplay('Hint: Click/Pinch the green turntable');
+      } else {
+        const tile = state.grid[m.fromR][m.fromC];
+        if (!tile) return;
+        state.hintTile = tile;
+        tile.mesh.userData.hintRim.visible = true;
+        const pFrom = gridToLocal(m.fromR, m.fromC);
+        const pTo = gridToLocal(m.toR, m.toC);
+        const mid = pFrom.clone().lerp(pTo, 0.55);
+        const arrowY = TILE_SIZE * (BASE_H + WALL_H) + 0.045;
+        state.hintArrow.position.set(mid.x, arrowY, mid.z);
+        state.hintArrow.lookAt(boardGroup.localToWorld(new THREE.Vector3(pTo.x, arrowY, pTo.z)));
+        state.hintArrow.visible = true;
+        showToast(`Slide the green tile (${seq.length} moves to solve)!`);
+        updatePlaqueDisplay(`Hint: Slide green tile (${seq.length} left)`);
+      }
+    }
+
+    async function watchSolution() {
+      if (state.locked || state.autoSolving) return;
+      clearHint();
+      sound.playClick();
+      const seq = solveFromCurrentState(state.rows >= 5 ? 70000 : 40000, true);
+      if (!seq || seq.length === 0) {
+        showToast('Resetting first to demonstrate optimal solution...');
+        loadLevelObject(state.activeLevel, false);
+        setTimeout(() => watchSolution(), 260);
+        return;
+      }
+      state.autoSolving = true;
+      showToast(`Watching optimal ${seq.length}-move solution...`);
+      updatePlaqueDisplay(`Auto-Solving (${seq.length} moves)...`);
+
+      for (const m of seq) {
+        if (!state.autoSolving || state.solved) break;
+        if (m.kind === 'rotate') {
+          const tile = state.grid[m.r][m.c];
+          if (tile) commitRotate(tile, null, false);
+        } else {
+          const tile = state.grid[m.fromR][m.fromC];
+          if (tile) commitSlide(tile, m.toR, m.toC, null, false);
+        }
+        await new Promise(res => setTimeout(res, 290));
+      }
+      state.autoSolving = false;
+    }
+
+    // =========================================================================
+    // 10. ENDLESS PROCEDURAL PUZZLE GENERATOR (Guaranteed Solvable!)
+    // =========================================================================
+    let randomCounter = 0;
+    function generateRandomLevel(size = 4) {
+      const targetMinPath = size === 3 ? 5 : size === 4 ? 7 : 10;
+      const targetMovesMin = size === 3 ? 4 : size === 4 ? 6 : 7;
+      const targetMovesMax = size === 3 ? 9 : size === 4 ? 12 : 13;
+      const emptiesCount = size === 3 ? 1 : size === 4 ? 2 : 3;
+
+      const dirNames = ['N', 'E', 'S', 'W'];
+      const portPairToTile = (d1, d2, useSteel, useRotator, hasStar) => {
+        const set = new Set([d1, d2]);
+        const straight = (set.has('N') && set.has('S')) || (set.has('E') && set.has('W'));
+        if (straight) {
+          const rot = set.has('N') ? 0 : 1;
+          if (useRotator) return R_ST(rot, hasStar);
+          return useSteel ? F_ST(rot, hasStar) : ST(rot, hasStar);
+        }
+        let rot = 0;
+        if (set.has('N') && set.has('E')) rot = 0;
+        else if (set.has('E') && set.has('S')) rot = 1;
+        else if (set.has('S') && set.has('W')) rot = 2;
+        else rot = 3;
+        if (useRotator) return R_CV(rot, hasStar);
+        return useSteel ? F_CV(rot, hasStar) : CV(rot, hasStar);
+      };
+      const singleDirToRot = (d) => ({ S: 0, W: 1, N: 2, E: 3 }[d]);
+
+      for (let attempt = 0; attempt < 90; attempt++) {
+        // 1. Carve random simple path via randomized DFS
+        const sr = Math.floor(Math.random() * size);
+        const sc = Math.floor(Math.random() * size);
+        const path = [{ r: sr, c: sc }];
+        const used = new Set([`${sr},${sc}`]);
+
+        let stuck = false;
+        const maxLen = Math.min(size * size - emptiesCount - 1, targetMinPath + 3);
+        while (path.length < maxLen) {
+          const cur = path[path.length - 1];
+          const cands = dirNames
+            .map(dn => ({ dn, r: cur.r + DIRS[dn].dr, c: cur.c + DIRS[dn].dc }))
+            .filter(p => p.r >= 0 && p.r < size && p.c >= 0 && p.c < size && !used.has(`${p.r},${p.c}`));
+          if (cands.length === 0) { stuck = true; break; }
+          const pick = cands[Math.floor(Math.random() * cands.length)];
+          path.push({ r: pick.r, c: pick.c });
+          used.add(`${pick.r},${pick.c}`);
+        }
+        if (path.length < targetMinPath) continue;
+
+        // 2. Build solved grid
+        const grid = Array.from({ length: size }, () => Array(size).fill(null));
+        const starIndices = new Set();
+        const midCount = path.length - 2;
+        while (starIndices.size < Math.min(3, midCount)) {
+          starIndices.add(1 + Math.floor(Math.random() * midCount));
+        }
+
+        let steelPlaced = 0, rotPlaced = 0;
+        for (let i = 0; i < path.length; i++) {
+          const p = path[i];
+          if (i === 0) {
+            const nxt = path[1];
+            const dn = dirNames.find(k => p.r + DIRS[k].dr === nxt.r && p.c + DIRS[k].dc === nxt.c);
+            grid[p.r][p.c] = S(singleDirToRot(dn));
+          } else if (i === path.length - 1) {
+            const prv = path[i - 1];
+            const dn = dirNames.find(k => p.r + DIRS[k].dr === prv.r && p.c + DIRS[k].dc === prv.c);
+            grid[p.r][p.c] = G(singleDirToRot(dn));
+          } else {
+            const prv = path[i - 1], nxt = path[i + 1];
+            const d1 = dirNames.find(k => p.r + DIRS[k].dr === prv.r && p.c + DIRS[k].dc === prv.c);
+            const d2 = dirNames.find(k => p.r + DIRS[k].dr === nxt.r && p.c + DIRS[k].dc === nxt.c);
+            const useRot = size >= 4 && rotPlaced < 1 && Math.random() < 0.25;
+            const useSteel = !useRot && steelPlaced < 1 && Math.random() < 0.22;
+            if (useRot) rotPlaced++;
+            if (useSteel) steelPlaced++;
+            grid[p.r][p.c] = portPairToTile(d1, d2, useSteel, useRot, starIndices.has(i));
+          }
+        }
+
+        // Fill remaining non-path cells with blanks/decoys & leave emptiesCount nulls
+        const unused = [];
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+          if (!grid[r][c]) unused.push({ r, c });
+        }
+        if (unused.length < emptiesCount) continue;
+        // Shuffle unused
+        for (let i = unused.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [unused[i], unused[j]] = [unused[j], unused[i]];
+        }
+        for (let i = emptiesCount; i < unused.length; i++) {
+          const u = unused[i];
+          grid[u.r][u.c] = Math.random() < 0.65 ? BL() : (Math.random() < 0.5 ? ST(Math.floor(Math.random() * 2)) : CV(Math.floor(Math.random() * 4)));
+        }
+
+        // 3. Scramble by valid random moves & rotations
+        let lastSlide = '';
+        const scrambleSteps = 14 + Math.floor(Math.random() * 14);
+        for (let st = 0; st < scrambleSteps; st++) {
+          const opts = [];
+          for (let er = 0; er < size; er++) for (let ec = 0; ec < size; ec++) {
+            if (grid[er][ec] !== null) continue;
+            for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+              const tr = er + dr, tc = ec + dc;
+              if (tr >= 0 && tr < size && tc >= 0 && tc < size && grid[tr][tc] && !grid[tr][tc].fixed) {
+                if (`${tr},${tc}->${er},${ec}` !== lastSlide) opts.push({ kind: 'slide', tr, tc, er, ec });
+              }
+            }
+          }
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+            if (isRotator(grid[r][c])) opts.push({ kind: 'rot', r, c });
+          }
+          if (opts.length === 0) break;
+          const act = opts[Math.floor(Math.random() * opts.length)];
+          if (act.kind === 'slide') {
+            grid[act.er][act.ec] = grid[act.tr][act.tc];
+            grid[act.tr][act.tc] = null;
+            lastSlide = `${act.er},${act.ec}->${act.tr},${act.tc}`;
+          } else {
+            const t = grid[act.r][act.c];
+            const mod = t.type === 'rotator_straight' ? 2 : 4;
+            t.rot = (t.rot + 1) % mod;
+            lastSlide = '';
+          }
+        }
+
+        if (checkSolvedGrid(grid, size, size)) continue; // Already solved
+
+        // 4. Quick BFS check to verify clean par!
+        const prevRows = state.rows, prevCols = state.cols, prevGrid = state.grid;
+        state.rows = size; state.cols = size; state.grid = grid;
+        const seq = solveFromCurrentState(16000, true);
+        state.rows = prevRows; state.cols = prevCols; state.grid = prevGrid;
+
+        if (seq && seq.length >= targetMovesMin && seq.length <= targetMovesMax) {
+          randomCounter++;
+          return {
+            id: 1000 + randomCounter,
+            isRandom: true,
+            randomSize: size,
+            name: `Forge #${randomCounter}`,
+            subtitle: `Generated ${size}×${size} puzzle · BFS verified`,
+            par: seq.length,
+            grid
+          };
+        }
+      }
+      // Fallback: scramble an existing level of matching size
+      const fallback = LEVELS.find(l => l.grid.length === size) || LEVELS[0];
+      return { ...fallback, isRandom: true, randomSize: size, name: `Remix #${++randomCounter}` };
+    }
+
+    // =========================================================================
+    // 11. INTERACTION ENGINE (Mouse/Touch + VR Lasers + Quest 3 Bare-Hand Tracking)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let activeDrag = null;
+    let bgTiltDrag = null; // Desktop mouse tilt dragging in Tilt Mode
+
+    function getHitTargets() {
+      const targets = [...plaqueButtons];
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const t = state.grid[r][c];
+          if (t) targets.push(t.mesh.userData.hitMesh);
+        }
+      }
+      return targets;
+    }
+
+    function cycleTheme() {
+      const keys = ['maple', 'brass', 'neon'];
+      const next = keys[(keys.indexOf(currentTheme) + 1) % keys.length];
+      applyTheme(next);
+      showToast(`Theme: ${next.toUpperCase()}`);
+    }
+
+    function toggleTiltMode() {
+      state.tiltMode = !state.tiltMode;
+      const btn = document.getElementById('btn-tilt');
+      btn.textContent = state.tiltMode ? '⚖ Tilt: On' : '⚖ Tilt: Off';
+      btn.classList.toggle('active-toggle', state.tiltMode);
+      showToast(state.tiltMode ? 'Tilt-to-Roll ON: Tilt board once track connects!' : 'Auto-Roll ON');
+      updatePlaqueDisplay();
+    }
+
+    function triggerPlaqueAction(action, controller = null) {
+      sound.playClick();
+      pulseHaptic(controller, 0.4, 25);
+      if (action === 'prev')   loadLevel(state.levelIdx - 1);
+      if (action === 'next')   loadLevel(state.levelIdx + 1);
+      if (action === 'reset')  loadLevelObject(state.activeLevel, false);
+      if (action === 'undo')   undoMove(controller);
+      if (action === 'hint')   showHint();
+      if (action === 'solve')  watchSolution();
+      if (action === 'random') {
+        const sz = state.activeLevel.isRandom ? state.activeLevel.randomSize : state.rows;
+        loadLevelObject(generateRandomLevel(sz), false);
+        showToast(`Generated new ${sz}×${sz} solvable puzzle!`);
+      }
+      if (action === 'tilt')   toggleTiltMode();
+      if (action === 'theme')  cycleTheme();
+    }
+
+    function pressPlaqueButton(hitObj, controller = null) {
+      hitObj.position.z = hitObj.userData.baseZ - 0.009;
+      setTimeout(() => { hitObj.position.z = hitObj.userData.baseZ; }, 130);
+      triggerPlaqueAction(hitObj.userData.action, controller);
+    }
+
+    function beginInteraction(ray, controller = null) {
+      sound.unlock();
+      updateBoardPlane();
+      raycaster.ray.copy(ray);
+      const hits = raycaster.intersectObjects(getHitTargets(), false);
+      if (hits.length === 0) return false;
+
+      const hitObj = hits[0].object;
+      if (hitObj.userData.isPlaqueButton) {
+        pressPlaqueButton(hitObj, controller);
+        return true;
+      }
+
+      if (state.locked || state.autoSolving) return false;
+      const tileGroup = hitObj.userData.tileGroup;
+      if (!tileGroup) return false;
+      const tile = tileGroup.userData.tileData;
+
+      // Rotatable turntable!
+      if (isRotator(tile)) {
+        commitRotate(tile, controller, true);
+        return true;
+      }
+
+      if (tile.fixed) {
+        sound.playBump();
+        pulseHaptic(controller, 0.25, 45);
+        tileGroup.userData.shakeTime = 0.22;
+        return true;
+      }
+
+      const empties = getAdjacentEmpties(tile.r, tile.c);
+      if (empties.length === 0) {
+        sound.playBump();
+        pulseHaptic(controller, 0.18, 30);
+        tileGroup.userData.shakeTime = 0.18;
+        return true;
+      }
+
+      const planePt = new THREE.Vector3();
+      ray.intersectPlane(boardPlane, planePt);
+      const localOrigin = boardGroup.worldToLocal(planePt.clone());
+      sound.startDragScrape();
+
+      activeDrag = {
+        tile, empties,
+        originLocal: localOrigin,
+        lastProj: 0,
+        baseLocal: gridToLocal(tile.r, tile.c),
+        startTime: performance.now(),
+        bestEmpty: empties[0],
+        bestProgress: 0,
+        controller,
+      };
+      return true;
+    }
+
+    function updateDragFromWorldPoint(worldPt) {
+      if (!activeDrag) return;
+      const localPt = boardGroup.worldToLocal(worldPt.clone());
+      const delta = localPt.sub(activeDrag.originLocal);
+      let bestEmpty = activeDrag.empties[0];
+      let bestProj = 0;
+      for (const e of activeDrag.empties) {
+        const proj = delta.x * e.dc + delta.z * e.dr;
+        if (proj > bestProj) { bestProj = proj; bestEmpty = e; }
+      }
+      const clamped = Math.max(0, Math.min(TILE_SIZE, bestProj));
+      const vel = Math.abs(clamped - activeDrag.lastProj);
+      activeDrag.lastProj = clamped;
+      sound.updateDragScrape(vel);
+
+      activeDrag.bestEmpty = bestEmpty;
+      activeDrag.bestProgress = clamped / TILE_SIZE;
+      activeDrag.tile.mesh.position.set(
+        activeDrag.baseLocal.x + bestEmpty.dc * clamped,
+        activeDrag.baseLocal.y,
+        activeDrag.baseLocal.z + bestEmpty.dr * clamped
+      );
+    }
+
+    function updateDrag(ray) {
+      if (!activeDrag) return;
+      const planePt = new THREE.Vector3();
+      if (!ray.intersectPlane(boardPlane, planePt)) return;
+      updateDragFromWorldPoint(planePt);
+    }
+
+    function endInteraction() {
+      if (!activeDrag) return;
+      const d = activeDrag;
+      activeDrag = null;
+      sound.stopDragScrape();
+
+      const elapsed = performance.now() - d.startTime;
+      const isQuickTap = elapsed < 260 && d.bestProgress < 0.25;
+      if (isQuickTap || d.bestProgress >= 0.28) {
+        commitSlide(d.tile, d.bestEmpty.r, d.bestEmpty.c, d.controller, true);
+      } else {
+        state.animatingTiles.push({
+          tile: d.tile,
+          startPos: d.tile.mesh.position.clone(),
+          endPos: d.baseLocal.clone(),
+          t: 0, duration: 0.1,
+        });
+      }
+    }
+
+    function updateHoverFromRay(ray, reticle = null) {
+      if (state.hoveredTile) {
+        state.hoveredTile.mesh.userData.hoverRim.visible = false;
+        state.hoveredTile = null;
+      }
+      if (state.hoveredButton) {
+        state.hoveredButton.scale.set(1, 1, 1);
+        state.hoveredButton = null;
+      }
+
+      raycaster.ray.copy(ray);
+      const hits = raycaster.intersectObjects(getHitTargets(), false);
+      if (hits.length > 0) {
+        const hit = hits[0];
+        if (reticle) { reticle.visible = true; reticle.position.copy(hit.point); }
+        if (hit.object.userData.isPlaqueButton) {
+          state.hoveredButton = hit.object;
+          hit.object.scale.set(1.06, 1.06, 1.06);
+          renderer.domElement.style.cursor = 'pointer';
+          return hit.distance;
+        }
+        const tg = hit.object.userData.tileGroup;
+        if (tg && !state.locked && !state.autoSolving) {
+          const tile = tg.userData.tileData;
+          if (isRotator(tile) || (!tile.fixed && getAdjacentEmpties(tile.r, tile.c).length > 0)) {
+            state.hoveredTile = tile;
+            tg.userData.hoverRim.visible = true;
+            renderer.domElement.style.cursor = isRotator(tile) ? 'pointer' : 'grab';
+            return hit.distance;
+          }
+        }
+      }
+      if (reticle) reticle.visible = false;
+      renderer.domElement.style.cursor = state.tiltActive ? 'move' : 'default';
+      return null;
+    }
+
+    // Desktop Mouse / Touch events
+    function getPointerRay(ev) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      return raycaster.ray.clone();
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (ev) => {
+      if (renderer.xr.isPresenting || ev.button === 2) return;
+      if (state.tiltActive) {
+        bgTiltDrag = { startX: ev.clientX, startY: ev.clientY };
+        controls.enabled = false;
+        return;
+      }
+      const ray = getPointerRay(ev);
+      if (beginInteraction(ray, null)) {
+        controls.enabled = false;
+        renderer.domElement.style.cursor = 'grabbing';
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (ev) => {
+      if (renderer.xr.isPresenting) return;
+      if (bgTiltDrag && state.tiltActive) {
+        const dx = (ev.clientX - bgTiltDrag.startX) / 140;
+        const dy = (ev.clientY - bgTiltDrag.startY) / 140;
+        state.targetTiltRz = THREE.MathUtils.clamp(-dx * 0.28, -0.28, 0.28);
+        state.targetTiltRx = THREE.MathUtils.clamp(dy * 0.28, -0.28, 0.28);
+        return;
+      }
+      const ray = getPointerRay(ev);
+      if (activeDrag) updateDrag(ray);
+      else updateHoverFromRay(ray, null);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (renderer.xr.isPresenting) return;
+      if (bgTiltDrag) {
+        bgTiltDrag = null;
+        state.targetTiltRx = 0; state.targetTiltRz = 0;
+        controls.enabled = true;
+      }
+      if (activeDrag) { endInteraction(); controls.enabled = true; }
+    });
+
+    // =========================================================================
+    // 12. WEBXR CONTROLLERS, THUMBSTICKS, FACE BUTTONS, BARE-HAND TRACKING & MR
+    // =========================================================================
+    const xrControllers = [];
+    const controllerModelFactory = new XRControllerModelFactory();
+    const handModelFactory = new XRHandModelFactory();
+    const xrHands = [];
+    const tempMatrix = new THREE.Matrix4();
+
+    function getControllerRay(controller) {
+      tempMatrix.identity().extractRotation(controller.matrixWorld);
+      const origin = new THREE.Vector3().setFromMatrixPosition(controller.matrixWorld);
+      const dir = new THREE.Vector3(0, 0, -1).applyMatrix4(tempMatrix);
+      return new THREE.Ray(origin, dir);
+    }
+
+    function pulseHaptic(controller, intensity = 0.4, duration = 35) {
+      if (!controller || !controller.userData.inputSource) return;
+      const gp = controller.userData.inputSource.gamepad;
+      if (gp && gp.hapticActuators && gp.hapticActuators.length > 0) {
+        try { gp.hapticActuators[0].pulse(intensity, duration); } catch {}
+      }
+    }
+    function pulseAllHaptics(intensity, duration) {
+      for (const c of xrControllers) pulseHaptic(c, intensity, duration);
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const controller = renderer.xr.getController(i);
+      const beam = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -3.0)]),
+        new THREE.LineBasicMaterial({ color: 0xffd57a, transparent: true, opacity: 0.78 })
+      );
+      controller.add(beam);
+      controller.userData = { beam, inputSource: null, prevBtn4: false, prevBtn5: false, gripping: false, gripStartEuler: new THREE.Euler() };
+
+      const reticle = new THREE.Mesh(new THREE.SphereGeometry(0.01, 14, 14), new THREE.MeshBasicMaterial({ color: 0xffdf7e }));
+      reticle.visible = false; scene.add(reticle);
+      controller.userData.reticle = reticle;
+
+      controller.addEventListener('connected', (e) => {
+        controller.userData.inputSource = e.data;
+        beam.visible = !e.data.hand;
+      });
+      controller.addEventListener('disconnected', () => {
+        controller.userData.inputSource = null;
+        beam.visible = false; reticle.visible = false;
+      });
+      controller.addEventListener('selectstart', () => {
+        if (controller.userData.inputSource && controller.userData.inputSource.hand) return;
+        beginInteraction(getControllerRay(controller), controller);
+      });
+      controller.addEventListener('selectend', () => {
+        if (activeDrag && activeDrag.controller === controller) endInteraction();
+      });
+      controller.addEventListener('squeezestart', () => {
+        controller.userData.gripping = true;
+        controller.userData.gripStartEuler.setFromQuaternion(controller.quaternion, 'YXZ');
+      });
+      controller.addEventListener('squeezeend', () => {
+        controller.userData.gripping = false;
+        if (state.tiltActive) { state.targetTiltRx = 0; state.targetTiltRz = 0; }
+      });
+
+      scene.add(controller);
+      xrControllers.push(controller);
+
+      const grip = renderer.xr.getControllerGrip(i);
+      grip.add(controllerModelFactory.createControllerModel(grip));
+      scene.add(grip);
+
+      // Bare-Hand Tracking setup (Quest 3!)
+      const hand = renderer.xr.getHand(i);
+      hand.add(handModelFactory.createHandModel(hand, 'mesh'));
+      hand.userData = {
+        pinching: false,
+        dragTile: null,
+        lastPokeTime: 0,
+        lastIndexLocal: new THREE.Vector3(),
+        hasLastPos: false,
+      };
+      scene.add(hand);
+      xrHands.push(hand);
+    }
+
+    function updateVRControllerInputs(dt) {
+      for (const c of xrControllers) {
+        const src = c.userData.inputSource;
+        if (!src || src.hand) continue;
+        const gp = src.gamepad;
+        const handedness = src.handedness || 'right';
+
+        // 1. Ray hover / drag
+        const ray = getControllerRay(c);
+        if (activeDrag && activeDrag.controller === c) {
+          updateDrag(ray);
+        } else if (!activeDrag) {
+          const dist = updateHoverFromRay(ray, c.userData.reticle);
+          c.userData.beam.scale.z = dist !== null ? dist / 3.0 : 1;
+        }
+
+        // 2. Grip-tilt wrist control when Tilt Mode is active!
+        if (state.tiltActive && c.userData.gripping) {
+          const curE = new THREE.Euler().setFromQuaternion(c.quaternion, 'YXZ');
+          const dPitch = curE.x - c.userData.gripStartEuler.x;
+          const dRoll  = curE.z - c.userData.gripStartEuler.z;
+          state.targetTiltRx = THREE.MathUtils.clamp(-dPitch * 0.9, -0.28, 0.28);
+          state.targetTiltRz = THREE.MathUtils.clamp(dRoll * 0.9, -0.28, 0.28);
+        }
+
+        if (!gp) continue;
+
+        // 3. Thumbsticks: comfort height/reach (or tilt ball in Tilt Mode!)
+        const axX = Math.abs(gp.axes[2] || 0) > 0.16 ? gp.axes[2] : 0;
+        const axY = Math.abs(gp.axes[3] || 0) > 0.16 ? gp.axes[3] : 0;
+        if (state.tiltActive && (axX !== 0 || axY !== 0)) {
+          state.targetTiltRz = THREE.MathUtils.clamp(-axX * 0.28, -0.28, 0.28);
+          state.targetTiltRx = THREE.MathUtils.clamp(axY * 0.28, -0.28, 0.28);
+        } else if (!state.tiltActive) {
+          if (handedness === 'left') {
+            if (axY !== 0) playRig.position.y = THREE.MathUtils.clamp(playRig.position.y - axY * dt * 0.45, 0.45, 1.35);
+            if (axX !== 0) playRig.position.x = THREE.MathUtils.clamp(playRig.position.x + axX * dt * 0.45, -0.6, 0.6);
+          } else {
+            if (axY !== 0) playRig.position.z = THREE.MathUtils.clamp(playRig.position.z + axY * dt * 0.48, -1.35, -0.35);
+            if (axX !== 0) boardPivot.rotation.x = THREE.MathUtils.clamp(boardPivot.rotation.x + axX * dt * 0.45, -0.15, 0.48);
+          }
+        }
+
+        // 4. Face buttons A/X (button 4) & B/Y (button 5)
+        const b4 = gp.buttons[4] && gp.buttons[4].pressed;
+        const b5 = gp.buttons[5] && gp.buttons[5].pressed;
+        if (b4 && !c.userData.prevBtn4) {
+          if (handedness === 'left') undoMove(c); else showHint();
+        }
+        if (b5 && !c.userData.prevBtn5) {
+          if (handedness === 'left') loadLevelObject(state.activeLevel, false);
+          else loadLevel(state.levelIdx + 1);
+        }
+        c.userData.prevBtn4 = !!b4;
+        c.userData.prevBtn5 = !!b5;
+      }
+    }
+
+    // Bare-Hand Tracking Poke & Pinch Engine (Quest 3!)
+    const _idxPos = new THREE.Vector3();
+    const _thbPos = new THREE.Vector3();
+    function updateBareHandTracking() {
+      const now = performance.now();
+      for (const hand of xrHands) {
+        const indexTip = hand.joints && hand.joints['index-finger-tip'];
+        const thumbTip = hand.joints && hand.joints['thumb-tip'];
+        if (!indexTip || !indexTip.visible) { hand.userData.hasLastPos = false; continue; }
+
+        indexTip.getWorldPosition(_idxPos);
+
+        // 1. Direct index-finger poke on 3D plaque buttons
+        if (now - hand.userData.lastPokeTime > 380) {
+          for (const btn of plaqueButtons) {
+            const bWorld = btn.getWorldPosition(new THREE.Vector3());
+            if (_idxPos.distanceTo(bWorld) < 0.048) {
+              hand.userData.lastPokeTime = now;
+              pressPlaqueButton(btn, null);
+              break;
+            }
+          }
+        }
+
+        // Convert index fingertip into boardGroup local space
+        const idxLocal = boardGroup.worldToLocal(_idxPos.clone());
+        const pinchDist = (thumbTip && thumbTip.visible)
+          ? _idxPos.distanceTo(thumbTip.getWorldPosition(_thbPos))
+          : 1.0;
+        const isPinching = pinchDist < 0.026;
+
+        // Find tile under fingertip
+        const col = Math.round(idxLocal.x / TILE_SIZE + (state.cols - 1) / 2);
+        const row = Math.round(idxLocal.z / TILE_SIZE + (state.rows - 1) / 2);
+        const withinHeight = idxLocal.y > -0.02 && idxLocal.y < TILE_SIZE * (BASE_H + WALL_H) + 0.055;
+        const tile = (row >= 0 && row < state.rows && col >= 0 && col < state.cols) ? state.grid[row][col] : null;
+
+        // Pinch-to-grab / Pinch-to-rotate
+        if (isPinching && !hand.userData.pinching && withinHeight && tile && !state.locked && !state.autoSolving) {
+          hand.userData.pinching = true;
+          if (isRotator(tile)) {
+            commitRotate(tile, null, true);
+          } else if (!tile.fixed) {
+            const empties = getAdjacentEmpties(tile.r, tile.c);
+            if (empties.length > 0) {
+              sound.startDragScrape();
+              activeDrag = {
+                tile, empties,
+                originLocal: idxLocal.clone(),
+                lastProj: 0,
+                baseLocal: gridToLocal(tile.r, tile.c),
+                startTime: now,
+                bestEmpty: empties[0], bestProgress: 0,
+                controller: hand,
+              };
+            }
+          }
+        } else if (isPinching && activeDrag && activeDrag.controller === hand) {
+          updateDragFromWorldPoint(_idxPos);
+        } else if (!isPinching && hand.userData.pinching) {
+          hand.userData.pinching = false;
+          if (activeDrag && activeDrag.controller === hand) endInteraction();
+        }
+
+        // Direct Finger Poke-Push (no pinch needed — just push a tile sideways into an empty slot!)
+        if (!isPinching && !activeDrag && withinHeight && tile && !state.locked && !state.autoSolving && now - hand.userData.lastPokeTime > 260) {
+          if (isRotator(tile) && hand.userData.hasLastPos && (hand.userData.lastIndexLocal.y - idxLocal.y) > 0.008) {
+            hand.userData.lastPokeTime = now;
+            commitRotate(tile, null, true);
+          } else if (!tile.fixed && hand.userData.hasLastPos) {
+            const move = idxLocal.clone().sub(hand.userData.lastIndexLocal);
+            if (move.length() > 0.012) {
+              const empties = getAdjacentEmpties(tile.r, tile.c);
+              for (const e of empties) {
+                const dot = move.x * e.dc + move.z * e.dr;
+                if (dot > 0.011) {
+                  hand.userData.lastPokeTime = now;
+                  commitSlide(tile, e.r, e.c, null, true);
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        hand.userData.lastIndexLocal.copy(idxLocal);
+        hand.userData.hasLastPos = true;
+      }
+    }
+
+    // WebXR VR & Mixed Reality Session Launchers
+    const vrBtn = document.getElementById('btn-enter-vr');
+    const mrBtn = document.getElementById('btn-enter-mr');
+    let currentXRSession = null;
+    let isMRSession = false;
+
+    async function startXRMode(mode) {
+      sound.unlock();
+      if (currentXRSession) { await currentXRSession.end(); return; }
+      try {
+        const opts = {
+          optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+        };
+        if (mode === 'immersive-ar') opts.optionalFeatures.push('plane-detection', 'anchors');
+        const session = await navigator.xr.requestSession(mode, opts);
+        currentXRSession = session;
+        isMRSession = (mode === 'immersive-ar');
+        document.body.classList.add('xr-active');
+
+        if (isMRSession) {
+          scene.background = null;
+          scene.fog = null;
+          envGroup.visible = false;
+        }
+
+        session.addEventListener('end', () => {
+          currentXRSession = null;
+          isMRSession = false;
+          document.body.classList.remove('xr-active');
+          envGroup.visible = true;
+          applyTheme(currentTheme);
+          vrBtn.textContent = '⚡ Enter VR';
+          mrBtn.textContent = '🪟 Enter MR';
+        });
+
+        await renderer.xr.setSession(session);
+        if (isMRSession) mrBtn.textContent = 'Exit MR'; else vrBtn.textContent = 'Exit VR';
+      } catch (err) {
+        showToast(`Could not start ${mode}: ${err.message || err}`);
+      }
+    }
+
+    async function initWebXRButtons() {
+      const checkMode = async (mode, btn, readyLabel, fallbackLabel) => {
+        if ('xr' in navigator) {
+          try {
+            if (await navigator.xr.isSessionSupported(mode)) {
+              btn.textContent = readyLabel;
+              btn.classList.remove('unsupported');
+              btn.onclick = () => startXRMode(mode);
+              return;
+            }
+          } catch {}
+        }
+        btn.textContent = fallbackLabel;
+        btn.classList.add('unsupported');
+        btn.onclick = () => showToast(`Open over HTTPS in Meta Quest 3 Browser for ${mode === 'immersive-ar' ? 'Mixed Reality passthrough' : 'immersive VR'}!`);
+      };
+      await checkMode('immersive-vr', vrBtn, '⚡ Enter VR', 'VR Ready');
+      await checkMode('immersive-ar', mrBtn, '🪟 Enter MR', 'MR Ready');
+    }
+    initWebXRButtons();
+
+    // =========================================================================
+    // 13. DESKTOP HUD & CONTROLS WIRING
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+    }
+    function hideVictoryModal() { document.getElementById('victory-modal').classList.remove('show'); }
+
+    function updateHUD() {
+      const lvl = state.activeLevel;
+      const prefix = lvl.isRandom ? 'Random' : `Level ${lvl.id}`;
+      document.getElementById('hud-level-name').innerHTML =
+        `${prefix} · ${lvl.name} <span class="grid-badge">${state.rows}×${state.cols}</span>`;
+      document.getElementById('hud-moves').textContent = `${state.moves} / ${lvl.par}`;
+      document.getElementById('hud-groove-stars').textContent = `${state.collectedStars} / ${state.totalGrooveStars}`;
+      document.getElementById('hud-timer').textContent = formatTime(state.elapsedSec);
+      const best = lvl.isRandom ? 0 : getSavedRecord(lvl.id).stars;
+      document.getElementById('hud-best-stars').innerHTML =
+        [0, 1, 2].map(i => `<span class="${i < best ? 'lit' : ''}">★</span>`).join('');
+      document.getElementById('hud-total-stars').textContent = `${getTotalStars()}/${LEVELS.length * 3}`;
+      document.getElementById('btn-undo').disabled = state.undoStack.length === 0 || state.locked;
+
+      const pills = document.getElementById('level-pills');
+      pills.innerHTML = '';
+      LEVELS.forEach((l, i) => {
+        const rows = l.grid.length;
+        const btn = document.createElement('button');
+        btn.className = 'lvl-pill'
+          + (!lvl.isRandom && i === state.levelIdx ? ' active' : '')
+          + (rows >= 5 ? ' big-board' : '')
+          + (l.special ? ' special' : '');
+        btn.title = `Level ${l.id}: ${l.name} (${rows}×${l.grid[0].length})`;
+        const s = getSavedRecord(l.id).stars;
+        btn.innerHTML = `<span>${l.id}</span>${s ? `<span class="pill-stars">${'★'.repeat(s)}</span>` : ''}`;
+        btn.onclick = () => { sound.playClick(); loadLevel(i); };
+        pills.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-prev').onclick = () => { sound.playClick(); loadLevel(state.levelIdx - 1); };
+    document.getElementById('btn-next').onclick = () => { sound.playClick(); loadLevel(state.levelIdx + 1); };
+    document.getElementById('btn-undo').onclick = () => undoMove(null);
+    document.getElementById('btn-reset').onclick = () => { sound.playClick(); loadLevelObject(state.activeLevel, false); };
+    document.getElementById('btn-hint').onclick = () => showHint();
+    document.getElementById('btn-solve').onclick = () => watchSolution();
+    document.getElementById('btn-tilt').onclick = () => { sound.playClick(); toggleTiltMode(); };
+    document.getElementById('select-theme').onchange = (e) => { sound.playClick(); applyTheme(e.target.value); };
+    document.getElementById('btn-autoroll-now').onclick = () => {
+      if (state.tiltActive) {
+        state.tiltActive = false;
+        state.targetTiltRx = state.targetTiltRz = 0;
+        document.getElementById('tilt-banner').classList.remove('show');
+      }
+    };
+
+    document.getElementById('btn-random').onclick = () => {
+      sound.playClick();
+      document.getElementById('random-modal').classList.add('show');
+    };
+    document.getElementById('rnd-close').onclick = () => document.getElementById('random-modal').classList.remove('show');
+    document.querySelectorAll('[data-rnd]').forEach(btn => {
+      btn.onclick = () => {
+        sound.playClick();
+        const sz = parseInt(btn.getAttribute('data-rnd'), 10);
+        document.getElementById('random-modal').classList.remove('show');
+        loadLevelObject(generateRandomLevel(sz), false);
+        showToast(`Generated new ${sz}×${sz} solvable puzzle!`);
+      };
+    });
+
+    document.getElementById('btn-mute').onclick = (e) => {
+      sound.muted = !sound.muted;
+      if (sound.muted) { sound.stopRolling(); sound.stopDragScrape(); }
+      e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
+      e.currentTarget.classList.toggle('active-toggle', sound.muted);
+    };
+    document.getElementById('btn-vr-view').onclick = (e) => {
+      sound.playClick();
+      state.vrPreview = !state.vrPreview;
+      e.currentTarget.classList.toggle('active-toggle', state.vrPreview);
+      smoothFrameCamera(false);
+    };
+
+    document.getElementById('modal-replay').onclick = () => { sound.playClick(); loadLevelObject(state.activeLevel, false); };
+    document.getElementById('modal-next').onclick = () => {
+      sound.playClick();
+      if (state.activeLevel.isRandom) {
+        loadLevelObject(generateRandomLevel(state.activeLevel.randomSize), false);
+      } else {
+        loadLevel(state.levelIdx < LEVELS.length - 1 ? state.levelIdx + 1 : 0);
+      }
+    };
+
+    // Keyboard controls (shortcuts + WASD/Arrows for Tilt-to-Roll)
+    const keysDown = new Set();
+    window.addEventListener('keydown', (e) => {
+      keysDown.add(e.code);
+      if (e.key === 'r' || e.key === 'R') loadLevelObject(state.activeLevel, false);
+      if (e.key === 'h' || e.key === 'H') showHint();
+      if (e.key === 'z' || e.key === 'Z') undoMove(null);
+      if (e.key === 't' || e.key === 'T') toggleTiltMode();
+      if (e.key === 'm' || e.key === 'M') document.getElementById('btn-mute').click();
+      if (e.key === '[') loadLevel(state.levelIdx - 1);
+      if (e.key === ']') loadLevel(state.levelIdx + 1);
+    });
+    window.addEventListener('keyup', (e) => keysDown.delete(e.code));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      smoothFrameCamera(true);
+    });
+
+    // =========================================================================
+    // 14. MAIN ANIMATION LOOP (Auto-Roll, Tilt Physics, Particles, WebXR)
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const prevBallPos = new THREE.Vector3();
+    let lastPortalSampleIdx = -1;
+
+    function samplePathAtDist(dist) {
+      const lens = state.ballArcLens;
+      const pts = state.ballPath;
+      let lo = 0, hi = lens.length - 1;
+      while (lo < hi - 1) {
+        const mid = (lo + hi) >> 1;
+        if (lens[mid] <= dist) lo = mid; else hi = mid;
+      }
+      const segLen = Math.max(0.00001, lens[hi] - lens[lo]);
+      const t = THREE.MathUtils.clamp((dist - lens[lo]) / segLen, 0, 1);
+      const pos = new THREE.Vector3().lerpVectors(pts[lo].pos, pts[hi].pos, t);
+      const tangent = pts[hi].pos.clone().sub(pts[lo].pos);
+      if (tangent.lengthSq() > 0.0000001) tangent.normalize(); else tangent.set(1, 0, 0);
+      return { idx: lo, pos, tangent, sample: pts[hi], portalJump: pts[hi].portalJump };
+    }
+
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Speedrun timer
+      if (state.timerRunning) {
+        state.elapsedSec += dt;
+        document.getElementById('hud-timer').textContent = formatTime(state.elapsedSec);
+        const wholeHalf = Math.floor(state.elapsedSec * 2);
+        if (wholeHalf !== state.lastPlaqueSec) {
+          state.lastPlaqueSec = wholeHalf;
+          updatePlaqueDisplay();
+        }
+      }
+
+      // Smooth camera transition
+      if (state.camLerp && !renderer.xr.isPresenting) {
+        state.camLerp.t = Math.min(1, state.camLerp.t + dt * 2.8);
+        const k = 1 - Math.pow(1 - state.camLerp.t, 3);
+        camera.position.lerpVectors(state.camLerp.fromPos, state.camLerp.toPos, k);
+        controls.target.lerpVectors(state.camLerp.fromTarget, state.camLerp.toTarget, k);
+        if (state.camLerp.t >= 1) state.camLerp = null;
+      }
+
+      if (!renderer.xr.isPresenting) {
+        controls.update();
+      } else {
+        updateVRControllerInputs(dt);
+        updateBareHandTracking();
+      }
+
+      // Keyboard tilt control in Tilt-to-Roll mode
+      if (state.tiltActive && !bgTiltDrag && !renderer.xr.isPresenting) {
+        let kx = 0, kz = 0;
+        if (keysDown.has('ArrowRight') || keysDown.has('KeyD')) kx += 1;
+        if (keysDown.has('ArrowLeft')  || keysDown.has('KeyA')) kx -= 1;
+        if (keysDown.has('ArrowDown')  || keysDown.has('KeyS')) kz += 1;
+        if (keysDown.has('ArrowUp')    || keysDown.has('KeyW')) kz -= 1;
+        state.targetTiltRz = -kx * 0.25;
+        state.targetTiltRx =  kz * 0.25;
+      }
+
+      // Smoothly tilt boardPivot (returns to level when not tilting)
+      if (state.tiltActive || Math.abs(state.tiltRx) > 0.001 || Math.abs(state.tiltRz) > 0.001) {
+        const rate = Math.min(1, dt * 8);
+        state.tiltRx = THREE.MathUtils.lerp(state.tiltRx, state.targetTiltRx, rate);
+        state.tiltRz = THREE.MathUtils.lerp(state.tiltRz, state.targetTiltRz, rate);
+        boardPivot.rotation.x = state.tiltRx;
+        boardPivot.rotation.z = state.tiltRz;
+      }
+
+      // Tile sliding animations
+      for (let i = state.animatingTiles.length - 1; i >= 0; i--) {
+        const a = state.animatingTiles[i];
+        a.t = Math.min(1, a.t + dt / a.duration);
+        const ease = 1 - Math.pow(1 - a.t, 3);
+        a.tile.mesh.position.lerpVectors(a.startPos, a.endPos, ease);
+        if (a.t >= 1) {
+          state.animatingTiles.splice(i, 1);
+          if (a.onDone) a.onDone();
+        }
+      }
+
+      // Turntable 90-deg rotation animations
+      for (let i = state.rotatingTiles.length - 1; i >= 0; i--) {
+        const a = state.rotatingTiles[i];
+        a.t = Math.min(1, a.t + dt / a.duration);
+        const ease = 1 - Math.pow(1 - a.t, 3);
+        a.pivot.rotation.y = THREE.MathUtils.lerp(a.startY, a.endY, ease);
+        if (a.t >= 1) {
+          state.rotatingTiles.splice(i, 1);
+          if (a.onDone) a.onDone();
+        }
+      }
+
+      // Tile shake + spinning collectible stars + pulsing portals
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const t = state.grid[r][c];
+          if (!t) continue;
+          const ud = t.mesh.userData;
+          if (ud.shakeTime > 0) {
+            ud.shakeTime = Math.max(0, ud.shakeTime - dt);
+            const base = gridToLocal(t.r, t.c);
+            t.mesh.position.x = base.x + Math.sin(ud.shakeTime * 95) * ud.shakeTime * 0.022;
+            if (ud.shakeTime === 0) t.mesh.position.x = base.x;
+          }
+          if (ud.starMesh && ud.starMesh.visible) {
+            ud.starMesh.rotation.y = elapsed * 2.4 + r + c;
+            ud.starMesh.position.y = BASE_H + 0.16 + Math.sin(elapsed * 3.8 + r + c) * 0.022;
+          }
+          if (t.portalDiscMesh) {
+            const s = 0.92 + Math.sin(elapsed * 5) * 0.08;
+            t.portalDiscMesh.scale.set(s, s, 1);
+          }
+        }
+      }
+
+      // Hint highlight pulse
+      if (state.hintTile) {
+        MATS.hintGlow.opacity = 0.55 + Math.sin(elapsed * 7) * 0.35;
+        if (state.hintArrow) {
+          state.hintArrow.position.y = TILE_SIZE * (BASE_H + WALL_H) + 0.045 + Math.sin(elapsed * 6) * 0.01;
+        }
+      }
+
+      // Running groove light orbs
+      for (const orb of pathPulseOrbs) {
+        const wave = 0.35 + 0.65 * Math.max(0, Math.sin(elapsed * 7 - orb.userData.phase));
+        orb.material.opacity = wave * 0.72;
+        orb.scale.setScalar(0.7 + wave * 0.6);
+      }
+
+      // Floating workshop dust motes
+      if (dustPoints && envGroup.visible) {
+        dustPoints.rotation.y = elapsed * 0.02;
+        dustPoints.position.y = Math.sin(elapsed * 0.6) * 0.03;
+      }
+
+      // 3D particles (confetti, stars, portal sparks)
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life += dt;
+        p.vel.y -= p.gravity * dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+        p.mesh.rotation.x += p.rotVel.x * dt;
+        p.mesh.rotation.y += p.rotVel.y * dt;
+        p.mesh.material.opacity = Math.max(0, 1 - p.life / p.maxLife);
+        if (p.life >= p.maxLife) {
+          boardGroup.remove(p.mesh);
+          p.mesh.material.dispose();
+          particles.splice(i, 1);
+        }
+      }
+
+      // Ball movement along verified groove spline (Auto-Roll OR Manual Tilt Physics!)
+      if (state.ballPath && state.ballMesh) {
+        prevBallPos.copy(state.ballMesh.position);
+
+        if (state.tiltActive) {
+          const cur = samplePathAtDist(state.ballDist);
+          const g = 3.2;
+          const ax = -g * Math.sin(state.tiltRz);
+          const az =  g * Math.sin(state.tiltRx);
+          const accel = ax * cur.tangent.x + az * cur.tangent.z;
+          state.ballVel += accel * dt;
+          state.ballVel *= Math.exp(-1.55 * dt); // Rolling resistance
+          state.ballDist += state.ballVel * dt;
+
+          if (state.ballDist < 0) {
+            state.ballDist = 0;
+            if (state.ballVel < -0.15) sound.playBump();
+            state.ballVel = -state.ballVel * 0.25;
+          }
+          sound.updateRolling(Math.abs(state.ballVel) * 1.4, cur.sample.isMetal);
+        } else {
+          const frac = state.ballDist / Math.max(0.001, state.ballTotalLen);
+          const speed = 0.58 + Math.sin(frac * Math.PI) * 0.55;
+          state.ballDist = Math.min(state.ballTotalLen, state.ballDist + speed * dt);
+          const cur = samplePathAtDist(state.ballDist);
+          sound.updateRolling(speed * 1.15, cur.sample.isMetal);
+        }
+
+        const nowSample = samplePathAtDist(Math.min(state.ballTotalLen, state.ballDist));
+        state.ballMesh.position.copy(nowSample.pos);
+        ballGlowLight.position.set(nowSample.pos.x, nowSample.pos.y + 0.05, nowSample.pos.z);
+
+        // Portal jump visual flash & chime!
+        if (nowSample.portalJump && lastPortalSampleIdx !== nowSample.idx) {
+          lastPortalSampleIdx = nowSample.idx;
+          sound.playPortal();
+          pulseAllHaptics(0.6, 70);
+          spawnBurst(nowSample.pos, 18, [0x3df5ff, 0x80ffff, 0xffffff], false);
+        }
+
+        // Collect groove star as ball crosses tile!
+        if (nowSample.sample.tile && nowSample.sample.tile.star && !nowSample.sample.tile.starCollected) {
+          const tileCenter = gridToLocal(nowSample.sample.tile.r, nowSample.sample.tile.c);
+          const distXZ = Math.hypot(nowSample.pos.x - tileCenter.x, nowSample.pos.z - tileCenter.z);
+          if (distXZ < TILE_SIZE * 0.32) collectGrooveStar(nowSample.sample.tile);
+        }
+
+        // Physically accurate rolling spin
+        const moveVec = state.ballMesh.position.clone().sub(prevBallPos);
+        const stepDist = moveVec.length();
+        if (stepDist > 0.00001 && !nowSample.portalJump) {
+          const axis = new THREE.Vector3(moveVec.z, 0, -moveVec.x).normalize();
+          state.ballMesh.rotateOnWorldAxis(axis, stepDist / (BALL_R * TILE_SIZE));
+        }
+
+        if (state.ballDist >= state.ballTotalLen - 0.001) {
+          state.ballPath = null;
+          lastPortalSampleIdx = -1;
+          ballGlowLight.intensity = 0;
+          finishVictory();
+        }
+      }
+
+      renderer.render(scene, camera);
+    });
+
+    // Boot Level 1!
+    loadLevel(0, true);
+  </script>
+</body>
+</html>
