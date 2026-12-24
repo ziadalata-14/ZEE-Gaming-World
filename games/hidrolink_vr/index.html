@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>HydroLink VR — Subterranean Pipe Puzzle</title>
+<style>
+  :root {
+    --cyan: #38e8ff;
+    --emerald: #2ee68a;
+    --brass: #d4a44e;
+    --bg: #070d14;
+    --panel: rgba(8, 18, 28, 0.78);
+    --border: rgba(56, 232, 255, 0.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    color: #e6f4ff;
+    touch-action: none;
+  }
+  #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #hud {
+    position: fixed; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px 20px; z-index: 10;
+    transition: opacity 0.35s ease;
+  }
+  #hud.vr-hidden { opacity: 0; pointer-events: none !important; }
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  }
+  .brand-card, .stats-card {
+    pointer-events: auto;
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .brand-title {
+    font-size: 1.15rem; font-weight: 800; letter-spacing: 0.08em;
+    background: linear-gradient(90deg, #7df4ff, #38e8ff, #f5cd79);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-sub { font-size: 0.72rem; color: #8cb2cc; letter-spacing: 0.06em; margin-top: 2px; }
+  .stats-card {
+    display: flex; align-items: center; gap: 18px;
+  }
+  .stat { display: flex; flex-direction: column; align-items: center; min-width: 58px; }
+  .stat-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: #7fa7c4; }
+  .stat-val { font-size: 1.15rem; font-weight: 700; color: #eff8ff; font-variant-numeric: tabular-nums; }
+  .stat-val.cyan { color: var(--cyan); }
+  .stat-val.emerald { color: var(--emerald); }
+  .bottom-bar {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+  }
+  .controls-group {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--panel);
+    color: #e6f4ff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:hover { background: rgba(24, 52, 76, 0.9); border-color: var(--cyan); box-shadow: 0 0 14px rgba(56,232,255,0.28); }
+  .btn:active { transform: scale(0.95); }
+  .btn.primary {
+    background: linear-gradient(135deg, #0b6e8a, #1499b8);
+    border-color: #6df2ff;
+    box-shadow: 0 0 18px rgba(56, 232, 255, 0.35);
+  }
+  .btn.success {
+    background: linear-gradient(135deg, #117a49, #1ec977);
+    border-color: #7bffbf;
+    box-shadow: 0 0 20px rgba(46, 230, 138, 0.45);
+  }
+  .btn.vr-btn {
+    background: linear-gradient(135deg, #a6711f, #d9a441);
+    color: #0b1117; font-weight: 800;
+    border-color: #ffe29a;
+    box-shadow: 0 0 20px rgba(212, 164, 78, 0.45);
+  }
+  .btn.vr-btn:disabled {
+    opacity: 0.55; cursor: not-allowed; filter: grayscale(0.5);
+  }
+  .hint-pill {
+    pointer-events: none;
+    background: rgba(8, 18, 28, 0.65);
+    border: 1px solid rgba(140, 178, 204, 0.22);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.74rem;
+    color: #9dc2dc;
+  }
+  #victory-banner {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.88);
+    pointer-events: none; opacity: 0; z-index: 15;
+    background: rgba(6, 24, 22, 0.88);
+    border: 2px solid var(--emerald);
+    border-radius: 18px;
+    padding: 22px 34px; text-align: center;
+    box-shadow: 0 0 45px rgba(46, 230, 138, 0.4);
+    backdrop-filter: blur(10px);
+    transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1.3, 0.36, 1);
+  }
+  #victory-banner.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  #victory-banner h2 {
+    font-size: 1.55rem; letter-spacing: 0.08em; color: #7dffbf; margin-bottom: 6px;
+  }
+  #victory-banner p { font-size: 0.9rem; color: #cbeee0; margin-bottom: 14px; }
+  @media (max-width: 640px) {
+    #hud { padding: 10px 12px; }
+    .hint-pill { display: none; }
+    .stats-card { gap: 12px; padding: 8px 12px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+
+<div id="hud">
+  <div class="top-bar">
+    <div class="brand-card">
+      <div class="brand-title">HYDROLINK VR</div>
+      <div class="brand-sub">SUBTERRANEAN HYDRO-LAB • WEBXR</div>
+    </div>
+    <div class="stats-card">
+      <div class="stat">
+        <span class="stat-label">Level</span>
+        <span class="stat-val" id="hud-level">1</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Grid</span>
+        <span class="stat-val" id="hud-grid">4×4</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Moves</span>
+        <span class="stat-val" id="hud-moves">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Flow</span>
+        <span class="stat-val cyan" id="hud-flow">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="controls-group">
+      <button class="btn" id="btn-reset">Reset</button>
+      <button class="btn" id="btn-hint">Hint</button>
+      <button class="btn" id="btn-sfx">SFX: ON</button>
+      <button class="btn" id="btn-gfx">Graphics: ULTRA</button>
+      <button class="btn success" id="btn-next" style="display:none;">Next Level →</button>
+    </div>
+    <div class="hint-pill">Click/Tap pipe to rotate • Drag to orbit • VR Laser + Trigger</div>
+    <div class="controls-group">
+      <button class="btn vr-btn" id="btn-vr">ENTER VR</button>
+    </div>
+  </div>
+</div>
+
+<div id="victory-banner">
+  <h2>FLOW ESTABLISHED!</h2>
+  <p id="victory-detail">Collector tank filled in 0 moves.</p>
+  <button class="btn success" id="btn-banner-next">Next Level →</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================================
+   1. AUDIO SYNTHESIZER (Procedural Web Audio — Zero External Dependencies)
+   ============================================================================ */
+class HydroAudio {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+    this.leakGain = null;
+    this.leakTarget = 0;
+  }
+
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this._initLeakLoop();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  _initLeakLoop() {
+    if (!this.ctx) return;
+    const bufferSize = this.ctx.sampleRate * 2;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 3200;
+    filter.Q.value = 1.4;
+
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.0;
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start();
+
+    this.leakGain = gain;
+  }
+
+  setEnabled(flag) {
+    this.enabled = flag;
+    if (!flag && this.leakGain && this.ctx) {
+      this.leakGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+    }
+  }
+
+  setLeakIntensity(count) {
+    this.leakTarget = Math.min(count, 4) * 0.018;
+    if (!this.ctx || !this.leakGain) return;
+    const val = this.enabled ? this.leakTarget : 0;
+    this.leakGain.gain.setTargetAtTime(val, this.ctx.currentTime, 0.12);
+  }
+
+  playRotate() {
+    if (!this.enabled) return;
+    this.unlock();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    // Metallic brass clunk
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(195, now);
+    osc.frequency.exponentialRampToValueAtTime(78, now + 0.09);
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.12);
+
+    // Subtle latch click
+    const osc2 = this.ctx.createOscillator();
+    const g2 = this.ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(640, now + 0.04);
+    osc2.frequency.exponentialRampToValueAtTime(320, now + 0.09);
+    g2.gain.setValueAtTime(0.07, now + 0.04);
+    g2.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc2.connect(g2); g2.connect(this.ctx.destination);
+    osc2.start(now + 0.04); osc2.stop(now + 0.11);
+  }
+
+  playWaterStep(depth = 1) {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const baseFreq = 260 + Math.min(depth, 16) * 28;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.11);
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.15);
+  }
+
+  playButton() {
+    if (!this.enabled) return;
+    this.unlock();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+    g.gain.setValueAtTime(0.11, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.09);
+  }
+
+  playHint() {
+    if (!this.enabled) return;
+    this.unlock();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.06);
+      g.gain.setValueAtTime(0.09, now + idx * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.22);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.24);
+    });
+  }
+
+  playVictory() {
+    if (!this.enabled) return;
+    this.unlock();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
+    notes.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(f, now + i * 0.09);
+      g.gain.setValueAtTime(0.12, now + i * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.65);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.68);
+    });
+  }
+}
+
+const audio = new HydroAudio();
+
+/* ============================================================================
+   2. PROCEDURAL PBR TEXTURES & STUDIO ENVIRONMENT MAP
+   ============================================================================ */
+function makeBrushedMetalTexture(baseHex, streakHex, contrast = 28) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 1600; i++) {
+    const y = Math.random() * 512;
+    const len = 40 + Math.random() * 240;
+    const x = Math.random() * 512;
+    ctx.fillStyle = Math.random() > 0.5 ? streakHex : 'rgba(0,0,0,0.12)';
+    ctx.globalAlpha = 0.06 + Math.random() * (contrast / 255);
+    ctx.fillRect(x, y, len, 1 + Math.random() * 1.5);
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeWetTileTextures() {
+  const c = document.createElement('canvas');
+  const r = document.createElement('canvas');
+  c.width = c.height = 512;
+  r.width = r.height = 512;
+  const ctx = c.getContext('2d');
+  const rctx = r.getContext('2d');
+
+  ctx.fillStyle = '#111d28';
+  ctx.fillRect(0, 0, 512, 512);
+  rctx.fillStyle = '#999999';
+  rctx.fillRect(0, 0, 512, 512);
+
+  const tiles = 4;
+  const step = 512 / tiles;
+  for (let gx = 0; gx < tiles; gx++) {
+    for (let gy = 0; gy < tiles; gy++) {
+      const shade = 20 + Math.floor(Math.random() * 14);
+      ctx.fillStyle = `rgb(${shade}, ${shade + 14}, ${shade + 26})`;
+      ctx.fillRect(gx * step + 4, gy * step + 4, step - 8, step - 8);
+
+      // Wet sheen patch in roughness map (darker = shinier/wetter)
+      const wet = 45 + Math.floor(Math.random() * 60);
+      rctx.fillStyle = `rgb(${wet}, ${wet}, ${wet})`;
+      rctx.fillRect(gx * step + 5, gy * step + 5, step - 10, step - 10);
+    }
+  }
+  // Grout lines
+  ctx.strokeStyle = '#070e14';
+  ctx.lineWidth = 6;
+  rctx.strokeStyle = '#dddddd';
+  rctx.lineWidth = 6;
+  for (let i = 0; i <= tiles; i++) {
+    ctx.beginPath(); ctx.moveTo(i * step, 0); ctx.lineTo(i * step, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * step); ctx.lineTo(512, i * step); ctx.stroke();
+    rctx.beginPath(); rctx.moveTo(i * step, 0); rctx.lineTo(i * step, 512); rctx.stroke();
+    rctx.beginPath(); rctx.moveTo(0, i * step); rctx.lineTo(512, i * step); rctx.stroke();
+  }
+  // Subtle damp puddle variations
+  for (let i = 0; i < 12; i++) {
+    const px = Math.random() * 512, py = Math.random() * 512, rad = 35 + Math.random() * 75;
+    const grad = rctx.createRadialGradient(px, py, 2, px, py, rad);
+    grad.addColorStop(0, 'rgba(18,18,18,0.85)');
+    grad.addColorStop(1, 'rgba(18,18,18,0)');
+    rctx.fillStyle = grad;
+    rctx.beginPath(); rctx.arc(px, py, rad, 0, Math.PI * 2); rctx.fill();
+  }
+
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(6, 6);
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const roughMap = new THREE.CanvasTexture(r);
+  roughMap.wrapS = roughMap.wrapT = THREE.RepeatWrapping;
+  roughMap.repeat.set(6, 6);
+
+  return { map, roughMap };
+}
+
+function makeSteamTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0, 'rgba(200, 238, 255, 0.32)');
+  g.addColorStop(0.5, 'rgba(140, 200, 235, 0.12)');
+  g.addColorStop(1, 'rgba(100, 170, 210, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeButtonLabelTexture(text, subColor = '#38e8ff') {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0d1a26';
+  ctx.fillRect(0, 0, 256, 96);
+  ctx.strokeStyle = subColor;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(5, 5, 246, 86);
+  ctx.fillStyle = '#eff9ff';
+  ctx.font = 'bold 34px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 49);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeGaugeDialTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f2ece1';
+  ctx.beginPath(); ctx.arc(128, 128, 120, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#1b2733';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  for (let i = 0; i <= 20; i++) {
+    const ang = Math.PI * 0.75 + (i / 20) * Math.PI * 1.5;
+    const inner = i % 5 === 0 ? 86 : 98;
+    ctx.strokeStyle = i >= 16 ? '#c83232' : '#1b2733';
+    ctx.lineWidth = i % 5 === 0 ? 4 : 2;
+    ctx.beginPath();
+    ctx.moveTo(128 + Math.cos(ang) * inner, 128 + Math.sin(ang) * inner);
+    ctx.lineTo(128 + Math.cos(ang) * 112, 128 + Math.sin(ang) * 112);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#1b2733';
+  ctx.font = 'bold 26px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('PSI', 128, 188);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createHydroEnvMap(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0a1724);
+
+  const stripGeo = new THREE.PlaneGeometry(8, 1.4);
+  const topStrip = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xdff7ff, side: THREE.DoubleSide }));
+  topStrip.position.set(0, 5, 0);
+  topStrip.rotation.x = Math.PI / 2;
+  envScene.add(topStrip);
+
+  const cyanPanel = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshBasicMaterial({ color: 0x26b9e8, side: THREE.DoubleSide }));
+  cyanPanel.position.set(-6, 1.5, 1);
+  cyanPanel.rotation.y = Math.PI / 2;
+  envScene.add(cyanPanel);
+
+  const warmPanel = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshBasicMaterial({ color: 0xe3a857, side: THREE.DoubleSide }));
+  warmPanel.position.set(6, 1.5, 1);
+  warmPanel.rotation.y = -Math.PI / 2;
+  envScene.add(warmPanel);
+
+  const backRim = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), new THREE.MeshBasicMaterial({ color: 0x3b6e8c, side: THREE.DoubleSide }));
+  backRim.position.set(0, 2, -6);
+  envScene.add(backRim);
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  return rt.texture;
+}
+
+/* ============================================================================
+   3. CUSTOM WEBXR-SAFE GLSL ANIMATED WATER SHADER
+   ============================================================================ */
+function createWaterShaderMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: true,
+    uniforms: {
+      uTime: { value: 0 },
+      uFill: { value: 0 },
+      uSolved: { value: 0 },
+      uColorDeep: { value: new THREE.Color(0x0566b8) },
+      uColorBright: { value: new THREE.Color(0x3af0ff) },
+      uColorSolved: { value: new THREE.Color(0x28f5a0) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDir = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uFill;
+      uniform float uSolved;
+      uniform vec3 uColorDeep;
+      uniform vec3 uColorBright;
+      uniform vec3 uColorSolved;
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDir;
+
+      void main() {
+        if (uFill <= 0.01) discard;
+        // Animated caustic bands flowing along tube UVs
+        float flow1 = sin(vUv.x * 18.0 - uTime * 5.2 + sin(vUv.y * 10.0 + uTime * 2.1) * 0.7);
+        float flow2 = sin(vUv.x * 31.0 - uTime * 7.4 - vUv.y * 12.0);
+        float caustic = smoothstep(0.15, 0.95, (flow1 * 0.6 + flow2 * 0.4) * 0.5 + 0.5);
+
+        // Fresnel edge highlight
+        float ndotv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 2.1);
+
+        vec3 baseCol = mix(uColorDeep, uColorBright, caustic * 0.65 + fresnel * 0.55);
+        vec3 solvedTint = mix(baseCol, uColorSolved, uSolved * 0.42);
+
+        // Specular sparkle streak
+        float sparkle = pow(caustic, 5.0) * 0.45;
+        vec3 finalCol = solvedTint + vec3(0.55, 0.95, 1.0) * (sparkle + fresnel * 0.35);
+
+        float alpha = clamp(uFill * 0.92, 0.0, 0.94);
+        gl_FragColor = vec4(finalCol, alpha);
+      }
+    `
+  });
+}
+
+/* ============================================================================
+   4. SCENE, RENDERER, LIGHTING & SUBTERRANEAN HYDRO-LAB CHAMBER
+   ============================================================================ */
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060d15);
+scene.fog = new THREE.FogExp2(0x060d15, 0.075);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.05, 50);
+camera.position.set(0, 1.56, 1.85);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+container.appendChild(renderer.domElement);
+
+scene.environment = createHydroEnvMap(renderer);
+
+// VR Player Rig (positions VR user comfortably facing the vertical hydro-board)
+const vrRig = new THREE.Group();
+vrRig.position.set(0, 0, 0);
+scene.add(vrRig);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.52, -1.65);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.enablePan = false;
+controls.minDistance = 1.45;
+controls.maxDistance = 4.6;
+controls.minPolarAngle = Math.PI * 0.28;
+controls.maxPolarAngle = Math.PI * 0.65;
+controls.minAzimuthAngle = -Math.PI * 0.38;
+controls.maxAzimuthAngle = Math.PI * 0.38;
+controls.update();
+
+// Shared PBR Materials
+const brassTex = makeBrushedMetalTexture('#b8893a', '#f7d88b', 34);
+const steelTex = makeBrushedMetalTexture('#3a4856', '#8ea4ba', 28);
+const copperTex = makeBrushedMetalTexture('#a85936', '#e6986e', 30);
+const wetTile = makeWetTileTextures();
+
+const matBrass = new THREE.MeshStandardMaterial({
+  map: brassTex, metalness: 0.88, roughness: 0.26, envMapIntensity: 1.35
+});
+const matSteel = new THREE.MeshStandardMaterial({
+  map: steelTex, metalness: 0.82, roughness: 0.34, envMapIntensity: 1.15
+});
+const matDarkSteel = new THREE.MeshStandardMaterial({
+  color: 0x1a2530, metalness: 0.75, roughness: 0.44
+});
+const matCopper = new THREE.MeshStandardMaterial({
+  map: copperTex, metalness: 0.86, roughness: 0.28, envMapIntensity: 1.2
+});
+const matRubber = new THREE.MeshStandardMaterial({
+  color: 0x15191e, metalness: 0.05, roughness: 0.85
+});
+const matGlass = new THREE.MeshPhysicalMaterial({
+  color: 0xdff7ff,
+  metalness: 0.05,
+  roughness: 0.07,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.05,
+  transparent: true,
+  opacity: 0.30,
+  envMapIntensity: 1.85,
+  depthWrite: false
+});
+const matWetFloor = new THREE.MeshStandardMaterial({
+  map: wetTile.map,
+  roughnessMap: wetTile.roughMap,
+  roughness: 0.55,
+  metalness: 0.18
+});
+
+// Lighting
+const ambientLight = new THREE.HemisphereLight(0x88c8ef, 0x162432, 0.72);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xeef9ff, 1.55);
+keyLight.position.set(1.6, 4.2, 2.2);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 12;
+keyLight.shadow.camera.left = -3.2;
+keyLight.shadow.camera.right = 3.2;
+keyLight.shadow.camera.top = 3.2;
+keyLight.shadow.camera.bottom = -2.2;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+const cyanBounce = new THREE.PointLight(0x28d7ff, 2.4, 8, 1.6);
+cyanBounce.position.set(-2.0, 1.7, -0.6);
+scene.add(cyanBounce);
+
+const warmAccent = new THREE.PointLight(0xffb454, 1.8, 8, 1.6);
+warmAccent.position.set(2.1, 2.4, -0.8);
+scene.add(warmAccent);
+
+// Build Subterranean Hydro-Lab VR Chamber
+const chamberGroup = new THREE.Group();
+scene.add(chamberGroup);
+const ultraObjects = []; // Objects toggled off in High mode if needed
+
+function buildHydroChamber() {
+  // Wet tiled floor
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 48), matWetFloor);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  chamberGroup.add(floor);
+
+  // Recessed floor drain grate under the board
+  const grateFrame = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.03, 0.9), matDarkSteel);
+  grateFrame.position.set(0, 0.015, -1.65);
+  chamberGroup.add(grateFrame);
+  for (let i = -8; i <= 8; i++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 0.82), matSteel);
+    bar.position.set(i * 0.2, 0.02, -1.65);
+    chamberGroup.add(bar);
+  }
+
+  // Curved subterranean tunnel shell
+  const tunnelGeo = new THREE.CylinderGeometry(5.8, 5.8, 14, 32, 1, true, 0, Math.PI);
+  const tunnelMat = new THREE.MeshStandardMaterial({
+    color: 0x0e1a26, roughness: 0.72, metalness: 0.25, side: THREE.BackSide
+  });
+  const tunnel = new THREE.Mesh(tunnelGeo, tunnelMat);
+  tunnel.rotation.z = Math.PI / 2;
+  tunnel.rotation.y = Math.PI / 2;
+  tunnel.position.set(0, 0, -1.0);
+  chamberGroup.add(tunnel);
+
+  // Back bulkhead wall
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.5), new THREE.MeshStandardMaterial({
+    map: wetTile.map, roughnessMap: wetTile.roughMap, color: 0x5c758a, roughness: 0.65, metalness: 0.2
+  }));
+  backWall.position.set(0, 2.8, -3.2);
+  backWall.receiveShadow = true;
+  chamberGroup.add(backWall);
+
+  // Arched steel ribs
+  const ribGeo = new THREE.TorusGeometry(5.55, 0.14, 10, 36, Math.PI);
+  for (let z = -3.0; z <= 3.0; z += 1.9) {
+    const rib = new THREE.Mesh(ribGeo, matDarkSteel);
+    rib.position.set(0, 0, z);
+    chamberGroup.add(rib);
+  }
+
+  // Wall copper conduits
+  const conduitGeo = new THREE.CylinderGeometry(0.055, 0.055, 11, 12);
+  conduitGeo.rotateX(Math.PI / 2);
+  [[-4.4, 2.1], [-4.4, 2.38], [4.4, 2.1], [4.4, 2.38]].forEach(([x, y]) => {
+    const pipe = new THREE.Mesh(conduitGeo, matCopper);
+    pipe.position.set(x, y, -0.5);
+    chamberGroup.add(pipe);
+  });
+
+  // Overhead caged lamps with soft volumetric light cones
+  const coneGeo = new THREE.ConeGeometry(1.5, 3.2, 24, 1, true);
+  const coneMat = new THREE.MeshBasicMaterial({
+    color: 0x79e2ff, transparent: true, opacity: 0.045, side: THREE.DoubleSide,
+    depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  [-1.7, 0, 1.7].forEach((x) => {
+    const lampGroup = new THREE.Group();
+    lampGroup.position.set(x, 3.85, -1.45);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 8), matDarkSteel);
+    stem.position.y = 0.35;
+    lampGroup.add(stem);
+
+    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.22, 16), matSteel);
+    lampGroup.add(hood);
+
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe6fbff }));
+    bulb.position.y = -0.1;
+    lampGroup.add(bulb);
+
+    // Cage rings
+    const cage = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 6, 16), matBrass);
+    cage.rotation.x = Math.PI / 2;
+    cage.position.y = -0.14;
+    lampGroup.add(cage);
+
+    const cone = new THREE.Mesh(coneGeo, coneMat);
+    cone.position.y = -1.72;
+    lampGroup.add(cone);
+    ultraObjects.push(cone);
+
+    chamberGroup.add(lampGroup);
+  });
+}
+buildHydroChamber();
+
+// Ambient Rising Steam Wisps
+const steamTex = makeSteamTexture();
+const steamSprites = [];
+for (let i = 0; i < 18; i++) {
+  const mat = new THREE.SpriteMaterial({
+    map: steamTex, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const sp = new THREE.Sprite(mat);
+  const s = 0.65 + Math.random() * 0.9;
+  sp.scale.set(s, s, 1);
+  sp.position.set((Math.random() - 0.5) * 6.5, Math.random() * 2.8, -2.9 + Math.random() * 2.2);
+  sp.userData = { speed: 0.14 + Math.random() * 0.22, phase: Math.random() * Math.PI * 2, baseX: sp.position.x };
+  scene.add(sp);
+  steamSprites.push(sp);
+}
+
+/* ============================================================================
+   5. BOARD ASSEMBLY, SOURCE & DESTINATION TANKS, DIEGETIC 3D CONTROLS
+   ============================================================================ */
+const BOARD_Z = -1.65;
+const BOARD_Y = 1.56;
+const BOARD_SIZE = 1.68; // Total grid interior width/height
+
+const boardRoot = new THREE.Group();
+boardRoot.position.set(0, BOARD_Y, BOARD_Z);
+scene.add(boardRoot);
+
+// Heavy Hydro-Lab Board Chassis
+const chassis = new THREE.Mesh(
+  new THREE.BoxGeometry(BOARD_SIZE + 0.26, BOARD_SIZE + 0.26, 0.14),
+  matDarkSteel
+);
+chassis.position.z = -0.09;
+chassis.castShadow = true;
+chassis.receiveShadow = true;
+boardRoot.add(chassis);
+
+// Brass corner trim rails
+const trimH = new THREE.Mesh(new THREE.BoxGeometry(BOARD_SIZE + 0.30, 0.045, 0.16), matBrass);
+trimH.position.set(0, BOARD_SIZE / 2 + 0.13, -0.08);
+boardRoot.add(trimH);
+const trimB = trimH.clone();
+trimB.position.y = -(BOARD_SIZE / 2 + 0.13);
+boardRoot.add(trimB);
+
+const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.045, BOARD_SIZE + 0.30, 0.16), matBrass);
+trimL.position.set(-(BOARD_SIZE / 2 + 0.13), 0, -0.08);
+boardRoot.add(trimL);
+const trimR = trimL.clone();
+trimR.position.x = BOARD_SIZE / 2 + 0.13;
+boardRoot.add(trimR);
+
+// Floor support legs beneath the board
+[-0.78, 0.78].forEach((lx) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, BOARD_Y - BOARD_SIZE / 2, 12), matSteel);
+  leg.position.set(lx, -(BOARD_SIZE / 2 + (BOARD_Y - BOARD_SIZE / 2) / 2), -0.08);
+  leg.castShadow = true;
+  boardRoot.add(leg);
+});
+
+// Container groups for dynamic level elements
+const tilesGroup = new THREE.Group();
+boardRoot.add(tilesGroup);
+
+const connectorPipesGroup = new THREE.Group();
+boardRoot.add(connectorPipesGroup);
+
+// Hover highlight ring
+const hoverRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.42, 0.47, 32),
+  new THREE.MeshBasicMaterial({ color: 0x5df5ff, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+);
+hoverRing.visible = false;
+hoverRing.position.z = 0.02;
+boardRoot.add(hoverRing);
+
+// SOURCE TANK (Left)
+const sourceTankGroup = new THREE.Group();
+sourceTankGroup.position.set(-(BOARD_SIZE / 2 + 0.58), 0, -0.02);
+boardRoot.add(sourceTankGroup);
+
+let impellerMesh = null;
+let psiNeedle = null;
+const sourceWaterMat = createWaterShaderMaterial();
+sourceWaterMat.uniforms.uFill.value = 1.0;
+
+function buildSourceTank() {
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.14, 24), matSteel);
+  base.position.y = -0.58;
+  sourceTankGroup.add(base);
+
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.28, 0.14, 24), matBrass);
+  cap.position.y = 0.58;
+  sourceTankGroup.add(cap);
+
+  // Brass tie rods
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.18, 8), matBrass);
+    rod.position.set(Math.cos(a) * 0.255, 0, Math.sin(a) * 0.255);
+    sourceTankGroup.add(rod);
+  }
+
+  // Swirling inner water
+  const waterCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.96, 24), sourceWaterMat);
+  waterCyl.position.y = -0.02;
+  sourceTankGroup.add(waterCyl);
+
+  // Outer clear glass
+  const glassCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.04, 24), matGlass);
+  sourceTankGroup.add(glassCyl);
+
+  // Spinning impeller inside Source Tank
+  impellerMesh = new THREE.Group();
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 12), matBrass);
+  impellerMesh.add(hub);
+  for (let i = 0; i < 4; i++) {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.018), matSteel);
+    blade.rotation.y = (i * Math.PI) / 4;
+    blade.rotation.x = 0.35;
+    impellerMesh.add(blade);
+  }
+  impellerMesh.position.y = -0.22;
+  sourceTankGroup.add(impellerMesh);
+
+  // Analog PSI Gauge mounted on top
+  const gaugeGroup = new THREE.Group();
+  gaugeGroup.position.set(0, 0.78, 0.06);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 24), matBrass);
+  rim.rotation.x = Math.PI / 2;
+  gaugeGroup.add(rim);
+
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.125, 24), new THREE.MeshBasicMaterial({ map: makeGaugeDialTexture() }));
+  dial.position.z = 0.027;
+  gaugeGroup.add(dial);
+
+  psiNeedle = new THREE.Group();
+  psiNeedle.position.z = 0.032;
+  const needleBar = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.095, 0.005), new THREE.MeshBasicMaterial({ color: 0xd62828 }));
+  needleBar.position.y = 0.035;
+  psiNeedle.add(needleBar);
+  gaugeGroup.add(psiNeedle);
+  sourceTankGroup.add(gaugeGroup);
+
+  // Source Label plaque
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshBasicMaterial({ map: makeButtonLabelTexture('SOURCE', '#38e8ff') }));
+  plaque.position.set(0, -0.76, 0.12);
+  sourceTankGroup.add(plaque);
+}
+buildSourceTank();
+
+// DESTINATION COLLECTOR TANK (Right)
+const destTankGroup = new THREE.Group();
+destTankGroup.position.set(BOARD_SIZE / 2 + 0.58, 0, -0.02);
+boardRoot.add(destTankGroup);
+
+const destWaterMat = createWaterShaderMaterial();
+destWaterMat.uniforms.uFill.value = 1.0;
+let destWaterMesh = null;
+let destPourStream = null;
+let destBeaconMat = null;
+let destBeaconLight = null;
+
+function buildDestTank() {
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.14, 24), matSteel);
+  base.position.y = -0.58;
+  destTankGroup.add(base);
+
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.28, 0.14, 24), matBrass);
+  cap.position.y = 0.58;
+  destTankGroup.add(cap);
+
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.18, 8), matBrass);
+    rod.position.set(Math.cos(a) * 0.255, 0, Math.sin(a) * 0.255);
+    destTankGroup.add(rod);
+  }
+
+  // Graduated glass markings on the front
+  for (let i = 0; i < 7; i++) {
+    const y = -0.4 + i * 0.13;
+    const w = i % 2 === 0 ? 0.09 : 0.05;
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(w, 0.008, 0.006), new THREE.MeshBasicMaterial({ color: 0xbdeeff }));
+    tick.position.set(0, y, 0.242);
+    destTankGroup.add(tick);
+  }
+
+  // Rising collector water cylinder (pivot at bottom)
+  const waterGeo = new THREE.CylinderGeometry(0.215, 0.215, 0.96, 24);
+  waterGeo.translate(0, 0.48, 0);
+  destWaterMesh = new THREE.Mesh(waterGeo, destWaterMat);
+  destWaterMesh.position.y = -0.50;
+  destWaterMesh.scale.y = 0.001;
+  destWaterMesh.visible = false;
+  destTankGroup.add(destWaterMesh);
+
+  // Pouring stream inside collector tank
+  destPourStream = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.038, 0.92, 12), createWaterShaderMaterial());
+  destPourStream.material.uniforms.uFill.value = 1.0;
+  destPourStream.position.set(-0.08, 0.0, 0);
+  destPourStream.visible = false;
+  destTankGroup.add(destPourStream);
+
+  // Outer clear glass
+  const glassCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.04, 24), matGlass);
+  destTankGroup.add(glassCyl);
+
+  // Status Beacon on top
+  const beaconBase = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.08, 16), matDarkSteel);
+  beaconBase.position.y = 0.69;
+  destTankGroup.add(beaconBase);
+
+  destBeaconMat = new THREE.MeshStandardMaterial({
+    color: 0xff6b35, emissive: 0xff4511, emissiveIntensity: 1.5, roughness: 0.2
+  });
+  const beaconBulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), destBeaconMat);
+  beaconBulb.position.y = 0.78;
+  destTankGroup.add(beaconBulb);
+
+  destBeaconLight = new THREE.PointLight(0xff5522, 1.2, 2.5);
+  destBeaconLight.position.set(0, 0.85, 0.12);
+  destTankGroup.add(destBeaconLight);
+
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.14), new THREE.MeshBasicMaterial({ map: makeButtonLabelTexture('TARGET', '#2ee68a') }));
+  plaque.position.set(0, -0.76, 0.12);
+  destTankGroup.add(plaque);
+}
+buildDestTank();
+
+// DIEGETIC 3D BUTTON CONSOLE (Mounted below the board for effortless VR play)
+const diegeticButtons = [];
+const consoleBar = new THREE.Mesh(new THREE.BoxGeometry(BOARD_SIZE + 0.1, 0.20, 0.14), matDarkSteel);
+consoleBar.position.set(0, -(BOARD_SIZE / 2 + 0.27), 0.02);
+boardRoot.add(consoleBar);
+
+function createDiegeticButton(id, label, x, colorHex, onClick) {
+  const grp = new THREE.Group();
+  grp.position.set(x, -(BOARD_SIZE / 2 + 0.27), 0.095);
+
+  const housing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.04), matSteel);
+  grp.add(housing);
+
+  const faceMat = new THREE.MeshStandardMaterial({
+    map: makeButtonLabelTexture(label, colorHex),
+    roughness: 0.35, metalness: 0.2,
+    emissive: new THREE.Color(colorHex),
+    emissiveIntensity: 0.12
+  });
+  const face = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.115, 0.025), faceMat);
+  face.position.z = 0.022;
+  face.userData = { isDiegeticBtn: true, btnId: id, onClick, grp, faceMat, baseColor: colorHex };
+  grp.add(face);
+
+  boardRoot.add(grp);
+  diegeticButtons.push(face);
+  return face;
+}
+
+const diegReset = createDiegeticButton('reset', 'RESET', -0.58, '#38e8ff', () => resetCurrentLevel());
+const diegHint  = createDiegeticButton('hint',  'HINT',  -0.19, '#f5c451', () => triggerHint());
+const diegSfx   = createDiegeticButton('sfx',   'SFX ON', 0.19, '#38e8ff', () => toggleSfx());
+const diegNext  = createDiegeticButton('next',  'NEXT',   0.58, '#2ee68a', () => nextLevel());
+
+/* ============================================================================
+   6. PIPE GEOMETRY FACTORY (Glass Tubes, Brass Flanges, Hex Bolts, O-Rings)
+   ============================================================================ */
+// Directions: 0 = North (+Y), 1 = East (+X), 2 = South (-Y), 3 = West (-X)
+const BASE_PORTS = {
+  'I': [0, 2],
+  'L': [0, 1],
+  'T': [0, 1, 2],
+  '+': [0, 1, 2, 3]
+};
+
+class QuarterArcCurve extends THREE.Curve {
+  constructor(radius) {
+    super();
+    this.r = radius;
+  }
+  getPoint(t) {
+    // Connects North (0, r, 0) to East (r, 0, 0) with center at (r, r, 0)
+    const ang = Math.PI + t * (Math.PI / 2);
+    return new THREE.Vector3(this.r + Math.cos(ang) * this.r, this.r + Math.sin(ang) * this.r, 0);
+  }
+}
+
+function buildFlange(tileSize, dirIndex) {
+  const half = tileSize * 0.495;
+  const rPipe = tileSize * 0.185;
+  const grp = new THREE.Group();
+
+  // Brass collar flange
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(rPipe * 1.38, rPipe * 1.38, tileSize * 0.07, 16), matBrass);
+  grp.add(collar);
+
+  // Dark rubber O-ring at rim
+  const oring = new THREE.Mesh(new THREE.TorusGeometry(rPipe * 1.15, tileSize * 0.022, 8, 18), matRubber);
+  oring.rotation.x = Math.PI / 2;
+  oring.position.y = tileSize * 0.032;
+  grp.add(oring);
+
+  // 4 Visible Hex Bolts
+  const boltGeo = new THREE.CylinderGeometry(tileSize * 0.024, tileSize * 0.024, tileSize * 0.085, 6);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    const bolt = new THREE.Mesh(boltGeo, matSteel);
+    bolt.position.set(Math.cos(a) * rPipe * 1.18, 0, Math.sin(a) * rPipe * 1.18);
+    grp.add(bolt);
+  }
+
+  // Position & orient flange along dirIndex (0=N, 1=E, 2=S, 3=W)
+  const inset = half - tileSize * 0.036;
+  if (dirIndex === 0) { grp.position.set(0, inset, 0); }
+  else if (dirIndex === 1) { grp.position.set(inset, 0, 0); grp.rotation.z = -Math.PI / 2; }
+  else if (dirIndex === 2) { grp.position.set(0, -inset, 0); grp.rotation.z = Math.PI; }
+  else if (dirIndex === 3) { grp.position.set(-inset, 0, 0); grp.rotation.z = Math.PI / 2; }
+
+  return grp;
+}
+
+function createPipeTileMesh(type, tileSize) {
+  const root = new THREE.Group();
+  const half = tileSize * 0.5;
+  const rOuter = tileSize * 0.175;
+  const rWater = tileSize * 0.128;
+
+  // Recessed tile socket plate
+  const socket = new THREE.Mesh(
+    new THREE.BoxGeometry(tileSize * 0.94, tileSize * 0.94, 0.03),
+    matDarkSteel
+  );
+  socket.position.z = -0.02;
+  socket.receiveShadow = true;
+  root.add(socket);
+
+  // Recessed LED Status Ring
+  const ledMat = new THREE.MeshStandardMaterial({
+    color: 0x1a3347, emissive: 0x0d2233, emissiveIntensity: 0.7, roughness: 0.3
+  });
+  const ledRing = new THREE.Mesh(
+    new THREE.RingGeometry(tileSize * 0.36, tileSize * 0.40, 28),
+    ledMat
+  );
+  ledRing.position.z = -0.002;
+  root.add(ledRing);
+
+  // Invisible raycast hit box for effortless VR & Mouse picking
+  const hitBox = new THREE.Mesh(
+    new THREE.BoxGeometry(tileSize * 0.95, tileSize * 0.95, 0.16),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hitBox.position.z = 0.05;
+  root.add(hitBox);
+
+  // Rotating Pipe Sub-Group
+  const pipePivot = new THREE.Group();
+  pipePivot.position.z = 0.065;
+  root.add(pipePivot);
+
+  const waterMat = createWaterShaderMaterial();
+  const waterMeshes = [];
+
+  if (type === 'I') {
+    const curve = new THREE.LineCurve3(new THREE.Vector3(0, -half, 0), new THREE.Vector3(0, half, 0));
+    pipePivot.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, rOuter, 16, false), matGlass));
+    const wMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, rWater, 14, false), waterMat);
+    pipePivot.add(wMesh);
+    waterMeshes.push(wMesh);
+  } else if (type === 'L') {
+    const curve = new QuarterArcCurve(half);
+    pipePivot.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, rOuter, 16, false), matGlass));
+    const wMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, rWater, 14, false), waterMat);
+    pipePivot.add(wMesh);
+    waterMeshes.push(wMesh);
+  } else if (type === 'T') {
+    const cMain = new THREE.LineCurve3(new THREE.Vector3(0, -half, 0), new THREE.Vector3(0, half, 0));
+    const cSide = new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(half, 0, 0));
+    pipePivot.add(new THREE.Mesh(new THREE.TubeGeometry(cMain, 12, rOuter, 16, false), matGlass));
+    pipePivot.add(new THREE.Mesh(new THREE.TubeGeometry(cSide, 8, rOuter, 16, false), matGlass));
+    pipePivot.add(new THREE.Mesh(new THREE.SphereGeometry(rOuter * 1.15, 16, 16), matGlass));
+
+    const w1 = new THREE.Mesh(new THREE.TubeGeometry(cMain, 12, rWater, 12, false), waterMat);
+    const w2 = new THREE.Mesh(new THREE.TubeGeometry(cSide, 8, rWater, 12, false), waterMat);
+    const wHub = new THREE.Mesh(new THREE.SphereGeometry(rWater * 1.06, 12, 12), waterMat);
+    pipePivot.add(w1, w2, wHub);
+    waterMeshes.push(w1, w2, wHub);
+  } else if (type === '+') {
+    const cV = new THREE.LineCurve3(new THREE.Vector3(0, -half, 0), new THREE.Vector3(0, half, 0));
+    const cH = new THREE.LineCurve3(new THREE.Vector3(-half, 0, 0), new THREE.Vector3(half, 0, 0));
+    pipePivot.add(new THREE.Mesh(new THREE.TubeGeometry(cV, 12, rOuter, 16, false), matGlass));
+    pipePivot.add(new THREE.Mesh(new THREE.TubeGeometry(cH, 12, rOuter, 16, false), matGlass));
+    pipePivot.add(new THREE.Mesh(new THREE.SphereGeometry(rOuter * 1.18, 16, 16), matGlass));
+
+    const w1 = new THREE.Mesh(new THREE.TubeGeometry(cV, 12, rWater, 12, false), waterMat);
+    const w2 = new THREE.Mesh(new THREE.TubeGeometry(cH, 12, rWater, 12, false), waterMat);
+    const wHub = new THREE.Mesh(new THREE.SphereGeometry(rWater * 1.08, 12, 12), waterMat);
+    pipePivot.add(w1, w2, wHub);
+    waterMeshes.push(w1, w2, wHub);
+  }
+
+  // Add brass flanges, hex bolts, and O-rings on each base port
+  BASE_PORTS[type].forEach((dir) => {
+    pipePivot.add(buildFlange(tileSize, dir));
+  });
+
+  // Animated 3D bubbles inside the pipe
+  const bubbles = [];
+  const bubbleGeo = new THREE.SphereGeometry(rWater * 0.22, 8, 8);
+  const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xc8fbff, transparent: true, opacity: 0.78 });
+  for (let i = 0; i < 3; i++) {
+    const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+    b.visible = false;
+    b.userData = { phase: i * 0.33 + Math.random() * 0.2 };
+    pipePivot.add(b);
+    bubbles.push(b);
+  }
+
+  return { root, pipePivot, hitBox, ledMat, waterMat, bubbles };
+}
+
+/* ============================================================================
+   7. FX SYSTEMS: TORQUE BURSTS, LEAK SPRAY PARTICLES & VICTORY CELEBRATION
+   ============================================================================ */
+const activeTorques = [];
+function spawnTorqueRing(localPos, color = 0x4ef0ff) {
+  const mesh = new THREE.Mesh(
+    new THREE.RingGeometry(0.11, 0.145, 28),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+  );
+  mesh.position.copy(localPos);
+  mesh.position.z = 0.14;
+  boardRoot.add(mesh);
+  activeTorques.push({ mesh, age: 0, dur: 0.36 });
+}
+
+// Pressurized Leak Spray System
+const MAX_LEAK_DROPS = 260;
+const leakPositions = new Float32Array(MAX_LEAK_DROPS * 3);
+const leakVels = [];
+const leakAges = new Float32Array(MAX_LEAK_DROPS);
+const leakLife = new Float32Array(MAX_LEAK_DROPS);
+for (let i = 0; i < MAX_LEAK_DROPS; i++) {
+  leakPositions[i * 3 + 1] = -99;
+  leakVels.push(new THREE.Vector3());
+  leakAges[i] = 99;
+  leakLife[i] = 0.5;
+}
+const leakGeo = new THREE.BufferGeometry();
+leakGeo.setAttribute('position', new THREE.BufferAttribute(leakPositions, 3));
+const leakMat = new THREE.PointsMaterial({
+  color: 0x8cf4ff, size: 0.032, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+});
+const leakPoints = new THREE.Points(leakGeo, leakMat);
+boardRoot.add(leakPoints);
+
+let activeLeaks = []; // [{ x, y, dx, dy }]
+let leakCursor = 0;
+
+function updateLeakParticles(dt) {
+  const spawnPerLeak = ultraGraphics ? 2 : 1;
+  for (let l = 0; l < activeLeaks.length; l++) {
+    const lk = activeLeaks[l];
+    for (let s = 0; s < spawnPerLeak; s++) {
+      const idx = leakCursor;
+      leakCursor = (leakCursor + 1) % MAX_LEAK_DROPS;
+      leakPositions[idx * 3]     = lk.x + (Math.random() - 0.5) * 0.03;
+      leakPositions[idx * 3 + 1] = lk.y + (Math.random() - 0.5) * 0.03;
+      leakPositions[idx * 3 + 2] = 0.09 + (Math.random() - 0.5) * 0.02;
+      const spd = 0.75 + Math.random() * 0.65;
+      leakVels[idx].set(
+        lk.dx * spd + (Math.random() - 0.5) * 0.35,
+        lk.dy * spd + (Math.random() - 0.5) * 0.35,
+        0.25 + Math.random() * 0.35
+      );
+      leakAges[idx] = 0;
+      leakLife[idx] = 0.32 + Math.random() * 0.28;
+    }
+  }
+
+  for (let i = 0; i < MAX_LEAK_DROPS; i++) {
+    if (leakAges[i] < leakLife[i]) {
+      leakAges[i] += dt;
+      leakVels[i].y -= 2.6 * dt;
+      leakPositions[i * 3]     += leakVels[i].x * dt;
+      leakPositions[i * 3 + 1] += leakVels[i].y * dt;
+      leakPositions[i * 3 + 2] += leakVels[i].z * dt;
+    } else {
+      leakPositions[i * 3 + 1] = -99;
+    }
+  }
+  leakGeo.attributes.position.needsUpdate = true;
+}
+
+// Victory 3D Particle Burst
+const BURST_COUNT = 160;
+const burstPos = new Float32Array(BURST_COUNT * 3);
+const burstCol = new Float32Array(BURST_COUNT * 3);
+const burstVel = [];
+let burstActive = false;
+let burstTimer = 0;
+
+for (let i = 0; i < BURST_COUNT; i++) {
+  burstPos[i * 3 + 1] = -99;
+  burstVel.push(new THREE.Vector3());
+  const c = new THREE.Color().setHSL(0.42 + Math.random() * 0.16, 0.95, 0.65);
+  burstCol[i * 3] = c.r; burstCol[i * 3 + 1] = c.g; burstCol[i * 3 + 2] = c.b;
+}
+const burstGeo = new THREE.BufferGeometry();
+burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPos, 3));
+burstGeo.setAttribute('color', new THREE.BufferAttribute(burstCol, 3));
+const burstPoints = new THREE.Points(burstGeo, new THREE.PointsMaterial({
+  size: 0.05, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
+}));
+boardRoot.add(burstPoints);
+
+function triggerVictoryBurst() {
+  burstActive = true;
+  burstTimer = 0;
+  const origin = destTankGroup.position;
+  for (let i = 0; i < BURST_COUNT; i++) {
+    burstPos[i * 3]     = origin.x + (Math.random() - 0.5) * 0.25;
+    burstPos[i * 3 + 1] = origin.y + 0.45 + (Math.random() - 0.5) * 0.2;
+    burstPos[i * 3 + 2] = origin.z + (Math.random() - 0.5) * 0.25;
+    const theta = Math.random() * Math.PI * 2;
+    const spd = 0.7 + Math.random() * 2.1;
+    burstVel[i].set(Math.cos(theta) * spd, 1.0 + Math.random() * 2.2, Math.sin(theta) * spd);
+  }
+  burstGeo.attributes.position.needsUpdate = true;
+}
+
+/* ============================================================================
+   8. PROCEDURAL SOLVABLE LEVEL GENERATOR & BFS WATER FLOW ENGINE
+   ============================================================================ */
+let currentLevel = 1;
+let gridRows = 4, gridCols = 4;
+let tileSize = BOARD_SIZE / 4;
+let grid = []; // 2D array of tile objects
+let tileHitMeshes = [];
+let sourceRow = 1;
+let destRow = 2;
+let movesCount = 0;
+let levelSolved = false;
+let destFillLevel = 0;
+let ultraGraphics = true;
+
+const DR = [-1, 0, 1, 0]; // N, E, S, W
+const DC = [0, 1, 0, -1];
+
+function getRotatedPorts(type, rot) {
+  const r = ((rot % 4) + 4) % 4;
+  return BASE_PORTS[type].map((d) => (d + r) % 4);
+}
+
+function findTypeAndRotForPorts(portSet) {
+  const dirs = Array.from(portSet).sort((a, b) => a - b);
+  if (dirs.length === 4) return { type: '+', rot: 0 };
+  if (dirs.length === 3) {
+    // Missing direction m: base T is [0,1,2] (missing 3)
+    const missing = [0, 1, 2, 3].find((d) => !portSet.has(d));
+    // If missing = 3 -> rot 0; missing = 0 -> rot 1; missing = 1 -> rot 2; missing = 2 -> rot 3
+    return { type: 'T', rot: (missing + 1) % 4 };
+  }
+  if (dirs.length === 2) {
+    const [a, b] = dirs;
+    if ((a + 2) % 4 === b) {
+      // Straight: [0,2] -> rot 0, [1,3] -> rot 1
+      return { type: 'I', rot: a % 2 };
+    }
+    // Elbow: base L is [0,1]
+    for (let r = 0; r < 4; r++) {
+      const p = getRotatedPorts('L', r);
+      if (p.includes(a) && p.includes(b)) return { type: 'L', rot: r };
+    }
+  }
+  return { type: 'L', rot: 0 };
+}
+
+function generateSolvableLayout(rows, cols) {
+  // Build a guaranteed winding self-avoiding path from (startR, 0) to (endR, cols-1)
+  let bestPath = null;
+  const minLen = Math.floor(rows * cols * 0.52);
+
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const startR = Math.floor(Math.random() * rows);
+    const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
+    const path = [];
+
+    function dfs(r, c) {
+      visited[r][c] = true;
+      path.push([r, c]);
+      if (c === cols - 1 && path.length >= minLen) return true;
+
+      // Shuffle neighbor directions, slightly preferring exploration before hitting right edge early
+      const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+      for (const d of order) {
+        const nr = r + DR[d], nc = c + DC[d];
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || visited[nr][nc]) continue;
+        if (nc === cols - 1 && path.length < minLen - 1 && Math.random() < 0.72) continue;
+        if (dfs(nr, nc)) return true;
+      }
+      visited[r][c] = false;
+      path.pop();
+      return false;
+    }
+
+    if (dfs(startR, 0)) {
+      bestPath = path;
+      break;
+    }
+  }
+
+  // Fallback guaranteed snake path if random DFS didn't meet minLen
+  if (!bestPath) {
+    bestPath = [];
+    for (let c = 0; c < cols; c++) {
+      if (c % 2 === 0) {
+        for (let r = 0; r < rows; r++) bestPath.push([r, c]);
+      } else {
+        for (let r = rows - 1; r >= 0; r--) bestPath.push([r, c]);
+      }
+    }
+  }
+
+  const sRow = bestPath[0][0];
+  const dRow = bestPath[bestPath.length - 1][0];
+  const portSets = Array.from({ length: rows }, () => Array.from({ length: cols }, () => new Set()));
+
+  // Entry & exit external connections
+  portSets[sRow][0].add(3); // West into Source
+  portSets[dRow][cols - 1].add(1); // East into Dest
+
+  for (let i = 0; i < bestPath.length - 1; i++) {
+    const [r1, c1] = bestPath[i];
+    const [r2, c2] = bestPath[i + 1];
+    for (let d = 0; d < 4; d++) {
+      if (r1 + DR[d] === r2 && c1 + DC[d] === c2) {
+        portSets[r1][c1].add(d);
+        portSets[r2][c2].add((d + 2) % 4);
+      }
+    }
+  }
+
+  const pathSet = new Set(bestPath.map(([r, c]) => `${r},${c}`));
+  const cells = [];
+  const decoyTypes = ['I', 'L', 'L', 'T', '+'];
+
+  for (let r = 0; r < rows; r++) {
+    const rowArr = [];
+    for (let c = 0; c < cols; c++) {
+      const onPath = pathSet.has(`${r},${c}`);
+      if (onPath) {
+        const { type, rot } = findTypeAndRotForPorts(portSets[r][c]);
+        rowArr.push({ r, c, type, solutionRot: rot, onPath: true });
+      } else {
+        const t = decoyTypes[Math.floor(Math.random() * decoyTypes.length)];
+        const solR = Math.floor(Math.random() * 4);
+        rowArr.push({ r, c, type: t, solutionRot: solR, onPath: false });
+      }
+    }
+    cells.push(rowArr);
+  }
+
+  return { sRow, dRow, cells, pathLen: bestPath.length };
+}
+
+function getGridSizeForLevel(lvl) {
+  if (lvl <= 2) return 4;
+  if (lvl <= 5) return 5;
+  return 6;
+}
+
+function clearGroup(group) {
+  while (group.children.length > 0) {
+    const child = group.children[0];
+    group.remove(child);
+  }
+}
+
+function buildConnectorPipes() {
+  clearGroup(connectorPipesGroup);
+  const startY = ((gridRows - 1) / 2 - sourceRow) * tileSize;
+  const endY   = ((gridRows - 1) / 2 - destRow) * tileSize;
+  const leftBoardEdge  = -(gridCols * tileSize) / 2;
+  const rightBoardEdge =  (gridCols * tileSize) / 2;
+
+  // Source intake pipe from Source Tank -> (sourceRow, 0)
+  const srcCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(sourceTankGroup.position.x + 0.22, startY * 0.45, 0.065),
+    new THREE.Vector3(leftBoardEdge - 0.16, startY, 0.065),
+    new THREE.Vector3(leftBoardEdge + 0.01, startY, 0.065)
+  ]);
+  connectorPipesGroup.add(new THREE.Mesh(new THREE.TubeGeometry(srcCurve, 20, tileSize * 0.145, 14, false), matGlass));
+  const srcWater = new THREE.Mesh(new THREE.TubeGeometry(srcCurve, 20, tileSize * 0.105, 12, false), sourceWaterMat);
+  connectorPipesGroup.add(srcWater);
+
+  // Brass flange at left board edge
+  const srcFlange = new THREE.Mesh(new THREE.CylinderGeometry(tileSize * 0.21, tileSize * 0.21, 0.045, 16), matBrass);
+  srcFlange.rotation.z = Math.PI / 2;
+  srcFlange.position.set(leftBoardEdge - 0.015, startY, 0.065);
+  connectorPipesGroup.add(srcFlange);
+
+  // Destination exit pipe from (destRow, cols-1) -> Dest Tank
+  const dstCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(rightBoardEdge - 0.01, endY, 0.065),
+    new THREE.Vector3(rightBoardEdge + 0.16, endY, 0.065),
+    new THREE.Vector3(destTankGroup.position.x - 0.18, Math.min(0.42, endY + 0.12), 0.04)
+  ]);
+  connectorPipesGroup.add(new THREE.Mesh(new THREE.TubeGeometry(dstCurve, 20, tileSize * 0.145, 14, false), matGlass));
+  const dstWaterMat = createWaterShaderMaterial();
+  dstWaterMat.uniforms.uFill.value = 0;
+  const dstWater = new THREE.Mesh(new THREE.TubeGeometry(dstCurve, 20, tileSize * 0.105, 12, false), dstWaterMat);
+  dstWater.name = 'destConnectorWater';
+  connectorPipesGroup.add(dstWater);
+
+  const dstFlange = new THREE.Mesh(new THREE.CylinderGeometry(tileSize * 0.21, tileSize * 0.21, 0.045, 16), matBrass);
+  dstFlange.rotation.z = Math.PI / 2;
+  dstFlange.position.set(rightBoardEdge + 0.015, endY, 0.065);
+  connectorPipesGroup.add(dstFlange);
+}
+
+function loadLevel(lvl) {
+  currentLevel = lvl;
+  const size = getGridSizeForLevel(lvl);
+  gridRows = size;
+  gridCols = size;
+  tileSize = BOARD_SIZE / size;
+  movesCount = 0;
+  levelSolved = false;
+  destFillLevel = 0;
+
+  destWaterMesh.visible = false;
+  destWaterMesh.scale.y = 0.001;
+  destPourStream.visible = false;
+  destBeaconMat.color.setHex(0xff6b35);
+  destBeaconMat.emissive.setHex(0xff4511);
+  destBeaconLight.color.setHex(0xff5522);
+
+  document.getElementById('victory-banner').classList.remove('show');
+  document.getElementById('btn-next').style.display = 'none';
+  diegNext.userData.faceMat.emissiveIntensity = 0.12;
+
+  clearGroup(tilesGroup);
+  tileHitMeshes = [];
+  grid = [];
+
+  const layout = generateSolvableLayout(gridRows, gridCols);
+  sourceRow = layout.sRow;
+  destRow = layout.dRow;
+
+  for (let r = 0; r < gridRows; r++) {
+    const rowTiles = [];
+    for (let c = 0; c < gridCols; c++) {
+      const info = layout.cells[r][c];
+      const built = createPipeTileMesh(info.type, tileSize);
+
+      const x = (c - (gridCols - 1) / 2) * tileSize;
+      const y = ((gridRows - 1) / 2 - r) * tileSize;
+      built.root.position.set(x, y, 0);
+      tilesGroup.add(built.root);
+
+      // Scramble rotation (avoid starting solved on path pipes)
+      let startRot = Math.floor(Math.random() * 4);
+      if (info.onPath && info.type !== '+') {
+        const mod = info.type === 'I' ? 2 : 4;
+        if (startRot % mod === info.solutionRot % mod) {
+          startRot = (startRot + 1) % 4;
+        }
+      }
+
+      const tile = {
+        r, c, x, y,
+        type: info.type,
+        solutionRot: info.solutionRot,
+        initialRot: startRot,
+        rot: startRot,
+        visualAngle: -startRot * (Math.PI / 2),
+        animFrom: -startRot * (Math.PI / 2),
+        animTo: -startRot * (Math.PI / 2),
+        animProgress: 1,
+        onPath: info.onPath,
+        wet: false,
+        bfsDepth: 0,
+        fillValue: 0,
+        targetFill: 0,
+        fillDelay: 0,
+        hintGlow: 0,
+        ...built
+      };
+
+      tile.pipePivot.rotation.z = tile.visualAngle;
+      tile.hitBox.userData = { isPipeTile: true, tile };
+      tileHitMeshes.push(tile.hitBox);
+      rowTiles.push(tile);
+    }
+    grid.push(rowTiles);
+  }
+
+  // Make sure scramble didn't accidentally solve the puzzle
+  buildConnectorPipes();
+  evaluateFlow(true);
+  if (levelSolved) {
+    // Rotate entry tile once so it starts unsolved
+    const t0 = grid[sourceRow][0];
+    t0.rot = (t0.rot + 1) % 4;
+    t0.initialRot = t0.rot;
+    t0.visualAngle = t0.animFrom = t0.animTo = -t0.rot * (Math.PI / 2);
+    t0.pipePivot.rotation.z = t0.visualAngle;
+    levelSolved = false;
+    evaluateFlow(true);
+  }
+
+  hoverRing.scale.setScalar(tileSize / 0.42);
+  updateHUD();
+}
+
+function resetCurrentLevel() {
+  audio.playButton();
+  movesCount = 0;
+  levelSolved = false;
+  destFillLevel = 0;
+  destWaterMesh.visible = false;
+  destPourStream.visible = false;
+  destBeaconMat.color.setHex(0xff6b35);
+  destBeaconMat.emissive.setHex(0xff4511);
+  destBeaconLight.color.setHex(0xff5522);
+  document.getElementById('victory-banner').classList.remove('show');
+  document.getElementById('btn-next').style.display = 'none';
+
+  for (let r = 0; r < gridRows; r++) {
+    for (let c = 0; c < gridCols; c++) {
+      const t = grid[r][c];
+      t.rot = t.initialRot;
+      t.animFrom = t.visualAngle;
+      t.animTo = -t.rot * (Math.PI / 2);
+      t.animProgress = 0;
+    }
+  }
+  evaluateFlow(false);
+  updateHUD();
+}
+
+function rotateTile(tile) {
+  if (levelSolved) return;
+  audio.playRotate();
+  tile.rot = (tile.rot + 1) % 4;
+  tile.animFrom = tile.visualAngle;
+  tile.animTo = tile.animTo - Math.PI / 2;
+  tile.animProgress = 0;
+  movesCount++;
+
+  spawnTorqueRing(new THREE.Vector3(tile.x, tile.y, 0.14), 0x4ef0ff);
+  evaluateFlow(false);
+  updateHUD();
+}
+
+function triggerHint() {
+  if (levelSolved) return;
+  // Find first path pipe not in its solution orientation
+  for (let r = 0; r < gridRows; r++) {
+    for (let c = 0; c < gridCols; c++) {
+      const t = grid[r][c];
+      if (!t.onPath || t.type === '+') continue;
+      const mod = t.type === 'I' ? 2 : 4;
+      if ((t.rot % mod) !== (t.solutionRot % mod)) {
+        audio.playHint();
+        const delta = ((t.solutionRot - t.rot) % 4 + 4) % 4;
+        t.rot = t.solutionRot;
+        t.animFrom = t.visualAngle;
+        t.animTo = t.animTo - delta * (Math.PI / 2);
+        t.animProgress = 0;
+        t.hintGlow = 1.6;
+        movesCount++;
+        spawnTorqueRing(new THREE.Vector3(t.x, t.y, 0.14), 0xffd24c);
+        evaluateFlow(false);
+        updateHUD();
+        return;
+      }
+    }
+  }
+}
+
+function nextLevel() {
+  audio.playButton();
+  loadLevel(currentLevel + 1);
+}
+
+function toggleSfx() {
+  audio.setEnabled(!audio.enabled);
+  const label = audio.enabled ? 'SFX ON' : 'SFX OFF';
+  document.getElementById('btn-sfx').textContent = `SFX: ${audio.enabled ? 'ON' : 'OFF'}`;
+  diegSfx.userData.faceMat.map = makeButtonLabelTexture(label, audio.enabled ? '#38e8ff' : '#ff6b6b');
+  diegSfx.userData.faceMat.needsUpdate = true;
+  if (audio.enabled) audio.playButton();
+}
+
+function toggleGraphics() {
+  ultraGraphics = !ultraGraphics;
+  document.getElementById('btn-gfx').textContent = `Graphics: ${ultraGraphics ? 'ULTRA' : 'HIGH'}`;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, ultraGraphics ? 2 : 1.25));
+  renderer.shadowMap.enabled = ultraGraphics;
+  keyLight.castShadow = ultraGraphics;
+  ultraObjects.forEach((o) => { o.visible = ultraGraphics; });
+  steamSprites.forEach((sp, i) => { sp.visible = ultraGraphics || i % 2 === 0; });
+  audio.playButton();
+}
+
+function evaluateFlow(instant) {
+  // Reset wet states
+  const prevWet = new Set();
+  for (let r = 0; r < gridRows; r++) {
+    for (let c = 0; c < gridCols; c++) {
+      const t = grid[r][c];
+      if (t.wet) prevWet.add(`${r},${c}`);
+      t.wet = false;
+      t.bfsDepth = 999;
+    }
+  }
+
+  // BFS starting at (sourceRow, 0) if it accepts West (3)
+  const queue = [];
+  const startTile = grid[sourceRow][0];
+  if (getRotatedPorts(startTile.type, startTile.rot).includes(3)) {
+    startTile.wet = true;
+    startTile.bfsDepth = 0;
+    queue.push(startTile);
+  }
+
+  let head = 0;
+  let maxNewDepth = 0;
+  let newlyFilled = 0;
+
+  while (head < queue.length) {
+    const cur = queue[head++];
+    const ports = getRotatedPorts(cur.type, cur.rot);
+    for (const d of ports) {
+      const nr = cur.r + DR[d];
+      const nc = cur.c + DC[d];
+      if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols) continue;
+      const nb = grid[nr][nc];
+      if (nb.wet) continue;
+      const nbPorts = getRotatedPorts(nb.type, nb.rot);
+      if (nbPorts.includes((d + 2) % 4)) {
+        nb.wet = true;
+        nb.bfsDepth = cur.bfsDepth + 1;
+        queue.push(nb);
+      }
+    }
+  }
+
+  // Update target fills & detect open leaks
+  activeLeaks = [];
+  let reachedDest = false;
+  let wetCount = 0;
+
+  for (let r = 0; r < gridRows; r++) {
+    for (let c = 0; c < gridCols; c++) {
+      const t = grid[r][c];
+      if (t.wet) {
+        wetCount++;
+        t.targetFill = 1;
+        if (!prevWet.has(`${r},${c}`)) {
+          newlyFilled++;
+          maxNewDepth = Math.max(maxNewDepth, t.bfsDepth);
+          t.fillDelay = instant ? 0 : Math.min(t.bfsDepth * 0.055, 0.55);
+        } else {
+          t.fillDelay = 0;
+        }
+        if (instant) t.fillValue = 1;
+
+        // Check open ends for pressurized leaks
+        const ports = getRotatedPorts(t.type, t.rot);
+        for (const d of ports) {
+          if (r === sourceRow && c === 0 && d === 3) continue; // Source connection
+          if (r === destRow && c === gridCols - 1 && d === 1) {
+            reachedDest = true;
+            continue; // Destination connection
+          }
+          const nr = r + DR[d], nc = c + DC[d];
+          let connected = false;
+          if (nr >= 0 && nr < gridRows && nc >= 0 && nc < gridCols) {
+            connected = getRotatedPorts(grid[nr][nc].type, grid[nr][nc].rot).includes((d + 2) % 4);
+          }
+          if (!connected) {
+            const dx = d === 1 ? 1 : d === 3 ? -1 : 0;
+            const dy = d === 0 ? 1 : d === 2 ? -1 : 0;
+            activeLeaks.push({
+              x: t.x + dx * tileSize * 0.5,
+              y: t.y + dy * tileSize * 0.5,
+              dx, dy
+            });
+          }
+        }
+      } else {
+        t.targetFill = 0;
+        t.fillDelay = 0;
+        if (instant) t.fillValue = 0;
+      }
+    }
+  }
+
+  if (!instant && newlyFilled > 0) {
+    audio.playWaterStep(maxNewDepth);
+  }
+  audio.setLeakIntensity(reachedDest ? 0 : activeLeaks.length);
+
+  // Destination connector water
+  const dstConn = connectorPipesGroup.getObjectByName('destConnectorWater');
+  if (dstConn) dstConn.material.uniforms.uFill.value = reachedDest ? 1.0 : 0.0;
+
+  // Trigger Victory
+  if (reachedDest && !levelSolved) {
+    levelSolved = true;
+    activeLeaks = [];
+    audio.setLeakIntensity(0);
+    audio.playVictory();
+    destWaterMesh.visible = true;
+    destPourStream.visible = true;
+    destBeaconMat.color.setHex(0x2ee68a);
+    destBeaconMat.emissive.setHex(0x1ee67a);
+    destBeaconLight.color.setHex(0x2ee68a);
+    diegNext.userData.faceMat.emissiveIntensity = 0.85;
+    triggerVictoryBurst();
+
+    document.getElementById('btn-next').style.display = 'inline-block';
+    document.getElementById('victory-detail').textContent = `Level ${currentLevel} collector tank filled in ${movesCount} moves!`;
+    if (!renderer.xr.isPresenting) {
+      setTimeout(() => {
+        if (levelSolved) document.getElementById('victory-banner').classList.add('show');
+      }, 650);
+    }
+  }
+
+  // Update flow percentage HUD
+  const pathTotal = grid.flat().filter((t) => t.onPath).length || 1;
+  const pathWet = grid.flat().filter((t) => t.onPath && t.wet).length;
+  const pct = levelSolved ? 100 : Math.min(99, Math.round((pathWet / pathTotal) * 100));
+  const flowEl = document.getElementById('hud-flow');
+  flowEl.textContent = `${pct}%`;
+  flowEl.className = `stat-val ${levelSolved ? 'emerald' : 'cyan'}`;
+}
+
+function updateHUD() {
+  document.getElementById('hud-level').textContent = currentLevel;
+  document.getElementById('hud-grid').textContent = `${gridRows}×${gridCols}`;
+  document.getElementById('hud-moves').textContent = movesCount;
+}
+
+/* ============================================================================
+   9. WEBXR CONTROLLERS (Machined Wands, Laser Beams, Reticles & Haptics)
+   ============================================================================ */
+const vrControllers = [];
+
+function buildVRWand(index) {
+  const controller = renderer.xr.getController(index);
+  vrRig.add(controller);
+
+  // Machined Steel & Brass VR Wand Visual
+  const wand = new THREE.Group();
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.022, 0.14, 12), matDarkSteel);
+  grip.rotation.x = Math.PI / 2;
+  grip.position.z = 0.04;
+  wand.add(grip);
+
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.024, 14), matBrass);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.z = -0.032;
+  wand.add(collar);
+
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.016, 0),
+    new THREE.MeshBasicMaterial({ color: 0x4ef0ff })
+  );
+  crystal.position.z = -0.055;
+  wand.add(crystal);
+
+  // Laser beam
+  const laserGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0, -0.06),
+    new THREE.Vector3(0, 0, -4.5)
+  ]);
+  const laserMat = new THREE.LineBasicMaterial({ color: 0x4ef0ff, transparent: true, opacity: 0.78 });
+  const laser = new THREE.Line(laserGeo, laserMat);
+  wand.add(laser);
+
+  controller.add(wand);
+
+  // Hit reticle in world space
+  const reticle = new THREE.Mesh(
+    new THREE.RingGeometry(0.018, 0.03, 20),
+    new THREE.MeshBasicMaterial({ color: 0x6df6ff, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+  );
+  reticle.visible = false;
+  scene.add(reticle);
+
+  const state = { controller, laser, laserMat, reticle, gamepad: null, hoveredObj: null };
+
+  controller.addEventListener('connected', (e) => {
+    state.gamepad = e.data.gamepad || null;
+  });
+  controller.addEventListener('disconnected', () => {
+    state.gamepad = null;
+    reticle.visible = false;
+  });
+  controller.addEventListener('selectstart', () => {
+    audio.unlock();
+    if (state.hoveredObj) {
+      pulseHaptics(state.gamepad, 0.65, 45);
+      handleInteractObject(state.hoveredObj);
+    }
+  });
+
+  vrControllers.push(state);
+}
+
+function pulseHaptics(gamepad, intensity = 0.4, duration = 30) {
+  if (!gamepad || !gamepad.hapticActuators || gamepad.hapticActuators.length === 0) return;
+  try { gamepad.hapticActuators[0].pulse(intensity, duration); } catch (_) {}
+}
+
+buildVRWand(0);
+buildVRWand(1);
+
+// WebXR Session Button Setup
+const vrBtn = document.getElementById('btn-vr');
+let currentXRSession = null;
+
+async function setupWebXRButton() {
+  if (!navigator.xr) {
+    vrBtn.textContent = 'VR NOT DETECTED';
+    vrBtn.disabled = true;
+    return;
+  }
+  try {
+    const supported = await navigator.xr.isSessionSupported('immersive-vr');
+    if (!supported) {
+      vrBtn.textContent = 'VR HEADSET READY';
+      vrBtn.title = 'Open on Meta Quest or WebXR-compatible browser to enter VR';
+      vrBtn.disabled = true;
+      return;
+    }
+    vrBtn.textContent = 'ENTER VR';
+    vrBtn.disabled = false;
+  } catch {
+    vrBtn.textContent = 'VR UNAVAILABLE';
+    vrBtn.disabled = true;
+  }
+}
+setupWebXRButton();
+
+vrBtn.addEventListener('click', async () => {
+  audio.unlock();
+  if (currentXRSession) {
+    currentXRSession.end();
+    return;
+  }
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', {
+      optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+    });
+    currentXRSession = session;
+    renderer.xr.setReferenceSpaceType('local-floor');
+    await renderer.xr.setSession(session);
+    document.getElementById('hud').classList.add('vr-hidden');
+    document.getElementById('victory-banner').classList.remove('show');
+    vrBtn.textContent = 'EXIT VR';
+
+    session.addEventListener('end', () => {
+      currentXRSession = null;
+      document.getElementById('hud').classList.remove('vr-hidden');
+      vrBtn.textContent = 'ENTER VR';
+    });
+  } catch (err) {
+    console.warn('WebXR start failed:', err);
+  }
+});
+
+/* ============================================================================
+   10. DESKTOP & MOBILE POINTER RAYCASTING
+   ============================================================================ */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const tempMatrix = new THREE.Matrix4();
+let hoveredTileDesktop = null;
+let pointerDownPos = { x: 0, y: 0 };
+
+function handleInteractObject(obj) {
+  if (!obj || !obj.userData) return;
+  if (obj.userData.isPipeTile) {
+    rotateTile(obj.userData.tile);
+  } else if (obj.userData.isDiegeticBtn) {
+    obj.userData.onClick();
+  }
+}
+
+function getPickableObjects() {
+  return [...tileHitMeshes, ...diegeticButtons];
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  audio.unlock();
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (renderer.xr.isPresenting) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(getPickableObjects(), false);
+  if (hits.length > 0) {
+    renderer.domElement.style.cursor = 'pointer';
+    const u = hits[0].object.userData;
+    hoveredTileDesktop = u.isPipeTile ? u.tile : null;
+  } else {
+    renderer.domElement.style.cursor = 'default';
+    hoveredTileDesktop = null;
+  }
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (renderer.xr.isPresenting) return;
+  const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  if (dist > 10) return; // User was orbiting camera
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(getPickableObjects(), false);
+  if (hits.length > 0) {
+    handleInteractObject(hits[0].object);
+  }
+});
+
+// HUD button bindings
+document.getElementById('btn-reset').addEventListener('click', resetCurrentLevel);
+document.getElementById('btn-hint').addEventListener('click', triggerHint);
+document.getElementById('btn-sfx').addEventListener('click', toggleSfx);
+document.getElementById('btn-gfx').addEventListener('click', toggleGraphics);
+document.getElementById('btn-next').addEventListener('click', nextLevel);
+document.getElementById('btn-banner-next').addEventListener('click', nextLevel);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ============================================================================
+   11. SPRING EASING & MAIN ANIMATION LOOP
+   ============================================================================ */
+function easeOutBack(t) {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+const clock = new THREE.Clock();
+
+function updateVRControllers() {
+  if (!renderer.xr.isPresenting) return;
+  const pickables = getPickableObjects();
+  let anyHoverTile = null;
+
+  for (const st of vrControllers) {
+    tempMatrix.identity().extractRotation(st.controller.matrixWorld);
+    raycaster.ray.origin.setFromMatrixPosition(st.controller.matrixWorld);
+    raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+
+    const hits = raycaster.intersectObjects(pickables, false);
+    if (hits.length > 0) {
+      const hit = hits[0];
+      if (st.hoveredObj !== hit.object) {
+        pulseHaptics(st.gamepad, 0.22, 16);
+      }
+      st.hoveredObj = hit.object;
+      st.reticle.visible = true;
+      st.reticle.position.copy(hit.point).addScaledVector(raycaster.ray.direction, -0.015);
+      st.reticle.lookAt(raycaster.ray.origin);
+      st.laserMat.color.setHex(0x6effb8);
+
+      // Update laser length to hit distance
+      const posAttr = st.laser.geometry.attributes.position;
+      posAttr.setXYZ(1, 0, 0, -hit.distance);
+      posAttr.needsUpdate = true;
+
+      if (hit.object.userData.isPipeTile) {
+        anyHoverTile = hit.object.userData.tile;
+      }
+    } else {
+      st.hoveredObj = null;
+      st.reticle.visible = false;
+      st.laserMat.color.setHex(0x4ef0ff);
+      const posAttr = st.laser.geometry.attributes.position;
+      posAttr.setXYZ(1, 0, 0, -4.5);
+      posAttr.needsUpdate = true;
+    }
+  }
+  hoveredTileDesktop = anyHoverTile;
+}
+
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  if (!renderer.xr.isPresenting) {
+    controls.update();
+  } else {
+    updateVRControllers();
+  }
+
+  // Hover ring feedback
+  if (hoveredTileDesktop && !levelSolved) {
+    hoverRing.visible = true;
+    hoverRing.position.set(hoveredTileDesktop.x, hoveredTileDesktop.y, 0.02);
+    const pulse = 1 + Math.sin(elapsed * 8) * 0.04;
+    hoverRing.scale.setScalar((tileSize / 0.42) * pulse);
+  } else {
+    hoverRing.visible = false;
+  }
+
+  // Animate Source impeller & trembling analog PSI needle
+  if (impellerMesh) impellerMesh.rotation.y += dt * 3.8;
+  if (psiNeedle) {
+    const targetPsi = levelSolved ? -1.45 : (activeLeaks.length > 0 ? 0.35 : -0.85);
+    const jitter = Math.sin(elapsed * 26) * 0.03 + Math.cos(elapsed * 17) * 0.02;
+    psiNeedle.rotation.z = THREE.MathUtils.lerp(psiNeedle.rotation.z, targetPsi + jitter, dt * 6);
+  }
+
+  // Animate Source & Dest water shaders
+  sourceWaterMat.uniforms.uTime.value = elapsed;
+  destWaterMat.uniforms.uTime.value = elapsed;
+  destWaterMat.uniforms.uSolved.value = levelSolved ? 1.0 : 0.0;
+  if (destPourStream.visible) {
+    destPourStream.material.uniforms.uTime.value = elapsed * 2.2;
+  }
+  const dstConn = connectorPipesGroup.getObjectByName('destConnectorWater');
+  if (dstConn) {
+    dstConn.material.uniforms.uTime.value = elapsed;
+    dstConn.material.uniforms.uSolved.value = levelSolved ? 1.0 : 0.0;
+  }
+
+  // Collector tank rising water on victory
+  if (levelSolved && destFillLevel < 1) {
+    destFillLevel = Math.min(1, destFillLevel + dt * 0.52);
+    destWaterMesh.scale.y = Math.max(0.01, destFillLevel);
+  }
+
+  // Animate all pipes (spring rotation, water cascade fill/drain, LEDs, bubbles)
+  for (let r = 0; r < gridRows; r++) {
+    for (let c = 0; c < gridCols; c++) {
+      const t = grid[r][c];
+
+      // Spring-overshoot rotation animation
+      if (t.animProgress < 1) {
+        t.animProgress = Math.min(1, t.animProgress + dt * 5.2);
+        const eased = easeOutBack(t.animProgress);
+        t.visualAngle = t.animFrom + (t.animTo - t.animFrom) * eased;
+        t.pipePivot.rotation.z = t.visualAngle;
+      }
+
+      // Hover pop scale
+      const isHovered = hoveredTileDesktop === t && !levelSolved;
+      const targetScale = isHovered ? 1.045 : 1.0;
+      t.pipePivot.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), dt * 12);
+
+      // Delayed BFS water fill / smooth drain
+      if (t.fillDelay > 0) {
+        t.fillDelay = Math.max(0, t.fillDelay - dt);
+      } else {
+        const rate = t.targetFill > t.fillValue ? 3.8 : 5.2;
+        t.fillValue = THREE.MathUtils.lerp(t.fillValue, t.targetFill, Math.min(1, dt * rate));
+      }
+
+      t.waterMat.uniforms.uTime.value = elapsed;
+      t.waterMat.uniforms.uFill.value = t.fillValue;
+      t.waterMat.uniforms.uSolved.value = levelSolved ? 1.0 : 0.0;
+
+      // Hint golden decay
+      if (t.hintGlow > 0) t.hintGlow = Math.max(0, t.hintGlow - dt * 1.1);
+
+      // Recessed LED status ring color
+      if (t.hintGlow > 0.05) {
+        t.ledMat.color.setHex(0xffd24c);
+        t.ledMat.emissive.setHex(0xffb700);
+        t.ledMat.emissiveIntensity = 1.6 * t.hintGlow;
+      } else if (levelSolved && t.wet) {
+        t.ledMat.color.setHex(0x2ee68a);
+        t.ledMat.emissive.setHex(0x1ee67a);
+        t.ledMat.emissiveIntensity = 1.3;
+      } else if (t.fillValue > 0.35) {
+        t.ledMat.color.setHex(0x38e8ff);
+        t.ledMat.emissive.setHex(0x12c2e9);
+        t.ledMat.emissiveIntensity = 1.15;
+      } else {
+        t.ledMat.color.setHex(0x1a3347);
+        t.ledMat.emissive.setHex(0x0b1d2c);
+        t.ledMat.emissiveIntensity = 0.5;
+      }
+
+      // Animated bubbles inside filled pipes
+      const showBubbles = t.fillValue > 0.55;
+      for (let b = 0; b < t.bubbles.length; b++) {
+        const bm = t.bubbles[b];
+        bm.visible = showBubbles;
+        if (showBubbles) {
+          const p = (elapsed * 0.75 + bm.userData.phase) % 1;
+          const half = tileSize * 0.42;
+          if (t.type === 'L') {
+            const ang = Math.PI + p * (Math.PI / 2);
+            bm.position.set(half + Math.cos(ang) * half, half + Math.sin(ang) * half, 0.01);
+          } else {
+            bm.position.set(Math.sin(elapsed * 4 + b) * 0.015, -half + p * (half * 2), 0.01);
+          }
+        }
+      }
+    }
+  }
+
+  // Torque ring bursts
+  for (let i = activeTorques.length - 1; i >= 0; i--) {
+    const tr = activeTorques[i];
+    tr.age += dt;
+    const p = tr.age / tr.dur;
+    if (p >= 1) {
+      boardRoot.remove(tr.mesh);
+      tr.mesh.geometry.dispose();
+      tr.mesh.material.dispose();
+      activeTorques.splice(i, 1);
+    } else {
+      const sc = 0.6 + p * (tileSize * 3.1);
+      tr.mesh.scale.setScalar(sc);
+      tr.mesh.material.opacity = (1 - p) * 0.85;
+    }
+  }
+
+  // Leak particles
+  updateLeakParticles(dt);
+
+  // Victory burst particles
+  if (burstActive) {
+    burstTimer += dt;
+    for (let i = 0; i < BURST_COUNT; i++) {
+      burstVel[i].y -= 3.2 * dt;
+      burstPos[i * 3]     += burstVel[i].x * dt;
+      burstPos[i * 3 + 1] += burstVel[i].y * dt;
+      burstPos[i * 3 + 2] += burstVel[i].z * dt;
+    }
+    burstGeo.attributes.position.needsUpdate = true;
+    burstPoints.material.opacity = Math.max(0, 1 - burstTimer / 2.6);
+    if (burstTimer > 2.6) {
+      burstActive = false;
+      for (let i = 0; i < BURST_COUNT; i++) burstPos[i * 3 + 1] = -99;
+      burstGeo.attributes.position.needsUpdate = true;
+    }
+  }
+
+  // Ambient rising steam wisps
+  for (let i = 0; i < steamSprites.length; i++) {
+    const sp = steamSprites[i];
+    if (!sp.visible) continue;
+    sp.position.y += sp.userData.speed * dt;
+    sp.position.x = sp.userData.baseX + Math.sin(elapsed * 0.6 + sp.userData.phase) * 0.18;
+    if (sp.position.y > 3.6) sp.position.y = 0.15;
+  }
+
+  renderer.render(scene, camera);
+});
+
+// Start Level 1
+loadLevel(1);
+</script>
+</body>
+</html>
