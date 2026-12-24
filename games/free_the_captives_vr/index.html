@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Ball Roll VR — 3D &amp; WebXR Slide Puzzle</title>
+  <title>Ball Roll VR — 3D &amp; WebXR Slide Puzzle (12 Levels)</title>
   <style>
     :root {
       --bg-panel: rgba(34, 21, 13, 0.84);
@@ -40,7 +40,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 14px 18px;
+      padding: 12px 16px;
       z-index: 10;
     }
     body.xr-active #hud { display: none; }
@@ -49,7 +49,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .brand-card, .stats-card, .controls-bar {
@@ -62,21 +62,21 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
     .brand-card {
-      padding: 10px 16px;
+      padding: 9px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
     .brand-badge {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #ffffff 0%, #e4e8ee 45%, #8f9ba8 100%);
       box-shadow: inset -4px -5px 8px rgba(0,0,0,0.35), 0 0 12px rgba(245,185,66,0.45);
       flex-shrink: 0;
     }
     .brand-title {
-      font-size: 1.12rem;
+      font-size: 1.06rem;
       font-weight: 800;
       letter-spacing: 0.4px;
       color: #ffcf70;
@@ -84,31 +84,43 @@
       text-shadow: 0 2px 6px rgba(0,0,0,0.6);
     }
     .brand-sub {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-muted);
       margin-top: 2px;
     }
+    .grid-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.2);
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      color: #ffd982;
+      vertical-align: middle;
+    }
 
     .stats-card {
-      padding: 10px 16px;
+      padding: 8px 15px;
       display: flex;
       align-items: center;
       gap: 16px;
     }
     .stat-item { text-align: center; }
     .stat-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       color: var(--text-muted);
     }
     .stat-value {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--text-main);
     }
     .stars-inline {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       letter-spacing: 2px;
       color: #554032;
     }
@@ -118,47 +130,53 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
     }
     .level-pills {
       pointer-events: auto;
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
       justify-content: center;
-      background: rgba(24, 15, 9, 0.72);
-      padding: 6px 8px;
+      background: rgba(24, 15, 9, 0.78);
+      padding: 5px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(212, 163, 106, 0.25);
+      border: 1px solid rgba(212, 163, 106, 0.28);
+      max-width: 96vw;
     }
     .lvl-pill {
       border: 1px solid transparent;
       background: rgba(255, 236, 210, 0.08);
       color: var(--text-muted);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      padding: 4px 9px;
+      min-width: 34px;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
       display: flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 4px;
     }
-    .lvl-pill:hover { background: rgba(245, 185, 66, 0.2); color: #fff; }
+    .lvl-pill:hover { background: rgba(245, 185, 66, 0.22); color: #fff; }
     .lvl-pill.active {
       background: linear-gradient(135deg, #e79c3a, #c76924);
       color: #fff;
       border-color: #ffd78a;
       box-shadow: 0 2px 10px rgba(231, 156, 58, 0.45);
     }
-    .pill-stars { font-size: 0.68rem; color: #ffe08a; }
+    .lvl-pill.big-board {
+      border-color: rgba(147, 171, 255, 0.3);
+    }
+    .pill-stars { font-size: 0.62rem; color: #ffe08a; letter-spacing: -1px; }
 
     .controls-bar {
-      padding: 8px 12px;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -166,15 +184,15 @@
       border: 1px solid rgba(212, 163, 106, 0.35);
       background: rgba(255, 238, 214, 0.1);
       color: var(--text-main);
-      padding: 8px 13px;
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .btn:hover {
       background: rgba(245, 185, 66, 0.22);
@@ -206,16 +224,16 @@
     }
 
     .help-tip {
-      font-size: 0.74rem;
-      color: rgba(255, 235, 210, 0.78);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      font-size: 0.72rem;
+      color: rgba(255, 235, 210, 0.76);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
       text-align: center;
     }
 
     /* Toast notification */
     #toast {
       position: fixed;
-      top: 82px;
+      top: 76px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       background: rgba(28, 17, 10, 0.92);
@@ -296,10 +314,11 @@
     }
 
     @media (max-width: 640px) {
-      #hud { padding: 10px; }
-      .brand-card, .stats-card { padding: 8px 12px; }
-      .brand-title { font-size: 0.96rem; }
-      .btn { padding: 7px 10px; font-size: 0.78rem; }
+      #hud { padding: 8px; }
+      .brand-card, .stats-card { padding: 7px 11px; }
+      .brand-title { font-size: 0.94rem; }
+      .btn { padding: 6px 9px; font-size: 0.76rem; }
+      .lvl-pill { padding: 3px 7px; min-width: 28px; font-size: 0.72rem; }
       .help-tip { display: none; }
     }
   </style>
@@ -321,7 +340,7 @@
         <div class="brand-badge"></div>
         <div>
           <div class="brand-title">BALL ROLL VR</div>
-          <div class="brand-sub" id="hud-level-name">Level 1 · First Roll</div>
+          <div class="brand-sub" id="hud-level-name">Level 1 · First Roll <span class="grid-badge">3×3</span></div>
         </div>
       </div>
 
@@ -338,14 +357,20 @@
           <div class="stat-label">Best</div>
           <div class="stars-inline" id="hud-best-stars">★★★</div>
         </div>
+        <div class="stat-item">
+          <div class="stat-label">Total ★</div>
+          <div class="stat-value" id="hud-total-stars">0/36</div>
+        </div>
       </div>
     </div>
 
     <div class="hud-bottom">
       <div class="level-pills" id="level-pills"></div>
       <div class="controls-bar">
+        <button class="btn" id="btn-prev" title="Previous level ([)">◀ Prev</button>
         <button class="btn" id="btn-reset" title="Restart level (R)">↻ Reset</button>
         <button class="btn" id="btn-hint" title="Highlight optimal next move (H)">💡 Hint</button>
+        <button class="btn" id="btn-next" title="Next level (])">Next ▶</button>
         <button class="btn" id="btn-vr-view" title="Toggle seated VR tabletop camera angle">🥽 VR View</button>
         <button class="btn" id="btn-mute" title="Toggle sound effects (M)">🔊 Sound</button>
         <button class="btn vr-btn" id="btn-enter-vr">⚡ Enter VR</button>
@@ -385,7 +410,7 @@
     import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 
     // =========================================================================
-    // 1. VERIFIED LEVEL DEFINITIONS (Mathematically verified via BFS)
+    // 1. 12 VERIFIED LEVEL DEFINITIONS (3x3, 4x4 & 5x5 — All BFS-verified)
     // =========================================================================
     const S    = (rot) => ({ type: 'start',    rot, fixed: true,  kind: 'terracotta' });
     const G    = (rot) => ({ type: 'goal',     rot, fixed: true,  kind: 'terracotta' });
@@ -397,6 +422,7 @@
     const F_BL = ()    => ({ type: 'blank',    rot: 0, fixed: true,  kind: 'steel' });
 
     const LEVELS = [
+      // --- TIER 1: 3x3 CLASSICS ---
       {
         id: 1,
         name: 'First Roll',
@@ -419,6 +445,8 @@
           [G(3),  ST(1), F_CV(3)],
         ]
       },
+
+      // --- TIER 2: 4x4 WORKSHOP ---
       {
         id: 3,
         name: 'Crossroads',
@@ -445,8 +473,32 @@
       },
       {
         id: 5,
+        name: 'Iron Labyrinth',
+        subtitle: 'Loop across the steel girder',
+        par: 10,
+        grid: [
+          [F_BL(), S(0),    BL(),  G(0)],
+          [CV(3),  CV(1),   ST(0), ST(0)],
+          [CV(1),  CV(0),   CV(3), CV(3)],
+          [null,   F_ST(1), null,  BL()],
+        ]
+      },
+      {
+        id: 6,
+        name: 'Double Helix',
+        subtitle: 'Weave through the steel elbow',
+        par: 11,
+        grid: [
+          [S(3),  CV(1),  CV(2),    ST(0)],
+          [null,  CV(2),  F_CV(3),  CV(3)],
+          [CV(0), F_BL(), CV(0),    CV(1)],
+          [null,  BL(),   BL(),     G(1)],
+        ]
+      },
+      {
+        id: 7,
         name: 'The Switchback',
-        subtitle: 'Weave past bolted iron blocks',
+        subtitle: 'Navigate bolted iron blocks',
         par: 15,
         grid: [
           [S(3),   CV(2), ST(1), F_BL()],
@@ -456,15 +508,69 @@
         ]
       },
       {
-        id: 6,
+        id: 8,
         name: 'Master Craftsman',
-        subtitle: '12-tile grand tabletop run',
+        subtitle: '12-tile 4×4 tabletop run',
         par: 17,
         grid: [
           [S(0),  BL(),  BL(),     null],
           [ST(1), ST(1), F_CV(3),  CV(1)],
           [null,  CV(0), F_CV(1),  CV(2)],
           [G(3),  CV(3), CV(3),    ST(0)],
+        ]
+      },
+
+      // --- TIER 3: 5x5 GRAND BOARDS ---
+      {
+        id: 9,
+        name: 'Grand Workshop',
+        subtitle: 'Your first oversized 5×5 board',
+        par: 7,
+        grid: [
+          [S(3),   ST(1), CV(2),   BL(),    BL()],
+          [BL(),   BL(),  F_ST(0), BL(),    CV(2)],
+          [F_BL(), CV(0), ST(1),   null,    ST(1)],
+          [BL(),   null,  BL(),    F_BL(),  ST(0)],
+          [G(3),   ST(1), ST(1),   null,    CV(3)],
+        ]
+      },
+      {
+        id: 10,
+        name: 'Twin Bridges',
+        subtitle: 'Connect two bolted steel spans',
+        par: 9,
+        grid: [
+          [BL(),   null,   ST(1),   BL(),    S(0)],
+          [F_BL(), BL(),   ST(0),   F_ST(1), CV(3)],
+          [BL(),   CV(1),  ST(1),   BL(),    BL()],
+          [BL(),   F_CV(0), null,   CV(3),   CV(2)],
+          [G(3),   ST(1),  null,    ST(1),   F_BL()],
+        ]
+      },
+      {
+        id: 11,
+        name: 'The Serpent',
+        subtitle: '15-tile winding S-curve run',
+        par: 10,
+        grid: [
+          [S(0),   BL(),  null,  F_BL(),  BL()],
+          [CV(0),  ST(1), ST(1), CV(2),   null],
+          [CV(1),  BL(),  ST(1), F_CV(3), BL()],
+          [F_BL(), ST(1), null,  ST(1),   CV(2)],
+          [BL(),   CV(0), G(3),  ST(1),   CV(3)],
+        ]
+      },
+      {
+        id: 12,
+        name: 'Royal Clockwork',
+        subtitle: '17-tile grand finale across 3 steel tracks',
+        par: 13,
+        grid: [
+          [null,    ST(1), S(1),   BL(),    BL()],
+          [CV(1),   ST(0), F_BL(), CV(2),   null],
+          [F_CV(0), ST(1), CV(1),  BL(),    null],
+          [CV(0),   BL(),  CV(2),  F_CV(3), ST(0)],
+          [G(3),    ST(1), ST(1),  F_ST(1), CV(3)],
         ]
       }
     ];
@@ -524,7 +630,6 @@
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
 
-        // Wood friction scrape
         const src = this.ctx.createBufferSource();
         src.buffer = this.createNoiseBuffer(0.18);
         const filter = this.ctx.createBiquadFilter();
@@ -549,7 +654,6 @@
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
 
-        // Tactile hardwood click
         const osc = this.ctx.createOscillator();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(240, now);
@@ -651,7 +755,7 @@
         this.unlock();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+        const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((freq, i) => {
           const t = now + i * 0.095;
           const osc = this.ctx.createOscillator();
@@ -682,7 +786,7 @@
     const sound = new SoundEngine();
 
     // =========================================================================
-    // 3. PROCEDURAL PBR TEXTURES (Maple, Carved Groove, Walnut, Terracotta, Steel)
+    // 3. PROCEDURAL PBR TEXTURES
     // =========================================================================
     function makeWoodTexture(baseHex, grainHex, highlightHex, seed = 1, repeat = 1) {
       const c = document.createElement('canvas');
@@ -694,7 +798,6 @@
       let s = seed * 9301 + 49297;
       const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 
-      // Subtle directional grain fibers
       for (let i = 0; i < 160; i++) {
         const y = rand() * 512;
         const h = 1 + rand() * 4;
@@ -713,7 +816,6 @@
         ctx.closePath();
         ctx.fill();
       }
-      // Fine pores
       ctx.globalAlpha = 0.08;
       ctx.fillStyle = grainHex;
       for (let i = 0; i < 600; i++) {
@@ -740,7 +842,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 512, 512);
 
-      // Brushed metallic horizontal streaks
       for (let i = 0; i < 900; i++) {
         const y = Math.random() * 512;
         ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(30,40,55,0.08)';
@@ -785,7 +886,7 @@
         metalness: 0.04,
       }),
       tabletop: new THREE.MeshStandardMaterial({
-        map: makeWoodTexture('#7c4d2b', '#4d2b14', '#9e683d', 97, 3),
+        map: makeWoodTexture('#7c4d2b', '#4d2b14', '#9e683d', 97, 4),
         roughness: 0.66,
         metalness: 0.04,
       }),
@@ -831,15 +932,15 @@
     };
 
     // =========================================================================
-    // 4. TRUE 3D CARVED GROOVE GEOMETRY BUILDER
+    // 4. TRUE 3D CARVED GROOVE GEOMETRY BUILDER (Enlarged Grand Board Scale!)
     // =========================================================================
-    const TILE_SIZE = 0.145;    // meters in VR space (4x4 board ≈ 0.65m wide)
-    const BASE_H    = 0.11;     // normalized units
-    const WALL_H    = 0.135;    // normalized units
-    const HS        = 0.472;    // half-width of tile body
-    const GW        = 0.188;    // half-width of carved groove
+    const TILE_SIZE = 0.21;     // +45% larger per tile (>2x surface area! 3x3≈0.74m, 4x4≈0.95m, 5x5≈1.16m in VR)
+    const BASE_H    = 0.11;
+    const WALL_H    = 0.135;
+    const HS        = 0.472;
+    const GW        = 0.188;
     const BEVEL     = 0.014;
-    const BALL_R    = 0.135;    // normalized ball radius
+    const BALL_R    = 0.135;
 
     const EXTRUDE_OPT = {
       depth: WALL_H,
@@ -864,12 +965,10 @@
       return s;
     }
 
-    // Pre-build reusable normalized extruded geometries
     const GEOS = {};
     function buildTileGeometries() {
       const s = HS - BEVEL;
 
-      // Base slab (shared by all grooved tiles)
       const baseShape = roundedRectShape(-s, -s, s * 2, s * 2, 0.04);
       GEOS.base = new THREE.ExtrudeGeometry(baseShape, {
         depth: BASE_H,
@@ -880,7 +979,6 @@
       });
       GEOS.base.rotateX(-Math.PI / 2);
 
-      // Straight tile walls (N-S groove along X in [-GW, +GW])
       const gw = GW + BEVEL;
       const westWall = roundedRectShape(-s, -s, (s - gw), s * 2, 0.025);
       const eastWall = roundedRectShape(gw, -s, (s - gw), s * 2, 0.025);
@@ -889,12 +987,10 @@
       GEOS.straightE = new THREE.ExtrudeGeometry(eastWall, EXTRUDE_OPT);
       GEOS.straightE.rotateX(-Math.PI / 2);
 
-      // Curve tile walls (N-E groove centered at (+0.5, +0.5) in shape XY)
       const rin  = 0.5 - GW - BEVEL;
       const rout = 0.5 + GW + BEVEL;
       const dx   = 0.5 - s;
 
-      // NE inner corner island
       const tIn = Math.sqrt(Math.max(0.0001, rin * rin - dx * dx));
       const a1  = Math.atan2(s - 0.5, -tIn);
       const a2  = Math.atan2(-tIn, s - 0.5);
@@ -906,7 +1002,6 @@
       GEOS.curveIn = new THREE.ExtrudeGeometry(innerIsland, EXTRUDE_OPT);
       GEOS.curveIn.rotateX(-Math.PI / 2);
 
-      // SW outer L-wall
       const tOut = Math.sqrt(Math.max(0.0001, rout * rout - dx * dx));
       const b1   = Math.atan2(s - 0.5, -tOut);
       const b2   = Math.atan2(-tOut, s - 0.5);
@@ -920,7 +1015,6 @@
       GEOS.curveOut = new THREE.ExtrudeGeometry(outerBody, EXTRUDE_OPT);
       GEOS.curveOut.rotateX(-Math.PI / 2);
 
-      // Start / Goal U-shaped pocket opening South (-Y in shape XY -> +Z in world)
       const capShape = new THREE.Shape();
       capShape.moveTo(-s, -s);
       capShape.lineTo(-gw, -s);
@@ -934,7 +1028,6 @@
       GEOS.cap = new THREE.ExtrudeGeometry(capShape, EXTRUDE_OPT);
       GEOS.cap.rotateX(-Math.PI / 2);
 
-      // Solid Blank tile
       GEOS.blank = new THREE.ExtrudeGeometry(baseShape, {
         depth: BASE_H + WALL_H,
         bevelEnabled: true,
@@ -944,7 +1037,6 @@
       });
       GEOS.blank.rotateX(-Math.PI / 2);
 
-      // Corner screw head
       GEOS.screwHead = new THREE.CylinderGeometry(0.052, 0.052, 0.022, 16);
       GEOS.screwSlot = new THREE.BoxGeometry(0.068, 0.012, 0.014);
     }
@@ -984,14 +1076,12 @@
 
       if (tileData.type === 'blank') {
         addMesh(GEOS.blank, topMat, 0);
-        // Subtle inlaid wood detail
         const inset = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.018, 0.56), tileData.fixed ? MATS.screwSlot : MATS.grooveWood);
         inset.position.y = BASE_H + WALL_H + 0.008;
         inset.receiveShadow = true;
         group.add(inset);
         if (tileData.fixed) addCornerScrews(group, BASE_H + WALL_H + BEVEL + 0.004);
       } else {
-        // Dark carved groove base
         addMesh(GEOS.base, MATS.grooveWood, 0);
 
         if (tileData.type === 'straight') {
@@ -1015,7 +1105,6 @@
         }
       }
 
-      // Hover & hint highlight rim (hidden by default)
       const rimShape = new THREE.Shape();
       const o = HS + 0.015, inn = HS - 0.032;
       rimShape.moveTo(-o, -o); rimShape.lineTo(o, -o); rimShape.lineTo(o, o); rimShape.lineTo(-o, o); rimShape.closePath();
@@ -1035,13 +1124,11 @@
       hintRim.visible = false;
       group.add(hintRim);
 
-      // Apply logical rotation (CW steps around +Y)
       const visualPivot = new THREE.Group();
       while (group.children.length > 0) visualPivot.add(group.children[0]);
       visualPivot.rotation.y = -tileData.rot * (Math.PI / 2);
       group.add(visualPivot);
 
-      // Invisible hit box for crisp raycasting across the entire tile footprint
       const hitMesh = new THREE.Mesh(
         new THREE.BoxGeometry(HS * 2, BASE_H + WALL_H + 0.04, HS * 2),
         new THREE.MeshBasicMaterial({ visible: false })
@@ -1063,7 +1150,7 @@
     }
 
     // =========================================================================
-    // 5. THREE.JS SCENE, LIGHTING, TABLETOP ENVIRONMENT & CAMERA
+    // 5. THREE.JS SCENE, LIGHTING, ENLARGED TABLETOP & ADAPTIVE CAMERA
     // =========================================================================
     const container = document.getElementById('canvas-container');
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -1079,28 +1166,44 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x21150d);
-    scene.fog = new THREE.FogExp2(0x21150d, 0.14);
+    scene.fog = new THREE.FogExp2(0x21150d, 0.11);
 
-    // Subtle studio reflections for steel, brass, and ceramic ball
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.55;
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.05, 30);
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.05, 35);
     const DESK_Y = 0.78;
-    const BOARD_CENTER = new THREE.Vector3(0, DESK_Y, -0.56);
+    const BOARD_CENTER = new THREE.Vector3(0, DESK_Y, -0.74);
 
-    const CAM_DESKTOP = { pos: new THREE.Vector3(0, DESK_Y + 0.72, 0.06), target: new THREE.Vector3(0, DESK_Y + 0.02, -0.56) };
-    const CAM_VR_PREVIEW = { pos: new THREE.Vector3(0, DESK_Y + 0.50, -0.02), target: new THREE.Vector3(0, DESK_Y + 0.05, -0.60) };
-    camera.position.copy(CAM_DESKTOP.pos);
+    // Dynamic camera presets tailored so the enlarged board fills the viewport nicely!
+    function getCameraPreset(vrView = false, gridSpan = 3) {
+      const boardMeters = gridSpan * TILE_SIZE + 0.12;
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const portraitBoost = aspect < 1 ? (1 / aspect) * 0.78 : 1;
+      if (vrView) {
+        return {
+          pos: new THREE.Vector3(0, DESK_Y + boardMeters * 0.62 + 0.18, BOARD_CENTER.z + boardMeters * 0.76 + 0.12),
+          target: new THREE.Vector3(0, DESK_Y + 0.06, BOARD_CENTER.z - 0.06)
+        };
+      }
+      const dist = boardMeters * 0.96 * portraitBoost;
+      return {
+        pos: new THREE.Vector3(0, DESK_Y + dist * 0.96, BOARD_CENTER.z + dist * 0.62),
+        target: new THREE.Vector3(0, DESK_Y + 0.02, BOARD_CENTER.z + 0.02)
+      };
+    }
+
+    const initCam = getCameraPreset(false, 3);
+    camera.position.copy(initCam.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(CAM_DESKTOP.target);
+    controls.target.copy(initCam.target);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 0.42;
-    controls.maxDistance = 1.65;
-    controls.maxPolarAngle = Math.PI * 0.46;
+    controls.minDistance = 0.45;
+    controls.maxDistance = 2.6;
+    controls.maxPolarAngle = Math.PI * 0.47;
     controls.mouseButtons = {
       LEFT: THREE.MOUSE.ROTATE,
       MIDDLE: THREE.MOUSE.DOLLY,
@@ -1108,57 +1211,54 @@
     };
     controls.update();
 
-    // Warm sunlit workshop lighting
-    const hemiLight = new THREE.HemisphereLight(0xfff1dc, 0x3b2416, 0.7);
+    const hemiLight = new THREE.HemisphereLight(0xfff1dc, 0x3b2416, 0.72);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.2);
-    keyLight.position.set(1.2, 2.5, 0.8);
+    const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.25);
+    keyLight.position.set(1.5, 3.1, 0.9);
+    keyLight.target.position.copy(BOARD_CENTER);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 6;
-    keyLight.shadow.camera.left = -1.1;
-    keyLight.shadow.camera.right = 1.1;
-    keyLight.shadow.camera.top = 1.1;
-    keyLight.shadow.camera.bottom = -1.1;
-    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.camera.far = 7.5;
+    keyLight.shadow.camera.left = -1.6;
+    keyLight.shadow.camera.right = 1.6;
+    keyLight.shadow.camera.top = 1.6;
+    keyLight.shadow.camera.bottom = -1.6;
+    keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
+    scene.add(keyLight.target);
 
     const rimLight = new THREE.DirectionalLight(0xffb974, 0.75);
-    rimLight.position.set(-1.3, 1.4, -1.6);
+    rimLight.position.set(-1.6, 1.6, -2.1);
     scene.add(rimLight);
 
-    // Physical workshop table & cozy room backdrop for VR grounding
+    // Enlarged workshop table for big 3x3, 4x4, and 5x5 boards
     function buildEnvironment() {
       const envGroup = new THREE.Group();
 
-      // Tabletop
-      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 1.35), MATS.tabletop);
-      tableTop.position.set(0, DESK_Y - 0.03, -0.58);
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.07, 1.95), MATS.tabletop);
+      tableTop.position.set(0, DESK_Y - 0.035, -0.78);
       tableTop.receiveShadow = true;
       envGroup.add(tableTop);
 
-      // Table legs (for VR room-scale grounding)
-      const legGeo = new THREE.BoxGeometry(0.08, DESK_Y - 0.06, 0.08);
-      for (const [lx, lz] of [[-0.86, -1.12], [0.86, -1.12], [-0.86, -0.04], [0.86, -0.04]]) {
+      const legGeo = new THREE.BoxGeometry(0.095, DESK_Y - 0.07, 0.095);
+      for (const [lx, lz] of [[-1.24, -1.62], [1.24, -1.62], [-1.24, 0.04], [1.24, 0.04]]) {
         const leg = new THREE.Mesh(legGeo, MATS.walnutFrame);
-        leg.position.set(lx, (DESK_Y - 0.06) / 2, lz);
+        leg.position.set(lx, (DESK_Y - 0.07) / 2, lz);
         envGroup.add(leg);
       }
 
-      // Floor rug / wood floor
       const floor = new THREE.Mesh(
-        new THREE.CircleGeometry(4.5, 48),
+        new THREE.CircleGeometry(5.5, 48),
         new THREE.MeshStandardMaterial({ color: 0x2b1b11, roughness: 0.9 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       envGroup.add(floor);
 
-      // Warm ambient workshop lamp glow overhead
-      const lamp = new THREE.PointLight(0xffcf87, 0.8, 4.5);
-      lamp.position.set(0, DESK_Y + 0.95, -0.56);
+      const lamp = new THREE.PointLight(0xffcf87, 0.9, 5.5);
+      lamp.position.set(0, DESK_Y + 1.25, BOARD_CENTER.z);
       envGroup.add(lamp);
 
       scene.add(envGroup);
@@ -1166,11 +1266,12 @@
     buildEnvironment();
 
     // =========================================================================
-    // 6. DIEGETIC 3D WOODEN CONTROL PLAQUE (For VR & Desktop!)
+    // 6. DIEGETIC 3D WOODEN CONTROL PLAQUE (Auto-positioned behind board!)
     // =========================================================================
     const plaqueGroup = new THREE.Group();
-    plaqueGroup.position.set(0, DESK_Y + 0.25, -1.03);
+    plaqueGroup.position.set(0, DESK_Y + 0.29, -1.28);
     plaqueGroup.rotation.x = 0.22;
+    plaqueGroup.scale.setScalar(1.22);
     scene.add(plaqueGroup);
 
     const plaqueCanvas = document.createElement('canvas');
@@ -1180,16 +1281,14 @@
     const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
     plaqueTex.colorSpace = THREE.SRGBColorSpace;
 
-    const plaqueButtons = []; // Raycast targets for 3D buttons
+    const plaqueButtons = [];
 
     function buildPlaque() {
-      // Dark walnut backing board
       const back = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.24, 0.024), MATS.walnutFrame);
       back.castShadow = true;
       back.receiveShadow = true;
       plaqueGroup.add(back);
 
-      // Brass corner pins
       for (const [px, py] of [[-0.265, 0.095], [0.265, 0.095], [-0.265, -0.095], [0.265, -0.095]]) {
         const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.028, 12), MATS.brass);
         pin.rotation.x = Math.PI / 2;
@@ -1197,7 +1296,6 @@
         plaqueGroup.add(pin);
       }
 
-      // Top info display panel
       const screen = new THREE.Mesh(
         new THREE.PlaneGeometry(0.52, 0.125),
         new THREE.MeshBasicMaterial({ map: plaqueTex })
@@ -1205,7 +1303,6 @@
       screen.position.set(0, 0.036, 0.0135);
       plaqueGroup.add(screen);
 
-      // 4 tactile 3D wooden buttons along bottom row
       const btnSpecs = [
         { action: 'prev',  label: '◀ PREV',  x: -0.195 },
         { action: 'reset', label: '↻ RESET', x: -0.065 },
@@ -1252,27 +1349,26 @@
       ctx.strokeRect(6, 6, 628, 228);
 
       ctx.fillStyle = '#ffd070';
-      ctx.font = 'bold 34px Segoe UI, sans-serif';
+      ctx.font = 'bold 31px Segoe UI, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`LVL ${lvl.id}: ${lvl.name.toUpperCase()}`, 28, 56);
+      ctx.fillText(`LVL ${lvl.id}/12: ${lvl.name.toUpperCase()}`, 26, 56);
 
-      // Stars on right
       const best = getSavedStars(lvl.id);
       ctx.textAlign = 'right';
-      ctx.font = 'bold 38px Segoe UI, sans-serif';
+      ctx.font = 'bold 36px Segoe UI, sans-serif';
       for (let i = 0; i < 3; i++) {
         ctx.fillStyle = i < best ? '#ffca47' : '#533b28';
-        ctx.fillText('★', 535 + i * 38, 56);
+        ctx.fillText('★', 538 + i * 36, 56);
       }
 
       ctx.fillStyle = '#e7cfb4';
-      ctx.font = '600 28px Segoe UI, sans-serif';
+      ctx.font = '600 27px Segoe UI, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`Moves: ${state.moves}   |   3★ Par: ${lvl.par}`, 28, 122);
+      ctx.fillText(`Board: ${state.rows}×${state.cols}   |   Moves: ${state.moves}   |   Par: ${lvl.par}`, 26, 122);
 
       ctx.fillStyle = statusOverride ? '#68f2b2' : '#c6a47e';
       ctx.font = '600 24px Segoe UI, sans-serif';
-      ctx.fillText(statusOverride || lvl.subtitle, 28, 184);
+      ctx.fillText(statusOverride || lvl.subtitle, 26, 184);
 
       plaqueTex.needsUpdate = true;
     }
@@ -1280,11 +1376,14 @@
     // =========================================================================
     // 7. GAME STATE, STORAGE, BOARD CONSTRUCTION & SOLVER
     // =========================================================================
-    const STORAGE_KEY = 'ball_roll_vr_progress_v1';
+    const STORAGE_KEY = 'ball_roll_vr_progress_v2';
     let savedStars = {};
     try { savedStars = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
 
     function getSavedStars(levelId) { return savedStars[levelId] || 0; }
+    function getTotalStars() {
+      return LEVELS.reduce((acc, l) => acc + getSavedStars(l.id), 0);
+    }
     function saveStars(levelId, stars) {
       if (stars > getSavedStars(levelId)) {
         savedStars[levelId] = stars;
@@ -1300,13 +1399,13 @@
       levelIdx: 0,
       rows: 3,
       cols: 3,
-      grid: [],           // 2D array of tile objects (each has .mesh) or null
+      grid: [],
       moves: 0,
-      locked: false,      // true during ball roll or modal
+      locked: false,
       solved: false,
-      animatingTiles: [], // { tile, startPos, endPos, t, duration, onDone }
+      animatingTiles: [],
       ballMesh: null,
-      ballPath: null,     // Array of THREE.Vector3 in boardGroup local coords
+      ballPath: null,
       ballProgress: 0,
       ballSpeed: 0,
       hintTile: null,
@@ -1317,13 +1416,12 @@
       camLerp: null,
     };
 
-    // Board plane in world space for smooth drag interaction
-    const boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(DESK_Y + 0.03));
+    const boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(DESK_Y + 0.04));
 
     function gridToLocal(r, c) {
       const x = (c - (state.cols - 1) / 2) * TILE_SIZE;
       const z = (r - (state.rows - 1) / 2) * TILE_SIZE;
-      return new THREE.Vector3(x, 0.014, z);
+      return new THREE.Vector3(x, 0.018, z);
     }
 
     function clearBoard() {
@@ -1339,33 +1437,30 @@
     }
 
     function buildBoardFrame(rows, cols) {
-      const innerW = cols * TILE_SIZE + 0.012;
-      const innerD = rows * TILE_SIZE + 0.012;
-      const border = 0.042;
-      const wallH  = TILE_SIZE * (BASE_H + WALL_H) + 0.018;
+      const innerW = cols * TILE_SIZE + 0.016;
+      const innerD = rows * TILE_SIZE + 0.016;
+      const border = 0.056;
+      const wallH  = TILE_SIZE * (BASE_H + WALL_H) + 0.022;
 
-      // Recessed board floor
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(innerW + border * 1.6, 0.016, innerD + border * 1.6), MATS.boardBed);
-      bed.position.y = 0.008;
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(innerW + border * 1.6, 0.02, innerD + border * 1.6), MATS.boardBed);
+      bed.position.y = 0.01;
       bed.receiveShadow = true;
       boardGroup.add(bed);
 
-      // Subtle inlaid grid lines on the recessed floor
-      const gridMat = new THREE.MeshBasicMaterial({ color: 0x3b200d, transparent: true, opacity: 0.45 });
+      const gridMat = new THREE.MeshBasicMaterial({ color: 0x3b200d, transparent: true, opacity: 0.48 });
       for (let r = 1; r < rows; r++) {
-        const line = new THREE.Mesh(new THREE.PlaneGeometry(innerW - 0.01, 0.003), gridMat);
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(innerW - 0.01, 0.004), gridMat);
         line.rotation.x = -Math.PI / 2;
-        line.position.set(0, 0.0165, (r - rows / 2) * TILE_SIZE);
+        line.position.set(0, 0.0205, (r - rows / 2) * TILE_SIZE);
         boardGroup.add(line);
       }
       for (let c = 1; c < cols; c++) {
-        const line = new THREE.Mesh(new THREE.PlaneGeometry(0.003, innerD - 0.01), gridMat);
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(0.004, innerD - 0.01), gridMat);
         line.rotation.x = -Math.PI / 2;
-        line.position.set((c - cols / 2) * TILE_SIZE, 0.0165, 0);
+        line.position.set((c - cols / 2) * TILE_SIZE, 0.0205, 0);
         boardGroup.add(line);
       }
 
-      // 4 dark walnut outer rails
       const topRail = new THREE.Mesh(new THREE.BoxGeometry(innerW + border * 2, wallH, border), MATS.walnutFrame);
       topRail.position.set(0, wallH / 2, -(innerD + border) / 2);
       const botRail = topRail.clone();
@@ -1382,22 +1477,46 @@
         boardGroup.add(rail);
       }
 
-      // Brass corner accents
-      const cornerGeo = new THREE.BoxGeometry(border * 0.72, 0.004, border * 0.72);
+      const cornerGeo = new THREE.BoxGeometry(border * 0.72, 0.005, border * 0.72);
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
           const cap = new THREE.Mesh(cornerGeo, MATS.brass);
-          cap.position.set(sx * (innerW + border) / 2, wallH + 0.002, sz * (innerD + border) / 2);
+          cap.position.set(sx * (innerW + border) / 2, wallH + 0.0025, sz * (innerD + border) / 2);
           boardGroup.add(cap);
         }
       }
+
+      // Auto-position the 3D VR plaque behind the board's back edge so it never overlaps 5x5!
+      const backEdgeZ = BOARD_CENTER.z - (innerD / 2 + border);
+      plaqueGroup.position.set(0, DESK_Y + 0.30, backEdgeZ - 0.16);
     }
 
-    function loadLevel(idx) {
+    function smoothFrameCamera(instant = false) {
+      if (renderer.xr.isPresenting) return;
+      const span = Math.max(state.rows, state.cols);
+      const goal = getCameraPreset(state.vrPreview, span);
+      if (instant) {
+        camera.position.copy(goal.pos);
+        controls.target.copy(goal.target);
+        controls.update();
+        state.camLerp = null;
+      } else {
+        state.camLerp = {
+          fromPos: camera.position.clone(),
+          fromTarget: controls.target.clone(),
+          toPos: goal.pos.clone(),
+          toTarget: goal.target.clone(),
+          t: 0
+        };
+      }
+    }
+
+    function loadLevel(idx, instantCam = false) {
       sound.stopRolling();
       hideVictoryModal();
       clearBoard();
 
+      const prevSpan = Math.max(state.rows, state.cols);
       state.levelIdx = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
       const lvl = LEVELS[state.levelIdx];
       state.rows = lvl.grid.length;
@@ -1429,7 +1548,6 @@
         state.grid.push(rowArr);
       }
 
-      // Create the glossy white ceramic ball resting in the Start pocket
       const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * TILE_SIZE, 28, 28), MATS.ball);
       ball.castShadow = true;
       ball.receiveShadow = true;
@@ -1440,20 +1558,22 @@
       boardGroup.add(ball);
       state.ballMesh = ball;
 
-      // Hint arrow mesh (3D glowing chevron pointing toward target empty slot)
       const arrowGroup = new THREE.Group();
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.036, 12), MATS.hintGlow);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.05, 12), MATS.hintGlow);
       cone.rotation.x = Math.PI / 2;
       arrowGroup.add(cone);
       arrowGroup.visible = false;
       boardGroup.add(arrowGroup);
       state.hintArrow = arrowGroup;
 
+      if (instantCam || Math.max(state.rows, state.cols) !== prevSpan) {
+        smoothFrameCamera(instantCam);
+      }
+
       updateHUD();
       updatePlaqueDisplay();
     }
 
-    // Check if any adjacent slot is empty
     function getAdjacentEmpties(r, c) {
       const empties = [];
       for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
@@ -1491,7 +1611,6 @@
       const startPos = tile.mesh.position.clone();
       const endPos = gridToLocal(targetR, targetC);
 
-      // Remove any existing animation for this tile
       state.animatingTiles = state.animatingTiles.filter(a => a.tile !== tile);
       state.animatingTiles.push({
         tile,
@@ -1548,19 +1667,17 @@
 
     function buildBallPathPoints(pathSteps) {
       const pts = [];
-      const y = 0.014 + (BASE_H + BALL_R) * TILE_SIZE;
+      const y = 0.018 + (BASE_H + BALL_R) * TILE_SIZE;
 
       for (const step of pathSteps) {
         const base = gridToLocal(step.r, step.c);
         if (!step.enter) {
-          // Start tile: center to exit edge
           const e = DIRS[step.exit].edge;
           for (let i = 0; i <= 8; i++) {
             const f = i / 8;
             pts.push(new THREE.Vector3(base.x + e[0] * TILE_SIZE * f, y, base.z + e[1] * TILE_SIZE * f));
           }
         } else if (!step.exit) {
-          // Goal tile: enter edge to center
           const e = DIRS[step.enter].edge;
           for (let i = 1; i <= 8; i++) {
             const f = 1 - i / 8;
@@ -1580,7 +1697,6 @@
               ));
             }
           } else {
-            // Exact quarter-circle arc around corner (eIn + eOut)
             const cx = eIn[0] + eOut[0];
             const cz = eIn[1] + eOut[1];
             const aStart = Math.atan2(eIn[1] - cz, eIn[0] - cx);
@@ -1615,7 +1731,6 @@
 
       state.ballPath = buildBallPathPoints(path);
       state.ballProgress = 0;
-      state.ballSpeed = 0.06;
       sound.startRolling();
       pulseAllHaptics(0.4, 80);
     }
@@ -1626,15 +1741,14 @@
       pulseAllHaptics(0.85, 140);
 
       const lvl = LEVELS[state.levelIdx];
-      const stars = state.moves <= lvl.par ? 3 : state.moves <= lvl.par + 3 ? 2 : 1;
+      const stars = state.moves <= lvl.par ? 3 : state.moves <= lvl.par + 4 ? 2 : 1;
       saveStars(lvl.id, stars);
       updateHUD();
       updatePlaqueDisplay(`★`.repeat(stars) + ` SOLVED IN ${state.moves} MOVES!`);
 
-      // Show desktop victory modal (in VR, players use the 3D plaque NEXT ▶ button!)
       if (!renderer.xr.isPresenting) {
         document.getElementById('modal-title').textContent = stars === 3 ? 'Masterful Roll!' : 'Track Complete!';
-        document.getElementById('modal-sub').textContent = `Level ${lvl.id}: ${lvl.name}`;
+        document.getElementById('modal-sub').textContent = `Level ${lvl.id}: ${lvl.name} (${state.rows}×${state.cols})`;
         document.getElementById('modal-moves').textContent = state.moves;
         document.getElementById('modal-par').textContent = lvl.par;
         document.getElementById('modal-stars').innerHTML =
@@ -1645,7 +1759,7 @@
       }
     }
 
-    // Live bounded BFS hint solver right in the browser!
+    // Fast bounded BFS hint solver (expanded budget for 5x5 boards!)
     function computeHintMove() {
       const rows = state.rows, cols = state.cols;
       const encode = (g) => {
@@ -1662,7 +1776,7 @@
       const startKey = encode(startGrid);
       const queue = [{ grid: startGrid, firstMove: null }];
       const visited = new Set([startKey]);
-      const MAX_STATES = 22000;
+      const MAX_STATES = rows >= 5 ? 55000 : 28000;
       let head = 0;
 
       while (head < queue.length && visited.size < MAX_STATES) {
@@ -1700,7 +1814,7 @@
       sound.playClick();
       const move = computeHintMove();
       if (!move) {
-        showToast('Try resetting the board for a cleaner route!');
+        showToast('Too many moves away — try Reset for a fresh route!');
         updatePlaqueDisplay('Tip: Press RESET for a fresh start');
         return;
       }
@@ -1709,12 +1823,12 @@
       state.hintTile = tile;
       tile.mesh.userData.hintRim.visible = true;
 
-      // Position 3D emerald arrow pointing toward the empty target slot
       const pFrom = gridToLocal(move.fromR, move.fromC);
       const pTo = gridToLocal(move.toR, move.toC);
       const mid = pFrom.clone().lerp(pTo, 0.55);
-      state.hintArrow.position.set(mid.x, 0.068, mid.z);
-      state.hintArrow.lookAt(boardGroup.localToWorld(new THREE.Vector3(pTo.x, 0.068, pTo.z)));
+      const arrowY = TILE_SIZE * (BASE_H + WALL_H) + 0.045;
+      state.hintArrow.position.set(mid.x, arrowY, mid.z);
+      state.hintArrow.lookAt(boardGroup.localToWorld(new THREE.Vector3(pTo.x, arrowY, pTo.z)));
       state.hintArrow.visible = true;
 
       showToast('Slide the highlighted green tile!');
@@ -1726,7 +1840,7 @@
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
-    let activeDrag = null; // { tile, empties, originWorld, startTime, movedDist, controller }
+    let activeDrag = null;
 
     function getHitTargets() {
       const targets = [...plaqueButtons];
@@ -1836,7 +1950,6 @@
       if (isQuickTap || d.bestProgress >= 0.28) {
         commitSlide(d.tile, d.bestEmpty.r, d.bestEmpty.c, d.controller);
       } else {
-        // Snap gently back to original slot
         state.animatingTiles.push({
           tile: d.tile,
           startPos: d.tile.mesh.position.clone(),
@@ -1887,7 +2000,6 @@
       return null;
     }
 
-    // Desktop Mouse / Touch events
     function getPointerRay(ev) {
       const rect = renderer.domElement.getBoundingClientRect();
       pointerNDC.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1953,7 +2065,7 @@
       const controller = renderer.xr.getController(i);
       const beamGeo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(0, 0, -2.5),
+        new THREE.Vector3(0, 0, -3.0),
       ]);
       const beamMat = new THREE.LineBasicMaterial({ color: 0xffd57a, transparent: true, opacity: 0.78 });
       const beam = new THREE.Line(beamGeo, beamMat);
@@ -1961,9 +2073,8 @@
       controller.add(beam);
       controller.userData.beam = beam;
 
-      // Glowing reticle sphere in world space
       const reticle = new THREE.Mesh(
-        new THREE.SphereGeometry(0.0085, 14, 14),
+        new THREE.SphereGeometry(0.01, 14, 14),
         new THREE.MeshBasicMaterial({ color: 0xffdf7e })
       );
       reticle.visible = false;
@@ -1997,7 +2108,6 @@
       scene.add(grip);
     }
 
-    // Custom WebXR Enter / Exit VR button
     const vrBtn = document.getElementById('btn-enter-vr');
     let currentXRSession = null;
 
@@ -2061,26 +2171,31 @@
 
     function updateHUD() {
       const lvl = LEVELS[state.levelIdx];
-      document.getElementById('hud-level-name').textContent = `Level ${lvl.id} · ${lvl.name}`;
+      document.getElementById('hud-level-name').innerHTML =
+        `Level ${lvl.id} · ${lvl.name} <span class="grid-badge">${state.rows}×${state.cols}</span>`;
       document.getElementById('hud-moves').textContent = state.moves;
       document.getElementById('hud-par').textContent = lvl.par;
       const best = getSavedStars(lvl.id);
       document.getElementById('hud-best-stars').innerHTML =
         [0, 1, 2].map(i => `<span class="${i < best ? 'lit' : ''}">★</span>`).join('');
+      document.getElementById('hud-total-stars').textContent = `${getTotalStars()}/${LEVELS.length * 3}`;
 
-      // Rebuild level selector pills
       const pills = document.getElementById('level-pills');
       pills.innerHTML = '';
       LEVELS.forEach((l, i) => {
+        const rows = l.grid.length;
         const btn = document.createElement('button');
-        btn.className = 'lvl-pill' + (i === state.levelIdx ? ' active' : '');
+        btn.className = 'lvl-pill' + (i === state.levelIdx ? ' active' : '') + (rows >= 5 ? ' big-board' : '');
+        btn.title = `Level ${l.id}: ${l.name} (${rows}×${l.grid[0].length})`;
         const s = getSavedStars(l.id);
-        btn.innerHTML = `<span>${l.id}. ${l.name}</span>${s ? `<span class="pill-stars">${'★'.repeat(s)}</span>` : ''}`;
+        btn.innerHTML = `<span>${l.id}</span>${s ? `<span class="pill-stars">${'★'.repeat(s)}</span>` : ''}`;
         btn.onclick = () => { sound.playClick(); loadLevel(i); };
         pills.appendChild(btn);
       });
     }
 
+    document.getElementById('btn-prev').onclick = () => { sound.playClick(); loadLevel(state.levelIdx - 1); };
+    document.getElementById('btn-next').onclick = () => { sound.playClick(); loadLevel(state.levelIdx + 1); };
     document.getElementById('btn-reset').onclick = () => { sound.playClick(); loadLevel(state.levelIdx); };
     document.getElementById('btn-hint').onclick = () => showHint();
     document.getElementById('btn-mute').onclick = (e) => {
@@ -2093,14 +2208,7 @@
       sound.playClick();
       state.vrPreview = !state.vrPreview;
       e.currentTarget.classList.toggle('active-toggle', state.vrPreview);
-      const goal = state.vrPreview ? CAM_VR_PREVIEW : CAM_DESKTOP;
-      state.camLerp = {
-        fromPos: camera.position.clone(),
-        fromTarget: controls.target.clone(),
-        toPos: goal.pos.clone(),
-        toTarget: goal.target.clone(),
-        t: 0
-      };
+      smoothFrameCamera(false);
     };
 
     document.getElementById('modal-replay').onclick = () => { sound.playClick(); loadLevel(state.levelIdx); };
@@ -2113,12 +2221,15 @@
       if (e.key === 'r' || e.key === 'R') loadLevel(state.levelIdx);
       if (e.key === 'h' || e.key === 'H') showHint();
       if (e.key === 'm' || e.key === 'M') document.getElementById('btn-mute').click();
+      if (e.key === '[') loadLevel(state.levelIdx - 1);
+      if (e.key === ']') loadLevel(state.levelIdx + 1);
     });
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      smoothFrameCamera(true);
     });
 
     // =========================================================================
@@ -2131,7 +2242,6 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
 
-      // Smooth camera transition for VR View preview
       if (state.camLerp && !renderer.xr.isPresenting) {
         state.camLerp.t = Math.min(1, state.camLerp.t + dt * 2.8);
         const k = 1 - Math.pow(1 - state.camLerp.t, 3);
@@ -2143,7 +2253,6 @@
       if (!renderer.xr.isPresenting) {
         controls.update();
       } else {
-        // Update VR controller ray hover & active grab-drag
         for (const c of xrControllers) {
           if (!c.userData.inputSource) continue;
           const ray = getControllerRay(c);
@@ -2152,7 +2261,7 @@
           } else if (!activeDrag) {
             const dist = updateHoverFromRay(ray, c.userData.reticle);
             if (dist !== null) {
-              c.userData.beam.scale.z = dist / 2.5;
+              c.userData.beam.scale.z = dist / 3.0;
             } else {
               c.userData.beam.scale.z = 1;
             }
@@ -2160,7 +2269,6 @@
         }
       }
 
-      // Tile sliding animations
       for (let i = state.animatingTiles.length - 1; i >= 0; i--) {
         const a = state.animatingTiles[i];
         a.t = Math.min(1, a.t + dt / a.duration);
@@ -2172,7 +2280,6 @@
         }
       }
 
-      // Subtle shake feedback on bolted/blocked tiles
       for (let r = 0; r < state.rows; r++) {
         for (let c = 0; c < state.cols; c++) {
           const t = state.grid[r][c];
@@ -2181,36 +2288,33 @@
           if (ud.shakeTime > 0) {
             ud.shakeTime = Math.max(0, ud.shakeTime - dt);
             const base = gridToLocal(t.r, t.c);
-            const amp = ud.shakeTime * 0.018;
+            const amp = ud.shakeTime * 0.022;
             t.mesh.position.x = base.x + Math.sin(ud.shakeTime * 95) * amp;
             if (ud.shakeTime === 0) t.mesh.position.x = base.x;
           }
         }
       }
 
-      // Pulse hint highlight & floating arrow
       if (state.hintTile) {
         MATS.hintGlow.opacity = 0.55 + Math.sin(elapsed * 7) * 0.35;
         if (state.hintArrow) {
-          state.hintArrow.position.y = 0.068 + Math.sin(elapsed * 6) * 0.008;
+          const baseArrowY = TILE_SIZE * (BASE_H + WALL_H) + 0.045;
+          state.hintArrow.position.y = baseArrowY + Math.sin(elapsed * 6) * 0.01;
         }
       }
 
-      // Ball spline rolling animation with physically accurate spin
       if (state.ballPath && state.ballMesh) {
         const totalSegs = state.ballPath.length - 1;
-        // Accelerate smoothly out of start pocket and decelerate gently into goal
         const frac = state.ballProgress / totalSegs;
-        const speedProfile = 14 + Math.sin(frac * Math.PI) * 18;
+        const speedProfile = 15 + Math.sin(frac * Math.PI) * 20;
         state.ballProgress = Math.min(totalSegs, state.ballProgress + dt * speedProfile);
-        sound.updateRolling(speedProfile / 28);
+        sound.updateRolling(speedProfile / 30);
 
         const idx = Math.min(totalSegs - 1, Math.floor(state.ballProgress));
         const localT = state.ballProgress - idx;
         prevBallPos.copy(state.ballMesh.position);
         state.ballMesh.position.lerpVectors(state.ballPath[idx], state.ballPath[idx + 1], localT);
 
-        // Rotate ball realistically along travel direction
         const moveVec = state.ballMesh.position.clone().sub(prevBallPos);
         const dist = moveVec.length();
         if (dist > 0.00001) {
@@ -2227,8 +2331,7 @@
       renderer.render(scene, camera);
     });
 
-    // Boot Level 1!
-    loadLevel(0);
+    loadLevel(0, true);
   </script>
 </body>
 </html>
