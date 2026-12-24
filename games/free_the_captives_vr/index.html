@@ -1,2029 +1,2234 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>UNTANGLE! VR — Quest 3 WebXR Puzzle</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: #14a6b0;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    touch-action: none;
-  }
-  #canvas-container { width: 100%; height: 100%; position: fixed; inset: 0; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Ball Roll VR — 3D &amp; WebXR Slide Puzzle</title>
+  <style>
+    :root {
+      --bg-panel: rgba(34, 21, 13, 0.84);
+      --border-wood: rgba(212, 163, 106, 0.42);
+      --accent-gold: #f5b942;
+      --accent-amber: #e28735;
+      --text-main: #fff5e6;
+      --text-muted: #d8bfa2;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1b110a;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
 
-  /* Desktop / Pre-VR Overlay */
-  #ui-overlay {
-    position: fixed; inset: 0; pointer-events: none;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 16px 20px; z-index: 10;
-  }
-  .top-bar {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-    flex-wrap: wrap;
-  }
-  .brand-pill {
-    pointer-events: auto;
-    background: rgba(12, 34, 48, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1.5px solid rgba(255,255,255,0.25);
-    border-radius: 16px;
-    padding: 10px 18px;
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-  }
-  .brand-title {
-    font-size: 20px; font-weight: 900; letter-spacing: 1px;
-    background: linear-gradient(90deg, #fff, #8ef8ff);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .brand-sub {
-    font-size: 12px; color: #bfeff4; margin-top: 2px; font-weight: 600;
-  }
-  .stats-pill {
-    pointer-events: auto;
-    display: flex; align-items: center; gap: 16px;
-    background: rgba(12, 34, 48, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1.5px solid rgba(255,255,255,0.25);
-    border-radius: 16px;
-    padding: 10px 18px;
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-  }
-  .stat-block { text-align: center; }
-  .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: #9be4ec; font-weight: 700; }
-  .stat-val { font-size: 18px; font-weight: 800; color: #fff; }
-  .stars-row { font-size: 18px; letter-spacing: 2px; }
+    /* Desktop / Touch HUD (auto-hidden during immersive-vr) */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 18px;
+      z-index: 10;
+    }
+    body.xr-active #hud { display: none; }
 
-  .bottom-bar {
-    display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
-    pointer-events: none;
-  }
-  .btn {
-    pointer-events: auto;
-    border: none; cursor: pointer;
-    border-radius: 14px; padding: 11px 16px;
-    font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
-    color: #fff;
-    background: rgba(12, 34, 48, 0.78);
-    border: 1.5px solid rgba(255,255,255,0.28);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
-    transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
-  }
-  .btn:hover { transform: translateY(-2px); background: rgba(20, 56, 78, 0.9); }
-  .btn:active { transform: translateY(1px) scale(0.97); }
-  .btn-vr {
-    background: linear-gradient(135deg, #ff3e88, #ff7b47);
-    border-color: rgba(255,255,255,0.55);
-    padding: 13px 24px; font-size: 15px;
-    box-shadow: 0 8px 24px rgba(255, 62, 136, 0.45);
-  }
-  .btn-vr:hover { background: linear-gradient(135deg, #ff5094, #ff8b5c); }
-  .btn-vr.disabled {
-    background: rgba(55, 70, 82, 0.85);
-    box-shadow: none; cursor: default; opacity: 0.85;
-  }
-  .btn.active-toggle {
-    background: linear-gradient(135deg, #10b981, #06b6d4);
-    border-color: #fff;
-  }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-card, .stats-card, .controls-bar {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-wood);
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+    .brand-card {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #e4e8ee 45%, #8f9ba8 100%);
+      box-shadow: inset -4px -5px 8px rgba(0,0,0,0.35), 0 0 12px rgba(245,185,66,0.45);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffcf70;
+      line-height: 1.1;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
 
-  /* Win Modal (Desktop) */
-  #win-modal {
-    position: fixed; inset: 0; z-index: 25;
-    display: none; align-items: center; justify-content: center;
-    background: rgba(8, 22, 32, 0.52);
-    backdrop-filter: blur(6px);
-  }
-  #win-modal.show { display: flex; }
-  .win-card {
-    background: linear-gradient(160deg, #103247, #0a1f2e);
-    border: 2px solid rgba(130, 245, 255, 0.55);
-    border-radius: 24px; padding: 28px 36px; text-align: center;
-    color: #fff; max-width: 380px; width: 90%;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
-    animation: popIn 0.28s cubic-bezier(.18,.89,.32,1.28);
-  }
-  @keyframes popIn {
-    from { transform: scale(0.75); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-  .win-title { font-size: 30px; font-weight: 900; color: #7ef9ff; margin-bottom: 6px; }
-  .win-stars { font-size: 40px; margin: 10px 0; letter-spacing: 6px; }
-  .win-sub { font-size: 15px; color: #d1f3f7; margin-bottom: 20px; }
-  .win-actions { display: flex; justify-content: center; gap: 12px; }
+    .stats-card {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .stat-item { text-align: center; }
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .stars-inline {
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      color: #554032;
+    }
+    .stars-inline .lit { color: var(--accent-gold); text-shadow: 0 0 8px rgba(245,185,66,0.6); }
 
-  #hint-toast {
-    position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
-    background: rgba(10, 28, 40, 0.78); color: #e2fbff;
-    padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    border: 1px solid rgba(255,255,255,0.22);
-    pointer-events: none; z-index: 12; transition: opacity 0.4s ease;
-    white-space: nowrap;
+    .hud-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .level-pills {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(24, 15, 9, 0.72);
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 163, 106, 0.25);
+    }
+    .lvl-pill {
+      border: 1px solid transparent;
+      background: rgba(255, 236, 210, 0.08);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lvl-pill:hover { background: rgba(245, 185, 66, 0.2); color: #fff; }
+    .lvl-pill.active {
+      background: linear-gradient(135deg, #e79c3a, #c76924);
+      color: #fff;
+      border-color: #ffd78a;
+      box-shadow: 0 2px 10px rgba(231, 156, 58, 0.45);
+    }
+    .pill-stars { font-size: 0.68rem; color: #ffe08a; }
+
+    .controls-bar {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      border: 1px solid rgba(212, 163, 106, 0.35);
+      background: rgba(255, 238, 214, 0.1);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: rgba(245, 185, 66, 0.22);
+      border-color: rgba(245, 185, 66, 0.7);
+      transform: translateY(-1px);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn.primary {
+      background: linear-gradient(135deg, #2e9e6f, #1f7450);
+      border-color: #6ce5b0;
+      color: #fff;
+    }
+    .btn.primary:hover { background: linear-gradient(135deg, #37b882, #25875e); }
+    .btn.vr-btn {
+      background: linear-gradient(135deg, #4b6cf7, #3248c5);
+      border-color: #93abff;
+      color: #fff;
+    }
+    .btn.vr-btn:hover { background: linear-gradient(135deg, #5c7cff, #3b54df); }
+    .btn.vr-btn.unsupported {
+      background: rgba(95, 104, 130, 0.42);
+      border-color: rgba(160, 170, 200, 0.3);
+      color: #cbd2e6;
+    }
+    .btn.active-toggle {
+      background: rgba(245, 185, 66, 0.32);
+      border-color: var(--accent-gold);
+      color: #ffdf8e;
+    }
+
+    .help-tip {
+      font-size: 0.74rem;
+      color: rgba(255, 235, 210, 0.78);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      text-align: center;
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      top: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(28, 17, 10, 0.92);
+      border: 1px solid var(--accent-gold);
+      color: #ffe6b3;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 25;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Victory Modal */
+    #victory-modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(12, 7, 4, 0.62);
+      backdrop-filter: blur(5px);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    #victory-modal.show { opacity: 1; pointer-events: auto; }
+    body.xr-active #victory-modal { display: none; }
+
+    .modal-card {
+      background: linear-gradient(180deg, #3a2315 0%, #24140b 100%);
+      border: 2px solid #dfa458;
+      border-radius: 20px;
+      padding: 26px 30px;
+      width: min(92vw, 390px);
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      transform: scale(0.92);
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+    #victory-modal.show .modal-card { transform: scale(1); }
+    .modal-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffd06d;
+      margin: 0 0 6px;
+    }
+    .modal-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin: 0 0 16px;
+    }
+    .modal-stars {
+      font-size: 2.3rem;
+      letter-spacing: 8px;
+      margin: 8px 0 14px;
+      color: #543e2d;
+    }
+    .modal-stars .lit { color: #ffca47; text-shadow: 0 0 18px rgba(255, 202, 71, 0.75); }
+    .modal-stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 20px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      #hud { padding: 10px; }
+      .brand-card, .stats-card { padding: 8px 12px; }
+      .brand-title { font-size: 0.96rem; }
+      .btn { padding: 7px 10px; font-size: 0.78rem; }
+      .help-tip { display: none; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    }
   }
-</style>
+  </script>
 </head>
 <body>
-<div id="canvas-container"></div>
+  <div id="canvas-container"></div>
 
-<div id="ui-overlay">
-  <div class="top-bar">
-    <div class="brand-pill">
-      <div class="brand-title">UNTANGLE! VR</div>
-      <div class="brand-sub" id="vr-status-text">Checking Quest WebXR...</div>
+  <div id="hud">
+    <div class="hud-top">
+      <div class="brand-card">
+        <div class="brand-badge"></div>
+        <div>
+          <div class="brand-title">BALL ROLL VR</div>
+          <div class="brand-sub" id="hud-level-name">Level 1 · First Roll</div>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stat-item">
+          <div class="stat-label">Moves</div>
+          <div class="stat-value" id="hud-moves">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Par</div>
+          <div class="stat-value" id="hud-par">5</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Best</div>
+          <div class="stars-inline" id="hud-best-stars">★★★</div>
+        </div>
+      </div>
     </div>
-    <div class="stats-pill">
-      <div class="stat-block">
-        <div class="stat-label">Level</div>
-        <div class="stat-val" id="hud-level">1 / 10</div>
+
+    <div class="hud-bottom">
+      <div class="level-pills" id="level-pills"></div>
+      <div class="controls-bar">
+        <button class="btn" id="btn-reset" title="Restart level (R)">↻ Reset</button>
+        <button class="btn" id="btn-hint" title="Highlight optimal next move (H)">💡 Hint</button>
+        <button class="btn" id="btn-vr-view" title="Toggle seated VR tabletop camera angle">🥽 VR View</button>
+        <button class="btn" id="btn-mute" title="Toggle sound effects (M)">🔊 Sound</button>
+        <button class="btn vr-btn" id="btn-enter-vr">⚡ Enter VR</button>
       </div>
-      <div class="stat-block">
-        <div class="stat-label">Moves</div>
-        <div class="stat-val" id="hud-moves">0 / 4</div>
+      <div class="help-tip">Click or drag glowing wooden tiles to slide · Right-drag to orbit · Scroll to zoom · In VR, point &amp; pull trigger</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="victory-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">Track Complete!</h2>
+      <p class="modal-sub" id="modal-sub">First Roll solved cleanly.</p>
+      <div class="modal-stars" id="modal-stars">★★★</div>
+      <div class="modal-stats">
+        <div class="stat-item">
+          <div class="stat-label">Your Moves</div>
+          <div class="stat-value" id="modal-moves">5</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">3-Star Par</div>
+          <div class="stat-value" id="modal-par">5</div>
+        </div>
       </div>
-      <div class="stat-block">
-        <div class="stat-label">Tangles</div>
-        <div class="stat-val" id="hud-crossings">6</div>
+      <div class="modal-actions">
+        <button class="btn" id="modal-replay">↻ Replay</button>
+        <button class="btn primary" id="modal-next">Next Level ▶</button>
       </div>
-      <div class="stars-row" id="hud-stars">⭐⭐⭐</div>
     </div>
   </div>
 
-  <div class="bottom-bar">
-    <button class="btn btn-vr" id="btn-enter-vr">🥽 ENTER VR (QUEST)</button>
-    <button class="btn" id="btn-prev">◀ Prev</button>
-    <button class="btn" id="btn-reset">↺ Reset</button>
-    <button class="btn" id="btn-next">Next ▶</button>
-    <button class="btn" id="btn-random">🎲 Random</button>
-    <button class="btn" id="btn-sbs">👓 Stereo SBS</button>
-    <button class="btn" id="btn-sound">🔊 Sound</button>
-  </div>
-</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 
-<div id="hint-toast">Grab or click any colored peg, then drop it into an empty white socket!</div>
+    // =========================================================================
+    // 1. VERIFIED LEVEL DEFINITIONS (Mathematically verified via BFS)
+    // =========================================================================
+    const S    = (rot) => ({ type: 'start',    rot, fixed: true,  kind: 'terracotta' });
+    const G    = (rot) => ({ type: 'goal',     rot, fixed: true,  kind: 'terracotta' });
+    const ST   = (rot) => ({ type: 'straight', rot, fixed: false, kind: 'wood' });
+    const CV   = (rot) => ({ type: 'curve',    rot, fixed: false, kind: 'wood' });
+    const BL   = ()    => ({ type: 'blank',    rot: 0, fixed: false, kind: 'wood' });
+    const F_ST = (rot) => ({ type: 'straight', rot, fixed: true,  kind: 'steel' });
+    const F_CV = (rot) => ({ type: 'curve',    rot, fixed: true,  kind: 'steel' });
+    const F_BL = ()    => ({ type: 'blank',    rot: 0, fixed: true,  kind: 'steel' });
 
-<div id="win-modal">
-  <div class="win-card">
-    <div class="win-title">UNTANGLED!</div>
-    <div class="win-stars" id="win-stars">⭐⭐⭐</div>
-    <div class="win-sub" id="win-sub">Solved in 4 moves (Par 4)</div>
-    <div class="win-actions">
-      <button class="btn" id="win-replay">↺ Replay</button>
-      <button class="btn btn-vr" id="win-next">Next Level ▶</button>
-    </div>
-  </div>
-</div>
+    const LEVELS = [
+      {
+        id: 1,
+        name: 'First Roll',
+        subtitle: 'Classic 3×3 warm-up',
+        par: 5,
+        grid: [
+          [CV(1), CV(2), S(0)],
+          [ST(1), null,  F_CV(3)],
+          [G(3),  CV(3), ST(1)],
+        ]
+      },
+      {
+        id: 2,
+        name: 'Corner Pocket',
+        subtitle: 'Route around the steel corner',
+        par: 6,
+        grid: [
+          [S(3),  ST(0), null],
+          [BL(),  CV(2), ST(1)],
+          [G(3),  ST(1), F_CV(3)],
+        ]
+      },
+      {
+        id: 3,
+        name: 'Crossroads',
+        subtitle: '4×4 double-gap slide',
+        par: 8,
+        grid: [
+          [S(0),  BL(),  CV(2), BL()],
+          [CV(0), ST(0), null,  ST(1)],
+          [ST(1), null,  CV(0), CV(2)],
+          [BL(),  CV(1), ST(0), G(1)],
+        ]
+      },
+      {
+        id: 4,
+        name: 'Steel Bridge',
+        subtitle: 'Link both bolted steel tracks',
+        par: 9,
+        grid: [
+          [BL(),  CV(0), BL(),     S(0)],
+          [CV(1), ST(1), CV(2),    F_CV(3)],
+          [ST(0), F_ST(0), null,   CV(3)],
+          [G(3),  ST(1), null,     BL()],
+        ]
+      },
+      {
+        id: 5,
+        name: 'The Switchback',
+        subtitle: 'Weave past bolted iron blocks',
+        par: 15,
+        grid: [
+          [S(3),   CV(2), ST(1), F_BL()],
+          [BL(),   ST(0), null,  CV(1)],
+          [CV(3),  BL(),  ST(1), null],
+          [F_BL(), CV(0), CV(3), G(1)],
+        ]
+      },
+      {
+        id: 6,
+        name: 'Master Craftsman',
+        subtitle: '12-tile grand tabletop run',
+        par: 17,
+        grid: [
+          [S(0),  BL(),  BL(),     null],
+          [ST(1), ST(1), F_CV(3),  CV(1)],
+          [null,  CV(0), F_CV(1),  CV(2)],
+          [G(3),  CV(3), CV(3),    ST(0)],
+        ]
+      }
+    ];
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-  }
-}
-</script>
+    const DIRS = {
+      N: { dr: -1, dc:  0, opp: 'S', edge: [ 0, -0.5] },
+      E: { dr:  0, dc:  1, opp: 'W', edge: [ 0.5,  0] },
+      S: { dr:  1, dc:  0, opp: 'N', edge: [ 0,  0.5] },
+      W: { dr:  0, dc: -1, opp: 'E', edge: [-0.5,  0] },
+    };
 
-<script type="module">
-import * as THREE from 'three';
-
-/* ============================================================================
-   1. AUDIO ENGINE (Procedural Web Audio — Zero External Assets)
-   ============================================================================ */
-class SoundFX {
-  constructor() {
-    this.ctx = null;
-    this.enabled = true;
-  }
-  init() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
+    function getPorts(tile) {
+      if (!tile) return [];
+      const r = ((tile.rot % 4) + 4) % 4;
+      if (tile.type === 'start' || tile.type === 'goal') return [['S'], ['W'], ['N'], ['E']][r];
+      if (tile.type === 'straight') return [['N', 'S'], ['E', 'W']][r % 2];
+      if (tile.type === 'curve') return [['N', 'E'], ['E', 'S'], ['S', 'W'], ['W', 'N']][r];
+      return [];
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-  }
-  tone(freq, dur = 0.1, type = 'sine', vol = 0.14, slideTo = null, delay = 0) {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.ctx) return;
-    const t0 = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
-  }
-  pickup() { this.tone(320, 0.09, 'triangle', 0.16, 540); }
-  drop() { this.tone(440, 0.11, 'sine', 0.18, 260); this.tone(180, 0.06, 'triangle', 0.12, 120, 0.02); }
-  cancel() { this.tone(240, 0.09, 'sine', 0.1, 170); }
-  hover() { this.tone(680, 0.035, 'sine', 0.045, 760); }
-  click() { this.tone(520, 0.06, 'triangle', 0.12, 640); }
-  win() {
-    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-    notes.forEach((n, i) => this.tone(n, 0.28, 'triangle', 0.15, n * 1.01, i * 0.085));
-  }
-}
-const sfx = new SoundFX();
 
-/* ============================================================================
-   2. LEVEL DEFINITIONS (Level 1 Matches Attached Image!)
-   ============================================================================ */
-const ROPE_PALETTE = [
-  0xf65884, // Light Coral Pink (knot 0 in reference)
-  0x24baa8, // Teal (knot 1 in reference)
-  0xf2e434, // Bright Yellow (knot 2 in reference)
-  0xe4367d, // Magenta Pink (knot 3 in reference)
-  0xff8a2b, // Vibrant Orange
-  0x9a5cff, // Electric Violet
-  0x36a2ff, // Sky Blue
-  0x84d936  // Fresh Lime
-];
+    // =========================================================================
+    // 2. SYNTHESIZED WEB AUDIO ENGINE (Zero external assets)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.rollNode = null;
+        this.rollGain = null;
+        this.rollFilter = null;
+      }
 
-// Each level: sockets count, ropeStartSockets[topKnotIdx] = bottomSocketIdx, par moves
-const LEVELS = [
-  // Level 1: Exact match to screenshot (4 ropes, 5 sockets, 4th socket empty, X-crossing)
-  { name: "Classic X", sockets: 5, ropes: [3, 2, 1, 0], par: 4 },
-  // Level 2: Criss-cross pair
-  { name: "Twin Twist", sockets: 5, ropes: [2, 4, 0, 1], par: 3 },
-  // Level 3: 5 ropes, 6 sockets
-  { name: "Five-Way Weave", sockets: 6, ropes: [3, 0, 4, 1, 2], par: 4 },
-  // Level 4: Full 5-rope reversal
-  { name: "Mirror Braid", sockets: 6, ropes: [4, 3, 2, 1, 0], par: 5 },
-  // Level 5: 5 ropes with split empty slots
-  { name: "Crossroads", sockets: 7, ropes: [5, 2, 6, 0, 3], par: 5 },
-  // Level 6: 6 ropes, 7 sockets
-  { name: "Six-Strand Knot", sockets: 7, ropes: [4, 1, 5, 0, 3, 2], par: 6 },
-  // Level 7: Interleaved pairs
-  { name: "Double Helix", sockets: 7, ropes: [2, 5, 0, 6, 1, 4], par: 6 },
-  // Level 8: 6 ropes full inversion
-  { name: "Grand Reversal", sockets: 8, ropes: [6, 5, 4, 2, 1, 0], par: 7 },
-  // Level 9: 7 ropes, 8 sockets
-  { name: "Master Loom", sockets: 8, ropes: [5, 2, 7, 0, 4, 1, 3], par: 8 },
-  // Level 10: 7 ropes extreme tangle
-  { name: "Gordian Knot", sockets: 8, ropes: [6, 4, 7, 2, 5, 1, 0], par: 9 }
-];
-
-function generateRandomLevel() {
-  const ropeCount = 4 + Math.floor(Math.random() * 4); // 4..7 ropes
-  const sockets = ropeCount + 1 + (Math.random() > 0.55 ? 1 : 0);
-  const pool = Array.from({ length: sockets }, (_, i) => i);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const ropes = pool.slice(0, ropeCount);
-  if (countCrossings(ropes) < Math.max(3, ropeCount)) {
-    ropes.reverse();
-  }
-  return {
-    name: "Random Tangle",
-    sockets,
-    ropes,
-    par: Math.max(3, Math.ceil(ropeCount * 1.15))
-  };
-}
-
-function countCrossings(assignments) {
-  let c = 0;
-  for (let i = 0; i < assignments.length; i++) {
-    for (let j = i + 1; j < assignments.length; j++) {
-      if (assignments[i] > assignments[j]) c++;
-    }
-  }
-  return c;
-}
-
-/* ============================================================================
-   3. PROCEDURAL TEXTURES (Braided Rope + Herringbone Wood)
-   ============================================================================ */
-function createBraidTextures() {
-  const w = 256, h = 256;
-  const colCanvas = document.createElement('canvas');
-  colCanvas.width = w; colCanvas.height = h;
-  const cctx = colCanvas.getContext('2d');
-
-  const bumpCanvas = document.createElement('canvas');
-  bumpCanvas.width = w; bumpCanvas.height = h;
-  const bctx = bumpCanvas.getContext('2d');
-
-  // Neutral bright base so Three.js material color tints accurately
-  cctx.fillStyle = '#cfcfcf';
-  cctx.fillRect(0, 0, w, h);
-  bctx.fillStyle = '#555555';
-  bctx.fillRect(0, 0, w, h);
-
-  // Herringbone / braided V-strands tiled seamlessly
-  const cols = 4;
-  const rows = 8;
-  const cellW = w / cols;
-  const cellH = h / rows;
-
-  for (let r = -1; r <= rows + 1; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = c * cellW;
-      const y = r * cellH;
-      const dir = (c % 2 === 0) ? 1 : -1;
-
-      // Color shading strand
-      const drawStrand = (ctx, isBump) => {
-        ctx.save();
-        ctx.translate(x + cellW * 0.5, y + cellH * 0.5);
-        ctx.rotate(dir * 0.56);
-
-        const grad = ctx.createLinearGradient(-cellW * 0.55, 0, cellW * 0.55, 0);
-        if (isBump) {
-          grad.addColorStop(0.0, '#181818');
-          grad.addColorStop(0.25, '#b8b8b8');
-          grad.addColorStop(0.5, '#ffffff');
-          grad.addColorStop(0.75, '#b8b8b8');
-          grad.addColorStop(1.0, '#181818');
-        } else {
-          grad.addColorStop(0.0, '#858585');
-          grad.addColorStop(0.25, '#e8e8e8');
-          grad.addColorStop(0.5, '#ffffff');
-          grad.addColorStop(0.75, '#e2e2e2');
-          grad.addColorStop(1.0, '#858585');
+      unlock() {
+        if (this.muted) return;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
         }
-        ctx.fillStyle = grad;
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      createNoiseBuffer(duration = 0.5) {
+        const sr = this.ctx.sampleRate;
+        const len = Math.floor(sr * duration);
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+
+      playSlide() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Wood friction scrape
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(0.18);
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(620, now);
+        filter.frequency.exponentialRampToValueAtTime(340, now + 0.14);
+        filter.Q.value = 2.4;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 0.16);
+      }
+
+      playSnap() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Tactile hardwood click
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(92, now + 0.055);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      playLocked() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(155, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.09);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+
+      playClick() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.045);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      startRolling() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        this.stopRolling();
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(1.2);
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 420;
+        filter.Q.value = 3.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.14, this.ctx.currentTime + 0.15);
+
+        src.connect(filter).connect(gain).connect(this.ctx.destination);
+        src.start();
+        this.rollNode = src;
+        this.rollFilter = filter;
+        this.rollGain = gain;
+      }
+
+      updateRolling(speedNorm) {
+        if (!this.rollFilter || !this.ctx) return;
+        const freq = 260 + Math.min(1.5, speedNorm) * 420;
+        this.rollFilter.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.04);
+      }
+
+      stopRolling() {
+        if (this.rollNode && this.ctx) {
+          try {
+            this.rollGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+            const node = this.rollNode;
+            setTimeout(() => { try { node.stop(); } catch {} }, 120);
+          } catch {}
+        }
+        this.rollNode = null;
+        this.rollFilter = null;
+        this.rollGain = null;
+      }
+
+      playVictory() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+        notes.forEach((freq, i) => {
+          const t = now + i * 0.095;
+          const osc = this.ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+
+          const overtone = this.ctx.createOscillator();
+          overtone.type = 'sine';
+          overtone.frequency.setValueAtTime(freq * 2, t);
+
+          const g1 = this.ctx.createGain();
+          g1.gain.setValueAtTime(0.001, t);
+          g1.gain.linearRampToValueAtTime(0.18, t + 0.015);
+          g1.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+          const g2 = this.ctx.createGain();
+          g2.gain.setValueAtTime(0.001, t);
+          g2.gain.linearRampToValueAtTime(0.05, t + 0.015);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+
+          osc.connect(g1).connect(this.ctx.destination);
+          overtone.connect(g2).connect(this.ctx.destination);
+          osc.start(t); overtone.start(t);
+          osc.stop(t + 0.6); overtone.stop(t + 0.35);
+        });
+      }
+    }
+    const sound = new SoundEngine();
+
+    // =========================================================================
+    // 3. PROCEDURAL PBR TEXTURES (Maple, Carved Groove, Walnut, Terracotta, Steel)
+    // =========================================================================
+    function makeWoodTexture(baseHex, grainHex, highlightHex, seed = 1, repeat = 1) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+
+      let s = seed * 9301 + 49297;
+      const rand = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+
+      // Subtle directional grain fibers
+      for (let i = 0; i < 160; i++) {
+        const y = rand() * 512;
+        const h = 1 + rand() * 4;
+        ctx.fillStyle = rand() > 0.38 ? grainHex : highlightHex;
+        ctx.globalAlpha = 0.06 + rand() * 0.14;
         ctx.beginPath();
-        ctx.roundRect(-cellW * 0.42, -cellH * 0.72, cellW * 0.84, cellH * 1.44, 10);
+        ctx.moveTo(0, y);
+        const amp = 2 + rand() * 8;
+        const freq = 0.006 + rand() * 0.012;
+        const phase = rand() * Math.PI * 2;
+        for (let x = 0; x <= 512; x += 24) {
+          ctx.lineTo(x, y + Math.sin(x * freq + phase) * amp);
+        }
+        ctx.lineTo(512, y + h);
+        ctx.lineTo(0, y + h);
+        ctx.closePath();
         ctx.fill();
+      }
+      // Fine pores
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = grainHex;
+      for (let i = 0; i < 600; i++) {
+        ctx.fillRect(rand() * 512, rand() * 512, 6 + rand() * 20, 1);
+      }
+      ctx.globalAlpha = 1;
 
-        // Fine fiber striations
-        ctx.strokeStyle = isBump ? 'rgba(0,0,0,0.22)' : 'rgba(60,60,60,0.16)';
-        ctx.lineWidth = 2;
-        for (let k = -2; k <= 2; k++) {
-          ctx.beginPath();
-          ctx.moveTo(k * 7, -cellH * 0.65);
-          ctx.lineTo(k * 7, cellH * 0.65);
-          ctx.stroke();
-        }
-        ctx.restore();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeat, repeat);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeSteelTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#c6ccd4');
+      grad.addColorStop(0.5, '#9fa8b4');
+      grad.addColorStop(1, '#bcc3cc');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Brushed metallic horizontal streaks
+      for (let i = 0; i < 900; i++) {
+        const y = Math.random() * 512;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(30,40,55,0.08)';
+        ctx.fillRect(0, y, 512, 1 + Math.random() * 1.5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const MATS = {
+      maple: new THREE.MeshStandardMaterial({
+        map: makeWoodTexture('#e7c391', '#b47f45', '#f7dfb8', 11),
+        roughness: 0.48,
+        metalness: 0.04,
+      }),
+      grooveWood: new THREE.MeshStandardMaterial({
+        map: makeWoodTexture('#8a5228', '#522b11', '#a86938', 23),
+        roughness: 0.62,
+        metalness: 0.05,
+      }),
+      terracotta: new THREE.MeshStandardMaterial({
+        map: makeWoodTexture('#be5d3b', '#7b321b', '#d97a54', 37),
+        roughness: 0.45,
+        metalness: 0.08,
+      }),
+      steel: new THREE.MeshStandardMaterial({
+        map: makeSteelTexture(),
+        roughness: 0.28,
+        metalness: 0.82,
+      }),
+      walnutFrame: new THREE.MeshStandardMaterial({
+        map: makeWoodTexture('#4e2e1a', '#2b160a', '#6d4428', 53),
+        roughness: 0.52,
+        metalness: 0.06,
+      }),
+      boardBed: new THREE.MeshStandardMaterial({
+        map: makeWoodTexture('#6b4123', '#422410', '#845431', 71, 2),
+        roughness: 0.72,
+        metalness: 0.04,
+      }),
+      tabletop: new THREE.MeshStandardMaterial({
+        map: makeWoodTexture('#7c4d2b', '#4d2b14', '#9e683d', 97, 3),
+        roughness: 0.66,
+        metalness: 0.04,
+      }),
+      screw: new THREE.MeshStandardMaterial({
+        color: 0xdce2ea,
+        roughness: 0.24,
+        metalness: 0.9,
+      }),
+      screwSlot: new THREE.MeshStandardMaterial({
+        color: 0x353c45,
+        roughness: 0.7,
+        metalness: 0.4,
+      }),
+      brass: new THREE.MeshStandardMaterial({
+        color: 0xd9a84e,
+        roughness: 0.26,
+        metalness: 0.86,
+      }),
+      ball: new THREE.MeshStandardMaterial({
+        color: 0xf7f9fc,
+        roughness: 0.12,
+        metalness: 0.25,
+      }),
+      goalRing: new THREE.MeshStandardMaterial({
+        color: 0xffc84a,
+        emissive: 0xd98a1c,
+        emissiveIntensity: 0.55,
+        roughness: 0.25,
+        metalness: 0.75,
+      }),
+      hoverGlow: new THREE.MeshBasicMaterial({
+        color: 0xffd56b,
+        transparent: true,
+        opacity: 0.65,
+        side: THREE.DoubleSide,
+      }),
+      hintGlow: new THREE.MeshBasicMaterial({
+        color: 0x45f5a6,
+        transparent: true,
+        opacity: 0.85,
+        side: THREE.DoubleSide,
+      })
+    };
+
+    // =========================================================================
+    // 4. TRUE 3D CARVED GROOVE GEOMETRY BUILDER
+    // =========================================================================
+    const TILE_SIZE = 0.145;    // meters in VR space (4x4 board ≈ 0.65m wide)
+    const BASE_H    = 0.11;     // normalized units
+    const WALL_H    = 0.135;    // normalized units
+    const HS        = 0.472;    // half-width of tile body
+    const GW        = 0.188;    // half-width of carved groove
+    const BEVEL     = 0.014;
+    const BALL_R    = 0.135;    // normalized ball radius
+
+    const EXTRUDE_OPT = {
+      depth: WALL_H,
+      bevelEnabled: true,
+      bevelThickness: BEVEL,
+      bevelSize: BEVEL,
+      bevelSegments: 3,
+      curveSegments: 24,
+    };
+
+    function roundedRectShape(x, y, w, h, r) {
+      const s = new THREE.Shape();
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+
+    // Pre-build reusable normalized extruded geometries
+    const GEOS = {};
+    function buildTileGeometries() {
+      const s = HS - BEVEL;
+
+      // Base slab (shared by all grooved tiles)
+      const baseShape = roundedRectShape(-s, -s, s * 2, s * 2, 0.04);
+      GEOS.base = new THREE.ExtrudeGeometry(baseShape, {
+        depth: BASE_H,
+        bevelEnabled: true,
+        bevelThickness: 0.01,
+        bevelSize: 0.01,
+        bevelSegments: 2,
+      });
+      GEOS.base.rotateX(-Math.PI / 2);
+
+      // Straight tile walls (N-S groove along X in [-GW, +GW])
+      const gw = GW + BEVEL;
+      const westWall = roundedRectShape(-s, -s, (s - gw), s * 2, 0.025);
+      const eastWall = roundedRectShape(gw, -s, (s - gw), s * 2, 0.025);
+      GEOS.straightW = new THREE.ExtrudeGeometry(westWall, EXTRUDE_OPT);
+      GEOS.straightW.rotateX(-Math.PI / 2);
+      GEOS.straightE = new THREE.ExtrudeGeometry(eastWall, EXTRUDE_OPT);
+      GEOS.straightE.rotateX(-Math.PI / 2);
+
+      // Curve tile walls (N-E groove centered at (+0.5, +0.5) in shape XY)
+      const rin  = 0.5 - GW - BEVEL;
+      const rout = 0.5 + GW + BEVEL;
+      const dx   = 0.5 - s;
+
+      // NE inner corner island
+      const tIn = Math.sqrt(Math.max(0.0001, rin * rin - dx * dx));
+      const a1  = Math.atan2(s - 0.5, -tIn);
+      const a2  = Math.atan2(-tIn, s - 0.5);
+      const innerIsland = new THREE.Shape();
+      innerIsland.moveTo(s, s);
+      innerIsland.lineTo(0.5 - tIn, s);
+      innerIsland.absarc(0.5, 0.5, rin, a1, a2, false);
+      innerIsland.lineTo(s, s);
+      GEOS.curveIn = new THREE.ExtrudeGeometry(innerIsland, EXTRUDE_OPT);
+      GEOS.curveIn.rotateX(-Math.PI / 2);
+
+      // SW outer L-wall
+      const tOut = Math.sqrt(Math.max(0.0001, rout * rout - dx * dx));
+      const b1   = Math.atan2(s - 0.5, -tOut);
+      const b2   = Math.atan2(-tOut, s - 0.5);
+      const outerBody = new THREE.Shape();
+      outerBody.moveTo(-s, -s);
+      outerBody.lineTo(s, -s);
+      outerBody.lineTo(s, 0.5 - tOut);
+      outerBody.absarc(0.5, 0.5, rout, b2, b1, true);
+      outerBody.lineTo(-s, s);
+      outerBody.closePath();
+      GEOS.curveOut = new THREE.ExtrudeGeometry(outerBody, EXTRUDE_OPT);
+      GEOS.curveOut.rotateX(-Math.PI / 2);
+
+      // Start / Goal U-shaped pocket opening South (-Y in shape XY -> +Z in world)
+      const capShape = new THREE.Shape();
+      capShape.moveTo(-s, -s);
+      capShape.lineTo(-gw, -s);
+      capShape.lineTo(-gw, 0);
+      capShape.absarc(0, 0, gw, Math.PI, 0, true);
+      capShape.lineTo(gw, -s);
+      capShape.lineTo(s, -s);
+      capShape.lineTo(s, s);
+      capShape.lineTo(-s, s);
+      capShape.closePath();
+      GEOS.cap = new THREE.ExtrudeGeometry(capShape, EXTRUDE_OPT);
+      GEOS.cap.rotateX(-Math.PI / 2);
+
+      // Solid Blank tile
+      GEOS.blank = new THREE.ExtrudeGeometry(baseShape, {
+        depth: BASE_H + WALL_H,
+        bevelEnabled: true,
+        bevelThickness: BEVEL,
+        bevelSize: BEVEL,
+        bevelSegments: 3,
+      });
+      GEOS.blank.rotateX(-Math.PI / 2);
+
+      // Corner screw head
+      GEOS.screwHead = new THREE.CylinderGeometry(0.052, 0.052, 0.022, 16);
+      GEOS.screwSlot = new THREE.BoxGeometry(0.068, 0.012, 0.014);
+    }
+    buildTileGeometries();
+
+    function addCornerScrews(group, yTop) {
+      const coords = [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]];
+      for (const [x, z] of coords) {
+        const sGroup = new THREE.Group();
+        sGroup.position.set(x, yTop, z);
+        const head = new THREE.Mesh(GEOS.screwHead, MATS.screw);
+        const slot1 = new THREE.Mesh(GEOS.screwSlot, MATS.screwSlot);
+        slot1.position.y = 0.008;
+        const slot2 = new THREE.Mesh(GEOS.screwSlot, MATS.screwSlot);
+        slot2.position.y = 0.008;
+        slot2.rotation.y = Math.PI / 2;
+        sGroup.add(head, slot1, slot2);
+        sGroup.rotation.y = (x * 3 + z * 5);
+        group.add(sGroup);
+      }
+    }
+
+    function createTileMesh(tileData) {
+      const group = new THREE.Group();
+      const topMat =
+        tileData.kind === 'terracotta' ? MATS.terracotta :
+        tileData.kind === 'steel'      ? MATS.steel : MATS.maple;
+
+      const addMesh = (geo, mat, y = 0) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.y = y;
+        m.castShadow = true;
+        m.receiveShadow = true;
+        group.add(m);
+        return m;
       };
 
-      drawStrand(cctx, false);
-      drawStrand(bctx, true);
-    }
-  }
-
-  const map = new THREE.CanvasTexture(colCanvas);
-  map.wrapS = THREE.RepeatWrapping;
-  map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(2, 14);
-  map.colorSpace = THREE.SRGBColorSpace;
-
-  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  bumpMap.wrapS = THREE.RepeatWrapping;
-  bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(2, 14);
-
-  return { map, bumpMap };
-}
-
-function createHerringboneWoodTexture() {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size; canvas.height = size;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = '#6c3b1e';
-  ctx.fillRect(0, 0, size, size);
-
-  const plankW = 32;
-  const plankL = 128;
-
-  // Draw diagonal herringbone parquet planks
-  ctx.save();
-  ctx.translate(size / 2, size / 2);
-  ctx.rotate(Math.PI / 4);
-  ctx.translate(-size, -size);
-
-  const tones = ['#7d4423', '#6e3a1c', '#8b4e29', '#633317', '#784020'];
-  for (let row = 0; row < 36; row++) {
-    for (let col = 0; col < 14; col++) {
-      const horiz = (row + col) % 2 === 0;
-      const px = col * plankL * 0.5 + (row % 2) * plankW;
-      const py = row * plankW;
-      const tone = tones[(row * 7 + col * 13) % tones.length];
-
-      ctx.fillStyle = tone;
-      if (horiz) {
-        ctx.fillRect(px, py, plankL, plankW - 1.5);
-        // subtle wood grain lines
-        ctx.strokeStyle = 'rgba(40, 18, 6, 0.16)';
-        ctx.lineWidth = 1;
-        for (let g = 4; g < plankW - 3; g += 6) {
-          ctx.beginPath();
-          ctx.moveTo(px, py + g);
-          ctx.lineTo(px + plankL, py + g + Math.sin(row + g) * 1.5);
-          ctx.stroke();
-        }
-        ctx.strokeStyle = 'rgba(28, 12, 4, 0.35)';
-        ctx.strokeRect(px, py, plankL, plankW - 1.5);
+      if (tileData.type === 'blank') {
+        addMesh(GEOS.blank, topMat, 0);
+        // Subtle inlaid wood detail
+        const inset = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.018, 0.56), tileData.fixed ? MATS.screwSlot : MATS.grooveWood);
+        inset.position.y = BASE_H + WALL_H + 0.008;
+        inset.receiveShadow = true;
+        group.add(inset);
+        if (tileData.fixed) addCornerScrews(group, BASE_H + WALL_H + BEVEL + 0.004);
       } else {
-        ctx.fillRect(px, py, plankW - 1.5, plankL);
-        ctx.strokeStyle = 'rgba(28, 12, 4, 0.35)';
-        ctx.strokeRect(px, py, plankW - 1.5, plankL);
-      }
-    }
-  }
-  ctx.restore();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3.5, 2.2);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/* ============================================================================
-   4. SCENE, RENDERER & STUDIO LIGHTING SETUP
-   ============================================================================ */
-const container = document.getElementById('canvas-container');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x28ced8);
-scene.fog = new THREE.Fog(0x28ced8, 6, 16);
-
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.05, 40);
-// Desktop default viewpoint looking neatly down at the bar + tabletop
-const DESKTOP_CAM_POS = new THREE.Vector3(0, 1.50, 0.25);
-const DESKTOP_CAM_TARGET = new THREE.Vector3(0, 1.18, -0.82);
-camera.position.copy(DESKTOP_CAM_POS);
-camera.lookAt(DESKTOP_CAM_TARGET);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
-renderer.xr.enabled = true;
-renderer.xr.setReferenceSpaceType('local-floor');
-container.appendChild(renderer.domElement);
-
-// Rig for seated/standing offset in VR
-const vrRig = new THREE.Group();
-scene.add(vrRig);
-vrRig.add(camera);
-
-// Lighting (bright cheerful studio matching the screenshot)
-const hemiLight = new THREE.HemisphereLight(0xeefdff, 0x6b442b, 0.92);
-scene.add(hemiLight);
-
-const mainLight = new THREE.DirectionalLight(0xffffff, 1.35);
-mainLight.position.set(1.1, 2.8, 1.6);
-mainLight.castShadow = true;
-mainLight.shadow.mapSize.set(2048, 2048);
-mainLight.shadow.camera.near = 0.5;
-mainLight.shadow.camera.far = 7;
-const d = 1.4;
-mainLight.shadow.camera.left = -d;
-mainLight.shadow.camera.right = d;
-mainLight.shadow.camera.top = d;
-mainLight.shadow.camera.bottom = -d;
-mainLight.shadow.bias = -0.0005;
-mainLight.shadow.radius = 4;
-scene.add(mainLight);
-
-const rimLight = new THREE.DirectionalLight(0x9ef6ff, 0.42);
-rimLight.position.set(-1.5, 1.4, -0.3);
-scene.add(rimLight);
-
-/* ============================================================================
-   5. PUZZLE STAGE (Turquoise Wall, Herringbone Desk, White Bar)
-   ============================================================================ */
-// The whole puzzle stage lives inside stageGroup so seated/standing height can shift it cleanly!
-const stageGroup = new THREE.Group();
-stageGroup.position.set(0, 0, -0.88);
-scene.add(stageGroup);
-
-let isSeatedMode = false;
-function applyStageHeight() {
-  // Standing: table at y=0.92m, top bar at y=1.52m
-  // Seated: table at y=0.68m, top bar at y=1.28m
-  stageGroup.position.y = isSeatedMode ? -0.24 : 0.0;
-}
-applyStageHeight();
-
-// Studio room walls (so looking around in 360° Quest VR feels cozy & cohesive)
-const wallMat = new THREE.MeshStandardMaterial({
-  color: 0x2fd3dc,
-  roughness: 0.72,
-  metalness: 0.02
-});
-const backWall = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), wallMat);
-backWall.position.set(0, 2.2, -0.26);
-backWall.receiveShadow = true;
-stageGroup.add(backWall);
-
-// Subtle curved studio cyclorama side/floor enclosure
-const studioFloor = new THREE.Mesh(
-  new THREE.CircleGeometry(6, 48),
-  new THREE.MeshStandardMaterial({ color: 0x1b8f99, roughness: 0.85 })
-);
-studioFloor.rotation.x = -Math.PI / 2;
-studioFloor.position.y = 0;
-scene.add(studioFloor);
-
-// Herringbone hardwood tabletop
-const woodTex = createHerringboneWoodTexture();
-const tableMat = new THREE.MeshStandardMaterial({
-  map: woodTex,
-  roughness: 0.42,
-  metalness: 0.06
-});
-const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.07, 0.92), tableMat);
-tableTop.position.set(0, 0.90, 0.16);
-tableTop.receiveShadow = true;
-tableTop.castShadow = true;
-stageGroup.add(tableTop);
-
-// Sleek desk legs
-const legMat = new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.5, metalness: 0.4 });
-[[-0.95, -0.20], [0.95, -0.20], [-0.95, 0.52], [0.95, 0.52]].forEach(([lx, lz]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.024, 0.90, 12), legMat);
-  leg.position.set(lx, 0.45, lz);
-  stageGroup.add(leg);
-});
-
-// Glossy white mounting bar + bulbous end caps
-const barGroup = new THREE.Group();
-barGroup.position.set(0, 1.56, -0.10);
-stageGroup.add(barGroup);
-
-const barMat = new THREE.MeshStandardMaterial({
-  color: 0xf9fbfc,
-  roughness: 0.22,
-  metalness: 0.05
-});
-
-const barCylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.0, 28), barMat);
-barCylinder.rotation.z = Math.PI / 2;
-barCylinder.castShadow = true;
-barCylinder.receiveShadow = true;
-barGroup.add(barCylinder);
-
-const leftCap = new THREE.Mesh(new THREE.SphereGeometry(0.052, 24, 18), barMat);
-leftCap.scale.set(0.72, 1.05, 1.05);
-leftCap.castShadow = true;
-barGroup.add(leftCap);
-
-const rightCap = leftCap.clone();
-barGroup.add(rightCap);
-
-// Wall standoffs behind the white bar
-const leftMount = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.16, 16), barMat);
-leftMount.rotation.x = Math.PI / 2;
-leftMount.position.set(-0.38, 0, -0.08);
-barGroup.add(leftMount);
-
-const rightMount = leftMount.clone();
-rightMount.position.x = 0.38;
-barGroup.add(rightMount);
-
-function resizeMountingBar(width) {
-  barCylinder.scale.set(1, width, 1);
-  leftCap.position.x = -width / 2;
-  rightCap.position.x = width / 2;
-  leftMount.position.x = -width / 2 + 0.06;
-  rightMount.position.x = width / 2 - 0.06;
-}
-
-/* ============================================================================
-   6. DIEGETIC 3D VR HUD & INTERACTIVE 3D BUTTONS (Visible Inside Quest!)
-   ============================================================================ */
-const vrButtons = []; // Raycastable 3D UI meshes
-
-// Floating Score / Level Board to the right of the ropes (like concept image)
-const hudCanvas = document.createElement('canvas');
-hudCanvas.width = 640; hudCanvas.height = 320;
-const hudCtx = hudCanvas.getContext('2d');
-const hudTex = new THREE.CanvasTexture(hudCanvas);
-hudTex.colorSpace = THREE.SRGBColorSpace;
-
-const vrHudPanel = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.62, 0.31),
-  new THREE.MeshBasicMaterial({ map: hudTex, transparent: true })
-);
-vrHudPanel.position.set(0.68, 1.38, -0.22);
-vrHudPanel.rotation.y = -0.18;
-stageGroup.add(vrHudPanel);
-
-function updateVRHud() {
-  const ctx = hudCtx;
-  ctx.clearRect(0, 0, 640, 320);
-
-  // Soft frosted glass panel
-  ctx.fillStyle = 'rgba(10, 40, 56, 0.52)';
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.roundRect(14, 14, 612, 292, 30);
-  ctx.fill();
-  ctx.stroke();
-
-  // Title
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 56px "Segoe UI", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 10;
-  ctx.fillText('UNTANGLE!', 320, 84);
-
-  // Level subtitle
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#8ef8ff';
-  ctx.font = '800 32px "Segoe UI", sans-serif';
-  const lvlLabel = isRandomMode ? `RANDOM  •  ${currentLevelData.ropes.length} ROPES` : `LEVEL ${currentLevelIdx + 1} / ${LEVELS.length}  •  ${currentLevelData.name.toUpperCase()}`;
-  ctx.fillText(lvlLabel, 320, 134);
-
-  // Divider line
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(64, 158);
-  ctx.lineTo(576, 158);
-  ctx.stroke();
-
-  // Moves & Tangles
-  const crossings = getLiveCrossings();
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 34px "Segoe UI", sans-serif';
-  ctx.fillText(`MOVES: ${moves} / ${currentLevelData.par}`, 58, 214);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = crossings === 0 ? '#69ff9c' : '#ffdf6b';
-  ctx.fillText(crossings === 0 ? 'CLEAR!' : `TANGLES: ${crossings}`, 582, 214);
-
-  // Stars bar
-  const starCount = computeStars(moves, currentLevelData.par);
-  ctx.textAlign = 'center';
-  ctx.font = '46px sans-serif';
-  const starsStr = '⭐'.repeat(starCount) + '☆'.repeat(3 - starCount);
-  ctx.fillText(starsStr, 320, 276);
-
-  hudTex.needsUpdate = true;
-}
-
-// Helper to create tactile 3D VR desk buttons
-function createVRButton(label, x, y, z, width, colorHex, onClick) {
-  const cvs = document.createElement('canvas');
-  cvs.width = 256; cvs.height = 96;
-  const ctx = cvs.getContext('2d');
-
-  const drawBtn = (text, bg, hover = false) => {
-    ctx.clearRect(0, 0, 256, 96);
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.roundRect(6, 6, 244, 84, 22);
-    ctx.fill();
-    ctx.lineWidth = hover ? 6 : 4;
-    ctx.strokeStyle = hover ? '#ffffff' : 'rgba(255,255,255,0.65)';
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 32px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 128, 49);
-  };
-
-  drawBtn(label, colorHex, false);
-  const tex = new THREE.CanvasTexture(cvs);
-  tex.colorSpace = THREE.SRGBColorSpace;
-
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(width, 0.065, 0.022),
-    [
-      new THREE.MeshStandardMaterial({ color: 0x163242, roughness: 0.4 }),
-      new THREE.MeshStandardMaterial({ color: 0x163242, roughness: 0.4 }),
-      new THREE.MeshStandardMaterial({ color: 0x163242, roughness: 0.4 }),
-      new THREE.MeshStandardMaterial({ color: 0x163242, roughness: 0.4 }),
-      new THREE.MeshBasicMaterial({ map: tex }),
-      new THREE.MeshStandardMaterial({ color: 0x163242, roughness: 0.4 })
-    ]
-  );
-  mesh.position.set(x, y, z);
-  mesh.rotation.x = -0.58;
-  mesh.userData = {
-    isVRButton: true,
-    label,
-    colorHex,
-    onClick,
-    setHovered: (h) => {
-      drawBtn(mesh.userData.label, mesh.userData.colorHex, h);
-      tex.needsUpdate = true;
-      mesh.scale.setScalar(h ? 1.07 : 1.0);
-    },
-    setLabel: (newLabel) => {
-      mesh.userData.label = newLabel;
-      drawBtn(newLabel, mesh.userData.colorHex, false);
-      tex.needsUpdate = true;
-    }
-  };
-  stageGroup.add(mesh);
-  vrButtons.push(mesh);
-  return mesh;
-}
-
-// Desk control strip (easily reachable with Quest laser!)
-createVRButton('◀ PREV',   -0.54, 0.965, 0.46, 0.19, '#194963', () => loadLevel((currentLevelIdx - 1 + LEVELS.length) % LEVELS.length));
-createVRButton('↺ RESET',  -0.31, 0.965, 0.46, 0.20, '#d9534f', () => resetLevel());
-createVRButton('NEXT ▶',   -0.08, 0.965, 0.46, 0.19, '#194963', () => loadLevel((currentLevelIdx + 1) % LEVELS.length));
-createVRButton('🎲 RANDOM',  0.16, 0.965, 0.46, 0.21, '#7c3aed', () => loadRandomLevel());
-const heightBtn = createVRButton('🧍 STAND', 0.41, 0.965, 0.46, 0.21, '#0e7490', () => {
-  isSeatedMode = !isSeatedMode;
-  applyStageHeight();
-  heightBtn.userData.setLabel(isSeatedMode ? '🪑 SEATED' : '🧍 STAND');
-});
-const vrSoundBtn = createVRButton('🔊 SFX',  0.64, 0.965, 0.46, 0.17, '#0f766e', () => {
-  toggleSound();
-});
-
-// 3D Victory Card in VR space (pops up right in front of the player when level cleared!)
-const vrWinGroup = new THREE.Group();
-vrWinGroup.position.set(0, 1.32, 0.18);
-vrWinGroup.visible = false;
-stageGroup.add(vrWinGroup);
-
-const winCardCanvas = document.createElement('canvas');
-winCardCanvas.width = 512; winCardCanvas.height = 300;
-const winCardCtx = winCardCanvas.getContext('2d');
-const winCardTex = new THREE.CanvasTexture(winCardCanvas);
-winCardTex.colorSpace = THREE.SRGBColorSpace;
-
-const vrWinBanner = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.68, 0.40),
-  new THREE.MeshBasicMaterial({ map: winCardTex, transparent: true })
-);
-vrWinGroup.add(vrWinBanner);
-
-const vrWinNextBtn = createVRButton('NEXT LEVEL ▶', 0.14, 1.13, 0.20, 0.28, '#ec4899', () => {
-  if (isRandomMode) loadRandomLevel();
-  else loadLevel((currentLevelIdx + 1) % LEVELS.length);
-});
-vrWinNextBtn.rotation.x = -0.15;
-vrWinNextBtn.visible = false;
-
-const vrWinReplayBtn = createVRButton('↺ REPLAY', -0.16, 1.13, 0.20, 0.22, '#0284c7', () => {
-  resetLevel();
-});
-vrWinReplayBtn.rotation.x = -0.15;
-vrWinReplayBtn.visible = false;
-
-function updateVRWinCard(stars, moveCount, par) {
-  const ctx = winCardCtx;
-  ctx.clearRect(0, 0, 512, 300);
-  const grad = ctx.createLinearGradient(0, 0, 0, 300);
-  grad.addColorStop(0, '#103c54');
-  grad.addColorStop(1, '#092233');
-  ctx.fillStyle = grad;
-  ctx.strokeStyle = '#7ef9ff';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.roundRect(10, 10, 492, 280, 28);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#7ef9ff';
-  ctx.font = '900 54px "Segoe UI", sans-serif';
-  ctx.fillText('UNTANGLED!', 256, 86);
-
-  ctx.font = '56px sans-serif';
-  ctx.fillText('⭐'.repeat(stars) + '☆'.repeat(3 - stars), 256, 162);
-
-  ctx.fillStyle = '#e0faff';
-  ctx.font = '700 28px "Segoe UI", sans-serif';
-  ctx.fillText(`Solved in ${moveCount} moves  (Par ${par})`, 256, 226);
-
-  winCardTex.needsUpdate = true;
-}
-
-/* ============================================================================
-   7. ROPE PHYSICS (Zero-Allocation Verlet + Dynamic Tube Mesh)
-   ============================================================================ */
-const braidTex = createBraidTextures();
-const puzzleGroup = new THREE.Group();
-stageGroup.add(puzzleGroup);
-
-const NUM_NODES = 22;
-const RADIAL_SEGS = 12;
-const ROPE_RADIUS = 0.022;
-
-let sockets = []; // { index, pos: Vector3, mesh, glowRing, hitMesh, occupiedBy: rope|null }
-let ropes = [];   // { index, color, socketIndex, nodes[], prevNodes[], tubeGeo, tubeMesh, pegGroup, pegHitMesh, knotGroup, layerOffset, targetPegPos }
-
-let currentLevelIdx = 0;
-let currentLevelData = LEVELS[0];
-let isRandomMode = false;
-let moves = 0;
-let levelWon = false;
-
-function createTopKnot(colorHex, position) {
-  const group = new THREE.Group();
-  group.position.copy(position);
-
-  const mat = new THREE.MeshStandardMaterial({
-    color: colorHex,
-    map: braidTex.map,
-    bumpMap: braidTex.bumpMap,
-    bumpScale: 0.008,
-    roughness: 0.58,
-    metalness: 0.02
-  });
-
-  // Main loop wrapped around the white mounting bar
-  const loop1 = new THREE.Mesh(new THREE.TorusGeometry(0.041, 0.017, 12, 24), mat);
-  loop1.rotation.y = Math.PI / 2;
-  loop1.castShadow = true;
-  group.add(loop1);
-
-  // Diagonal cinch wrap
-  const loop2 = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.015, 10, 20), mat);
-  loop2.rotation.set(0.35, Math.PI / 2 + 0.35, 0);
-  loop2.position.set(0, -0.018, 0.012);
-  loop2.castShadow = true;
-  group.add(loop2);
-
-  // Thick knot collar right below the bar
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.015, 10, 18), mat);
-  collar.rotation.x = Math.PI / 2 + 0.25;
-  collar.position.set(0, -0.052, 0.016);
-  collar.castShadow = true;
-  group.add(collar);
-
-  return group;
-}
-
-function createSocketMesh(index, pos) {
-  const group = new THREE.Group();
-  group.position.copy(pos);
-
-  const whiteMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.25,
-    metalness: 0.04
-  });
-
-  // Outer flat white disc
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.014, 28), whiteMat);
-  base.position.y = 0.007;
-  base.receiveShadow = true;
-  base.castShadow = true;
-  group.add(base);
-
-  // Raised center peg stud (matches the empty white socket in the photo)
-  const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.030, 0.024, 24), whiteMat);
-  stud.position.y = 0.016;
-  stud.castShadow = true;
-  group.add(stud);
-
-  // Subtle highlight ring when a peg is grabbed
-  const glowMat = new THREE.MeshBasicMaterial({
-    color: 0x69ffdf,
-    transparent: true,
-    opacity: 0.0,
-    side: THREE.DoubleSide
-  });
-  const glowRing = new THREE.Mesh(new THREE.RingGeometry(0.058, 0.074, 32), glowMat);
-  glowRing.rotation.x = -Math.PI / 2;
-  glowRing.position.y = 0.004;
-  group.add(glowRing);
-
-  // Generous invisible hit cylinder for smooth Quest laser aiming
-  const hitMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.088, 0.088, 0.09, 12),
-    new THREE.MeshBasicMaterial({ visible: false })
-  );
-  hitMesh.position.y = 0.04;
-  hitMesh.userData = { isSocketHit: true, socketIndex: index };
-  group.add(hitMesh);
-
-  puzzleGroup.add(group);
-
-  return {
-    index,
-    pos: pos.clone(),
-    group,
-    glowRing,
-    glowMat,
-    hitMesh,
-    occupiedBy: null
-  };
-}
-
-function createPegMesh(ropeIndex, colorHex) {
-  const group = new THREE.Group();
-
-  const whiteRimMat = new THREE.MeshStandardMaterial({
-    color: 0xf9fbfc,
-    roughness: 0.25,
-    metalness: 0.05
-  });
-  const coloredMat = new THREE.MeshStandardMaterial({
-    color: colorHex,
-    roughness: 0.32,
-    metalness: 0.06
-  });
-  const capHighlightMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(colorHex).offsetHSL(0, 0.05, 0.07),
-    roughness: 0.26,
-    metalness: 0.05
-  });
-
-  // White bottom base rim (matching reference pegs)
-  const bottomRim = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.056, 0.016, 28), whiteRimMat);
-  bottomRim.position.y = 0.008;
-  bottomRim.castShadow = true;
-  bottomRim.receiveShadow = true;
-  group.add(bottomRim);
-
-  // Thick colored puck body
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.030, 28), coloredMat);
-  body.position.y = 0.030;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  group.add(body);
-
-  // Recessed inner colored top cap
-  const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.043, 0.012, 24), capHighlightMat);
-  topCap.position.y = 0.047;
-  topCap.castShadow = true;
-  group.add(topCap);
-
-  // Selection halo ring
-  const hoverRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.062, 0.005, 8, 28),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })
-  );
-  hoverRing.rotation.x = Math.PI / 2;
-  hoverRing.position.y = 0.030;
-  group.add(hoverRing);
-
-  // Forgiving hit sphere for VR laser & direct grab
-  const hitMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.088, 12, 10),
-    new THREE.MeshBasicMaterial({ visible: false })
-  );
-  hitMesh.position.y = 0.038;
-  hitMesh.userData = { isPegHit: true, ropeIndex };
-  group.add(hitMesh);
-
-  puzzleGroup.add(group);
-  return { group, hitMesh, hoverRing, bodyMat: coloredMat };
-}
-
-function createDynamicRopeGeometry(numNodes, radialSegs) {
-  const vertCount = numNodes * (radialSegs + 1);
-  const positions = new Float32Array(vertCount * 3);
-  const normals = new Float32Array(vertCount * 3);
-  const uvs = new Float32Array(vertCount * 2);
-  const indices = [];
-
-  for (let i = 0; i < numNodes; i++) {
-    const v = i / (numNodes - 1);
-    for (let j = 0; j <= radialSegs; j++) {
-      const u = j / radialSegs;
-      const idx = i * (radialSegs + 1) + j;
-      uvs[idx * 2] = u;
-      uvs[idx * 2 + 1] = v;
-    }
-  }
-
-  for (let i = 0; i < numNodes - 1; i++) {
-    for (let j = 0; j < radialSegs; j++) {
-      const a = i * (radialSegs + 1) + j;
-      const b = (i + 1) * (radialSegs + 1) + j;
-      const c = (i + 1) * (radialSegs + 1) + (j + 1);
-      const d = i * (radialSegs + 1) + (j + 1);
-      indices.push(a, d, b);
-      indices.push(b, d, c);
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  return geo;
-}
-
-// Reusable scratch vectors for zero-GC tube updates
-const _t = new THREE.Vector3();
-const _n = new THREE.Vector3();
-const _b = new THREE.Vector3();
-const _up = new THREE.Vector3(0, 0, 1);
-const _altUp = new THREE.Vector3(1, 0, 0);
-
-function updateRopeTubeGeometry(rope) {
-  const posAttr = rope.tubeGeo.attributes.position;
-  const normAttr = rope.tubeGeo.attributes.normal;
-  const posArr = posAttr.array;
-  const normArr = normAttr.array;
-  const nodes = rope.nodes;
-  const count = nodes.length;
-
-  for (let i = 0; i < count; i++) {
-    if (i === 0) _t.subVectors(nodes[1], nodes[0]);
-    else if (i === count - 1) _t.subVectors(nodes[count - 1], nodes[count - 2]);
-    else _t.subVectors(nodes[i + 1], nodes[i - 1]);
-
-    if (_t.lengthSq() < 1e-8) _t.set(0, -1, 0);
-    else _t.normalize();
-
-    const ref = Math.abs(_t.z) > 0.92 ? _altUp : _up;
-    _n.crossVectors(ref, _t).normalize();
-    _b.crossVectors(_t, _n).normalize();
-
-    const p = nodes[i];
-    // Slight taper right at the knot & peg connection
-    const r = ROPE_RADIUS * (i === 0 || i === count - 1 ? 0.92 : 1.0);
-
-    for (let j = 0; j <= RADIAL_SEGS; j++) {
-      const ang = (j / RADIAL_SEGS) * Math.PI * 2;
-      const ca = Math.cos(ang);
-      const sa = Math.sin(ang);
-
-      const nx = _n.x * ca + _b.x * sa;
-      const ny = _n.y * ca + _b.y * sa;
-      const nz = _n.z * ca + _b.z * sa;
-
-      const idx3 = (i * (RADIAL_SEGS + 1) + j) * 3;
-      posArr[idx3]     = p.x + nx * r;
-      posArr[idx3 + 1] = p.y + ny * r;
-      posArr[idx3 + 2] = p.z + nz * r;
-
-      normArr[idx3]     = nx;
-      normArr[idx3 + 1] = ny;
-      normArr[idx3 + 2] = nz;
-    }
-  }
-
-  posAttr.needsUpdate = true;
-  normAttr.needsUpdate = true;
-  rope.tubeGeo.computeBoundingSphere();
-}
-
-function clearPuzzle() {
-  while (puzzleGroup.children.length > 0) {
-    const ch = puzzleGroup.children[0];
-    puzzleGroup.remove(ch);
-  }
-  sockets = [];
-  ropes = [];
-  releaseAllGrabs();
-}
-
-function buildPuzzle(levelData) {
-  clearPuzzle();
-  currentLevelData = levelData;
-  moves = 0;
-  levelWon = false;
-
-  document.getElementById('win-modal').classList.remove('show');
-  vrWinGroup.visible = false;
-  vrWinNextBtn.visible = false;
-  vrWinReplayBtn.visible = false;
-
-  const numRopes = levelData.ropes.length;
-  const numSockets = levelData.sockets;
-
-  // Compute spacing so everything stays compact, legible & comfy in VR
-  const knotSpacing = Math.min(0.115, 0.72 / Math.max(1, numRopes - 1));
-  const socketSpacing = Math.min(0.155, 1.02 / Math.max(1, numSockets - 1));
-  const barWidth = Math.max(0.86, (numRopes - 1) * knotSpacing + 0.56);
-  resizeMountingBar(barWidth);
-
-  const tableSurfaceY = 0.935;
-  const socketZ = 0.22;
-
-  // Create sockets along the wooden tabletop
-  const startSockX = -((numSockets - 1) * socketSpacing) / 2;
-  for (let s = 0; s < numSockets; s++) {
-    const pos = new THREE.Vector3(startSockX + s * socketSpacing, tableSurfaceY, socketZ);
-    sockets.push(createSocketMesh(s, pos));
-  }
-
-  // Create ropes from top bar knots down to assigned sockets
-  const startKnotX = -((numRopes - 1) * knotSpacing) / 2;
-  const barY = barGroup.position.y;
-  const barZ = barGroup.position.z;
-
-  for (let i = 0; i < numRopes; i++) {
-    const colorHex = ROPE_PALETTE[i % ROPE_PALETTE.length];
-    const sockIdx = levelData.ropes[i];
-    const knotPos = new THREE.Vector3(startKnotX + i * knotSpacing, barY, barZ);
-    const anchorTop = new THREE.Vector3(knotPos.x, barY - 0.055, barZ + 0.022);
-
-    const knotGroup = createTopKnot(colorHex, knotPos);
-    puzzleGroup.add(knotGroup);
-
-    const peg = createPegMesh(i, colorHex);
-    const sock = sockets[sockIdx];
-    peg.group.position.copy(sock.pos);
-
-    const anchorBottom = new THREE.Vector3(sock.pos.x, sock.pos.y + 0.032, sock.pos.z - 0.025);
-
-    // Distinct Z layer offset per rope so crossings weave cleanly over/under without clipping!
-    // Matches the screenshot weave order (rope 3 in front, rope 2 behind it, etc.)
-    const layerOrder = (i - (numRopes - 1) / 2);
-    const layerOffset = layerOrder * 0.034;
-
-    const nodes = [];
-    const prevNodes = [];
-    for (let k = 0; k < NUM_NODES; k++) {
-      const t = k / (NUM_NODES - 1);
-      const p = new THREE.Vector3().lerpVectors(anchorTop, anchorBottom, t);
-      p.z += Math.sin(t * Math.PI) * (0.04 + layerOffset);
-      nodes.push(p);
-      prevNodes.push(p.clone());
-    }
-
-    const tubeGeo = createDynamicRopeGeometry(NUM_NODES, RADIAL_SEGS);
-    const tubeMat = new THREE.MeshStandardMaterial({
-      color: colorHex,
-      map: braidTex.map,
-      bumpMap: braidTex.bumpMap,
-      bumpScale: 0.011,
-      roughness: 0.56,
-      metalness: 0.02
-    });
-    const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
-    tubeMesh.castShadow = true;
-    tubeMesh.receiveShadow = true;
-    puzzleGroup.add(tubeMesh);
-
-    const restDist = anchorTop.distanceTo(anchorBottom) * 1.015;
-    const ropeObj = {
-      index: i,
-      color: colorHex,
-      socketIndex: sockIdx,
-      anchorTop,
-      knotGroup,
-      peg,
-      nodes,
-      prevNodes,
-      segLen: restDist / (NUM_NODES - 1),
-      tubeGeo,
-      tubeMesh,
-      layerOffset,
-      isGrabbed: false,
-      grabBoostZ: 0,
-      targetPegPos: sock.pos.clone(),
-      pegVel: new THREE.Vector3()
-    };
-
-    sock.occupiedBy = ropeObj;
-    updateRopeTubeGeometry(ropeObj);
-    ropes.push(ropeObj);
-  }
-
-  updateAllHUDs();
-}
-
-function stepRopePhysics(dt) {
-  const damping = 0.86;
-  const gravity = -1.65;
-  const clampedDt = Math.min(dt, 0.028);
-  const dtSq = clampedDt * clampedDt;
-
-  for (const rope of ropes) {
-    // Smoothly move peg toward its target position (either socket or held controller ray)
-    const lerpSpeed = rope.isGrabbed ? 18 : 14;
-    rope.peg.group.position.lerp(rope.targetPegPos, Math.min(1, lerpSpeed * clampedDt));
-
-    // Gentle tilt when lifted
-    const targetRotX = rope.isGrabbed ? 0.28 : 0.0;
-    rope.peg.group.rotation.x += (targetRotX - rope.peg.group.rotation.x) * Math.min(1, 12 * clampedDt);
-
-    // Smooth front-layer Z lift when grabbed so the moved rope glides gracefully OVER the others
-    const targetBoost = rope.isGrabbed ? 0.14 : 0.0;
-    rope.grabBoostZ += (targetBoost - rope.grabBoostZ) * Math.min(1, 10 * clampedDt);
-
-    const pTop = rope.anchorTop;
-    const pBot = new THREE.Vector3(
-      rope.peg.group.position.x,
-      rope.peg.group.position.y + 0.032,
-      rope.peg.group.position.z - 0.025
-    );
-
-    // Dynamic segment length so ropes feel slightly elastic when stretched across wide sockets
-    const directDist = pTop.distanceTo(pBot);
-    const desiredLen = Math.max(0.58, directDist * 1.018) / (NUM_NODES - 1);
-
-    const nodes = rope.nodes;
-    const prev = rope.prevNodes;
-
-    // Verlet integration on interior nodes
-    for (let k = 1; k < NUM_NODES - 1; k++) {
-      const cur = nodes[k];
-      const old = prev[k];
-      const vx = (cur.x - old.x) * damping;
-      const vy = (cur.y - old.y) * damping;
-      const vz = (cur.z - old.z) * damping;
-      old.copy(cur);
-
-      cur.x += vx;
-      cur.y += vy + gravity * dtSq;
-      cur.z += vz;
-
-      // Soft Z-layer guiding force to maintain clean braided over/under separation
-      const t = k / (NUM_NODES - 1);
-      const baseZ = THREE.MathUtils.lerp(pTop.z, pBot.z, t);
-      const desiredZ = baseZ + Math.sin(t * Math.PI) * (0.04 + rope.layerOffset + rope.grabBoostZ);
-      cur.z += (desiredZ - cur.z) * 0.24;
-
-      // Never clip into back wall or below tabletop
-      if (cur.z < -0.21) cur.z = -0.21;
-      if (cur.y < 0.96) cur.y = 0.96;
-    }
-
-    // Pin ends & satisfy distance constraints
-    for (let iter = 0; iter < 10; iter++) {
-      nodes[0].copy(pTop);
-      nodes[NUM_NODES - 1].copy(pBot);
-
-      for (let k = 0; k < NUM_NODES - 1; k++) {
-        const a = nodes[k];
-        const b = nodes[k + 1];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dz = b.z - a.z;
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.0001;
-        const diff = (dist - desiredLen) / dist;
-
-        if (k === 0) {
-          b.x -= dx * diff;
-          b.y -= dy * diff;
-          b.z -= dz * diff;
-        } else if (k === NUM_NODES - 2) {
-          a.x += dx * diff;
-          a.y += dy * diff;
-          a.z += dz * diff;
-        } else {
-          const half = diff * 0.5;
-          a.x += dx * half; a.y += dy * half; a.z += dz * half;
-          b.x -= dx * half; b.y -= dy * half; b.z -= dz * half;
-        }
-      }
-    }
-
-    updateRopeTubeGeometry(rope);
-  }
-}
-
-/* ============================================================================
-   8. 3D CELEBRATION CONFETTI
-   ============================================================================ */
-const confettiParticles = [];
-const confettiGroup = new THREE.Group();
-stageGroup.add(confettiGroup);
-
-function spawnConfetti() {
-  const geo = new THREE.PlaneGeometry(0.028, 0.016);
-  for (let i = 0; i < 95; i++) {
-    const mat = new THREE.MeshBasicMaterial({
-      color: ROPE_PALETTE[i % ROPE_PALETTE.length],
-      side: THREE.DoubleSide
-    });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(
-      (Math.random() - 0.5) * 0.7,
-      1.15 + Math.random() * 0.3,
-      0.05 + (Math.random() - 0.5) * 0.25
-    );
-    confettiGroup.add(m);
-    confettiParticles.push({
-      mesh: m,
-      vel: new THREE.Vector3(
-        (Math.random() - 0.5) * 1.4,
-        1.1 + Math.random() * 1.5,
-        (Math.random() - 0.5) * 0.9
-      ),
-      rot: new THREE.Vector3(
-        (Math.random() - 0.5) * 10,
-        (Math.random() - 0.5) * 10,
-        (Math.random() - 0.5) * 10
-      ),
-      life: 2.8 + Math.random() * 1.2
-    });
-  }
-}
-
-function updateConfetti(dt) {
-  for (let i = confettiParticles.length - 1; i >= 0; i--) {
-    const p = confettiParticles[i];
-    p.life -= dt;
-    if (p.life <= 0) {
-      confettiGroup.remove(p.mesh);
-      p.mesh.material.dispose();
-      confettiParticles.splice(i, 1);
-      continue;
-    }
-    p.vel.y -= 2.4 * dt;
-    p.mesh.position.addScaledVector(p.vel, dt);
-    p.mesh.rotation.x += p.rot.x * dt;
-    p.mesh.rotation.y += p.rot.y * dt;
-    p.mesh.rotation.z += p.rot.z * dt;
-    if (p.life < 0.6) p.mesh.scale.setScalar(Math.max(0.01, p.life / 0.6));
-  }
-}
-
-/* ============================================================================
-   9. GAME LOGIC & HUD SYNC
-   ============================================================================ */
-function getLiveCrossings() {
-  const assignments = ropes.map(r => r.socketIndex);
-  return countCrossings(assignments);
-}
-
-function computeStars(moveCount, par) {
-  if (moveCount <= par) return 3;
-  if (moveCount <= par + 2) return 2;
-  return 1;
-}
-
-function updateAllHUDs() {
-  const crossings = getLiveCrossings();
-  const stars = computeStars(moves, currentLevelData.par);
-
-  document.getElementById('hud-level').textContent = isRandomMode ? 'RAND' : `${currentLevelIdx + 1} / ${LEVELS.length}`;
-  document.getElementById('hud-moves').textContent = `${moves} / ${currentLevelData.par}`;
-  document.getElementById('hud-crossings').textContent = crossings;
-  document.getElementById('hud-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-
-  updateVRHud();
-}
-
-function checkWinCondition() {
-  if (levelWon) return;
-  if (getLiveCrossings() === 0) {
-    levelWon = true;
-    sfx.win();
-    spawnConfetti();
-    pulseAllControllers(0.85, 220);
-
-    const stars = computeStars(moves, currentLevelData.par);
-    updateVRWinCard(stars, moves, currentLevelData.par);
-
-    if (renderer.xr.isPresenting) {
-      vrWinGroup.visible = true;
-      vrWinNextBtn.visible = true;
-      vrWinReplayBtn.visible = true;
-    } else {
-      document.getElementById('win-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-      document.getElementById('win-sub').textContent = `Solved in ${moves} moves (Par ${currentLevelData.par})`;
-      setTimeout(() => {
-        if (levelWon && !renderer.xr.isPresenting) {
-          document.getElementById('win-modal').classList.add('show');
-        }
-      }, 420);
-    }
-  }
-}
-
-function placeRopeInSocket(rope, targetSocketIdx) {
-  const oldSock = sockets[rope.socketIndex];
-  const newSock = sockets[targetSocketIdx];
-
-  if (oldSock.index === newSock.index) {
-    rope.isGrabbed = false;
-    rope.targetPegPos.copy(oldSock.pos);
-    sfx.cancel();
-    return;
-  }
-
-  oldSock.occupiedBy = null;
-  newSock.occupiedBy = rope;
-  rope.socketIndex = newSock.index;
-  rope.isGrabbed = false;
-  rope.targetPegPos.copy(newSock.pos);
-
-  // Move freshly placed rope slightly forward in Z-layering so it settles cleanly on top
-  const maxLayer = ropes.reduce((m, r) => Math.max(m, r.layerOffset), 0);
-  rope.layerOffset = Math.min(0.11, maxLayer + 0.014);
-  // Gently re-center layers so they never drift too far forward
-  const avgLayer = ropes.reduce((s, r) => s + r.layerOffset, 0) / ropes.length;
-  ropes.forEach(r => { r.layerOffset -= avgLayer; });
-
-  moves++;
-  sfx.drop();
-  updateAllHUDs();
-  checkWinCondition();
-}
-
-function loadLevel(idx) {
-  sfx.click();
-  isRandomMode = false;
-  currentLevelIdx = idx;
-  buildPuzzle(LEVELS[currentLevelIdx]);
-}
-
-function loadRandomLevel() {
-  sfx.click();
-  isRandomMode = true;
-  buildPuzzle(generateRandomLevel());
-}
-
-function resetLevel() {
-  sfx.click();
-  buildPuzzle(currentLevelData);
-}
-
-function toggleSound() {
-  sfx.enabled = !sfx.enabled;
-  document.getElementById('btn-sound').textContent = sfx.enabled ? '🔊 Sound' : '🔇 Muted';
-  vrSoundBtn.userData.setLabel(sfx.enabled ? '🔊 SFX' : '🔇 MUTE');
-  if (sfx.enabled) sfx.click();
-}
-
-/* ============================================================================
-   10. QUEST 3 WEBXR CONTROLLERS + DOTTED CYAN LASER + HAPTICS
-   ============================================================================ */
-const xrControllers = [];
-
-function createControllerVisual(handedness) {
-  const group = new THREE.Group();
-
-  // Sleek Quest-style matte dark controller grip + tracking ring
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x242a33, roughness: 0.45, metalness: 0.25 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: 0x67f2ff, emissive: 0x1aa6b8, emissiveIntensity: 0.7, roughness: 0.2 });
-
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.013, 0.11, 14), darkMat);
-  grip.rotation.x = Math.PI * 0.36;
-  grip.position.set(0, -0.032, 0.035);
-  group.add(grip);
-
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.040, 0.006, 10, 24), darkMat);
-  ring.rotation.x = Math.PI * 0.18;
-  ring.position.set(0, 0.015, -0.015);
-  group.add(ring);
-
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 12), accentMat);
-  tip.position.set(0, 0, -0.055);
-  group.add(tip);
-
-  // Dotted cyan laser pointer (matching the concept art!)
-  const laserDots = [];
-  const dotGeo = new THREE.SphereGeometry(0.0045, 8, 8);
-  const dotMat = new THREE.MeshBasicMaterial({ color: 0x9bfcff, transparent: true, opacity: 0.88 });
-  for (let i = 0; i < 16; i++) {
-    const dot = new THREE.Mesh(dotGeo, dotMat);
-    group.add(dot);
-    laserDots.push(dot);
-  }
-
-  // Reticle dot at hit point
-  const reticle = new THREE.Mesh(
-    new THREE.RingGeometry(0.009, 0.016, 20),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
-  );
-  reticle.visible = false;
-  group.add(reticle);
-
-  return { group, laserDots, reticle };
-}
-
-function pulseController(ctrlObj, strength = 0.4, durationMs = 45) {
-  const gp = ctrlObj && ctrlObj.inputSource && ctrlObj.inputSource.gamepad;
-  if (gp && gp.hapticActuators && gp.hapticActuators.length > 0) {
-    try { gp.hapticActuators[0].pulse(strength, durationMs); } catch (_) {}
-  }
-}
-
-function pulseAllControllers(strength = 0.7, durationMs = 150) {
-  xrControllers.forEach(c => pulseController(c, strength, durationMs));
-}
-
-// Active interaction state (supports either VR controller or Mouse/Touch)
-let activeGrab = null; // { rope, ownerId, startTime, isTapSticky }
-
-function releaseAllGrabs() {
-  if (activeGrab && activeGrab.rope) {
-    activeGrab.rope.isGrabbed = false;
-  }
-  activeGrab = null;
-}
-
-const _raycaster = new THREE.Raycaster();
-const _tempMatrix = new THREE.Matrix4();
-const _rayOrigin = new THREE.Vector3();
-const _rayDir = new THREE.Vector3();
-const _dragPlane = new THREE.Plane();
-const _planeHit = new THREE.Vector3();
-
-function getStageDragPlane() {
-  // Horizontal plane slightly above the tabletop in world space
-  const tableWorldY = stageGroup.position.y + 1.07;
-  _dragPlane.set(new THREE.Vector3(0, 1, 0), -tableWorldY);
-  return _dragPlane;
-}
-
-function findClosestEmptySocket(worldPos, maxRadius = 0.14) {
-  const localPos = stageGroup.worldToLocal(worldPos.clone());
-  let best = null;
-  let bestDist = maxRadius;
-  for (const s of sockets) {
-    if (s.occupiedBy) continue;
-    const dx = s.pos.x - localPos.x;
-    const dz = s.pos.z - localPos.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = s;
-    }
-  }
-  return best;
-}
-
-function raycastScene(raycaster) {
-  const buttonTargets = vrButtons.filter(b => b.visible);
-  const btnHits = raycaster.intersectObjects(buttonTargets, false);
-  if (btnHits.length > 0) {
-    return { type: 'button', object: btnHits[0].object, point: btnHits[0].point, distance: btnHits[0].distance };
-  }
-
-  if (activeGrab) {
-    // When holding a peg, prioritize empty sockets
-    const emptySocketHits = sockets.filter(s => !s.occupiedBy).map(s => s.hitMesh);
-    const sockHits = raycaster.intersectObjects(emptySocketHits, false);
-    if (sockHits.length > 0) {
-      return {
-        type: 'socket',
-        socket: sockets[sockHits[0].object.userData.socketIndex],
-        point: sockHits[0].point,
-        distance: sockHits[0].distance
-      };
-    }
-    // Also intersect drag plane so peg tracks laser smoothly
-    if (raycaster.ray.intersectPlane(getStageDragPlane(), _planeHit)) {
-      return { type: 'plane', point: _planeHit.clone(), distance: raycaster.ray.origin.distanceTo(_planeHit) };
-    }
-    return null;
-  } else {
-    // When empty-handed, raycast against colored pegs
-    const pegHits = raycaster.intersectObjects(ropes.map(r => r.peg.hitMesh), false);
-    if (pegHits.length > 0) {
-      return {
-        type: 'peg',
-        rope: ropes[pegHits[0].object.userData.ropeIndex],
-        point: pegHits[0].point,
-        distance: pegHits[0].distance
-      };
-    }
-  }
-  return null;
-}
-
-function handlePointerStart(raycaster, ownerId, ctrlObj = null) {
-  const hit = raycastScene(raycaster);
-
-  // 1. 3D VR button press
-  if (hit && hit.type === 'button') {
-    pulseController(ctrlObj, 0.45, 45);
-    hit.object.userData.onClick();
-    return;
-  }
-
-  if (levelWon) return;
-
-  // 2. If already holding a peg in tap-sticky mode, clicking an empty socket drops it there!
-  if (activeGrab && activeGrab.isTapSticky) {
-    let targetSock = (hit && hit.type === 'socket') ? hit.socket : null;
-    if (!targetSock && hit && hit.point) {
-      targetSock = findClosestEmptySocket(hit.point, 0.14);
-    }
-    if (targetSock) {
-      pulseController(ctrlObj, 0.55, 65);
-      const r = activeGrab.rope;
-      activeGrab = null;
-      placeRopeInSocket(r, targetSock.index);
-    } else {
-      // Cancel back to original socket
-      pulseController(ctrlObj, 0.2, 30);
-      const r = activeGrab.rope;
-      activeGrab = null;
-      placeRopeInSocket(r, r.socketIndex);
-    }
-    return;
-  }
-
-  // 3. Pick up a peg!
-  if (!activeGrab && hit && hit.type === 'peg') {
-    const rope = hit.rope;
-    rope.isGrabbed = true;
-    activeGrab = {
-      rope,
-      ownerId,
-      startTime: performance.now(),
-      isTapSticky: false
-    };
-    rope.targetPegPos.set(rope.peg.group.position.x, 1.07, rope.peg.group.position.z + 0.04);
-    sfx.pickup();
-    pulseController(ctrlObj, 0.4, 45);
-    hideHintToast();
-  }
-}
-
-function handlePointerEnd(raycaster, ownerId, ctrlObj = null) {
-  if (!activeGrab || activeGrab.ownerId !== ownerId) return;
-  const elapsed = performance.now() - activeGrab.startTime;
-  const hit = raycastScene(raycaster);
-
-  let targetSock = (hit && hit.type === 'socket') ? hit.socket : null;
-  if (!targetSock && hit && hit.point) {
-    targetSock = findClosestEmptySocket(hit.point, 0.13);
-  }
-
-  if (targetSock) {
-    pulseController(ctrlObj, 0.55, 65);
-    const r = activeGrab.rope;
-    activeGrab = null;
-    placeRopeInSocket(r, targetSock.index);
-  } else if (elapsed < 280 && !activeGrab.isTapSticky) {
-    // Quick click/tap -> keep peg lifted in tap-to-place mode!
-    activeGrab.isTapSticky = true;
-  } else {
-    // Dragged and dropped nowhere -> return home smoothly
-    pulseController(ctrlObj, 0.2, 30);
-    const r = activeGrab.rope;
-    activeGrab = null;
-    placeRopeInSocket(r, r.socketIndex);
-  }
-}
-
-function setupXRControllers() {
-  for (let i = 0; i < 2; i++) {
-    const ctrl = renderer.xr.getController(i);
-    vrRig.add(ctrl);
-
-    const visual = createControllerVisual(i === 0 ? 'left' : 'right');
-    ctrl.add(visual.group);
-
-    const ctrlObj = {
-      index: i,
-      controller: ctrl,
-      visual,
-      inputSource: null,
-      hoveredTarget: null
-    };
-
-    ctrl.addEventListener('connected', (e) => {
-      ctrlObj.inputSource = e.data;
-      visual.group.visible = true;
-    });
-    ctrl.addEventListener('disconnected', () => {
-      ctrlObj.inputSource = null;
-      visual.group.visible = false;
-    });
-
-    const getRay = () => {
-      _tempMatrix.identity().extractRotation(ctrl.matrixWorld);
-      _rayOrigin.setFromMatrixPosition(ctrl.matrixWorld);
-      _rayDir.set(0, 0, -1).applyMatrix4(_tempMatrix).normalize();
-      _raycaster.set(_rayOrigin, _rayDir);
-      return _raycaster;
-    };
-
-    ctrl.addEventListener('selectstart', () => handlePointerStart(getRay(), `xr-${i}`, ctrlObj));
-    ctrl.addEventListener('selectend',   () => handlePointerEnd(getRay(), `xr-${i}`, ctrlObj));
-    ctrl.addEventListener('squeezestart', () => handlePointerStart(getRay(), `xr-${i}`, ctrlObj));
-    ctrl.addEventListener('squeezeend',   () => handlePointerEnd(getRay(), `xr-${i}`, ctrlObj));
-
-    xrControllers.push(ctrlObj);
-  }
-}
-setupXRControllers();
-
-/* ============================================================================
-   11. DESKTOP / TOUCH POINTER INTERACTION + STEREO SBS PREVIEW
-   ============================================================================ */
-const pointerNDC = new THREE.Vector2(99, 99);
-let lastHoveredButton = null;
-let lastHoveredPeg = null;
-let stereoSBS = false;
-const stereoCam = new THREE.StereoCamera();
-stereoCam.eyeSep = 0.064;
-
-function updatePointerNDC(e) {
-  const rect = renderer.domElement.getBoundingClientRect();
-  let clientX = e.clientX;
-  // In SBS mode, map left or right half seamlessly to full NDC
-  if (stereoSBS) {
-    const halfW = rect.width / 2;
-    const localX = (clientX - rect.left) % halfW;
-    pointerNDC.x = (localX / halfW) * 2 - 1;
-  } else {
-    pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-  }
-  pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-}
-
-renderer.domElement.addEventListener('pointermove', (e) => {
-  if (renderer.xr.isPresenting) return;
-  updatePointerNDC(e);
-});
-
-renderer.domElement.addEventListener('pointerdown', (e) => {
-  if (renderer.xr.isPresenting) return;
-  updatePointerNDC(e);
-  _raycaster.setFromCamera(pointerNDC, camera);
-  handlePointerStart(_raycaster, 'mouse', null);
-});
-
-window.addEventListener('pointerup', (e) => {
-  if (renderer.xr.isPresenting) return;
-  updatePointerNDC(e);
-  _raycaster.setFromCamera(pointerNDC, camera);
-  handlePointerEnd(_raycaster, 'mouse', null);
-});
-
-function hideHintToast() {
-  const t = document.getElementById('hint-toast');
-  if (t) t.style.opacity = '0';
-}
-
-/* ============================================================================
-   12. WEBXR SESSION BUTTON & UI BINDINGS
-   ============================================================================ */
-const vrBtn = document.getElementById('btn-enter-vr');
-const vrStatusText = document.getElementById('vr-status-text');
-let activeXRSession = null;
-
-async function initWebXRButton() {
-  if ('xr' in navigator) {
-    try {
-      const supported = await navigator.xr.isSessionSupported('immersive-vr');
-      if (supported) {
-        vrStatusText.textContent = 'Meta Quest WebXR Ready!';
-        vrBtn.textContent = '🥽 ENTER VR (QUEST)';
-        vrBtn.classList.remove('disabled');
-      } else {
-        vrStatusText.textContent = 'Desktop / Mobile Preview (Open on Quest via HTTPS for VR)';
-        vrBtn.textContent = '🥽 VR Headset Not Detected';
-        vrBtn.classList.add('disabled');
-      }
-    } catch (err) {
-      vrStatusText.textContent = 'WebXR requires HTTPS (Host on GitHub Pages for Quest)';
-      vrBtn.textContent = '🥽 Needs HTTPS on Quest';
-      vrBtn.classList.add('disabled');
-    }
-  } else {
-    vrStatusText.textContent = 'Desktop / Mobile Preview (Open in Quest Browser for VR)';
-    vrBtn.textContent = '🥽 Open in Quest Browser';
-    vrBtn.classList.add('disabled');
-  }
-}
-initWebXRButton();
-
-vrBtn.addEventListener('click', async () => {
-  sfx.init();
-  if (activeXRSession) {
-    await activeXRSession.end();
-    return;
-  }
-  if (!('xr' in navigator)) return;
-  try {
-    const supported = await navigator.xr.isSessionSupported('immersive-vr');
-    if (!supported) return;
-    const session = await navigator.xr.requestSession('immersive-vr', {
-      optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
-    });
-    activeXRSession = session;
-    stereoSBS = false;
-    document.getElementById('btn-sbs').classList.remove('active-toggle');
-    document.getElementById('ui-overlay').style.display = 'none';
-    document.getElementById('win-modal').classList.remove('show');
-
-    session.addEventListener('end', () => {
-      activeXRSession = null;
-      document.getElementById('ui-overlay').style.display = 'flex';
-      camera.position.copy(DESKTOP_CAM_POS);
-      camera.lookAt(DESKTOP_CAM_TARGET);
-      vrBtn.textContent = '🥽 ENTER VR (QUEST)';
-      if (levelWon) {
-        vrWinGroup.visible = false;
-        vrWinNextBtn.visible = false;
-        vrWinReplayBtn.visible = false;
-      }
-    });
-
-    await renderer.xr.setSession(session);
-    vrBtn.textContent = 'Exit VR';
-  } catch (err) {
-    vrStatusText.textContent = 'Could not start VR: ' + err.message;
-  }
-});
-
-document.getElementById('btn-prev').addEventListener('click', () => loadLevel((currentLevelIdx - 1 + LEVELS.length) % LEVELS.length));
-document.getElementById('btn-next').addEventListener('click', () => loadLevel((currentLevelIdx + 1) % LEVELS.length));
-document.getElementById('btn-reset').addEventListener('click', () => resetLevel());
-document.getElementById('btn-random').addEventListener('click', () => loadRandomLevel());
-document.getElementById('btn-sound').addEventListener('click', () => toggleSound());
-document.getElementById('btn-sbs').addEventListener('click', (e) => {
-  sfx.click();
-  stereoSBS = !stereoSBS;
-  e.target.classList.toggle('active-toggle', stereoSBS);
-});
-document.getElementById('win-replay').addEventListener('click', () => resetLevel());
-document.getElementById('win-next').addEventListener('click', () => {
-  if (isRandomMode) loadRandomLevel();
-  else loadLevel((currentLevelIdx + 1) % LEVELS.length);
-});
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-/* ============================================================================
-   13. MAIN ANIMATION LOOP (72–120 FPS Quest Friendly)
-   ============================================================================ */
-let prevTime = performance.now();
-
-function updateHoverAndDrag(timeSec) {
-  // Reset hover visuals
-  vrButtons.forEach(b => b.userData.setHovered(false));
-  ropes.forEach(r => { r.peg.hoverRing.material.opacity = 0; });
-
-  // Pulse empty sockets whenever a peg is grabbed!
-  const pulse = 0.55 + 0.35 * Math.sin(timeSec * 7.0);
-  for (const s of sockets) {
-    if (activeGrab && !s.occupiedBy) {
-      s.glowMat.opacity = pulse;
-      s.glowMat.color.setHex(0x7ef9ff);
-      s.glowRing.scale.setScalar(1.0 + 0.06 * Math.sin(timeSec * 7.0));
-    } else {
-      s.glowMat.opacity = 0;
-    }
-  }
-
-  let hoveredSocket = null;
-  let hoveredPeg = null;
-  let hoveredButton = null;
-
-  if (renderer.xr.isPresenting) {
-    // Update both Quest VR controllers
-    for (const ctrlObj of xrControllers) {
-      if (!ctrlObj.inputSource) continue;
-      const ctrl = ctrlObj.controller;
-      _tempMatrix.identity().extractRotation(ctrl.matrixWorld);
-      _rayOrigin.setFromMatrixPosition(ctrl.matrixWorld);
-      _rayDir.set(0, 0, -1).applyMatrix4(_tempMatrix).normalize();
-      _raycaster.set(_rayOrigin, _rayDir);
-
-      const hit = raycastScene(_raycaster);
-      const rayLen = hit ? Math.min(hit.distance, 2.2) : 1.3;
-
-      // Update dotted laser visual
-      const dots = ctrlObj.visual.laserDots;
-      for (let d = 0; d < dots.length; d++) {
-        const frac = (d + 1) / (dots.length + 1);
-        const dist = 0.07 + frac * Math.max(0.05, rayLen - 0.07);
-        dots[d].position.set(0, 0, -dist);
-        dots[d].visible = dist < rayLen;
-      }
-
-      let ctrlKey = null;
-      if (hit) {
-        ctrlObj.visual.reticle.visible = true;
-        ctrlObj.visual.reticle.position.set(0, 0, -Math.max(0.08, hit.distance - 0.008));
-
-        if (hit.type === 'button') {
-          ctrlKey = hit.object;
-          hit.object.userData.setHovered(true);
-        } else if (hit.type === 'peg') {
-          ctrlKey = hit.rope;
-          hit.rope.peg.hoverRing.material.opacity = 0.9;
-        } else if (hit.type === 'socket') {
-          ctrlKey = hit.socket;
-          hoveredSocket = hit.socket;
-        }
-
-        // Move grabbed peg with whichever controller owns the grab
-        if (activeGrab && activeGrab.ownerId === `xr-${ctrlObj.index}` && hit.point) {
-          const localPt = stageGroup.worldToLocal(hit.point.clone());
-          localPt.x = THREE.MathUtils.clamp(localPt.x, -0.78, 0.78);
-          localPt.z = THREE.MathUtils.clamp(localPt.z, 0.02, 0.44);
-          localPt.y = 1.07;
-          activeGrab.rope.targetPegPos.copy(localPt);
-
-          const nearSock = (hit.type === 'socket' ? hit.socket : null) || findClosestEmptySocket(hit.point, 0.13);
-          if (nearSock) {
-            hoveredSocket = nearSock;
-            ctrlKey = nearSock;
+        // Dark carved groove base
+        addMesh(GEOS.base, MATS.grooveWood, 0);
+
+        if (tileData.type === 'straight') {
+          addMesh(GEOS.straightW, topMat, BASE_H);
+          addMesh(GEOS.straightE, topMat, BASE_H);
+        } else if (tileData.type === 'curve') {
+          addMesh(GEOS.curveIn, topMat, BASE_H);
+          addMesh(GEOS.curveOut, topMat, BASE_H);
+        } else if (tileData.type === 'start' || tileData.type === 'goal') {
+          addMesh(GEOS.cap, topMat, BASE_H);
+          if (tileData.type === 'goal') {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.022, 12, 24), MATS.goalRing);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = BASE_H + 0.015;
+            group.add(ring);
           }
         }
-      } else {
-        ctrlObj.visual.reticle.visible = false;
+
+        if (tileData.fixed) {
+          addCornerScrews(group, BASE_H + WALL_H + BEVEL + 0.004);
+        }
       }
 
-      // Subtle haptic tick on new hover
-      const currentKey = ctrlKey;
-      if (currentKey && ctrlObj.hoveredTarget !== currentKey) {
-        pulseController(ctrlObj, 0.14, 18);
-        sfx.hover();
-      }
-      ctrlObj.hoveredTarget = currentKey;
+      // Hover & hint highlight rim (hidden by default)
+      const rimShape = new THREE.Shape();
+      const o = HS + 0.015, inn = HS - 0.032;
+      rimShape.moveTo(-o, -o); rimShape.lineTo(o, -o); rimShape.lineTo(o, o); rimShape.lineTo(-o, o); rimShape.closePath();
+      const hole = new THREE.Path();
+      hole.moveTo(-inn, -inn); hole.lineTo(inn, -inn); hole.lineTo(inn, inn); hole.lineTo(-inn, inn); hole.closePath();
+      rimShape.holes.push(hole);
+      const rimGeo = new THREE.ShapeGeometry(rimShape);
+      rimGeo.rotateX(-Math.PI / 2);
+
+      const hoverRim = new THREE.Mesh(rimGeo, MATS.hoverGlow);
+      hoverRim.position.y = BASE_H + WALL_H + BEVEL + 0.016;
+      hoverRim.visible = false;
+      group.add(hoverRim);
+
+      const hintRim = new THREE.Mesh(rimGeo, MATS.hintGlow);
+      hintRim.position.y = BASE_H + WALL_H + BEVEL + 0.02;
+      hintRim.visible = false;
+      group.add(hintRim);
+
+      // Apply logical rotation (CW steps around +Y)
+      const visualPivot = new THREE.Group();
+      while (group.children.length > 0) visualPivot.add(group.children[0]);
+      visualPivot.rotation.y = -tileData.rot * (Math.PI / 2);
+      group.add(visualPivot);
+
+      // Invisible hit box for crisp raycasting across the entire tile footprint
+      const hitMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(HS * 2, BASE_H + WALL_H + 0.04, HS * 2),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.y = (BASE_H + WALL_H) * 0.5;
+      hitMesh.userData.isTileHitbox = true;
+      group.add(hitMesh);
+
+      group.scale.setScalar(TILE_SIZE);
+      group.userData = {
+        tileData,
+        hoverRim,
+        hintRim,
+        hitMesh,
+        shakeTime: 0,
+      };
+      hitMesh.userData.tileGroup = group;
+      return group;
     }
-  } else {
-    // Desktop / Mobile mouse hover & drag
-    if (pointerNDC.x <= 1 && pointerNDC.x >= -1) {
-      _raycaster.setFromCamera(pointerNDC, camera);
-      const hit = raycastScene(_raycaster);
 
-      if (hit) {
-        if (hit.type === 'button') {
-          hoveredButton = hit.object;
-          hit.object.userData.setHovered(true);
-          renderer.domElement.style.cursor = 'pointer';
-        } else if (hit.type === 'peg') {
-          hoveredPeg = hit.rope;
-          hit.rope.peg.hoverRing.material.opacity = 0.9;
-          renderer.domElement.style.cursor = 'grab';
+    // =========================================================================
+    // 5. THREE.JS SCENE, LIGHTING, TABLETOP ENVIRONMENT & CAMERA
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.xr.enabled = true;
+    renderer.xr.setReferenceSpaceType('local-floor');
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x21150d);
+    scene.fog = new THREE.FogExp2(0x21150d, 0.14);
+
+    // Subtle studio reflections for steel, brass, and ceramic ball
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.05, 30);
+    const DESK_Y = 0.78;
+    const BOARD_CENTER = new THREE.Vector3(0, DESK_Y, -0.56);
+
+    const CAM_DESKTOP = { pos: new THREE.Vector3(0, DESK_Y + 0.72, 0.06), target: new THREE.Vector3(0, DESK_Y + 0.02, -0.56) };
+    const CAM_VR_PREVIEW = { pos: new THREE.Vector3(0, DESK_Y + 0.50, -0.02), target: new THREE.Vector3(0, DESK_Y + 0.05, -0.60) };
+    camera.position.copy(CAM_DESKTOP.pos);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(CAM_DESKTOP.target);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 0.42;
+    controls.maxDistance = 1.65;
+    controls.maxPolarAngle = Math.PI * 0.46;
+    controls.mouseButtons = {
+      LEFT: THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.ROTATE
+    };
+    controls.update();
+
+    // Warm sunlit workshop lighting
+    const hemiLight = new THREE.HemisphereLight(0xfff1dc, 0x3b2416, 0.7);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.2);
+    keyLight.position.set(1.2, 2.5, 0.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 6;
+    keyLight.shadow.camera.left = -1.1;
+    keyLight.shadow.camera.right = 1.1;
+    keyLight.shadow.camera.top = 1.1;
+    keyLight.shadow.camera.bottom = -1.1;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffb974, 0.75);
+    rimLight.position.set(-1.3, 1.4, -1.6);
+    scene.add(rimLight);
+
+    // Physical workshop table & cozy room backdrop for VR grounding
+    function buildEnvironment() {
+      const envGroup = new THREE.Group();
+
+      // Tabletop
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 1.35), MATS.tabletop);
+      tableTop.position.set(0, DESK_Y - 0.03, -0.58);
+      tableTop.receiveShadow = true;
+      envGroup.add(tableTop);
+
+      // Table legs (for VR room-scale grounding)
+      const legGeo = new THREE.BoxGeometry(0.08, DESK_Y - 0.06, 0.08);
+      for (const [lx, lz] of [[-0.86, -1.12], [0.86, -1.12], [-0.86, -0.04], [0.86, -0.04]]) {
+        const leg = new THREE.Mesh(legGeo, MATS.walnutFrame);
+        leg.position.set(lx, (DESK_Y - 0.06) / 2, lz);
+        envGroup.add(leg);
+      }
+
+      // Floor rug / wood floor
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(4.5, 48),
+        new THREE.MeshStandardMaterial({ color: 0x2b1b11, roughness: 0.9 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      envGroup.add(floor);
+
+      // Warm ambient workshop lamp glow overhead
+      const lamp = new THREE.PointLight(0xffcf87, 0.8, 4.5);
+      lamp.position.set(0, DESK_Y + 0.95, -0.56);
+      envGroup.add(lamp);
+
+      scene.add(envGroup);
+    }
+    buildEnvironment();
+
+    // =========================================================================
+    // 6. DIEGETIC 3D WOODEN CONTROL PLAQUE (For VR & Desktop!)
+    // =========================================================================
+    const plaqueGroup = new THREE.Group();
+    plaqueGroup.position.set(0, DESK_Y + 0.25, -1.03);
+    plaqueGroup.rotation.x = 0.22;
+    scene.add(plaqueGroup);
+
+    const plaqueCanvas = document.createElement('canvas');
+    plaqueCanvas.width = 640;
+    plaqueCanvas.height = 240;
+    const plaqueCtx = plaqueCanvas.getContext('2d');
+    const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
+    plaqueTex.colorSpace = THREE.SRGBColorSpace;
+
+    const plaqueButtons = []; // Raycast targets for 3D buttons
+
+    function buildPlaque() {
+      // Dark walnut backing board
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.24, 0.024), MATS.walnutFrame);
+      back.castShadow = true;
+      back.receiveShadow = true;
+      plaqueGroup.add(back);
+
+      // Brass corner pins
+      for (const [px, py] of [[-0.265, 0.095], [0.265, 0.095], [-0.265, -0.095], [0.265, -0.095]]) {
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.028, 12), MATS.brass);
+        pin.rotation.x = Math.PI / 2;
+        pin.position.set(px, py, 0.002);
+        plaqueGroup.add(pin);
+      }
+
+      // Top info display panel
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.52, 0.125),
+        new THREE.MeshBasicMaterial({ map: plaqueTex })
+      );
+      screen.position.set(0, 0.036, 0.0135);
+      plaqueGroup.add(screen);
+
+      // 4 tactile 3D wooden buttons along bottom row
+      const btnSpecs = [
+        { action: 'prev',  label: '◀ PREV',  x: -0.195 },
+        { action: 'reset', label: '↻ RESET', x: -0.065 },
+        { action: 'hint',  label: '💡 HINT', x:  0.065 },
+        { action: 'next',  label: 'NEXT ▶',  x:  0.195 },
+      ];
+
+      for (const spec of btnSpecs) {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 68;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#d9a96c';
+        ctx.fillRect(0, 0, 180, 68);
+        ctx.strokeStyle = '#6c3e18';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, 174, 62);
+        ctx.fillStyle = '#2b1508';
+        ctx.font = 'bold 26px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(spec.label, 90, 35);
+
+        const bTex = new THREE.CanvasTexture(c);
+        bTex.colorSpace = THREE.SRGBColorSpace;
+
+        const bMat = new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.45, metalness: 0.08 });
+        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.044, 0.018), bMat);
+        bMesh.position.set(spec.x, -0.068, 0.016);
+        bMesh.castShadow = true;
+        bMesh.userData = { isPlaqueButton: true, action: spec.action, baseZ: 0.016 };
+        plaqueGroup.add(bMesh);
+        plaqueButtons.push(bMesh);
+      }
+    }
+    buildPlaque();
+
+    function updatePlaqueDisplay(statusOverride = null) {
+      const lvl = LEVELS[state.levelIdx];
+      const ctx = plaqueCtx;
+      ctx.fillStyle = '#24140a';
+      ctx.fillRect(0, 0, 640, 240);
+      ctx.strokeStyle = '#b98344';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(6, 6, 628, 228);
+
+      ctx.fillStyle = '#ffd070';
+      ctx.font = 'bold 34px Segoe UI, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`LVL ${lvl.id}: ${lvl.name.toUpperCase()}`, 28, 56);
+
+      // Stars on right
+      const best = getSavedStars(lvl.id);
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 38px Segoe UI, sans-serif';
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i < best ? '#ffca47' : '#533b28';
+        ctx.fillText('★', 535 + i * 38, 56);
+      }
+
+      ctx.fillStyle = '#e7cfb4';
+      ctx.font = '600 28px Segoe UI, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Moves: ${state.moves}   |   3★ Par: ${lvl.par}`, 28, 122);
+
+      ctx.fillStyle = statusOverride ? '#68f2b2' : '#c6a47e';
+      ctx.font = '600 24px Segoe UI, sans-serif';
+      ctx.fillText(statusOverride || lvl.subtitle, 28, 184);
+
+      plaqueTex.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 7. GAME STATE, STORAGE, BOARD CONSTRUCTION & SOLVER
+    // =========================================================================
+    const STORAGE_KEY = 'ball_roll_vr_progress_v1';
+    let savedStars = {};
+    try { savedStars = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+
+    function getSavedStars(levelId) { return savedStars[levelId] || 0; }
+    function saveStars(levelId, stars) {
+      if (stars > getSavedStars(levelId)) {
+        savedStars[levelId] = stars;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStars)); } catch {}
+      }
+    }
+
+    const boardGroup = new THREE.Group();
+    boardGroup.position.copy(BOARD_CENTER);
+    scene.add(boardGroup);
+
+    const state = {
+      levelIdx: 0,
+      rows: 3,
+      cols: 3,
+      grid: [],           // 2D array of tile objects (each has .mesh) or null
+      moves: 0,
+      locked: false,      // true during ball roll or modal
+      solved: false,
+      animatingTiles: [], // { tile, startPos, endPos, t, duration, onDone }
+      ballMesh: null,
+      ballPath: null,     // Array of THREE.Vector3 in boardGroup local coords
+      ballProgress: 0,
+      ballSpeed: 0,
+      hintTile: null,
+      hintArrow: null,
+      hoveredTile: null,
+      hoveredButton: null,
+      vrPreview: false,
+      camLerp: null,
+    };
+
+    // Board plane in world space for smooth drag interaction
+    const boardPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(DESK_Y + 0.03));
+
+    function gridToLocal(r, c) {
+      const x = (c - (state.cols - 1) / 2) * TILE_SIZE;
+      const z = (r - (state.rows - 1) / 2) * TILE_SIZE;
+      return new THREE.Vector3(x, 0.014, z);
+    }
+
+    function clearBoard() {
+      while (boardGroup.children.length > 0) {
+        boardGroup.remove(boardGroup.children[0]);
+      }
+      state.animatingTiles = [];
+      state.ballMesh = null;
+      state.ballPath = null;
+      state.hintTile = null;
+      state.hintArrow = null;
+      state.hoveredTile = null;
+    }
+
+    function buildBoardFrame(rows, cols) {
+      const innerW = cols * TILE_SIZE + 0.012;
+      const innerD = rows * TILE_SIZE + 0.012;
+      const border = 0.042;
+      const wallH  = TILE_SIZE * (BASE_H + WALL_H) + 0.018;
+
+      // Recessed board floor
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(innerW + border * 1.6, 0.016, innerD + border * 1.6), MATS.boardBed);
+      bed.position.y = 0.008;
+      bed.receiveShadow = true;
+      boardGroup.add(bed);
+
+      // Subtle inlaid grid lines on the recessed floor
+      const gridMat = new THREE.MeshBasicMaterial({ color: 0x3b200d, transparent: true, opacity: 0.45 });
+      for (let r = 1; r < rows; r++) {
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(innerW - 0.01, 0.003), gridMat);
+        line.rotation.x = -Math.PI / 2;
+        line.position.set(0, 0.0165, (r - rows / 2) * TILE_SIZE);
+        boardGroup.add(line);
+      }
+      for (let c = 1; c < cols; c++) {
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(0.003, innerD - 0.01), gridMat);
+        line.rotation.x = -Math.PI / 2;
+        line.position.set((c - cols / 2) * TILE_SIZE, 0.0165, 0);
+        boardGroup.add(line);
+      }
+
+      // 4 dark walnut outer rails
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(innerW + border * 2, wallH, border), MATS.walnutFrame);
+      topRail.position.set(0, wallH / 2, -(innerD + border) / 2);
+      const botRail = topRail.clone();
+      botRail.position.z = (innerD + border) / 2;
+
+      const leftRail = new THREE.Mesh(new THREE.BoxGeometry(border, wallH, innerD), MATS.walnutFrame);
+      leftRail.position.set(-(innerW + border) / 2, wallH / 2, 0);
+      const rightRail = leftRail.clone();
+      rightRail.position.x = (innerW + border) / 2;
+
+      for (const rail of [topRail, botRail, leftRail, rightRail]) {
+        rail.castShadow = true;
+        rail.receiveShadow = true;
+        boardGroup.add(rail);
+      }
+
+      // Brass corner accents
+      const cornerGeo = new THREE.BoxGeometry(border * 0.72, 0.004, border * 0.72);
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const cap = new THREE.Mesh(cornerGeo, MATS.brass);
+          cap.position.set(sx * (innerW + border) / 2, wallH + 0.002, sz * (innerD + border) / 2);
+          boardGroup.add(cap);
+        }
+      }
+    }
+
+    function loadLevel(idx) {
+      sound.stopRolling();
+      hideVictoryModal();
+      clearBoard();
+
+      state.levelIdx = ((idx % LEVELS.length) + LEVELS.length) % LEVELS.length;
+      const lvl = LEVELS[state.levelIdx];
+      state.rows = lvl.grid.length;
+      state.cols = lvl.grid[0].length;
+      state.moves = 0;
+      state.locked = false;
+      state.solved = false;
+
+      buildBoardFrame(state.rows, state.cols);
+
+      state.grid = [];
+      let startCell = null;
+      for (let r = 0; r < state.rows; r++) {
+        const rowArr = [];
+        for (let c = 0; c < state.cols; c++) {
+          const spec = lvl.grid[r][c];
+          if (!spec) {
+            rowArr.push(null);
+            continue;
+          }
+          const tileObj = { ...spec, r, c };
+          const mesh = createTileMesh(tileObj);
+          mesh.position.copy(gridToLocal(r, c));
+          tileObj.mesh = mesh;
+          boardGroup.add(mesh);
+          rowArr.push(tileObj);
+          if (tileObj.type === 'start') startCell = tileObj;
+        }
+        state.grid.push(rowArr);
+      }
+
+      // Create the glossy white ceramic ball resting in the Start pocket
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * TILE_SIZE, 28, 28), MATS.ball);
+      ball.castShadow = true;
+      ball.receiveShadow = true;
+      if (startCell) {
+        const p = gridToLocal(startCell.r, startCell.c);
+        ball.position.set(p.x, p.y + (BASE_H + BALL_R) * TILE_SIZE, p.z);
+      }
+      boardGroup.add(ball);
+      state.ballMesh = ball;
+
+      // Hint arrow mesh (3D glowing chevron pointing toward target empty slot)
+      const arrowGroup = new THREE.Group();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.036, 12), MATS.hintGlow);
+      cone.rotation.x = Math.PI / 2;
+      arrowGroup.add(cone);
+      arrowGroup.visible = false;
+      boardGroup.add(arrowGroup);
+      state.hintArrow = arrowGroup;
+
+      updateHUD();
+      updatePlaqueDisplay();
+    }
+
+    // Check if any adjacent slot is empty
+    function getAdjacentEmpties(r, c) {
+      const empties = [];
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && state.grid[nr][nc] === null) {
+          empties.push({ r: nr, c: nc, dr, dc });
+        }
+      }
+      return empties;
+    }
+
+    function clearHint() {
+      if (state.hintTile) {
+        state.hintTile.mesh.userData.hintRim.visible = false;
+        state.hintTile = null;
+      }
+      if (state.hintArrow) state.hintArrow.visible = false;
+    }
+
+    function commitSlide(tile, targetR, targetC, controllerForHaptic = null) {
+      if (state.locked || tile.fixed) return false;
+      if (state.grid[targetR][targetC] !== null) return false;
+      clearHint();
+
+      const oldR = tile.r, oldC = tile.c;
+      state.grid[oldR][oldC] = null;
+      state.grid[targetR][targetC] = tile;
+      tile.r = targetR;
+      tile.c = targetC;
+      state.moves++;
+
+      sound.playSlide();
+      pulseHaptic(controllerForHaptic, 0.32, 35);
+
+      const startPos = tile.mesh.position.clone();
+      const endPos = gridToLocal(targetR, targetC);
+
+      // Remove any existing animation for this tile
+      state.animatingTiles = state.animatingTiles.filter(a => a.tile !== tile);
+      state.animatingTiles.push({
+        tile,
+        startPos,
+        endPos,
+        t: 0,
+        duration: 0.14,
+        onDone: () => {
+          sound.playSnap();
+          pulseHaptic(controllerForHaptic, 0.55, 25);
+          checkAndTriggerSolution();
+        }
+      });
+
+      updateHUD();
+      updatePlaqueDisplay();
+      return true;
+    }
+
+    function checkSolvedGrid(grid, rows, cols) {
+      let startTile = null;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] && grid[r][c].type === 'start') { startTile = { r, c, tile: grid[r][c] }; break; }
+        }
+      }
+      if (!startTile) return null;
+
+      let { r, c } = startTile;
+      let outDir = getPorts(startTile.tile)[0];
+      const path = [{ r, c, enter: null, exit: outDir }];
+      const visited = new Set([`${r},${c}`]);
+
+      while (true) {
+        const d = DIRS[outDir];
+        const nr = r + d.dr, nc = c + d.dc;
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) return null;
+        const ntile = grid[nr][nc];
+        if (!ntile) return null;
+        const ports = getPorts(ntile);
+        if (!ports.includes(d.opp)) return null;
+        if (ntile.type === 'goal') {
+          path.push({ r: nr, c: nc, enter: d.opp, exit: null });
+          return path;
+        }
+        const key = `${nr},${nc}`;
+        if (visited.has(key)) return null;
+        visited.add(key);
+        const nextDir = ports.find(p => p !== d.opp);
+        path.push({ r: nr, c: nc, enter: d.opp, exit: nextDir });
+        r = nr; c = nc; outDir = nextDir;
+      }
+    }
+
+    function buildBallPathPoints(pathSteps) {
+      const pts = [];
+      const y = 0.014 + (BASE_H + BALL_R) * TILE_SIZE;
+
+      for (const step of pathSteps) {
+        const base = gridToLocal(step.r, step.c);
+        if (!step.enter) {
+          // Start tile: center to exit edge
+          const e = DIRS[step.exit].edge;
+          for (let i = 0; i <= 8; i++) {
+            const f = i / 8;
+            pts.push(new THREE.Vector3(base.x + e[0] * TILE_SIZE * f, y, base.z + e[1] * TILE_SIZE * f));
+          }
+        } else if (!step.exit) {
+          // Goal tile: enter edge to center
+          const e = DIRS[step.enter].edge;
+          for (let i = 1; i <= 8; i++) {
+            const f = 1 - i / 8;
+            pts.push(new THREE.Vector3(base.x + e[0] * TILE_SIZE * f, y, base.z + e[1] * TILE_SIZE * f));
+          }
         } else {
-          renderer.domElement.style.cursor = activeGrab ? 'grabbing' : 'default';
+          const eIn  = DIRS[step.enter].edge;
+          const eOut = DIRS[step.exit].edge;
+          const isStraight = (eIn[0] === -eOut[0] && eIn[1] === -eOut[1]);
+          if (isStraight) {
+            for (let i = 1; i <= 10; i++) {
+              const f = i / 10;
+              pts.push(new THREE.Vector3(
+                base.x + (eIn[0] + (eOut[0] - eIn[0]) * f) * TILE_SIZE,
+                y,
+                base.z + (eIn[1] + (eOut[1] - eIn[1]) * f) * TILE_SIZE
+              ));
+            }
+          } else {
+            // Exact quarter-circle arc around corner (eIn + eOut)
+            const cx = eIn[0] + eOut[0];
+            const cz = eIn[1] + eOut[1];
+            const aStart = Math.atan2(eIn[1] - cz, eIn[0] - cx);
+            let aEnd = Math.atan2(eOut[1] - cz, eOut[0] - cx);
+            let diff = aEnd - aStart;
+            while (diff >  Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const steps = 14;
+            for (let i = 1; i <= steps; i++) {
+              const ang = aStart + diff * (i / steps);
+              pts.push(new THREE.Vector3(
+                base.x + (cx + Math.cos(ang) * 0.5) * TILE_SIZE,
+                y,
+                base.z + (cz + Math.sin(ang) * 0.5) * TILE_SIZE
+              ));
+            }
+          }
         }
+      }
+      return pts;
+    }
 
-        if (activeGrab && activeGrab.ownerId === 'mouse' && hit.point) {
-          const localPt = stageGroup.worldToLocal(hit.point.clone());
-          localPt.x = THREE.MathUtils.clamp(localPt.x, -0.78, 0.78);
-          localPt.z = THREE.MathUtils.clamp(localPt.z, 0.02, 0.44);
-          localPt.y = 1.07;
-          activeGrab.rope.targetPegPos.copy(localPt);
+    function checkAndTriggerSolution() {
+      if (state.solved) return;
+      const path = checkSolvedGrid(state.grid, state.rows, state.cols);
+      if (!path) return;
 
-          const nearSock = (hit.type === 'socket' ? hit.socket : null) || findClosestEmptySocket(hit.point, 0.13);
-          if (nearSock) hoveredSocket = nearSock;
+      state.solved = true;
+      state.locked = true;
+      clearHint();
+      updatePlaqueDisplay('Track Complete! Rolling...');
+
+      state.ballPath = buildBallPathPoints(path);
+      state.ballProgress = 0;
+      state.ballSpeed = 0.06;
+      sound.startRolling();
+      pulseAllHaptics(0.4, 80);
+    }
+
+    function finishVictory() {
+      sound.stopRolling();
+      sound.playVictory();
+      pulseAllHaptics(0.85, 140);
+
+      const lvl = LEVELS[state.levelIdx];
+      const stars = state.moves <= lvl.par ? 3 : state.moves <= lvl.par + 3 ? 2 : 1;
+      saveStars(lvl.id, stars);
+      updateHUD();
+      updatePlaqueDisplay(`★`.repeat(stars) + ` SOLVED IN ${state.moves} MOVES!`);
+
+      // Show desktop victory modal (in VR, players use the 3D plaque NEXT ▶ button!)
+      if (!renderer.xr.isPresenting) {
+        document.getElementById('modal-title').textContent = stars === 3 ? 'Masterful Roll!' : 'Track Complete!';
+        document.getElementById('modal-sub').textContent = `Level ${lvl.id}: ${lvl.name}`;
+        document.getElementById('modal-moves').textContent = state.moves;
+        document.getElementById('modal-par').textContent = lvl.par;
+        document.getElementById('modal-stars').innerHTML =
+          [0, 1, 2].map(i => `<span class="${i < stars ? 'lit' : ''}">★</span>`).join('');
+        document.getElementById('modal-next').textContent =
+          state.levelIdx < LEVELS.length - 1 ? 'Next Level ▶' : 'Play Again ↻';
+        document.getElementById('victory-modal').classList.add('show');
+      }
+    }
+
+    // Live bounded BFS hint solver right in the browser!
+    function computeHintMove() {
+      const rows = state.rows, cols = state.cols;
+      const encode = (g) => {
+        let s = '';
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const t = g[r][c];
+            s += t ? `${t.type[0]}${t.rot}${t.fixed ? 1 : 0}|` : '_|';
+          }
         }
-      } else {
-        renderer.domElement.style.cursor = 'default';
+        return s;
+      };
+      const startGrid = state.grid.map(row => row.map(t => t ? { type: t.type, rot: t.rot, fixed: t.fixed } : null));
+      const startKey = encode(startGrid);
+      const queue = [{ grid: startGrid, firstMove: null }];
+      const visited = new Set([startKey]);
+      const MAX_STATES = 22000;
+      let head = 0;
+
+      while (head < queue.length && visited.size < MAX_STATES) {
+        const cur = queue[head++];
+        const g = cur.grid;
+        for (let er = 0; er < rows; er++) {
+          for (let ec = 0; ec < cols; ec++) {
+            if (g[er][ec] !== null) continue;
+            for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+              const tr = er + dr, tc = ec + dc;
+              if (tr < 0 || tr >= rows || tc < 0 || tc >= cols) continue;
+              const tile = g[tr][tc];
+              if (!tile || tile.fixed) continue;
+
+              const ng = g.map(row => row.slice());
+              ng[er][ec] = tile;
+              ng[tr][tc] = null;
+              const key = encode(ng);
+              if (visited.has(key)) continue;
+              visited.add(key);
+
+              const move = cur.firstMove || { fromR: tr, fromC: tc, toR: er, toC: ec };
+              if (checkSolvedGrid(ng, rows, cols)) return move;
+              queue.push({ grid: ng, firstMove: move });
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function showHint() {
+      if (state.locked) return;
+      clearHint();
+      sound.playClick();
+      const move = computeHintMove();
+      if (!move) {
+        showToast('Try resetting the board for a cleaner route!');
+        updatePlaqueDisplay('Tip: Press RESET for a fresh start');
+        return;
+      }
+      const tile = state.grid[move.fromR][move.fromC];
+      if (!tile) return;
+      state.hintTile = tile;
+      tile.mesh.userData.hintRim.visible = true;
+
+      // Position 3D emerald arrow pointing toward the empty target slot
+      const pFrom = gridToLocal(move.fromR, move.fromC);
+      const pTo = gridToLocal(move.toR, move.toC);
+      const mid = pFrom.clone().lerp(pTo, 0.55);
+      state.hintArrow.position.set(mid.x, 0.068, mid.z);
+      state.hintArrow.lookAt(boardGroup.localToWorld(new THREE.Vector3(pTo.x, 0.068, pTo.z)));
+      state.hintArrow.visible = true;
+
+      showToast('Slide the highlighted green tile!');
+      updatePlaqueDisplay('Hint: Slide the glowing green tile');
+    }
+
+    // =========================================================================
+    // 8. INTERACTION ENGINE (Desktop Click/Drag + WebXR Dual Laser Controllers)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let activeDrag = null; // { tile, empties, originWorld, startTime, movedDist, controller }
+
+    function getHitTargets() {
+      const targets = [...plaqueButtons];
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const t = state.grid[r][c];
+          if (t) targets.push(t.mesh.userData.hitMesh);
+        }
+      }
+      return targets;
+    }
+
+    function triggerPlaqueAction(action, controller = null) {
+      sound.playClick();
+      pulseHaptic(controller, 0.4, 25);
+      if (action === 'prev')  loadLevel(state.levelIdx - 1);
+      if (action === 'next')  loadLevel(state.levelIdx + 1);
+      if (action === 'reset') loadLevel(state.levelIdx);
+      if (action === 'hint')  showHint();
+    }
+
+    function beginInteraction(ray, controller = null) {
+      sound.unlock();
+      raycaster.ray.copy(ray);
+      const hits = raycaster.intersectObjects(getHitTargets(), false);
+      if (hits.length === 0) return false;
+
+      const hitObj = hits[0].object;
+      if (hitObj.userData.isPlaqueButton) {
+        hitObj.position.z = hitObj.userData.baseZ - 0.008;
+        setTimeout(() => { hitObj.position.z = hitObj.userData.baseZ; }, 120);
+        triggerPlaqueAction(hitObj.userData.action, controller);
+        return true;
       }
 
-      if (hoveredButton && hoveredButton !== lastHoveredButton) sfx.hover();
-      if (hoveredPeg && hoveredPeg !== lastHoveredPeg) sfx.hover();
-      lastHoveredButton = hoveredButton;
-      lastHoveredPeg = hoveredPeg;
+      if (state.locked) return false;
+      const tileGroup = hitObj.userData.tileGroup;
+      if (!tileGroup) return false;
+      const tile = tileGroup.userData.tileData;
+
+      if (tile.fixed) {
+        sound.playLocked();
+        pulseHaptic(controller, 0.25, 45);
+        tileGroup.userData.shakeTime = 0.22;
+        return true;
+      }
+
+      const empties = getAdjacentEmpties(tile.r, tile.c);
+      if (empties.length === 0) {
+        sound.playLocked();
+        pulseHaptic(controller, 0.18, 30);
+        tileGroup.userData.shakeTime = 0.18;
+        return true;
+      }
+
+      const planePt = new THREE.Vector3();
+      ray.intersectPlane(boardPlane, planePt);
+      activeDrag = {
+        tile,
+        empties,
+        originWorld: planePt.clone(),
+        baseLocal: gridToLocal(tile.r, tile.c),
+        startTime: performance.now(),
+        bestEmpty: empties[0],
+        bestProgress: 0,
+        controller,
+      };
+      return true;
     }
-  }
 
-  // Highlight snapped/hovered target socket bright emerald green
-  if (hoveredSocket && activeGrab && !hoveredSocket.occupiedBy) {
-    hoveredSocket.glowMat.color.setHex(0x4dff88);
-    hoveredSocket.glowMat.opacity = 1.0;
-    hoveredSocket.glowRing.scale.setScalar(1.18);
-  }
-}
+    function updateDrag(ray) {
+      if (!activeDrag) return;
+      const planePt = new THREE.Vector3();
+      if (!ray.intersectPlane(boardPlane, planePt)) return;
 
-renderer.setAnimationLoop((now) => {
-  const dt = Math.min(0.05, (now - prevTime) / 1000);
-  prevTime = now;
-  const timeSec = now * 0.001;
+      const delta = planePt.clone().sub(activeDrag.originWorld);
+      let bestEmpty = activeDrag.empties[0];
+      let bestProj = 0;
 
-  updateHoverAndDrag(timeSec);
-  stepRopePhysics(dt);
-  updateConfetti(dt);
+      for (const e of activeDrag.empties) {
+        const proj = delta.x * e.dc + delta.z * e.dr;
+        if (proj > bestProj) {
+          bestProj = proj;
+          bestEmpty = e;
+        }
+      }
 
-  if (stereoSBS && !renderer.xr.isPresenting) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    stereoCam.aspect = 0.5;
-    camera.updateMatrixWorld();
-    stereoCam.update(camera);
+      const clamped = Math.max(0, Math.min(TILE_SIZE, bestProj));
+      activeDrag.bestEmpty = bestEmpty;
+      activeDrag.bestProgress = clamped / TILE_SIZE;
 
-    renderer.setScissorTest(true);
-    renderer.setScissor(0, 0, w / 2, h);
-    renderer.setViewport(0, 0, w / 2, h);
-    renderer.render(scene, stereoCam.cameraL);
+      activeDrag.tile.mesh.position.set(
+        activeDrag.baseLocal.x + bestEmpty.dc * clamped,
+        activeDrag.baseLocal.y,
+        activeDrag.baseLocal.z + bestEmpty.dr * clamped
+      );
+    }
 
-    renderer.setScissor(w / 2, 0, w / 2, h);
-    renderer.setViewport(w / 2, 0, w / 2, h);
-    renderer.render(scene, stereoCam.cameraR);
-    renderer.setScissorTest(false);
-  } else {
-    renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
-    renderer.render(scene, camera);
-  }
-});
+    function endInteraction() {
+      if (!activeDrag) return;
+      const d = activeDrag;
+      activeDrag = null;
 
-// Start on Level 1 (exact match to the attached puzzle screenshot!)
-buildPuzzle(LEVELS[0]);
-</script>
+      const elapsed = performance.now() - d.startTime;
+      const isQuickTap = elapsed < 260 && d.bestProgress < 0.25;
+
+      if (isQuickTap || d.bestProgress >= 0.28) {
+        commitSlide(d.tile, d.bestEmpty.r, d.bestEmpty.c, d.controller);
+      } else {
+        // Snap gently back to original slot
+        state.animatingTiles.push({
+          tile: d.tile,
+          startPos: d.tile.mesh.position.clone(),
+          endPos: d.baseLocal.clone(),
+          t: 0,
+          duration: 0.1,
+        });
+      }
+    }
+
+    function updateHoverFromRay(ray, reticle = null) {
+      if (state.hoveredTile) {
+        state.hoveredTile.mesh.userData.hoverRim.visible = false;
+        state.hoveredTile = null;
+      }
+      if (state.hoveredButton) {
+        state.hoveredButton.scale.set(1, 1, 1);
+        state.hoveredButton = null;
+      }
+
+      raycaster.ray.copy(ray);
+      const hits = raycaster.intersectObjects(getHitTargets(), false);
+      if (hits.length > 0) {
+        const hit = hits[0];
+        if (reticle) {
+          reticle.visible = true;
+          reticle.position.copy(hit.point);
+        }
+        if (hit.object.userData.isPlaqueButton) {
+          state.hoveredButton = hit.object;
+          hit.object.scale.set(1.06, 1.06, 1.06);
+          renderer.domElement.style.cursor = 'pointer';
+          return hit.distance;
+        }
+        const tg = hit.object.userData.tileGroup;
+        if (tg && !state.locked) {
+          const tile = tg.userData.tileData;
+          if (!tile.fixed && getAdjacentEmpties(tile.r, tile.c).length > 0) {
+            state.hoveredTile = tile;
+            tg.userData.hoverRim.visible = true;
+            renderer.domElement.style.cursor = 'grab';
+            return hit.distance;
+          }
+        }
+      }
+      if (reticle) reticle.visible = false;
+      renderer.domElement.style.cursor = 'default';
+      return null;
+    }
+
+    // Desktop Mouse / Touch events
+    function getPointerRay(ev) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      return raycaster.ray.clone();
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (ev) => {
+      if (renderer.xr.isPresenting || ev.button === 2) return;
+      const ray = getPointerRay(ev);
+      if (beginInteraction(ray, null)) {
+        controls.enabled = false;
+        renderer.domElement.style.cursor = 'grabbing';
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (ev) => {
+      if (renderer.xr.isPresenting) return;
+      const ray = getPointerRay(ev);
+      if (activeDrag) {
+        updateDrag(ray);
+      } else {
+        updateHoverFromRay(ray, null);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (renderer.xr.isPresenting) return;
+      if (activeDrag) {
+        endInteraction();
+        controls.enabled = true;
+      }
+    });
+
+    // =========================================================================
+    // 9. WEBXR CONTROLLERS, LASER POINTERS, RETICLE & HAPTICS
+    // =========================================================================
+    const xrControllers = [];
+    const controllerModelFactory = new XRControllerModelFactory();
+    const tempMatrix = new THREE.Matrix4();
+
+    function getControllerRay(controller) {
+      tempMatrix.identity().extractRotation(controller.matrixWorld);
+      const origin = new THREE.Vector3().setFromMatrixPosition(controller.matrixWorld);
+      const dir = new THREE.Vector3(0, 0, -1).applyMatrix4(tempMatrix);
+      return new THREE.Ray(origin, dir);
+    }
+
+    function pulseHaptic(controller, intensity = 0.4, duration = 35) {
+      if (!controller || !controller.userData.inputSource) return;
+      const gp = controller.userData.inputSource.gamepad;
+      if (gp && gp.hapticActuators && gp.hapticActuators.length > 0) {
+        try { gp.hapticActuators[0].pulse(intensity, duration); } catch {}
+      }
+    }
+
+    function pulseAllHaptics(intensity, duration) {
+      for (const c of xrControllers) pulseHaptic(c, intensity, duration);
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const controller = renderer.xr.getController(i);
+      const beamGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0, -2.5),
+      ]);
+      const beamMat = new THREE.LineBasicMaterial({ color: 0xffd57a, transparent: true, opacity: 0.78 });
+      const beam = new THREE.Line(beamGeo, beamMat);
+      beam.name = 'laser';
+      controller.add(beam);
+      controller.userData.beam = beam;
+
+      // Glowing reticle sphere in world space
+      const reticle = new THREE.Mesh(
+        new THREE.SphereGeometry(0.0085, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xffdf7e })
+      );
+      reticle.visible = false;
+      scene.add(reticle);
+      controller.userData.reticle = reticle;
+
+      controller.addEventListener('connected', (e) => {
+        controller.userData.inputSource = e.data;
+        beam.visible = true;
+      });
+      controller.addEventListener('disconnected', () => {
+        controller.userData.inputSource = null;
+        beam.visible = false;
+        reticle.visible = false;
+      });
+      controller.addEventListener('selectstart', () => {
+        const ray = getControllerRay(controller);
+        beginInteraction(ray, controller);
+      });
+      controller.addEventListener('selectend', () => {
+        if (activeDrag && activeDrag.controller === controller) {
+          endInteraction();
+        }
+      });
+
+      scene.add(controller);
+      xrControllers.push(controller);
+
+      const grip = renderer.xr.getControllerGrip(i);
+      grip.add(controllerModelFactory.createControllerModel(grip));
+      scene.add(grip);
+    }
+
+    // Custom WebXR Enter / Exit VR button
+    const vrBtn = document.getElementById('btn-enter-vr');
+    let currentXRSession = null;
+
+    async function initWebXRButton() {
+      if ('xr' in navigator) {
+        try {
+          const supported = await navigator.xr.isSessionSupported('immersive-vr');
+          if (supported) {
+            vrBtn.textContent = '⚡ Enter VR';
+            vrBtn.classList.remove('unsupported');
+            vrBtn.onclick = async () => {
+              sound.unlock();
+              if (currentXRSession) {
+                await currentXRSession.end();
+                return;
+              }
+              try {
+                const session = await navigator.xr.requestSession('immersive-vr', {
+                  optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+                });
+                currentXRSession = session;
+                document.body.classList.add('xr-active');
+                session.addEventListener('end', () => {
+                  currentXRSession = null;
+                  document.body.classList.remove('xr-active');
+                  vrBtn.textContent = '⚡ Enter VR';
+                });
+                await renderer.xr.setSession(session);
+                vrBtn.textContent = 'Exit VR';
+              } catch (err) {
+                showToast('Could not start VR session: ' + (err.message || err));
+              }
+            };
+            return;
+          }
+        } catch {}
+      }
+      vrBtn.textContent = 'VR Headset Ready';
+      vrBtn.classList.add('unsupported');
+      vrBtn.onclick = () => {
+        showToast('Open this page in a Meta Quest / WebXR browser over HTTPS to enter VR! Use "VR View" to preview.');
+      };
+    }
+    initWebXRButton();
+
+    // =========================================================================
+    // 10. DESKTOP HUD & CONTROLS WIRING
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function hideVictoryModal() {
+      document.getElementById('victory-modal').classList.remove('show');
+    }
+
+    function updateHUD() {
+      const lvl = LEVELS[state.levelIdx];
+      document.getElementById('hud-level-name').textContent = `Level ${lvl.id} · ${lvl.name}`;
+      document.getElementById('hud-moves').textContent = state.moves;
+      document.getElementById('hud-par').textContent = lvl.par;
+      const best = getSavedStars(lvl.id);
+      document.getElementById('hud-best-stars').innerHTML =
+        [0, 1, 2].map(i => `<span class="${i < best ? 'lit' : ''}">★</span>`).join('');
+
+      // Rebuild level selector pills
+      const pills = document.getElementById('level-pills');
+      pills.innerHTML = '';
+      LEVELS.forEach((l, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'lvl-pill' + (i === state.levelIdx ? ' active' : '');
+        const s = getSavedStars(l.id);
+        btn.innerHTML = `<span>${l.id}. ${l.name}</span>${s ? `<span class="pill-stars">${'★'.repeat(s)}</span>` : ''}`;
+        btn.onclick = () => { sound.playClick(); loadLevel(i); };
+        pills.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-reset').onclick = () => { sound.playClick(); loadLevel(state.levelIdx); };
+    document.getElementById('btn-hint').onclick = () => showHint();
+    document.getElementById('btn-mute').onclick = (e) => {
+      sound.muted = !sound.muted;
+      if (sound.muted) sound.stopRolling();
+      e.currentTarget.textContent = sound.muted ? '🔇 Muted' : '🔊 Sound';
+      e.currentTarget.classList.toggle('active-toggle', sound.muted);
+    };
+    document.getElementById('btn-vr-view').onclick = (e) => {
+      sound.playClick();
+      state.vrPreview = !state.vrPreview;
+      e.currentTarget.classList.toggle('active-toggle', state.vrPreview);
+      const goal = state.vrPreview ? CAM_VR_PREVIEW : CAM_DESKTOP;
+      state.camLerp = {
+        fromPos: camera.position.clone(),
+        fromTarget: controls.target.clone(),
+        toPos: goal.pos.clone(),
+        toTarget: goal.target.clone(),
+        t: 0
+      };
+    };
+
+    document.getElementById('modal-replay').onclick = () => { sound.playClick(); loadLevel(state.levelIdx); };
+    document.getElementById('modal-next').onclick = () => {
+      sound.playClick();
+      loadLevel(state.levelIdx < LEVELS.length - 1 ? state.levelIdx + 1 : 0);
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'r' || e.key === 'R') loadLevel(state.levelIdx);
+      if (e.key === 'h' || e.key === 'H') showHint();
+      if (e.key === 'm' || e.key === 'M') document.getElementById('btn-mute').click();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 11. MAIN RENDER & ANIMATION LOOP (WebXR Compatible)
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const prevBallPos = new THREE.Vector3();
+
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Smooth camera transition for VR View preview
+      if (state.camLerp && !renderer.xr.isPresenting) {
+        state.camLerp.t = Math.min(1, state.camLerp.t + dt * 2.8);
+        const k = 1 - Math.pow(1 - state.camLerp.t, 3);
+        camera.position.lerpVectors(state.camLerp.fromPos, state.camLerp.toPos, k);
+        controls.target.lerpVectors(state.camLerp.fromTarget, state.camLerp.toTarget, k);
+        if (state.camLerp.t >= 1) state.camLerp = null;
+      }
+
+      if (!renderer.xr.isPresenting) {
+        controls.update();
+      } else {
+        // Update VR controller ray hover & active grab-drag
+        for (const c of xrControllers) {
+          if (!c.userData.inputSource) continue;
+          const ray = getControllerRay(c);
+          if (activeDrag && activeDrag.controller === c) {
+            updateDrag(ray);
+          } else if (!activeDrag) {
+            const dist = updateHoverFromRay(ray, c.userData.reticle);
+            if (dist !== null) {
+              c.userData.beam.scale.z = dist / 2.5;
+            } else {
+              c.userData.beam.scale.z = 1;
+            }
+          }
+        }
+      }
+
+      // Tile sliding animations
+      for (let i = state.animatingTiles.length - 1; i >= 0; i--) {
+        const a = state.animatingTiles[i];
+        a.t = Math.min(1, a.t + dt / a.duration);
+        const ease = 1 - Math.pow(1 - a.t, 3);
+        a.tile.mesh.position.lerpVectors(a.startPos, a.endPos, ease);
+        if (a.t >= 1) {
+          state.animatingTiles.splice(i, 1);
+          if (a.onDone) a.onDone();
+        }
+      }
+
+      // Subtle shake feedback on bolted/blocked tiles
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const t = state.grid[r][c];
+          if (!t) continue;
+          const ud = t.mesh.userData;
+          if (ud.shakeTime > 0) {
+            ud.shakeTime = Math.max(0, ud.shakeTime - dt);
+            const base = gridToLocal(t.r, t.c);
+            const amp = ud.shakeTime * 0.018;
+            t.mesh.position.x = base.x + Math.sin(ud.shakeTime * 95) * amp;
+            if (ud.shakeTime === 0) t.mesh.position.x = base.x;
+          }
+        }
+      }
+
+      // Pulse hint highlight & floating arrow
+      if (state.hintTile) {
+        MATS.hintGlow.opacity = 0.55 + Math.sin(elapsed * 7) * 0.35;
+        if (state.hintArrow) {
+          state.hintArrow.position.y = 0.068 + Math.sin(elapsed * 6) * 0.008;
+        }
+      }
+
+      // Ball spline rolling animation with physically accurate spin
+      if (state.ballPath && state.ballMesh) {
+        const totalSegs = state.ballPath.length - 1;
+        // Accelerate smoothly out of start pocket and decelerate gently into goal
+        const frac = state.ballProgress / totalSegs;
+        const speedProfile = 14 + Math.sin(frac * Math.PI) * 18;
+        state.ballProgress = Math.min(totalSegs, state.ballProgress + dt * speedProfile);
+        sound.updateRolling(speedProfile / 28);
+
+        const idx = Math.min(totalSegs - 1, Math.floor(state.ballProgress));
+        const localT = state.ballProgress - idx;
+        prevBallPos.copy(state.ballMesh.position);
+        state.ballMesh.position.lerpVectors(state.ballPath[idx], state.ballPath[idx + 1], localT);
+
+        // Rotate ball realistically along travel direction
+        const moveVec = state.ballMesh.position.clone().sub(prevBallPos);
+        const dist = moveVec.length();
+        if (dist > 0.00001) {
+          const axis = new THREE.Vector3(moveVec.z, 0, -moveVec.x).normalize();
+          state.ballMesh.rotateOnWorldAxis(axis, dist / (BALL_R * TILE_SIZE));
+        }
+
+        if (state.ballProgress >= totalSegs) {
+          state.ballPath = null;
+          finishVictory();
+        }
+      }
+
+      renderer.render(scene, camera);
+    });
+
+    // Boot Level 1!
+    loadLevel(0);
+  </script>
 </body>
 </html>
