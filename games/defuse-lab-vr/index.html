@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>DEFUSE LAB V2.1 - Containment Lab | ZEE Gaming World</title>
+<title>DEFUSE LAB V2.2 - Containment Lab | ZEE Gaming World</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;600;700;800&display=swap');
 
@@ -283,7 +283,7 @@ body.reduced-effects * {animation:none!important;}
 <!-- Top HUD -->
 <div id="hud-top">
   <div class="hud-group">
-    <div class="pill brand-pill"><span class="brand-dot"></span> DEFUSE LAB · V2.1</div>
+    <div class="pill brand-pill"><span class="brand-dot"></span> DEFUSE LAB · V2.2</div>
     <div class="pill" id="level-pill">LVL 1 / 10</div>
     <div class="pill timer-pill" id="timer-pill">00:45</div>
     <div class="pill" title="Strikes (3rd strike detonates)">
@@ -327,7 +327,7 @@ body.reduced-effects * {animation:none!important;}
 <!-- Start Briefing Modal -->
 <div class="overlay" id="modal-start">
   <div class="card">
-    <div class="card-badge">ZEE GAMING WORLD / CONTAINMENT LAB V2.1</div>
+    <div class="card-badge">ZEE GAMING WORLD / CONTAINMENT LAB V2.2</div>
     <h1>DEFUSE LAB<span style="color:#8caeaa">.</span></h1>
     <div class="lab-subtitle">MK-IV / CONTAINMENT DIVISION / BAY 04</div>
     <p>Inspect the <strong>MK-IV Tactical Defuse Core</strong>, trace solid-core cables across the PCB bay, check live voltages, and snip the exact wire before the clock hits zero. Three strikes trigger detonation.</p>
@@ -342,7 +342,7 @@ body.reduced-effects * {animation:none!important;}
         <strong>Meta Quest 3 VR</strong>
         <b>Right Hand:</b> Wire Cutters (pull trigger).<br>
         <b>Left Hand:</b> Live Voltage Probe.<br>
-        Tap front workbench buttons for Seated/Retry/Next.
+        Tap front controls for Retry, Next, Height, Sound, Graphics and Effects. Successful levels advance automatically.
       </div>
     </div>
     <div class="card-actions">
@@ -644,8 +644,8 @@ scene.background = new THREE.Color(0x090e18);
 scene.fog = new THREE.FogExp2(0x090e18, 0.14);
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.03, 30);
-const DEFAULT_CAM_POS = new THREE.Vector3(0.12, 1.40, 0.72);
-const DEFAULT_TARGET = new THREE.Vector3(0, 0.90, -0.02);
+const DEFAULT_CAM_POS = new THREE.Vector3(0.06, 1.52, 1.04);
+const DEFAULT_TARGET = new THREE.Vector3(0, 0.91, 0.12);
 camera.position.copy(DEFAULT_CAM_POS);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -1044,26 +1044,29 @@ scene.add(floorMesh);
 const workbenchButtons = [];
 function addWorkbenchButton(id, x, title, sub, accent) {
   const grp = new THREE.Group();
-  grp.position.set(x, 0.806, 0.365);
-  grp.rotation.x = -0.22;
+  grp.position.set(x, 0.865, 0.415);
+  grp.rotation.x = 0.62;
   const housing = new THREE.Mesh(
-    new THREE.BoxGeometry(0.145, 0.018, 0.058),
+    new THREE.BoxGeometry(0.155, 0.035, 0.082),
     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.5 })
   );
   grp.add(housing);
   const tex = createWorkbenchButtonTexture(title, sub, accent);
   const capMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, metalness: 0.1 });
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.012, 0.048), capMat);
-  cap.position.y = 0.011;
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.012, 0.072), capMat);
+  cap.position.y = 0.024;
   cap.userData = { isBenchBtn: true, btnId: id, cap, capMat };
   grp.add(cap);
   benchGroup.add(grp);
   workbenchButtons.push(cap);
   return cap;
 }
-const benchBtnRetry = addWorkbenchButton('retry', -0.22, '↻ RETRY', 'LEVEL', '#f59e0b');
-const benchBtnNext = addWorkbenchButton('next', -0.05, 'NEXT →', 'LEVEL', '#22c55e');
-const benchBtnPosture = addWorkbenchButton('posture', 0.20, 'SEATED', 'HEIGHT', '#38bdf8');
+const benchBtnRetry = addWorkbenchButton('retry', -0.46, '↻ RETRY', 'LEVEL', '#f59e0b');
+const benchBtnNext = addWorkbenchButton('next', -0.275, 'NEXT →', 'LEVEL', '#22c55e');
+const benchBtnPosture = addWorkbenchButton('posture', -0.09, 'SEATED', 'HEIGHT', '#38bdf8');
+addWorkbenchButton('sound', 0.095, 'SOUND', 'ON / OFF', '#a78bfa');
+addWorkbenchButton('quality', 0.28, 'GRAPHICS', 'HIGH / BAL', '#38bdf8');
+addWorkbenchButton('effects', 0.465, 'EFFECTS', 'COMFORT', '#f59e0b');
 
 // ============================================================================
 // MK-IV BOMB CASING GROUP
@@ -1167,29 +1170,36 @@ casingGroup.add(guardCover);
 
 // Right-Side Analog Voltmeter (0-24V canvas face + glass bezel + jittering needle)
 const meterGroup = new THREE.Group();
-meterGroup.position.set(0.236, 0.122, 0.022);
+meterGroup.position.set(0.365, 0.115, 0.015);
+meterGroup.rotation.x = -0.18;
 casingGroup.add(meterGroup);
 
-const meterBox = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.022, 0.088), darkSteelMat);
+const meterBox = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.19, 0.035), darkSteelMat);
 meterGroup.add(meterBox);
-const meterFace = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.056, 0.076),
-  new THREE.MeshStandardMaterial({ map: createVoltmeterFaceTexture(), roughness: 0.5, metalness: 0.05 })
-);
-meterFace.rotation.x = -Math.PI / 2;
-meterFace.rotation.z = -Math.PI / 2;
-meterFace.position.y = 0.012;
-meterGroup.add(meterFace);
-
-const needlePivot = new THREE.Group();
-needlePivot.position.set(-0.019, 0.014, 0);
-meterGroup.add(needlePivot);
-const meterNeedle = new THREE.Mesh(
-  new THREE.BoxGeometry(0.038, 0.002, 0.0025),
-  new THREE.MeshBasicMaterial({ color: 0xdc2626 })
-);
-meterNeedle.position.set(0.018, 0, 0);
-needlePivot.add(meterNeedle);
+const meterCanvas = document.createElement('canvas');
+meterCanvas.width = 384; meterCanvas.height = 512;
+const meterCtx = meterCanvas.getContext('2d');
+const meterTex = new THREE.CanvasTexture(meterCanvas);
+meterTex.colorSpace = THREE.SRGBColorSpace;
+const meterFace = new THREE.Mesh(new THREE.PlaneGeometry(0.126, 0.176), new THREE.MeshBasicMaterial({map:meterTex,toneMapped:false}));
+meterFace.position.z = 0.021; meterGroup.add(meterFace);
+let meterLast = '';
+function drawBenchVoltage(volts) {
+  const text = volts === null ? '--.-' : volts.toFixed(1);
+  if (text === meterLast) return; meterLast = text;
+  const g = meterCtx; g.fillStyle='#07131a'; g.fillRect(0,0,384,512);
+  g.strokeStyle='#38bdf8'; g.lineWidth=8; g.strokeRect(10,10,364,492);
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle='#a5d8ef'; g.font='bold 35px monospace'; g.fillText('DC VOLTAGE',192,65);
+  g.fillStyle=volts !== null && volts >= 18 ? '#fca5a5' : '#86efac';
+  g.font='bold 108px monospace'; g.fillText(text,192,205);
+  g.font='bold 52px monospace'; g.fillText('V',192,302);
+  g.fillStyle='#29434d'; g.fillRect(42,380,300,25);
+  if(volts !== null){g.fillStyle='#38bdf8';g.fillRect(42,380,300*Math.max(0,Math.min(1,volts/24)),25);}
+  g.fillStyle='#a5d8ef';g.font='24px monospace';g.fillText(volts===null?'PROBE A WIRE':'LIVE READING',192,458);
+  meterTex.needsUpdate=true;
+}
+drawBenchVoltage(null);
 
 // Riveted Serial Number Plate (Front-center, 100% clear)
 const serialPlate = new THREE.Mesh(
@@ -1691,7 +1701,7 @@ function stepSolidCoreWirePhysics(dt) {
 // 6. V2 CONTAINMENT LAB AND POOLED CINEMATIC EFFECTS
 // ============================================================================
 // V2 - Original procedural industrial-lab art. No downloaded textures.
-const LAB_BUILD = 'V2.1 - Clear Displays';
+const LAB_BUILD = 'V2.3 - Front Facing VR';
 const labSettings = { quality: 'high', reduced: false };
 try {
   const saved = JSON.parse(localStorage.getItem('zee-defuse-lab-v2-visuals') || '{}');
@@ -1925,7 +1935,7 @@ function drawLabMonitor(elapsed, force=false) {
     const phase=i*.12-elapsed*1.5;const y=204+(failed?Math.sin(i*3+elapsed)*2:Math.sin(phase)*20+Math.sin(phase*2.3)*9+Math.pow(Math.max(0,Math.sin(phase*.7)),22)*-42);
     if(i===0)g.moveTo(x,y);else g.lineTo(x,y);}g.stroke();
   g.fillStyle=accent;g.font='700 24px monospace';g.fillText(failed?'EVENT: DETONATION':safe?'STATUS: NEUTRALIZED':'MONITORING / MK-IV',25,327);
-  g.fillStyle='#6e959d';g.font='17px monospace';g.fillText('ZEE LABS                    VISUAL V2.1',25,365);labMonitorTex.needsUpdate=true;
+  g.fillStyle='#6e959d';g.font='17px monospace';g.fillText('ZEE LABS                    VISUAL V2.2',25,365);labMonitorTex.needsUpdate=true;
 }
 // Sparse dust in the work-light cone; one inexpensive draw call.
 const labDustGeo=new THREE.BufferGeometry();
@@ -2695,7 +2705,8 @@ function cutWireChain(chain, localHitPt, controllerIdx = -1) {
       uiTimerPill.textContent = 'SAFE';
       uiTimerPill.classList.add('safe');
       showToast('✓ MK-IV CORE NEUTRALIZED!', 'ok');
-      pendingOutcome = { won: true, remaining: 0.85 };
+      pendingOutcome = { won: true, remaining: 2.0 };
+      if (currentLevel < 10) showToast('SUCCESS — NEXT LEVEL IN 2 SECONDS', 'ok');
     } else {
       sfx.playStepOk();
       drawLCDScreen(levelConfig, `STEP ${stepIndex}/${levelConfig.solutionOrder.length}`, levelConfig.stroopSpec);
@@ -2758,6 +2769,9 @@ function triggerWorkbenchButton(btnId) {
   if (btnId === 'retry') loadLevel(currentLevel);
   else if (btnId === 'next') loadLevel(currentLevel >= 10 ? 1 : currentLevel + 1);
   else if (btnId === 'posture') togglePosture();
+  else if (btnId === 'sound') document.getElementById('btn-mute').click();
+  else if (btnId === 'quality') document.getElementById('btn-quality').click();
+  else if (btnId === 'effects') document.getElementById('btn-comfort').click();
 }
 
 function togglePosture() {
@@ -2904,11 +2918,11 @@ function buildVRVoltageProbe() {
   drawVRProbeOLED('--.- V');
 
   const oled = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.052, 0.020),
+    new THREE.PlaneGeometry(0.078, 0.030),
     new THREE.MeshBasicMaterial({ map: vrProbeTex })
   );
-  oled.rotation.x = -Math.PI / 2;
-  oled.position.set(0, 0.012, 0.015);
+  oled.rotation.x = -Math.PI / 3;
+  oled.position.set(0, 0.026, 0.015);
   grp.add(oled);
 
   const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-0.105), new THREE.Vector3(0,0,-0.75)]);
@@ -3008,6 +3022,26 @@ function findVRTargetWire(ctrl, tipOffsetZ) {
 // WebXR Button Setup
 const btnVR = document.getElementById('btn-vr');
 let currentXRSession = null;
+let vrBaseSpace = null;
+let vrAlignPending = false;
+// Align the virtual lab to the actual headset heading, not the guardian origin.
+function alignVRFront(frame) {
+  if (!vrAlignPending || !frame || !vrBaseSpace) return;
+  const pose = frame.getViewerPose(vrBaseSpace);
+  if (!pose) return;
+  const p = pose.transform.position, q = pose.transform.orientation;
+  const forward = new THREE.Vector3(0,0,-1).applyQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w));
+  if (Math.hypot(forward.x,forward.z) < .15) return;
+  const yaw = Math.atan2(-forward.x,-forward.z);
+  const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw);
+  const offset = new THREE.Vector3(0,0,.88).applyQuaternion(rotation);
+  const transform = new XRRigidTransform(
+    {x:p.x-offset.x,y:0,z:p.z-offset.z},
+    {x:rotation.x,y:rotation.y,z:rotation.z,w:rotation.w});
+  renderer.xr.setReferenceSpace(vrBaseSpace.getOffsetReferenceSpace(transform));
+  vrAlignPending = false;
+}
+
 
 async function setupWebXRButton() {
   if (!navigator.xr) {
@@ -3030,10 +3064,14 @@ async function setupWebXRButton() {
         restoreUnshakenCamera();
         renderer.xr.setReferenceSpaceType('local-floor');
         await renderer.xr.setSession(session);
+        vrBaseSpace = renderer.xr.getReferenceSpace();
+        vrAlignPending = true;
+        vrBaseSpace.addEventListener('reset', () => { vrAlignPending = true; });
         btnVR.textContent = '⏹ EXIT VR';
         if (gameState === 'menu') { modalStart.classList.add('hidden'); loadLevel(1); }
         session.addEventListener('end', () => {
           currentXRSession = null;
+          vrBaseSpace = null; vrAlignPending = false;
           btnVR.textContent = '🥽 ENTER VR';
           setTimeout(() => focusLabCamera(false), 0);
         });
@@ -3145,7 +3183,8 @@ document.getElementById('boot-status').textContent = 'LAB ONLINE / Select Start 
 document.getElementById('btn-start-game').disabled = false;
 document.getElementById('btn-demo-blast').disabled = false;
 
-renderer.setAnimationLoop(() => {
+renderer.setAnimationLoop((timestamp, frame) => {
+  if (renderer.xr.isPresenting) alignVRFront(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
@@ -3155,7 +3194,8 @@ renderer.setAnimationLoop(() => {
     pendingOutcome.remaining -= dt;
     if (pendingOutcome.remaining <= 0) {
       const won = pendingOutcome.won; pendingOutcome = null;
-      if ((won && gameState === 'defused') || (!won && gameState === 'exploded')) showResultModal(won);
+      if (won && gameState === 'defused' && currentLevel < 10) loadLevel(currentLevel + 1);
+      else if ((won && gameState === 'defused') || (!won && gameState === 'exploded')) showResultModal(won);
     }
   }
 
@@ -3298,14 +3338,7 @@ renderer.setAnimationLoop(() => {
     uiTargetLock.classList.remove('visible');
   }
 
-  // Analog Voltmeter Needle Smooth Deflection + Realistic Jitter
-  if (probedVolts !== null) {
-    needleTargetAngle = (probedVolts / 24) * 1.18 - 0.59;
-  } else {
-    needleTargetAngle = -0.25 + Math.sin(elapsed * 2.1) * 0.06;
-  }
-  const jitter = (Math.random() - 0.5) * 0.018;
-  needlePivot.rotation.y += (needleTargetAngle + jitter - needlePivot.rotation.y) * Math.min(1, dt * 14);
+  drawBenchVoltage(probedVolts);
 
   // 3. Solid-Core Post-Cut Wire Physics & Explosion FX
   stepSolidCoreWirePhysics(dt);
