@@ -1,0 +1,3320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>DEFUSE LAB V2 - Containment Lab | ZEE Gaming World</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #070b12;
+    --panel: rgba(11, 17, 29, 0.86);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --ok: #22c55e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  /* White-hot blast flash overlay */
+  #blast-flash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 40;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fef08a 38%, #f97316 78%, rgba(239,68,68,0.85) 100%);
+    opacity: 0; transition: opacity 0.04s linear;
+  }
+
+  /* Top HUD */
+  #hud-top {
+    position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  .hud-group {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  .pill {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 10px; padding: 8px 13px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .brand-pill {
+    letter-spacing: 0.08em; color: #e2e8f0;
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #ef4444; box-shadow: 0 0 10px #ef4444;
+    animation: pulseDot 1.2s infinite;
+  }
+  @keyframes pulseDot { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  .timer-pill { font-size: 15px; color: #f87171; min-width: 92px; justify-content: center; }
+  .timer-pill.safe { color: #4ade80; }
+
+  .strikes-box { display: inline-flex; align-items: center; gap: 5px; }
+  .strike-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: rgba(148,163,184,0.22); border: 1px solid rgba(148,163,184,0.45);
+    transition: all 0.2s;
+  }
+  .strike-dot.lit {
+    background: #ef4444; border-color: #fca5a5;
+    box-shadow: 0 0 10px #ef4444;
+  }
+
+  button.btn {
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 13px; font-family: 'Inter', sans-serif;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  }
+  button.btn:hover { border-color: var(--accent); background: rgba(15, 28, 48, 0.94); }
+  button.btn:active { transform: scale(0.96); }
+  button.btn.active {
+    background: rgba(14, 165, 233, 0.22); border-color: var(--accent); color: #e0f2fe;
+  }
+  button.btn.probe-active {
+    background: rgba(245, 158, 11, 0.22); border-color: var(--warn); color: #fef3c7;
+  }
+  button.btn.vr-btn {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: rgba(125, 211, 252, 0.6); color: #ffffff;
+  }
+  button.btn.vr-btn:disabled {
+    background: rgba(30, 41, 59, 0.72); color: #64748b;
+    border-color: rgba(148,163,184,0.18); cursor: not-allowed;
+  }
+  button.btn.primary {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    border-color: rgba(125, 211, 252, 0.7); color: #fff;
+    padding: 12px 24px; font-size: 14px; border-radius: 12px;
+  }
+  button.btn.danger {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    border-color: rgba(252, 165, 165, 0.6); color: #fff;
+    padding: 12px 24px; font-size: 14px; border-radius: 12px;
+  }
+  button.btn.success {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    border-color: rgba(134, 239, 172, 0.6); color: #fff;
+    padding: 12px 24px; font-size: 14px; border-radius: 12px;
+  }
+
+  /* Bottom HUD */
+  #hud-bottom {
+    position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 20;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  #probe-readout {
+    display: none; color: #fef3c7; border-color: rgba(245, 158, 11, 0.55);
+    background: rgba(30, 20, 6, 0.88);
+  }
+  #probe-readout.visible { display: inline-flex; }
+  #target-lock-pill {
+    display: none; color: #e0f2fe; border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(8, 28, 48, 0.9); letter-spacing: 0.04em;
+  }
+  #target-lock-pill.visible { display: inline-flex; }
+  #target-lock-pill.probe {
+    background: rgba(42, 26, 6, 0.9); border-color: rgba(245, 158, 11, 0.65); color: #fef3c7;
+  }
+  .hint-bar {
+    font-size: 11px; color: var(--muted); font-family: 'Inter', sans-serif;
+    font-weight: 600; padding: 7px 12px;
+  }
+
+  /* Clue Banner (mirrors on-bomb LCD for quick desktop legibility) */
+  #clue-bar {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 18;
+    max-width: min(680px, calc(100% - 28px));
+    background: rgba(8, 16, 28, 0.84); border: 1px solid rgba(56, 189, 248, 0.32);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 12px; padding: 9px 16px; text-align: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.45;
+    color: #e2e8f0; pointer-events: none;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.42);
+  }
+  #clue-bar .clue-title {
+    font-size: 10.5px; color: #38bdf8; letter-spacing: 0.12em;
+    text-transform: uppercase; font-weight: 800; margin-bottom: 2px;
+  }
+
+  /* Toast notification */
+  #toast {
+    position: fixed; top: 132px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    z-index: 30; padding: 9px 18px; border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800;
+    letter-spacing: 0.05em; opacity: 0; pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.warn { background: rgba(180, 83, 9, 0.94); border: 1px solid #fcd34d; color: #fffbeb; }
+  #toast.ok { background: rgba(21, 128, 61, 0.94); border: 1px solid #86efac; color: #f0fdf4; }
+  #toast.err { background: rgba(185, 28, 28, 0.94); border: 1px solid #fca5a5; color: #fef2f2; }
+
+  /* Center Modal Overlays */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(4, 8, 15, 0.78);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    width: min(520px, 100%);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(9, 14, 26, 0.98));
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 18px; padding: 26px 28px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+    text-align: center;
+  }
+  .card-badge {
+    display: inline-block; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+    padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #7dd3fc;
+  }
+  .card-badge.danger {
+    background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5;
+  }
+  .card-badge.ok {
+    background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.5); color: #86efac;
+  }
+  .card h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .card p { font-size: 14px; line-height: 1.6; color: #cbd5e1; margin-bottom: 16px; }
+  .controls-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    text-align: left; margin-bottom: 20px;
+  }
+  .ctrl-box {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 11px; padding: 11px 12px; font-size: 12px; line-height: 1.5; color: #cbd5e1;
+  }
+  .ctrl-box strong { display: block; color: #38bdf8; margin-bottom: 3px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .card-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+/* V2: inspection-station presentation; no full-screen blur over the explosion. */
+:root {--panel:rgba(10,23,29,.91);--accent:#a2d7d4;--border:rgba(151,183,185,.23);--muted:#9db2b8;}
+body > canvas {position:fixed;inset:0;z-index:0;}
+.pill,button.btn {border-radius:5px;box-shadow:0 4px 15px rgba(0,0,0,.22);backdrop-filter:blur(5px);}
+.brand-pill {border-color:#638a89;color:#d5e7e4;font-size:11px;}
+.brand-dot {background:#c3b274;box-shadow:0 0 9px #bdaa6555;animation:none;}
+button.btn:hover {background:#254046;border-color:#b4d8ce;}
+button.btn:focus-visible {outline:2px solid #e6c483;outline-offset:3px;}
+button.btn.primary {background:#bddbd3;border:1px solid #e4f0e7;color:#15282e;border-radius:5px;box-shadow:0 8px 24px #0005;}
+button.btn.primary:hover {background:#d3e9df;}
+button.btn.vr-btn {background:#305f66;border-color:#789a9b;}
+button.btn:disabled {cursor:wait;opacity:.55;}
+#clue-bar {border-radius:5px;border-color:#567879;background:rgba(9,25,31,.92);max-width:min(700px,calc(100% - 36px));top:70px;}
+#clue-bar .clue-title {color:#9fcac8;}
+#hud-top {top:18px;left:20px;right:20px;}
+#hud-bottom {bottom:18px;left:20px;right:20px;}
+.hint-bar {max-width:660px;line-height:1.5;font-size:10px;}
+#visual-toolbar {position:fixed;right:20px;top:125px;z-index:22;display:flex;flex-direction:column;align-items:flex-end;gap:7px;}
+#visual-toolbar button {font-size:10px;min-width:142px;justify-content:center;}
+#modal-start {background:linear-gradient(90deg,rgba(5,13,18,.80),rgba(5,13,18,.28) 60%,rgba(5,13,18,.08));backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:flex-start;padding:34px 5vw;}
+#modal-start .card {text-align:left;width:min(470px,100%);padding:30px 32px;background:linear-gradient(145deg,rgba(16,32,39,.97),rgba(10,23,30,.93));border:1px solid #536b70;border-radius:9px;box-shadow:0 30px 100px #0008;max-height:calc(100dvh - 70px);overflow-y:auto;}
+#modal-start h1 {font-size:clamp(38px,4vw,56px);line-height:.95;letter-spacing:-.06em;color:#e4ebe1;font-weight:800;margin-bottom:10px;}
+.lab-subtitle {font:600 10px/1.5 monospace;color:#bdb386;letter-spacing:.20em;margin:0 0 23px;}
+.card-badge {border-radius:3px;color:#aaccc6;border-color:#5b797655;background:#77a69a14;font-size:9px;letter-spacing:.10em;}
+#modal-start p {font-size:13px;color:#acbec4;line-height:1.7;}
+.controls-grid {gap:8px;margin-bottom:18px;}
+.ctrl-box {font-size:10px;line-height:1.65;border-radius:5px;background:#07141a55;padding:11px;}
+.ctrl-box strong {font-size:10px;color:#b0d1ca;}
+#modal-start .card-actions {justify-content:flex-start;}
+#btn-demo-blast {font-size:11px;padding:12px 15px;border-color:#a38555;color:#e2c69a;}
+#boot-status {font:11px/1.6 monospace;color:#9cb9b9;border-top:1px solid #76918d35;margin-top:20px;padding-top:11px;}
+#boot-status.problem {color:#f3bc8d;}
+#boot-status.ready {color:#a1c6b2;}
+.card-footnote {font-size:10px!important;line-height:1.5!important;margin:14px 0 0!important;color:#8ca3ab!important;}
+#modal-result {background:none;backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:flex-end;align-items:center;padding:30px;pointer-events:none;}
+#modal-result .card {width:350px;border-radius:8px;text-align:left;padding:24px;background:rgba(10,23,30,.96);pointer-events:auto;border-color:#77938c55;}
+#modal-result h1 {font-size:24px;line-height:1.15;}
+#modal-result p {font-size:12px;}
+#modal-result .card-actions {justify-content:flex-start;}
+#modal-result.blast-result .card {border-color:#ab7555;}
+#btn-replay-blast {display:none;color:#f0c28e;}
+#modal-result.blast-result #btn-replay-blast {display:inline-flex;}
+#res-view-hint {font-size:10px;line-height:1.5;color:#8b9fa5;margin-top:14px;}
+body.menu-open #clue-bar,body.menu-open #hud-bottom,body.menu-open #visual-toolbar {visibility:hidden;}
+body.menu-open #hud-top {opacity:.25;pointer-events:none;}
+body.menu-open #hud-top .hud-group {pointer-events:none;}
+body.reduced-effects * {animation:none!important;}
+@media(max-width:1050px) {#hud-top .pill,#hud-top button.btn{padding:7px 9px;font-size:10px;} #clue-bar{top:96px;max-width:calc(100% - 36px);font-size:11px;} #visual-toolbar{top:173px;} #toast{top:158px;} .hint-bar{max-width:440px;} }
+@media(max-width:660px) {#hud-top{top:9px;left:9px;right:9px;gap:6px;}#hud-top .hud-group{gap:5px;}#hud-top .brand-pill{font-size:9px;}#clue-bar{top:91px;font-size:10px;padding:7px 10px;max-width:calc(100% - 18px);}#visual-toolbar{top:auto;bottom:100px;right:10px;gap:4px;}#visual-toolbar button{font-size:9px;min-width:126px;padding:6px 8px;}#hud-bottom{left:9px;right:9px;bottom:9px;gap:6px;}#hud-bottom .hint-bar{font-size:8px;max-width:100%;padding:5px 7px;}#modal-start{padding:16px;justify-content:center;}#modal-start .card{padding:23px;max-height:calc(100dvh - 32px);}#modal-start h1{font-size:42px;}.ctrl-box{font-size:9px;padding:9px;}#modal-result{align-items:flex-end;justify-content:center;padding:12px 12px 90px;}#modal-result .card{width:min(400px,100%);padding:16px;}#modal-result h1{font-size:20px;}#res-view-hint{display:none;}#toast{max-width:90%;font-size:11px;}}
+@media(max-height:580px) and (min-width:661px) {#modal-start{padding:12px 4vw;}#modal-start .card{padding:18px 24px;max-height:calc(100dvh - 24px);}#modal-start h1{font-size:36px;}#modal-start .lab-subtitle{margin-bottom:12px;}#modal-start p{font-size:11px;margin-bottom:10px;}.controls-grid{margin-bottom:12px;}#boot-status{margin-top:12px;padding-top:8px;}#modal-result .card{max-height:calc(100dvh - 90px);overflow-y:auto;}}
+
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body class="menu-open">
+
+<div id="blast-flash"></div>
+
+<!-- Top HUD -->
+<div id="hud-top">
+  <div class="hud-group">
+    <div class="pill brand-pill"><span class="brand-dot"></span> DEFUSE LAB · V2</div>
+    <div class="pill" id="level-pill">LVL 1 / 10</div>
+    <div class="pill timer-pill" id="timer-pill">00:45</div>
+    <div class="pill" title="Strikes (3rd strike detonates)">
+      STRIKES
+      <span class="strikes-box">
+        <span class="strike-dot" id="s-dot-0"></span>
+        <span class="strike-dot" id="s-dot-1"></span>
+        <span class="strike-dot" id="s-dot-2"></span>
+      </span>
+    </div>
+  </div>
+  <div class="hud-group">
+    <button class="btn" id="btn-posture" title="Switch workbench height for Seated or Standing play">🪑 Seated</button>
+    <button class="btn" id="btn-retry" title="Restart current level">↻ Retry</button>
+    <button class="btn" id="btn-mute" title="Toggle audio">🔊 Sound</button>
+    <button class="btn vr-btn" id="btn-vr">🥽 ENTER VR</button>
+  </div>
+</div>
+
+<!-- Live Clue Mirror -->
+<div id="clue-bar">
+  <div class="clue-title" id="clue-title">LEVEL 1 — ORIENTATION</div>
+  <div id="clue-text">Read the MK-IV LCD screen to begin.</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Bottom HUD -->
+<div id="hud-bottom">
+  <div class="hud-group">
+    <button class="btn active" id="btn-tool-cutter">✂️ Wire Cutters</button>
+    <button class="btn" id="btn-tool-probe">⚡ Voltage Probe</button>
+    <div class="pill" id="probe-readout">⚡ PROBE: --.- V</div>
+    <div class="pill" id="target-lock-pill">🎯 LOCKED</div>
+  </div>
+  <div class="hud-group">
+    <div class="pill hint-bar">Desktop: Drag to Orbit · Scroll Zoom · Click Cut · Right-Click / Hold Shift = Probe · VR: R-Hand Cutters, L-Hand Probe</div>
+  </div>
+</div>
+
+<!-- Start Briefing Modal -->
+<div class="overlay" id="modal-start">
+  <div class="card">
+    <div class="card-badge">ZEE GAMING WORLD / CONTAINMENT LAB V2</div>
+    <h1>DEFUSE LAB<span style="color:#8caeaa">.</span></h1>
+    <div class="lab-subtitle">MK-IV / CONTAINMENT DIVISION / BAY 04</div>
+    <p>Inspect the <strong>MK-IV Tactical Defuse Core</strong>, trace solid-core cables across the PCB bay, check live voltages, and snip the exact wire before the clock hits zero. Three strikes trigger detonation.</p>
+    <div class="controls-grid">
+      <div class="ctrl-box">
+        <strong>Desktop Controls</strong>
+        Left-Click locked wire to snip.<br>
+        Right-Click or hold <b>Shift / V</b> for Voltage Probe.<br>
+        Drag empty space to orbit.
+      </div>
+      <div class="ctrl-box">
+        <strong>Meta Quest 3 VR</strong>
+        <b>Right Hand:</b> Wire Cutters (pull trigger).<br>
+        <b>Left Hand:</b> Live Voltage Probe.<br>
+        Tap front workbench buttons for Seated/Retry/Next.
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="btn primary" id="btn-start-game" disabled>▶ START DEFUSAL</button>
+      <button class="btn" id="btn-demo-blast" disabled>Preview explosion</button>
+    </div>
+    <div id="boot-status" role="status">Loading the 3D lab...</div>
+    <p class="card-footnote">10 original protocols. Desktop + Quest controls.<br>Explosion preview contains a brief flash and a loud sound.</p>
+  </div>
+</div>
+
+<div id="visual-toolbar" aria-label="Graphics settings">
+  <button class="btn" id="btn-view" title="Switch between the device close-up and the lab overview. F key.">View lab</button>
+  <button class="btn" id="btn-quality" title="High detail or a lighter Balanced preset. Settings are saved on this browser.">Graphics: High</button>
+  <button class="btn" id="btn-comfort" title="Reduced removes screen flash and camera shake and uses fewer effects. VR never shakes the camera.">Effects: Cinematic</button>
+</div>
+<!-- Result Modal (Win / Detonation / Campaign Complete) -->
+<div class="overlay hidden" id="modal-result">
+  <div class="card">
+    <div class="card-badge" id="res-badge">STATUS</div>
+    <h1 id="res-title">DEFUSED!</h1>
+    <p id="res-desc">Device neutralized safely.</p>
+    <div class="card-actions">
+      <button class="btn" id="btn-res-retry">↻ Retry Level</button>
+      <button class="btn success" id="btn-res-next">Next Level →</button>
+      <button class="btn" id="btn-replay-blast">Replay explosion</button>
+    </div>
+    <div id="res-view-hint">Drag the lab to inspect the scene. Use Retry to reset the workbench.</div>
+  </div>
+</div>
+
+<script>
+window.__defuseLabReady = false;
+(function () {
+  const status = document.getElementById('boot-status');
+  const report = function (message) {
+    if (!window.__defuseLabReady) { status.className = 'problem'; status.textContent = message; }
+  };
+  window.addEventListener('error', function(e) {
+    report('The lab could not start. Check your internet connection and WebGL support, then reload. ' + (e.message || ''));
+  });
+  window.addEventListener('unhandledrejection', function() {
+    report('The 3D engine could not load. An internet connection is required. Reload, or open through an HTTPS web server.');
+  });
+  setTimeout(function () { if (!window.__defuseLabReady) report('Still loading the 3D engine. Check internet access to jsDelivr and reload.'); }, 15000);
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ============================================================================
+// 1. PROCEDURAL WEB AUDIO ENGINE (SNIP, TICKS, PROBE HUM, 4-LAYER EXPLOSION)
+// ============================================================================
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.output = null;
+    this.master = null;
+    this.reverb = null;
+  }
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        this.ctx = new AC();
+        this.output = this.ctx.createDynamicsCompressor();
+        this.output.threshold.value = -12;
+        this.output.knee.value = 14;
+        this.output.ratio.value = 4;
+        this.output.attack.value = 0.005;
+        this.output.release.value = 0.28;
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.68;
+        this.output.connect(this.master);
+        this.master.connect(this.ctx.destination);
+        this.reverb = this.ctx.createConvolver();
+        const length = Math.floor(this.ctx.sampleRate * 1.5);
+        const impulse = this.ctx.createBuffer(2, length, this.ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const data = impulse.getChannelData(c);
+          for (let i = Math.floor(this.ctx.sampleRate * 0.025); i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3) * 0.28;
+          }
+        }
+        this.reverb.buffer = impulse;
+        const wet = this.ctx.createGain(); wet.gain.value = 0.20;
+        this.reverb.connect(wet).connect(this.output);
+      } catch (_) { this.ctx = null; return; }
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.68, this.ctx.currentTime, 0.025);
+    return this.muted;
+  }
+  playTick(urgent = false) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = urgent ? 'square' : 'triangle';
+    osc.frequency.setValueAtTime(urgent ? 1320 : 880, t);
+    osc.frequency.exponentialRampToValueAtTime(urgent ? 640 : 420, t + 0.035);
+    g.gain.setValueAtTime(urgent ? 0.14 : 0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    osc.connect(g).connect(this.output);
+    osc.start(t); osc.stop(t + 0.05);
+  }
+  playSnip() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    // Crisp metallic jaw snap + copper shear
+    const dur = 0.09;
+    const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const env = Math.exp(-i / (this.ctx.sampleRate * 0.015));
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf;
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'bandpass'; hp.frequency.value = 3400; hp.Q.value = 1.8;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.55, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    noise.connect(hp).connect(g).connect(this.output);
+    noise.start(t);
+
+    const clink = this.ctx.createOscillator();
+    const cg = this.ctx.createGain();
+    clink.type = 'sawtooth';
+    clink.frequency.setValueAtTime(2100, t);
+    clink.frequency.exponentialRampToValueAtTime(480, t + 0.055);
+    cg.gain.setValueAtTime(0.22, t);
+    cg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    clink.connect(cg).connect(this.output);
+    clink.start(t); clink.stop(t + 0.065);
+  }
+  playProbeBeep(volts) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    const freq = volts <= 0.1 ? 260 : 520 + volts * 32;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    osc.connect(g).connect(this.output);
+    osc.start(t); osc.stop(t + 0.1);
+  }
+  playStrike() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (let i = 0; i < 2; i++) {
+      const st = t + i * 0.15;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(210, st);
+      osc.frequency.linearRampToValueAtTime(145, st + 0.12);
+      g.gain.setValueAtTime(0.22, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.13);
+      osc.connect(g).connect(this.output);
+      osc.start(st); osc.stop(st + 0.14);
+    }
+  }
+  playStepOk() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [660, 880].forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t + idx * 0.07);
+      g.gain.setValueAtTime(0.14, t + idx * 0.07);
+      g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.07 + 0.14);
+      osc.connect(g).connect(this.output);
+      osc.start(t + idx * 0.07); osc.stop(t + idx * 0.07 + 0.15);
+    });
+  }
+  playDefused() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      const st = t + idx * 0.085;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, st);
+      g.gain.setValueAtTime(0.16, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.34);
+      osc.connect(g).connect(this.output);
+      osc.start(st); osc.stop(st + 0.36);
+    });
+  }
+  playExplosion() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const sr = this.ctx.sampleRate;
+
+    // Layer 1: Sub-bass concussive shock drop (110Hz -> 24Hz)
+    const sub = this.ctx.createOscillator();
+    const subG = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(125, t);
+    sub.frequency.exponentialRampToValueAtTime(24, t + 1.45);
+    subG.gain.setValueAtTime(0.95, t);
+    subG.gain.exponentialRampToValueAtTime(0.001, t + 1.65);
+    sub.connect(subG).connect(this.output);
+    sub.start(t); sub.stop(t + 1.7);
+
+    // Layer 2: Waveshaper-distorted main fireball roar
+    const dur = 2.6;
+    const buf = this.ctx.createBuffer(1, Math.floor(sr * dur), sr);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) {
+      const env = Math.pow(1 - i / ch.length, 1.55);
+      ch[i] = (Math.random() * 2 - 1) * env;
+    }
+    const roar = this.ctx.createBufferSource();
+    roar.buffer = buf;
+
+    const shaper = this.ctx.createWaveShaper();
+    const curve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const x = (i * 2) / 256 - 1;
+      curve[i] = Math.tanh(x * 3.8);
+    }
+    shaper.curve = curve;
+
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1600, t);
+    lp.frequency.exponentialRampToValueAtTime(130, t + 2.2);
+
+    const roarG = this.ctx.createGain();
+    roarG.gain.setValueAtTime(0.82, t);
+    roarG.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    roar.connect(shaper).connect(lp).connect(roarG).connect(this.output);
+    roarG.connect(this.reverb);
+    roar.start(t);
+
+    // Layer 3: Sharp initial detonation crack
+    const crackDur = 0.28;
+    const cBuf = this.ctx.createBuffer(1, Math.floor(sr * crackDur), sr);
+    const cCh = cBuf.getChannelData(0);
+    for (let i = 0; i < cCh.length; i++) {
+      cCh[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.04));
+    }
+    const crack = this.ctx.createBufferSource();
+    crack.buffer = cBuf;
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 950;
+    const cg = this.ctx.createGain();
+    cg.gain.setValueAtTime(0.75, t);
+    cg.gain.exponentialRampToValueAtTime(0.001, t + crackDur);
+    crack.connect(hp).connect(cg).connect(this.output);
+    crack.start(t);
+
+    // Layer 4: Scattered metallic shrapnel clatter
+    for (let k = 0; k < 12; k++) {
+      const dt = 0.25 + Math.random() * 1.35;
+      const osc = this.ctx.createOscillator();
+      const mg = this.ctx.createGain();
+      osc.type = 'square';
+      const baseF = 700 + Math.random() * 1900;
+      osc.frequency.setValueAtTime(baseF, t + dt);
+      osc.frequency.exponentialRampToValueAtTime(baseF * 0.45, t + dt + 0.06);
+      mg.gain.setValueAtTime(0.07 + Math.random() * 0.07, t + dt);
+      mg.gain.exponentialRampToValueAtTime(0.0005, t + dt + 0.07);
+      osc.connect(mg).connect(this.output);
+      osc.start(t + dt); osc.stop(t + dt + 0.08);
+    }
+  }
+}
+const sfx = new SoundEngine();
+
+// ============================================================================
+// 2. THREE.JS SCENE, LIGHTING, STUDIO REFLECTIONS & CAMERA
+// ============================================================================
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.xr.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090e18);
+scene.fog = new THREE.FogExp2(0x090e18, 0.14);
+
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.03, 30);
+const DEFAULT_CAM_POS = new THREE.Vector3(0.12, 1.40, 0.72);
+const DEFAULT_TARGET = new THREE.Vector3(0, 0.90, -0.02);
+camera.position.copy(DEFAULT_CAM_POS);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(DEFAULT_TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.28;
+controls.maxDistance = 3.3;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.update();
+
+// Subtle procedural environment reflection map for brushed metal (wires stay matte!)
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0x131c2e);
+const envPanel1 = new THREE.Mesh(
+  new THREE.PlaneGeometry(8, 4),
+  new THREE.MeshBasicMaterial({ color: 0xcbe4ff, side: THREE.DoubleSide })
+);
+envPanel1.position.set(0, 4, 2); envPanel1.rotation.x = Math.PI / 2.5;
+envScene.add(envPanel1);
+const envPanel2 = new THREE.Mesh(
+  new THREE.PlaneGeometry(6, 3),
+  new THREE.MeshBasicMaterial({ color: 0xffe4b5, side: THREE.DoubleSide })
+);
+envPanel2.position.set(-4, 2, -2); envPanel2.lookAt(0, 0, 0);
+envScene.add(envPanel2);
+scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+pmrem.dispose();
+
+// Studio Workshop Lights
+const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.72);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.05);
+keyLight.position.set(0.85, 2.2, 1.05);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.3;
+keyLight.shadow.camera.far = 5;
+keyLight.shadow.camera.left = -0.85;
+keyLight.shadow.camera.right = 0.85;
+keyLight.shadow.camera.top = 0.85;
+keyLight.shadow.camera.bottom = -0.85;
+keyLight.shadow.bias = -0.0004;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.75);
+fillLight.position.set(-1.1, 1.4, -0.5);
+scene.add(fillLight);
+
+// Dynamic blast PointLight (active during detonation)
+const blastLight = new THREE.PointLight(0xff9922, 0, 6.5, 1.6);
+blastLight.position.set(0, 1.05, 0);
+scene.add(blastLight);
+
+// ============================================================================
+// 3. PROCEDURAL TEXTURES (PCB, HAZARD STRIPES, VOLTMETER, SERIAL, LCD, TIMER)
+// ============================================================================
+function createHazardTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#eab308';
+  g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#111827';
+  for (let i = -256; i < 512; i += 44) {
+    g.beginPath();
+    g.moveTo(i, 0); g.lineTo(i + 22, 0);
+    g.lineTo(i - 234, 256); g.lineTo(i - 256, 256);
+    g.closePath(); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createPCBTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 640;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0d3b26';
+  g.fillRect(0, 0, 1024, 640);
+
+  // Subtle fiberglass grid
+  g.strokeStyle = 'rgba(255,255,255,0.035)';
+  g.lineWidth = 1;
+  for (let x = 0; x < 1024; x += 24) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 640); g.stroke(); }
+  for (let y = 0; y < 640; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); }
+
+  // Golden copper bus traces
+  g.strokeStyle = '#ca8a04';
+  g.lineWidth = 4;
+  for (let i = 0; i < 24; i++) {
+    const y0 = 40 + (i * 25) % 560;
+    const x1 = 120 + (i * 37) % 240;
+    const x2 = 640 + (i * 41) % 260;
+    const yMid = 100 + ((i * 73) % 440);
+    g.beginPath();
+    g.moveTo(45, y0); g.lineTo(x1, y0); g.lineTo(x1 + 40, yMid);
+    g.lineTo(x2, yMid); g.lineTo(x2 + 40, y0); g.lineTo(979, y0);
+    g.stroke();
+    // Via pads
+    g.fillStyle = '#facc15';
+    g.beginPath(); g.arc(x1 + 40, yMid, 5.5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(x2, yMid, 5.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0d3b26';
+    g.beginPath(); g.arc(x1 + 40, yMid, 2.2, 0, Math.PI * 2); g.fill();
+  }
+
+  // Central IC silk-screen chip graphic
+  g.fillStyle = '#111827';
+  g.strokeStyle = '#94a3b8';
+  g.lineWidth = 4;
+  g.fillRect(392, 236, 240, 168);
+  g.strokeRect(392, 236, 240, 168);
+  g.fillStyle = '#e2e8f0';
+  g.font = '800 32px monospace';
+  g.textAlign = 'center';
+  g.fillText('MK-IV CORE', 512, 312);
+  g.fillStyle = '#facc15';
+  g.font = '700 20px monospace';
+  g.fillText('HV-BUS 24V MAX', 512, 352);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createVoltmeterFaceTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 384;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f8fafc';
+  g.fillRect(0, 0, 512, 384);
+
+  // Subtle aged dial gradient
+  const grad = g.createRadialGradient(256, 330, 40, 256, 330, 320);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(1, '#dbe3ec');
+  g.fillStyle = grad;
+  g.fillRect(10, 10, 492, 364);
+
+  const cx = 256, cy = 338, r = 232;
+  // Normal arc & red overload zone (18V-24V)
+  g.lineWidth = 18;
+  g.strokeStyle = '#334155';
+  g.beginPath(); g.arc(cx, cy, r, Math.PI * 1.15, Math.PI * 1.66); g.stroke();
+  g.strokeStyle = '#dc2626';
+  g.beginPath(); g.arc(cx, cy, r, Math.PI * 1.66, Math.PI * 1.85); g.stroke();
+
+  // Ticks & numbers 0..24V
+  for (let v = 0; v <= 24; v += 2) {
+    const frac = v / 24;
+    const ang = Math.PI * (1.15 + frac * 0.70);
+    const isMajor = v % 6 === 0;
+    const r1 = r - (isMajor ? 28 : 16);
+    const r2 = r + 10;
+    g.strokeStyle = v >= 18 ? '#dc2626' : '#0f172a';
+    g.lineWidth = isMajor ? 5 : 2.5;
+    g.beginPath();
+    g.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+    g.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+    g.stroke();
+
+    if (isMajor) {
+      g.fillStyle = v >= 18 ? '#b91c1c' : '#0f172a';
+      g.font = '800 32px monospace';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(v), cx + Math.cos(ang) * (r - 58), cy + Math.sin(ang) * (r - 58));
+    }
+  }
+
+  g.fillStyle = '#0f172a';
+  g.font = '800 34px sans-serif';
+  g.textAlign = 'center';
+  g.fillText('DC VOLTS', 256, 232);
+  g.fillStyle = '#64748b';
+  g.font = '700 20px monospace';
+  g.fillText('0 - 24V  CLASS 1.5', 256, 268);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createLabelTexture(text, bg = '#0f172a', fg = '#f8fafc', w = 128, h = 64, fontSize = 36) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(148,163,184,0.35)';
+  g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4);
+  g.fillStyle = fg;
+  g.font = `800 ${fontSize}px monospace`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, w / 2, h / 2 + 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createWorkbenchButtonTexture(title, sub, accent) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 96;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0f172a'; g.fillRect(0, 0, 256, 96);
+  g.strokeStyle = accent; g.lineWidth = 6; g.strokeRect(4, 4, 248, 88);
+  g.fillStyle = '#f8fafc'; g.font = '800 30px sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(title, 128, sub ? 38 : 48);
+  if (sub) {
+    g.fillStyle = accent; g.font = '700 20px monospace';
+    g.fillText(sub, 128, 70);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Dynamic canvases for Serial Plate, Timer, LCD Clue Screen, and VR Probe OLED
+const serialCanvas = document.createElement('canvas');
+serialCanvas.width = 512; serialCanvas.height = 112;
+const serialCtx = serialCanvas.getContext('2d');
+const serialTex = new THREE.CanvasTexture(serialCanvas);
+serialTex.colorSpace = THREE.SRGBColorSpace;
+
+function drawSerialPlate(snText) {
+  const g = serialCtx;
+  g.fillStyle = '#cbd5e1'; g.fillRect(0, 0, 512, 112);
+  // Brushed aluminum horizontal lines
+  g.strokeStyle = 'rgba(255,255,255,0.3)';
+  g.lineWidth = 1;
+  for (let y = 0; y < 112; y += 3) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+  g.strokeStyle = '#475569'; g.lineWidth = 6; g.strokeRect(4, 4, 504, 104);
+  // Corner rivets
+  [[22,22],[490,22],[22,90],[490,90]].forEach(([rx, ry]) => {
+    g.fillStyle = '#475569'; g.beginPath(); g.arc(rx, ry, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(rx - 2, ry - 2, 3, 0, Math.PI * 2); g.fill();
+  });
+  g.fillStyle = '#0f172a';
+  g.font = '800 50px monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(`S/N: ${snText}`, 256, 58);
+  serialTex.needsUpdate = true;
+}
+
+const timerCanvas = document.createElement('canvas');
+timerCanvas.width = 512; timerCanvas.height = 192;
+const timerCtx = timerCanvas.getContext('2d');
+const timerTex = new THREE.CanvasTexture(timerCanvas);
+timerTex.colorSpace = THREE.SRGBColorSpace;
+
+function drawTimerDisplay(seconds, state = 'active') {
+  const g = timerCtx;
+  g.fillStyle = '#080508'; g.fillRect(0, 0, 512, 192);
+  g.strokeStyle = '#334155'; g.lineWidth = 6; g.strokeRect(3, 3, 506, 186);
+
+  // Dim ghost segments
+  g.fillStyle = 'rgba(120, 20, 20, 0.16)';
+  g.font = '800 124px monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('88:88', 256, 102);
+
+  let text = '00:00';
+  let col = '#ff2a2a';
+  if (state === 'defused') {
+    text = 'SAFE';
+    col = '#22c55e';
+  } else if (state === 'exploded') {
+    text = 'FAIL';
+    col = '#ef4444';
+  } else {
+    const s = Math.max(0, Math.ceil(seconds));
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    text = `${mm}:${ss}`;
+    col = seconds <= 10 ? '#ff3b3b' : '#ff4d2e';
+  }
+  g.shadowColor = col; g.shadowBlur = 22;
+  g.fillStyle = col;
+  g.fillText(text, 256, 102);
+  g.shadowBlur = 0;
+  timerTex.needsUpdate = true;
+}
+
+const lcdCanvas = document.createElement('canvas');
+lcdCanvas.width = 1024; lcdCanvas.height = 384;
+const lcdCtx = lcdCanvas.getContext('2d');
+const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+lcdTex.colorSpace = THREE.SRGBColorSpace;
+
+function drawLCDScreen(levelObj, stepProgressText = '', stroopSpec = null) {
+  const g = lcdCtx;
+  g.fillStyle = '#06131f'; g.fillRect(0, 0, 1024, 384);
+  // Subtle scanlines
+  g.fillStyle = 'rgba(56, 189, 248, 0.04)';
+  for (let y = 0; y < 384; y += 6) g.fillRect(0, y, 1024, 2);
+
+  g.strokeStyle = '#0ea5e9'; g.lineWidth = 8; g.strokeRect(8, 8, 1008, 368);
+
+  // Header bar
+  g.fillStyle = 'rgba(14, 165, 233, 0.18)';
+  g.fillRect(14, 14, 996, 62);
+  g.fillStyle = '#38bdf8';
+  g.font = '800 32px monospace';
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(`LVL ${levelObj.id}/10 · ${levelObj.title}`, 34, 46);
+
+  if (stepProgressText) {
+    g.fillStyle = '#4ade80';
+    g.textAlign = 'right';
+    g.fillText(stepProgressText, 988, 46);
+  }
+
+  // Wrapped clue text
+  g.fillStyle = '#f1f5f9';
+  g.font = '700 38px monospace';
+  g.textAlign = 'center';
+  const words = levelObj.clue.split(' ');
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (g.measureText(test).width > 920) { lines.push(line); line = w; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+
+  const startY = stroopSpec ? 128 : (lines.length <= 2 ? 175 : 145);
+  lines.forEach((ln, idx) => {
+    g.fillText(ln, 512, startY + idx * 52);
+  });
+
+  if (stroopSpec) {
+    // Stroop box with contrasting ink color
+    g.fillStyle = '#020617';
+    g.fillRect(302, 248, 420, 96);
+    g.strokeStyle = '#64748b'; g.lineWidth = 4;
+    g.strokeRect(302, 248, 420, 96);
+    g.fillStyle = stroopSpec.inkHex;
+    g.font = '800 66px monospace';
+    g.fillText(stroopSpec.wordText, 512, 300);
+  }
+
+  lcdTex.needsUpdate = true;
+}
+
+// ============================================================================
+// 4. WORKBENCH & MK-IV TACTICAL DEFUSE CORE 3D MODEL
+// ============================================================================
+const worldRoot = new THREE.Group();
+scene.add(worldRoot);
+
+// Posture heights (Seated vs Standing)
+const POSTURE_HEIGHTS = { seated: 0.0, standing: 0.24 };
+let currentPosture = 'seated';
+
+// Workshop Bench
+const benchGroup = new THREE.Group();
+worldRoot.add(benchGroup);
+
+const benchTopMat = new THREE.MeshStandardMaterial({ color: 0x1e2532, roughness: 0.78, metalness: 0.12 });
+const benchMatPad = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9, metalness: 0.05 });
+const benchLegMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.65 });
+
+const benchTop = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.055, 0.88), benchTopMat);
+benchTop.position.set(0, 0.77, 0);
+benchTop.receiveShadow = true;
+benchGroup.add(benchTop);
+
+const antiStaticMat = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.006, 0.64), benchMatPad);
+antiStaticMat.position.set(0, 0.80, 0);
+antiStaticMat.receiveShadow = true;
+benchGroup.add(antiStaticMat);
+
+[[-0.64,-0.38],[0.64,-0.38],[-0.64,0.38],[0.64,0.38]].forEach(([lx, lz]) => {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.76, 0.06), benchLegMat);
+  leg.position.set(lx, 0.38, lz);
+  benchGroup.add(leg);
+});
+
+// Floor grid plane
+const floorMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(14, 14),
+  new THREE.MeshStandardMaterial({ color: 0x070b12, roughness: 0.95 })
+);
+floorMesh.rotation.x = -Math.PI / 2;
+floorMesh.receiveShadow = true;
+scene.add(floorMesh);
+
+// Physical 3D Workbench Buttons (clickable on Desktop AND VR!)
+const workbenchButtons = [];
+function addWorkbenchButton(id, x, title, sub, accent) {
+  const grp = new THREE.Group();
+  grp.position.set(x, 0.806, 0.365);
+  grp.rotation.x = -0.22;
+  const housing = new THREE.Mesh(
+    new THREE.BoxGeometry(0.145, 0.018, 0.058),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.5 })
+  );
+  grp.add(housing);
+  const tex = createWorkbenchButtonTexture(title, sub, accent);
+  const capMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, metalness: 0.1 });
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.012, 0.048), capMat);
+  cap.position.y = 0.011;
+  cap.userData = { isBenchBtn: true, btnId: id, cap, capMat };
+  grp.add(cap);
+  benchGroup.add(grp);
+  workbenchButtons.push(cap);
+  return cap;
+}
+const benchBtnRetry = addWorkbenchButton('retry', -0.22, '↻ RETRY', 'LEVEL', '#f59e0b');
+const benchBtnNext = addWorkbenchButton('next', -0.05, 'NEXT →', 'LEVEL', '#22c55e');
+const benchBtnPosture = addWorkbenchButton('posture', 0.20, 'SEATED', 'HEIGHT', '#38bdf8');
+
+// ============================================================================
+// MK-IV BOMB CASING GROUP
+// ============================================================================
+const bombRoot = new THREE.Group();
+bombRoot.position.set(0, 0.803, -0.02);
+worldRoot.add(bombRoot);
+
+const casingGroup = new THREE.Group();
+bombRoot.add(casingGroup);
+
+// Shared Metal & Casing Materials
+const gunmetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.72 });
+const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.82 });
+const aluminumMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.85 });
+const boltMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.9 });
+const hazardMat = new THREE.MeshStandardMaterial({ map: createHazardTexture(), roughness: 0.55, metalness: 0.1 });
+const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97736, roughness: 0.28, metalness: 0.92 });
+
+// Main Lower & Upper Chassis Deck (0.56m W x 0.115m H x 0.38m D)
+const mainBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.11, 0.38), gunmetalMat);
+mainBody.position.set(0, 0.058, 0);
+mainBody.castShadow = true; mainBody.receiveShadow = true;
+casingGroup.add(mainBody);
+
+// Top Bevel Frame around PCB Bay
+const bayBezel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.014, 0.265), darkSteelMat);
+bayBezel.position.set(0, 0.114, 0.022);
+casingGroup.add(bayBezel);
+
+// Recessed Golden-Trace PCB Floor (Y = 0.118)
+const PCB_FLOOR_Y = 0.119;
+const pcbMat = new THREE.MeshStandardMaterial({ map: createPCBTexture(), roughness: 0.45, metalness: 0.18 });
+const pcbMesh = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.006, 0.242), pcbMat);
+pcbMesh.position.set(0, PCB_FLOOR_Y - 0.002, 0.022);
+pcbMesh.receiveShadow = true;
+casingGroup.add(pcbMesh);
+
+// 4 Hazard-Striped Corner Bumpers
+[[-0.275,-0.185],[0.275,-0.185],[-0.275,0.185],[0.275,0.185]].forEach(([cx, cz]) => {
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.122, 0.052), hazardMat);
+  bumper.position.set(cx, 0.061, cz);
+  bumper.castShadow = true;
+  casingGroup.add(bumper);
+});
+
+// Side Steel Carry Handles
+[-0.305, 0.305].forEach((sx) => {
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.18, 12), aluminumMat);
+  bar.rotation.x = Math.PI / 2;
+  bar.position.set(sx, 0.062, 0);
+  casingGroup.add(bar);
+  [-0.08, 0.08].forEach((hz) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.032, 10), darkSteelMat);
+    post.rotation.z = Math.PI / 2;
+    post.position.set(sx > 0 ? sx - 0.015 : sx + 0.015, 0.062, hz);
+    casingGroup.add(post);
+  });
+});
+
+// Rear Cooling Heatsink Fins
+for (let i = -5; i <= 5; i++) {
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.085, 0.028), darkSteelMat);
+  fin.position.set(i * 0.034, 0.058, -0.20);
+  casingGroup.add(fin);
+}
+
+// Hex-Socket Bolts (carefully placed so S/N plate is 100% unobstructed!)
+const boltGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.012, 6);
+[
+  [-0.24, -0.145], [-0.12, -0.145], [0.12, -0.145], [0.24, -0.145],
+  [-0.24,  0.165], [-0.155, 0.165], [0.155, 0.165], [0.24,  0.165],
+  [-0.255, -0.04], [-0.255,  0.07], [0.255, -0.04], [0.255,  0.07]
+].forEach(([bx, bz]) => {
+  const b = new THREE.Mesh(boltGeo, boltMat);
+  b.position.set(bx, 0.116, bz);
+  casingGroup.add(b);
+});
+
+// Twin Left-Side HV Capacitors + Flip-Guard Toggle Switch
+const capBlueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.45 });
+[-0.038, 0.024].forEach((cz) => {
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.058, 20), capBlueMat);
+  cyl.position.set(-0.236, 0.140, cz);
+  cyl.castShadow = true;
+  casingGroup.add(cyl);
+  const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.005, 20), aluminumMat);
+  topCap.position.set(-0.236, 0.170, cz);
+  casingGroup.add(topCap);
+});
+// Red flip-guard switch
+const guardBase = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.012, 0.034), darkSteelMat);
+guardBase.position.set(-0.236, 0.118, 0.105);
+casingGroup.add(guardBase);
+const guardCover = new THREE.Mesh(
+  new THREE.BoxGeometry(0.024, 0.026, 0.030),
+  new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4, metalness: 0.15 })
+);
+guardCover.position.set(-0.236, 0.132, 0.105);
+casingGroup.add(guardCover);
+
+// Right-Side Analog Voltmeter (0-24V canvas face + glass bezel + jittering needle)
+const meterGroup = new THREE.Group();
+meterGroup.position.set(0.236, 0.122, 0.022);
+casingGroup.add(meterGroup);
+
+const meterBox = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.022, 0.088), darkSteelMat);
+meterGroup.add(meterBox);
+const meterFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.056, 0.076),
+  new THREE.MeshStandardMaterial({ map: createVoltmeterFaceTexture(), roughness: 0.5, metalness: 0.05 })
+);
+meterFace.rotation.x = -Math.PI / 2;
+meterFace.rotation.z = -Math.PI / 2;
+meterFace.position.y = 0.012;
+meterGroup.add(meterFace);
+
+const needlePivot = new THREE.Group();
+needlePivot.position.set(-0.019, 0.014, 0);
+meterGroup.add(needlePivot);
+const meterNeedle = new THREE.Mesh(
+  new THREE.BoxGeometry(0.038, 0.002, 0.0025),
+  new THREE.MeshBasicMaterial({ color: 0xdc2626 })
+);
+meterNeedle.position.set(0.018, 0, 0);
+needlePivot.add(meterNeedle);
+
+// Riveted Serial Number Plate (Front-center, 100% clear)
+const serialPlate = new THREE.Mesh(
+  new THREE.BoxGeometry(0.21, 0.005, 0.042),
+  new THREE.MeshStandardMaterial({ map: serialTex, roughness: 0.35, metalness: 0.55 })
+);
+serialPlate.position.set(0, 0.116, 0.168);
+casingGroup.add(serialPlate);
+
+// Angled Rear Console Bridge: LCD Clue Screen + Smoked-Glass Timer + 3 Strike Lamps + Strobe Dome
+const bridgeBase = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.095, 0.105), darkSteelMat);
+bridgeBase.position.set(0, 0.155, -0.135);
+bridgeBase.castShadow = true;
+casingGroup.add(bridgeBase);
+
+// Angled LCD Clue Display (Left-Center of Bridge)
+const lcdBezel = new THREE.Mesh(new THREE.BoxGeometry(0.285, 0.11, 0.02), gunmetalMat);
+lcdBezel.position.set(-0.088, 0.186, -0.108);
+lcdBezel.rotation.x = -0.34;
+casingGroup.add(lcdBezel);
+
+const lcdScreen = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.268, 0.098),
+  new THREE.MeshBasicMaterial({ map: lcdTex })
+);
+lcdScreen.position.set(-0.088, 0.187, -0.097);
+lcdScreen.rotation.x = -0.34;
+casingGroup.add(lcdScreen);
+
+// Smoked-Glass 7-Segment Countdown Timer (Right of Bridge)
+const timerBezel = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.072, 0.022), darkSteelMat);
+timerBezel.position.set(0.148, 0.194, -0.108);
+timerBezel.rotation.x = -0.34;
+casingGroup.add(timerBezel);
+
+const timerFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.152, 0.058),
+  new THREE.MeshBasicMaterial({ map: timerTex })
+);
+timerFace.position.set(0.148, 0.195, -0.096);
+timerFace.rotation.x = -0.34;
+casingGroup.add(timerFace);
+
+// 3 Physical Strike Lamps right below the timer
+const strikeLampMats = [];
+for (let i = 0; i < 3; i++) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x3f1d1d, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.35
+  });
+  strikeLampMats.push(mat);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.011, 14, 14), mat);
+  lamp.position.set(0.106 + i * 0.042, 0.145, -0.086);
+  casingGroup.add(lamp);
+}
+
+// Top Pulsing Warning Strobe Dome
+const strobeBase = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.030, 0.016, 18), darkSteelMat);
+strobeBase.position.set(0.215, 0.208, -0.145);
+casingGroup.add(strobeBase);
+
+const strobeMat = new THREE.MeshStandardMaterial({
+  color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.8,
+  transparent: true, opacity: 0.88, roughness: 0.15
+});
+const strobeDome = new THREE.Mesh(new THREE.SphereGeometry(0.021, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.65), strobeMat);
+strobeDome.position.set(0.215, 0.215, -0.145);
+casingGroup.add(strobeDome);
+
+const strobeLight = new THREE.PointLight(0xf59e0b, 0.35, 0.75);
+strobeLight.position.set(0.215, 0.245, -0.145);
+casingGroup.add(strobeLight);
+
+// Dynamic Wire Bay Group (rebuilt per level)
+const wireBayGroup = new THREE.Group();
+casingGroup.add(wireBayGroup);
+
+// ============================================================================
+// 5. PURE SOLID-COLOR WIRE PALETTE + NON-INTERSECTING SOLID-CORE PHYSICS
+// ============================================================================
+const WIRE_COLORS = {
+  RED:    { name: 'RED',    hex: 0xd92626, css: '#ef4444' },
+  BLUE:   { name: 'BLUE',   hex: 0x1d5fd6, css: '#3b82f6' },
+  GREEN:  { name: 'GREEN',  hex: 0x16a34a, css: '#22c55e' },
+  YELLOW: { name: 'YELLOW', hex: 0xeab308, css: '#facc15' },
+  ORANGE: { name: 'ORANGE', hex: 0xea580c, css: '#fb923c' },
+  PURPLE: { name: 'PURPLE', hex: 0x7e22ce, css: '#a855f7' },
+  WHITE:  { name: 'WHITE',  hex: 0xe5e7eb, css: '#f1f5f9' },
+  CYAN:   { name: 'CYAN',   hex: 0x0891b2, css: '#22d3ee' }
+};
+
+const WIRE_RADIUS = 0.0054;
+const HIT_WIRE_RADIUS = 0.0185; // ~3.4x thicker invisible raycast proxy
+const MIN_WIRE_SEP = WIRE_RADIUS * 2.0 + 0.0042;
+const RADIAL_SEGS = 12;
+const NODES_PER_WIRE = 18;
+
+const hitProxyMat = new THREE.MeshBasicMaterial({
+  transparent: true, opacity: 0, depthWrite: false, colorWrite: false
+});
+
+// Glowing 3D Snip-Ring Reticle locked onto hovered wire
+const snipReticleMat = new THREE.MeshBasicMaterial({
+  color: 0x38bdf8, transparent: true, opacity: 0.95, side: THREE.DoubleSide
+});
+const snipReticle = new THREE.Mesh(new THREE.TorusGeometry(0.0135, 0.0024, 12, 28), snipReticleMat);
+snipReticle.visible = false;
+casingGroup.add(snipReticle);
+
+// Scratch vectors for zero-GC physics
+const _vA = new THREE.Vector3();
+const _vB = new THREE.Vector3();
+const _vC = new THREE.Vector3();
+const _vD = new THREE.Vector3();
+const _t0 = new THREE.Vector3();
+const _n0 = new THREE.Vector3();
+const _b0 = new THREE.Vector3();
+const _rotAxis = new THREE.Vector3();
+const _quat = new THREE.Quaternion();
+
+// Exact 3D closest points between segments P1-P2 and Q1-Q2
+function closestPointsSegments(p1, p2, q1, q2, outP, outQ) {
+  const d1x = p2.x - p1.x, d1y = p2.y - p1.y, d1z = p2.z - p1.z;
+  const d2x = q2.x - q1.x, d2y = q2.y - q1.y, d2z = q2.z - q1.z;
+  const rx = p1.x - q1.x, ry = p1.y - q1.y, rz = p1.z - q1.z;
+  const a = d1x * d1x + d1y * d1y + d1z * d1z;
+  const e = d2x * d2x + d2y * d2y + d2z * d2z;
+  const f = d2x * rx + d2y * ry + d2z * rz;
+  let s = 0, t = 0;
+  if (a <= 1e-10 && e <= 1e-10) {
+    outP.copy(p1); outQ.copy(q1); return { s: 0, t: 0 };
+  }
+  if (a <= 1e-10) {
+    t = Math.max(0, Math.min(1, f / e));
+  } else {
+    const c = d1x * rx + d1y * ry + d1z * rz;
+    if (e <= 1e-10) {
+      s = Math.max(0, Math.min(1, -c / a));
+    } else {
+      const b = d1x * d2x + d1y * d2y + d1z * d2z;
+      const denom = a * e - b * b;
+      s = denom !== 0 ? Math.max(0, Math.min(1, (b * f - c * e) / denom)) : 0;
+      t = (b * s + f) / e;
+      if (t < 0) { t = 0; s = Math.max(0, Math.min(1, -c / a)); }
+      else if (t > 1) { t = 1; s = Math.max(0, Math.min(1, (b - c) / a)); }
+    }
+  }
+  outP.set(p1.x + d1x * s, p1.y + d1y * s, p1.z + d1z * s);
+  outQ.set(q1.x + d2x * t, q1.y + d2y * t, q1.z + d2z * t);
+  return { s, t };
+}
+
+class WireChain {
+  constructor(spec, nodesInit, isCutHalf = false) {
+    this.spec = spec;
+    this.isCutHalf = isCutHalf;
+    this.isCut = isCutHalf;
+    this.lockedSolid = !isCutHalf; // Intact wires are 100% solid after pre-relaxation!
+    this.settleTimer = isCutHalf ? 0.55 : 0;
+
+    this.nodes = nodesInit.map((p, idx) => ({
+      pos: p.clone(),
+      prev: p.clone(),
+      rest: p.clone(),
+      pinned: isCutHalf ? (idx === 0) : (idx === 0 || idx === nodesInit.length - 1)
+    }));
+
+    this.segLengths = [];
+    for (let i = 0; i < this.nodes.length - 1; i++) {
+      this.segLengths.push(this.nodes[i].pos.distanceTo(this.nodes[i + 1].pos));
+    }
+
+    // Pure Matte-Satin Solid-Color PVC Material (ZERO white specular stripe!)
+    this.baseColor = new THREE.Color(spec.colorObj.hex);
+    this.material = new THREE.MeshStandardMaterial({
+      color: this.baseColor.clone(),
+      roughness: 0.78,
+      metalness: 0.0,
+      envMapIntensity: 0.05,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0
+    });
+
+    // Procedural Tube Geometry with strictly outward-pointing winding & smooth normals
+    const n = this.nodes.length;
+    const vertCount = n * RADIAL_SEGS;
+    const indices = [];
+    for (let i = 0; i < n - 1; i++) {
+      for (let j = 0; j < RADIAL_SEGS; j++) {
+        const jNext = (j + 1) % RADIAL_SEGS;
+        const a = i * RADIAL_SEGS + j;
+        const b = i * RADIAL_SEGS + jNext;
+        const c = (i + 1) * RADIAL_SEGS + jNext;
+        const d = (i + 1) * RADIAL_SEGS + j;
+        // Right-handed outward winding around forward tangent
+        indices.push(a, d, b);
+        indices.push(b, d, c);
+      }
+    }
+
+    this.geometry = new THREE.BufferGeometry();
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+    this.geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+    this.geometry.setIndex(indices);
+
+    this.mesh = new THREE.Mesh(this.geometry, this.material);
+    this.mesh.castShadow = true;
+    this.mesh.receiveShadow = true;
+    this.mesh.userData = { isWireChain: true, chain: this };
+    wireBayGroup.add(this.mesh);
+
+    // Generous invisible hit-tube proxy for effortless targeting
+    this.hitGeometry = null;
+    this.hitMesh = null;
+    if (!isCutHalf) {
+      this.hitGeometry = new THREE.BufferGeometry();
+      this.hitGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertCount * 3), 3));
+      this.hitGeometry.setIndex(indices);
+      this.hitMesh = new THREE.Mesh(this.hitGeometry, hitProxyMat);
+      this.hitMesh.userData = { isWireChain: true, chain: this };
+      wireBayGroup.add(this.hitMesh);
+    }
+
+    // Exposed braided copper tip on snipped ends
+    this.copperTip = null;
+    if (isCutHalf) {
+      this.copperTip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0034, 0.0034, 0.014, 10),
+        copperMat
+      );
+      wireBayGroup.add(this.copperTip);
+    }
+
+    this.updateMeshGeometry();
+  }
+
+  setHighlight(state) {
+    if (state === 'cut') {
+      this.material.emissive.setHex(0x38bdf8);
+      this.material.emissiveIntensity = 0.28;
+    } else if (state === 'probe') {
+      this.material.emissive.setHex(0xf59e0b);
+      this.material.emissiveIntensity = 0.28;
+    } else {
+      this.material.emissive.setHex(0x000000);
+      this.material.emissiveIntensity = 0;
+    }
+  }
+
+  updateMeshGeometry() {
+    const posAttr = this.geometry.attributes.position;
+    const normAttr = this.geometry.attributes.normal;
+    const hitPosAttr = this.hitGeometry ? this.hitGeometry.attributes.position : null;
+    const n = this.nodes.length;
+
+    // Parallel transport frame (outward-facing normal guaranteed)
+    _t0.subVectors(this.nodes[1].pos, this.nodes[0].pos).normalize();
+    _n0.set(0, 1, 0);
+    if (Math.abs(_t0.dot(_n0)) > 0.92) _n0.set(0, 0, 1);
+    _b0.crossVectors(_t0, _n0).normalize();
+    _n0.crossVectors(_b0, _t0).normalize();
+
+    const prevT = _t0.clone();
+
+    for (let i = 0; i < n; i++) {
+      const p = this.nodes[i].pos;
+      if (i === 0) {
+        _t0.subVectors(this.nodes[1].pos, this.nodes[0].pos).normalize();
+      } else if (i === n - 1) {
+        _t0.subVectors(this.nodes[n - 1].pos, this.nodes[n - 2].pos).normalize();
+      } else {
+        _t0.subVectors(this.nodes[i + 1].pos, this.nodes[i - 1].pos).normalize();
+      }
+
+      if (i > 0) {
+        _rotAxis.crossVectors(prevT, _t0);
+        const sinA = _rotAxis.length();
+        if (sinA > 1e-5) {
+          _rotAxis.divideScalar(sinA);
+          const cosA = Math.max(-1, Math.min(1, prevT.dot(_t0)));
+          _quat.setFromAxisAngle(_rotAxis, Math.atan2(sinA, cosA));
+          _n0.applyQuaternion(_quat).normalize();
+          _b0.crossVectors(_t0, _n0).normalize();
+        }
+        prevT.copy(_t0);
+      }
+
+      for (let j = 0; j < RADIAL_SEGS; j++) {
+        const ang = (j / RADIAL_SEGS) * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const nx = _n0.x * ca + _b0.x * sa;
+        const ny = _n0.y * ca + _b0.y * sa;
+        const nz = _n0.z * ca + _b0.z * sa;
+
+        const idx = i * RADIAL_SEGS + j;
+        posAttr.setXYZ(idx, p.x + nx * WIRE_RADIUS, p.y + ny * WIRE_RADIUS, p.z + nz * WIRE_RADIUS);
+        normAttr.setXYZ(idx, nx, ny, nz);
+        if (hitPosAttr) {
+          hitPosAttr.setXYZ(idx, p.x + nx * HIT_WIRE_RADIUS, p.y + ny * HIT_WIRE_RADIUS, p.z + nz * HIT_WIRE_RADIUS);
+        }
+      }
+    }
+
+    posAttr.needsUpdate = true;
+    normAttr.needsUpdate = true;
+    this.geometry.computeBoundingSphere();
+    if (hitPosAttr) {
+      hitPosAttr.needsUpdate = true;
+      this.hitGeometry.computeBoundingSphere();
+    }
+
+    if (this.copperTip && n >= 2) {
+      const tip = this.nodes[n - 1].pos;
+      const prev = this.nodes[n - 2].pos;
+      _vA.subVectors(tip, prev).normalize();
+      this.copperTip.position.copy(tip).addScaledVector(_vA, 0.005);
+      this.copperTip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _vA);
+    }
+  }
+
+  getClosestPointInfo(localPt) {
+    let bestDistSq = Infinity;
+    let bestPt = new THREE.Vector3();
+    let bestTan = new THREE.Vector3(1, 0, 0);
+    let bestIdx = Math.floor(this.nodes.length / 2);
+
+    for (let i = 0; i < this.nodes.length - 1; i++) {
+      const a = this.nodes[i].pos;
+      const b = this.nodes[i + 1].pos;
+      _vA.subVectors(b, a);
+      const lenSq = _vA.lengthSq();
+      let t = lenSq > 1e-9 ? _vB.subVectors(localPt, a).dot(_vA) / lenSq : 0;
+      t = Math.max(0, Math.min(1, t));
+      _vC.copy(a).addScaledVector(_vA, t);
+      const dSq = _vC.distanceToSquared(localPt);
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        bestPt.copy(_vC);
+        bestTan.copy(_vA).normalize();
+        bestIdx = Math.max(2, Math.min(this.nodes.length - 3, Math.round(i + t)));
+      }
+    }
+    return { dist: Math.sqrt(bestDistSq), point: bestPt, tangent: bestTan, splitIndex: bestIdx };
+  }
+
+  dispose() {
+    wireBayGroup.remove(this.mesh);
+    this.geometry.dispose();
+    this.material.dispose();
+    if (this.hitMesh) {
+      wireBayGroup.remove(this.hitMesh);
+      this.hitGeometry.dispose();
+    }
+    if (this.copperTip) {
+      wireBayGroup.remove(this.copperTip);
+      this.copperTip.geometry.dispose();
+    }
+  }
+}
+
+let activeChains = [];
+let wireHitMeshes = [];
+let terminalLEDs = [];
+
+function resolveAllWireCollisions(chains, affectIntact = false) {
+  const minSepSq = MIN_WIRE_SEP * MIN_WIRE_SEP;
+  const floorMinY = PCB_FLOOR_Y + WIRE_RADIUS + 0.0025;
+
+  // PCB floor & bay wall constraints
+  for (const ch of chains) {
+    if (!affectIntact && ch.lockedSolid) continue;
+    for (let i = 1; i < ch.nodes.length; i++) {
+      const nd = ch.nodes[i];
+      if (nd.pinned) continue;
+      if (nd.pos.y < floorMinY) nd.pos.y = floorMinY;
+      nd.pos.x = Math.max(-0.19, Math.min(0.19, nd.pos.x));
+      nd.pos.z = Math.max(-0.095, Math.min(0.138, nd.pos.z));
+    }
+  }
+
+  // Exact 3D segment-to-segment capsule collision between every pair of wires
+  for (let a = 0; a < chains.length; a++) {
+    const chA = chains[a];
+    for (let b = a + 1; b < chains.length; b++) {
+      const chB = chains[b];
+      const aMovable = affectIntact || !chA.lockedSolid;
+      const bMovable = affectIntact || !chB.lockedSolid;
+      if (!aMovable && !bMovable) continue;
+
+      for (let i = 0; i < chA.nodes.length - 1; i++) {
+        const p1 = chA.nodes[i], p2 = chA.nodes[i + 1];
+        for (let j = 0; j < chB.nodes.length - 1; j++) {
+          const q1 = chB.nodes[j], q2 = chB.nodes[j + 1];
+          const { s, t } = closestPointsSegments(p1.pos, p2.pos, q1.pos, q2.pos, _vA, _vB);
+          _vC.subVectors(_vA, _vB);
+          const distSq = _vC.lengthSq();
+          if (distSq < minSepSq) {
+            const dist = Math.sqrt(distSq);
+            if (dist > 1e-6) _vC.divideScalar(dist);
+            else _vC.set(0, 1, 0);
+
+            const pen = MIN_WIRE_SEP - dist;
+            const wA = aMovable ? 1 : 0;
+            const wB = bMovable ? 1 : 0;
+            const wSum = wA + wB;
+            if (wSum === 0) continue;
+
+            const pushA = pen * (wA / wSum);
+            const pushB = pen * (wB / wSum);
+
+            if (wA > 0) {
+              if (!p1.pinned) p1.pos.addScaledVector(_vC, pushA * (1 - s));
+              if (!p2.pinned) p2.pos.addScaledVector(_vC, pushA * s);
+            }
+            if (wB > 0) {
+              if (!q1.pinned) q1.pos.addScaledVector(_vC, -pushB * (1 - t));
+              if (!q2.pinned) q2.pos.addScaledVector(_vC, -pushB * t);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+function stepSolidCoreWirePhysics(dt) {
+  const clampedDt = Math.min(dt, 0.025);
+  const substeps = 4;
+  const subDt = clampedDt / substeps;
+  const gravity = -4.2; // gentle gravity on solid-core copper stubs
+
+  let anyDynamic = false;
+  for (const ch of activeChains) {
+    if (ch.isCutHalf && ch.settleTimer > 0) {
+      anyDynamic = true;
+      ch.settleTimer -= clampedDt;
+    }
+  }
+  if (!anyDynamic) return;
+
+  for (let s = 0; s < substeps; s++) {
+    // Verlet integration ONLY on active cut halves (intact wires remain 100% solid!)
+    for (const ch of activeChains) {
+      if (!ch.isCutHalf || ch.settleTimer <= 0) continue;
+      for (let i = 1; i < ch.nodes.length; i++) {
+        const nd = ch.nodes[i];
+        if (nd.pinned) continue;
+        // Heavy copper damping (0.79) for zero rubbery wobble
+        const vx = (nd.pos.x - nd.prev.x) * 0.79;
+        const vy = (nd.pos.y - nd.prev.y) * 0.79;
+        const vz = (nd.pos.z - nd.prev.z) * 0.79;
+        nd.prev.copy(nd.pos);
+        nd.pos.x += vx;
+        nd.pos.y += vy + gravity * subDt * subDt;
+        nd.pos.z += vz;
+
+        // Bent-copper shape memory toward rest shape (stronger near terminal clamp)
+        const mem = i < 3 ? 0.42 : 0.14;
+        nd.pos.lerp(nd.rest, mem * subDt * 18);
+      }
+    }
+
+    // 12 inextensible stretch + bending stiffness iterations
+    for (let iter = 0; iter < 12; iter++) {
+      for (const ch of activeChains) {
+        if (!ch.isCutHalf || ch.settleTimer <= 0) continue;
+        // Segment length constraints
+        for (let i = 0; i < ch.nodes.length - 1; i++) {
+          const a = ch.nodes[i], b = ch.nodes[i + 1];
+          _vA.subVectors(b.pos, a.pos);
+          const len = _vA.length();
+          if (len < 1e-6) continue;
+          const diff = (len - ch.segLengths[i]) / len;
+          if (a.pinned && !b.pinned) {
+            b.pos.addScaledVector(_vA, -diff);
+          } else if (!a.pinned && b.pinned) {
+            a.pos.addScaledVector(_vA, diff);
+          } else if (!a.pinned && !b.pinned) {
+            a.pos.addScaledVector(_vA, diff * 0.5);
+            b.pos.addScaledVector(_vA, -diff * 0.5);
+          }
+        }
+        // Solid-core bending stiffness (prevents sharp kinks)
+        for (let i = 1; i < ch.nodes.length - 1; i++) {
+          const prev = ch.nodes[i - 1], cur = ch.nodes[i], next = ch.nodes[i + 1];
+          _vA.addVectors(prev.pos, next.pos).multiplyScalar(0.5);
+          cur.pos.lerp(_vA, 0.12);
+        }
+      }
+      resolveAllWireCollisions(activeChains, false);
+    }
+  }
+
+  for (const ch of activeChains) {
+    if (ch.isCutHalf) ch.updateMeshGeometry();
+  }
+}
+
+// ============================================================================
+// 6. V2 CONTAINMENT LAB AND POOLED CINEMATIC EFFECTS
+// ============================================================================
+// V2 - Original procedural industrial-lab art. No downloaded textures.
+const LAB_BUILD = 'V2 - Containment Lab';
+const labSettings = { quality: 'high', reduced: false };
+try {
+  const saved = JSON.parse(localStorage.getItem('zee-defuse-lab-v2-visuals') || '{}');
+  if (saved.quality === 'balanced') labSettings.quality = 'balanced';
+  labSettings.reduced = saved.reduced === true;
+} catch (_) {}
+function saveLabSettings() {
+  try { localStorage.setItem('zee-defuse-lab-v2-visuals', JSON.stringify(labSettings)); } catch (_) {}
+}
+function labRNG(seed) {
+  let s = seed >>> 0;
+  return () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+}
+function labCanvas(w, h, draw, color = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+function labBevel(w, h, d, r = 0.004) {
+  r = Math.min(r, w * 0.22, h * 0.22, d * 0.22);
+  const g = new THREE.BoxGeometry(1, 1, 1, 5, 5, 5).toNonIndexed();
+  const p = g.attributes.position, n = g.attributes.normal;
+  const v = new THREE.Vector3(), normal = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    normal.copy(v);
+    normal.x -= Math.sign(v.x) * 0.1;
+    normal.y -= Math.sign(v.y) * 0.1;
+    normal.z -= Math.sign(v.z) * 0.1;
+    normal.normalize();
+    p.setXYZ(i, Math.sign(v.x) * (w / 2 - r) + normal.x * r,
+      Math.sign(v.y) * (h / 2 - r) + normal.y * r,
+      Math.sign(v.z) * (d / 2 - r) + normal.z * r);
+    n.setXYZ(i, normal.x, normal.y, normal.z);
+  }
+  return g;
+}
+function labBox(parent, size, pos, mat, bevel = 0) {
+  const m = new THREE.Mesh(bevel ? labBevel(...size, bevel) : new THREE.BoxGeometry(...size), mat);
+  m.position.set(...pos); m.receiveShadow = true; parent.add(m); return m;
+}
+function labLabel(parent, text, size, pos, bg = '#111c23', fg = '#c7d5d5', rotation = null) {
+  const t = labCanvas(512, 128, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#53656b'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12);
+    g.font = '700 38px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = fg; g.fillText(text, w / 2, h / 2, w - 26);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(...size), new THREE.MeshBasicMaterial({map:t, toneMapped:false}));
+  m.position.set(...pos); if (rotation) m.rotation.set(...rotation); parent.add(m); return m;
+}
+const labBrush = labCanvas(512, 512, (g, w, h) => {
+  const r = labRNG(53); g.fillStyle = '#b6b6b6'; g.fillRect(0,0,w,h);
+  for (let i=0;i<3200;i++) { const k=100+Math.floor(r()*90); g.strokeStyle=`rgba(${k},${k},${k},0.27)`;
+    const x=r()*w,y=r()*h; g.beginPath();g.moveTo(x,y);g.lineTo(x+20+r()*150,y);g.stroke(); }
+  for (let i=0;i<50;i++) {g.strokeStyle='rgba(255,255,255,0.16)';g.beginPath();const x=r()*w,y=r()*h;
+    g.moveTo(x,y);g.lineTo(x+5+r()*30,y-1-r()*4);g.stroke();}
+}, false);
+labBrush.wrapS = labBrush.wrapT = THREE.RepeatWrapping;
+const labConcrete = labCanvas(512, 512, (g,w,h) => {
+  const r=labRNG(79), im=g.createImageData(w,h);
+  for(let i=0;i<im.data.length;i+=4){const v=108+r()*24;im.data[i]=v;im.data[i+1]=v+3;im.data[i+2]=v+4;im.data[i+3]=255;}
+  g.putImageData(im,0,0);g.strokeStyle='rgba(30,36,38,.28)';g.lineWidth=3;
+  g.strokeRect(2,2,w-4,h-4);
+  for(let i=0;i<45;i++){g.fillStyle=`rgba(20,25,27,${r()*.1})`;g.beginPath();g.ellipse(r()*w,r()*h,r()*10+1,r()*3+1,r()*6,0,Math.PI*2);g.fill();}
+});
+labConcrete.wrapS=labConcrete.wrapT=THREE.RepeatWrapping;labConcrete.repeat.set(12,12);
+const labMatTex = labCanvas(1536, 896, (g,w,h) => {
+  g.fillStyle='#142b2d';g.fillRect(0,0,w,h);
+  g.lineWidth=1;g.strokeStyle='rgba(121,169,158,0.13)';
+  for(let x=0;x<w;x+=24){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+  for(let y=0;y<h;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+  g.strokeStyle='rgba(144,190,173,0.3)';g.lineWidth=2;g.strokeRect(22,22,w-44,h-44);
+  g.fillStyle='#97b9ad';g.font='700 23px monospace';g.textAlign='left';
+  g.fillText('ZEE / PRECISION INSTRUMENTS',42,59);g.fillText('MK-IV  -  SERVICE ZONE',42,h-42);
+  g.font='18px monospace';g.fillText('ESD PROTECTED AREA',w-310,h-42);
+  g.strokeStyle='#678f81';g.lineWidth=2;
+  for(let i=0;i<65;i++){const x=40+i*22;g.beginPath();g.moveTo(x,h-85);g.lineTo(x,h-(i%5===0?108:96));g.stroke();}
+  for(const x of [55,w-55])for(const y of [110,h-135]){g.beginPath();g.moveTo(x-10,y);g.lineTo(x+10,y);g.moveTo(x,y-10);g.lineTo(x,y+10);g.stroke();}
+  const r=labRNG(123);for(let i=0;i<170;i++){g.strokeStyle='rgba(175,209,190,.035)';const x=r()*w,y=r()*h;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+30+r()*80,y+r()*7);g.stroke();}
+});
+const labRoom = new THREE.Group(); labRoom.name = 'Containment Lab - environment'; scene.add(labRoom);
+const labSteel = new THREE.MeshStandardMaterial({color:0x28353a,metalness:.7,roughness:.42,bumpMap:labBrush,bumpScale:.001});
+const labWallMat = new THREE.MeshStandardMaterial({color:0x36434a,metalness:.18,roughness:.85});
+const labDark = new THREE.MeshStandardMaterial({color:0x10191e,metalness:.45,roughness:.57});
+const labTrim = new THREE.MeshStandardMaterial({color:0x647779,metalness:.75,roughness:.32});
+const labAmber = new THREE.MeshStandardMaterial({color:0xd58d27,roughness:.55,metalness:.3});
+const labCoolGlow = new THREE.MeshBasicMaterial({color:0xa8dedf,toneMapped:false});
+const labWarmGlow = new THREE.MeshBasicMaterial({color:0xffb85c,toneMapped:false});
+const labEmergencyMat = new THREE.MeshBasicMaterial({color:0x23433f,toneMapped:false});
+const labStatusLamps=[];
+function buildContainmentLab() {
+  scene.background.setHex(0x101a20);scene.fog.color.setHex(0x101a20);scene.fog.density=.055;
+  scene.environmentIntensity=.65;
+  floorMesh.material.map=labConcrete;floorMesh.material.color.setHex(0x687577);floorMesh.material.roughness=.88;
+  floorMesh.material.needsUpdate=true;
+  // Room remains at floor height when the workbench is raised for standing play.
+  labBox(labRoom,[7,3.4,.16],[0,1.7,-2.85],labWallMat);
+  labBox(labRoom,[.16,3.4,7],[-3.5,1.7,.55],labWallMat);
+  labBox(labRoom,[.16,3.4,7],[3.5,1.7,.55],labWallMat);
+  labBox(labRoom,[7,.12,7],[0,3.43,.55],labDark);
+  labBox(labRoom,[7,3.4,.16],[0,1.7,4.0],labWallMat);
+  for(let x=-3.1;x<3.3;x+=.8){
+    labBox(labRoom,[.012,3.2,.018],[x,1.7,-2.754],labDark);
+    labBox(labRoom,[.76,.65,.035],[x+.39,.43,-2.75],labSteel);
+    labBox(labRoom,[.028,2.9,.07],[x+.39,1.65,-2.71],labDark);
+  }
+  for(const z of [-2.6,3.8])labBox(labRoom,[6.8,.075,.08],[0,.1,z],labSteel);
+  // Recessed observation window and a quietly glowing corridor behind it.
+  labBox(labRoom,[2.45,1.05,.09],[0,1.92,-2.68],labDark,.025);
+  const windowTex=labCanvas(1024,512,(g,w,h)=>{
+    const grd=g.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#101d27');grd.addColorStop(.55,'#20333b');grd.addColorStop(1,'#0b151b');g.fillStyle=grd;g.fillRect(0,0,w,h);
+    for(let i=0;i<6;i++){const x=70+i*180;g.fillStyle='#30444c';g.fillRect(x,0,8,h);g.fillStyle='#789693';g.fillRect(x+24,45,90,4);}
+    g.fillStyle='#0a141b';g.fillRect(300,250,440,240);g.fillStyle='#547877';g.fillRect(330,270,180,65);g.fillStyle='#263e47';g.fillRect(540,270,170,65);
+    g.fillStyle='rgba(170,211,219,.06)';g.beginPath();g.moveTo(0,0);g.lineTo(220,0);g.lineTo(740,h);g.lineTo(430,h);g.closePath();g.fill();
+  });
+  const windowPane=new THREE.Mesh(new THREE.PlaneGeometry(2.27,.88),new THREE.MeshBasicMaterial({map:windowTex}));windowPane.position.set(0,1.92,-2.628);labRoom.add(windowPane);
+  labBox(labRoom,[.028,.88,.025],[0,1.92,-2.60],labSteel);
+  labLabel(labRoom,'CONTAINMENT / BAY 04',[1.8,.23],[0,2.65,-2.69],'#15242c','#c3dddc');
+  labLabel(labRoom,'AUTHORIZED PERSONNEL ONLY',[1.2,.15],[0,1.25,-2.70],'#3e301b','#deb46a');
+  // Practical strip fixtures, not expensive post-processing bloom.
+  for(const x of [-2.4,2.4]){
+    labBox(labRoom,[.13,2.25,.10],[x,1.75,-2.64],labDark,.01);
+    labBox(labRoom,[.035,2.12,.015],[x,1.75,-2.58],labCoolGlow);
+  }
+  for(const x of [-1.45,1.45]){
+    labBox(labRoom,[.38,.10,2.4],[x,3.20,-.2],labSteel,.02);
+    labBox(labRoom,[.28,.015,2.25],[x,3.143,-.2],labCoolGlow);
+  }
+  // Overhead pipe and structural supports.
+  const pipeGeo=new THREE.CylinderGeometry(.045,.045,6.8,12);
+  for(const x of [-2.85,2.85]){const p=new THREE.Mesh(pipeGeo,labSteel);p.rotation.x=Math.PI/2;p.position.set(x,3.12,.45);labRoom.add(p);}
+  // Left server station: slots use instancing for inexpensive detail.
+  labBox(labRoom,[.67,1.75,.62],[-2.0,.88,-1.95],labDark,.03);
+  const vent=new THREE.InstancedMesh(new THREE.BoxGeometry(.45,.012,.012),labSteel,54);
+  const temp=new THREE.Object3D();
+  for(let i=0;i<54;i++){temp.position.set(-2.0,.2+i*.026,-1.63);temp.updateMatrix();vent.setMatrixAt(i,temp.matrix);}labRoom.add(vent);
+  for(let i=0;i<6;i++){const m=labBox(labRoom,[.018,.008,.012],[-1.75,.40+i*.2,-1.62],labEmergencyMat);labStatusLamps.push(m);}
+  labLabel(labRoom,'POWER / 04',[.42,.10],[-2,1.64,-1.626],'#142127','#8ba6a3');
+  // Lockers and storage cases on the opposite wall.
+  for(let i=0;i<2;i++){
+    const x=1.65+i*.64;labBox(labRoom,[.6,1.6,.55],[x,.8,-2.14],labSteel,.018);
+    labBox(labRoom,[.018,1.42,.012],[x,.79,-1.855],labDark);
+    labBox(labRoom,[.026,.18,.024],[x-.065,.85,-1.832],labTrim,.005);
+    labBox(labRoom,[.026,.18,.024],[x+.065,.85,-1.832],labTrim,.005);
+    labLabel(labRoom,'EQUIPMENT',[.4,.095],[x,1.40,-1.855]);
+  }
+  // Floor safety boundary around the work area.
+  const tapeMat=new THREE.MeshStandardMaterial({map:createHazardTexture(),roughness:.86,metalness:0});
+  for(const x of [-1.1,1.1])labBox(labRoom,[.055,.004,1.9],[x,.004,.0],tapeMat);
+  for(const z of [-.94,.94])labBox(labRoom,[2.25,.004,.055],[0,.004,z],tapeMat);
+  labLabel(labRoom,'KEEP CLEAR',[.55,.14],[0,.009,1.1],'#30383a','#c7ab65',[-Math.PI/2,0,0]);
+  // Rear security door, visible when looking behind in VR.
+  labBox(labRoom,[1.15,2.45,.12],[0,1.23,3.88],labDark,.025);
+  labBox(labRoom,[.97,2.25,.05],[0,1.16,3.80],labSteel,.015);
+  labLabel(labRoom,'EXIT / AIRLOCK',[.72,.17],[0,2.60,3.78],'#183b35','#8ac4a2',[0,Math.PI,0]);
+  // Contact shadows under the bench and lab furniture (transparent, soft).
+  const aoTex=labCanvas(256,256,(g,w,h)=>{const d=g.createRadialGradient(w/2,h/2,10,w/2,h/2,125);d.addColorStop(0,'rgba(0,0,0,.65)');d.addColorStop(.55,'rgba(0,0,0,.4)');d.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=d;g.fillRect(0,0,w,h);});
+  for(const [x,z,sx,sz] of [[0,0,2.2,1.5],[-2,-1.95,1.1,.9],[1.97,-2.14,1.9,1.0]]){
+    const sh=new THREE.Mesh(new THREE.PlaneGeometry(sx,sz),new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(x,.006,z);labRoom.add(sh);
+  }
+  const roomFill = new THREE.HemisphereLight(0xa6c9d2,0x19201c,.35);scene.add(roomFill);
+}
+const labMonitorCanvas=document.createElement('canvas');labMonitorCanvas.width=768;labMonitorCanvas.height=384;
+const labMonitorCtx=labMonitorCanvas.getContext('2d'),labMonitorTex=new THREE.CanvasTexture(labMonitorCanvas);
+labMonitorTex.colorSpace=THREE.SRGBColorSpace;
+let labMonitorTick=-1;
+const labLampLight=new THREE.PointLight(0x9bd8e9,.8,3.8,2);scene.add(labLampLight);
+const labLampBulbMat=new THREE.MeshBasicMaterial({color:0xbadfe1,toneMapped:false});
+function enhanceWorkbench() {
+  benchTop.geometry.dispose();benchTop.geometry=labBevel(1.42,.055,.88,.012);
+  benchTopMat.color.setHex(0x435052);benchTopMat.metalness=.65;benchTopMat.roughness=.5;benchTopMat.bumpMap=labBrush;benchTopMat.bumpScale=.0007;benchTopMat.needsUpdate=true;
+  benchMatPad.color.setHex(0xffffff);benchMatPad.map=labMatTex;benchMatPad.roughness=.93;benchMatPad.needsUpdate=true;
+  // Reinforced perimeter and brushed front edge.
+  labBox(benchGroup,[1.43,.045,.025],[0,.758,.443],labTrim,.004);
+  labBox(benchGroup,[1.32,.13,.055],[0,.66,.34],labSteel,.008);
+  labLabel(benchGroup,'ZEE / DEFUSAL STATION 04',[.42,.075],[-.35,.66,.37],'#1b2c31','#a7bcb9');
+  for(const x of [-.64,.64])labBox(benchGroup,[.045,.035,.76],[x,.18,0],labSteel,.005);
+  labBox(benchGroup,[1.24,.035,.04],[0,.18,-.33],labSteel,.005);
+  // Two-stage articulated inspection light at the rear left.
+  labBox(benchGroup,[.12,.018,.11],[-.59,.814,-.29],labSteel,.006);
+  labBox(benchGroup,[.022,.36,.026],[-.59,1.00,-.29],labDark,.005);
+  const arm=labBox(benchGroup,[.025,.028,.29],[-.59,1.18,-.17],labTrim,.005);arm.rotation.x=-.2;
+  labBox(benchGroup,[.20,.045,.10],[-.55,1.17,-.035],labSteel,.01);
+  labBox(benchGroup,[.165,.005,.07],[-.55,1.144,-.035],labLampBulbMat);
+  // Angled diagnostic monitor at the back right, outside the interactive bay.
+  const mon=new THREE.Group();mon.position.set(.52,.89,-.28);mon.rotation.y=-.28;mon.rotation.x=-.12;benchGroup.add(mon);
+  labBox(mon,[.055,.17,.045],[0,.015,.015],labSteel,.006);
+  labBox(mon,[.22,.015,.15],[0,-.075,.035],labDark,.008);
+  labBox(mon,[.30,.17,.020],[0,.14,0],labDark,.008);
+  const screen=new THREE.Mesh(new THREE.PlaneGeometry(.278,.142),new THREE.MeshBasicMaterial({map:labMonitorTex,toneMapped:false}));screen.position.set(0,.14,.012);mon.add(screen);
+  // Parts tray and precision instruments. Clear of the real puzzle wires.
+  const tray=new THREE.Group();tray.position.set(-.49,.814,.18);tray.rotation.y=.10;benchGroup.add(tray);
+  labBox(tray,[.21,.014,.25],[0,0,0],labSteel,.007);
+  labBox(tray,[.19,.004,.23],[0,.007,0],labDark,.004);
+  for(let i=0;i<3;i++){
+    const tool=labBox(tray,[.014,.014,.12],[-.06+i*.055,.019,0],i===0?labAmber:labTrim,.004);tool.rotation.y=.11*(i-1);
+    labBox(tray,[.004,.005,.045],[-.06+i*.055,.018,-.08],labTrim,.001);
+  }
+  // Chassis machining details: keep all interactive geometry unchanged.
+  for(const m of [mainBody,bayBezel,bridgeBase,lcdBezel,timerBezel,meterBox]){
+    const p=m.geometry.parameters;
+    if(p.width){m.geometry.dispose();m.geometry=labBevel(p.width,p.height,p.depth,.004);}
+  }
+  gunmetalMat.color.setHex(0x4a5658);gunmetalMat.roughness=.43;gunmetalMat.metalness=.78;
+  for(const m of [gunmetalMat,darkSteelMat,aluminumMat]){m.bumpMap=labBrush;m.bumpScale=.00014;m.needsUpdate=true;}
+  const gasket=new THREE.MeshStandardMaterial({color:0x0e181b,roughness:.95});
+  labBox(casingGroup,[.564,.005,.365],[0,.015,0],gasket,.002);
+  // Painted caution stencil on the front face, avoiding the serial plate.
+  labLabel(casingGroup,'MK-IV / SHIELDED CORE',[.24,.028],[0,.055,.191],'#27393d','#b8c6c1');
+  for(const x of [-.245,.245]){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.013,.002,6,20),labTrim);ring.position.set(x,.061,.193);casingGroup.add(ring);
+  }
+  // Baked soft contact under the device.
+  const shadow=labCanvas(256,256,(g,w,h)=>{const gr=g.createRadialGradient(128,128,45,128,128,126);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.65,'rgba(0,0,0,.25)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+  const sm=new THREE.Mesh(new THREE.PlaneGeometry(.73,.52),new THREE.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}));sm.rotation.x=-Math.PI/2;sm.position.set(0,.001,0);bombRoot.add(sm);
+}
+function drawLabMonitor(elapsed, force=false) {
+  const tick=Math.floor(elapsed*5);if(!force&&tick===labMonitorTick)return;labMonitorTick=tick;
+  const g=labMonitorCtx,w=768,h=384;g.fillStyle='#08161d';g.fillRect(0,0,w,h);
+  const failed=gameState==='exploded',safe=gameState==='defused',accent=failed?'#ef8558':safe?'#74caa2':'#7fced0';
+  g.fillStyle='#122b34';g.fillRect(0,0,w,65);g.fillStyle=accent;g.font='700 27px monospace';g.fillText('STATION 04 / TELEMETRY',24,43);
+  g.fillStyle='#879ea8';g.font='18px monospace';g.fillText(failed?'SIGNAL LOST':safe?'CORE ISOLATED':'REMOTE LINK  /  ACTIVE',25,98);
+  g.strokeStyle='#20343e';g.lineWidth=1;for(let x=24;x<w;x+=40){g.beginPath();g.moveTo(x,125);g.lineTo(x,280);g.stroke();}
+  for(let y=125;y<285;y+=30){g.beginPath();g.moveTo(24,y);g.lineTo(w-24,y);g.stroke();}
+  g.strokeStyle=accent;g.lineWidth=3;g.beginPath();for(let i=0;i<180;i++){const x=25+i*4;
+    const phase=i*.12-elapsed*1.5;const y=204+(failed?Math.sin(i*3+elapsed)*2:Math.sin(phase)*20+Math.sin(phase*2.3)*9+Math.pow(Math.max(0,Math.sin(phase*.7)),22)*-42);
+    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);}g.stroke();
+  g.fillStyle=accent;g.font='700 24px monospace';g.fillText(failed?'EVENT: DETONATION':safe?'STATUS: NEUTRALIZED':'MONITORING / MK-IV',25,327);
+  g.fillStyle='#6e959d';g.font='17px monospace';g.fillText('ZEE LABS                    VISUAL V2',25,365);labMonitorTex.needsUpdate=true;
+}
+// Sparse dust in the work-light cone; one inexpensive draw call.
+const labDustGeo=new THREE.BufferGeometry();
+const labDustPositions=new Float32Array(90*3);const dustR=labRNG(555);
+for(let i=0;i<90;i++){labDustPositions[i*3]=(dustR()-.5)*2;labDustPositions[i*3+1]=.7+dustR()*1.1;labDustPositions[i*3+2]=(dustR()-.5)*1.2;}
+labDustGeo.setAttribute('position',new THREE.BufferAttribute(labDustPositions,3));
+const labDust=new THREE.Points(labDustGeo,new THREE.PointsMaterial({color:0xabbab9,size:.0015,transparent:true,opacity:.27,depthWrite:false}));worldRoot.add(labDust);
+let labOverview=false;
+function focusLabCamera(overview=false) {
+  if(renderer.xr.isPresenting)return;
+  restoreUnshakenCamera();
+  labOverview=overview;const off=worldRoot.position.y;
+  if(overview){camera.position.set(1.15,1.61+off,1.85);controls.target.set(0,1.05+off,-.26);}
+  else{camera.position.copy(DEFAULT_CAM_POS);camera.position.y+=off;controls.target.copy(DEFAULT_TARGET);controls.target.y+=off;}
+  camera.fov=44;camera.updateProjectionMatrix();controls.update();
+  const btn=document.getElementById('btn-view');if(btn)btn.textContent=overview?'Focus device':'View lab';
+}
+function applyLabQuality() {
+  const low=labSettings.quality==='balanced';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1.15:1.75));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  keyLight.shadow.mapSize.set(low?1024:2048,low?1024:2048);
+  if(keyLight.shadow.map){keyLight.shadow.map.dispose();keyLight.shadow.map=null;}
+  renderer.shadowMap.needsUpdate=true;
+  renderer.xr.setFoveation(low?.75:.5);
+  labDust.visible=!low&&!labSettings.reduced;
+  document.getElementById('btn-quality').textContent=low?'Graphics: Balanced':'Graphics: High';
+  document.getElementById('btn-comfort').textContent=labSettings.reduced?'Effects: Reduced':'Effects: Cinematic';
+  document.body.classList.toggle('reduced-effects',labSettings.reduced);
+  saveLabSettings();
+}
+function updateLabVisuals(dt, elapsed) {
+  drawLabMonitor(elapsed);
+  labLampLight.position.set(-.5,1.13+worldRoot.position.y,-.02);
+  const lost=gameState==='exploded';
+  labEmergencyMat.color.setHex(lost?0xc4492b:gameState==='defused'?0x54b88e:0x428780);
+  labLampLight.intensity=lost?(.42+.08*Math.sin(elapsed*4)):.8;
+  labDust.rotation.y=Math.sin(elapsed*.07)*.04;
+  // No fast warning flashes; a slow pulsing lamp remains readable and comfortable.
+  labLampBulbMat.color.setHex(lost?0xdda786:0xbadfe1);
+}
+buildContainmentLab();enhanceWorkbench();
+
+// V2 particle renderer: three pooled billboard batches + one spark draw + one debris draw.
+// All particle coordinates are worldRoot-local so standing height remains consistent.
+const fxGroup = new THREE.Group(); worldRoot.add(fxGroup);
+const sparks=[],shrapnel=[],smokePuffs=[],fireballLayers=[];
+let explosionTime=-1,camShakeAmp=0;
+const blastOrigin=new THREE.Vector3(0,.94,-.02);
+let demoBlast=false,pendingOutcome=null;
+const cameraShakeOffset=new THREE.Vector3();
+const _fxEye=new THREE.Vector3(),_fxTmp=new THREE.Object3D(),_fxColor=new THREE.Color();
+let secondaryHapticDone=false,smolderClock=0;
+const MAX_SPARKS=520,MAX_DEBRIS=64;
+function fxHash(x,y){const v=Math.sin(x*127.1+y*311.7+17.3)*43758.5453;return v-Math.floor(v);}
+function fxNoise(x,y){const ix=Math.floor(x),iy=Math.floor(y),a=x-ix,b=y-iy,u=a*a*(3-2*a),v=b*b*(3-2*b);
+  const n0=fxHash(ix,iy)*(1-u)+fxHash(ix+1,iy)*u,n1=fxHash(ix,iy+1)*(1-u)+fxHash(ix+1,iy+1)*u;return n0*(1-v)+n1*v;}
+const fxCloudTexture=labCanvas(256,256,(g,w,h)=>{
+  const im=g.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const nx=(x+.5)/w*2-1,ny=(y+.5)/h*2-1;
+    const n=.54*fxNoise(nx*3+4,ny*3+8)+.27*fxNoise(nx*7+11,ny*7)+.13*fxNoise(nx*16,ny*16+2)+.06*fxNoise(nx*35,ny*35);
+    const radius=Math.hypot(nx,ny);const edge=Math.max(0,Math.min(1,(.98-radius+(n-.5)*.32)*3.8));
+    const alpha=Math.pow(edge,1.5)*Math.min(1,.35+n*1.05);
+    const shade=Math.max(0,Math.min(1,.34+n*.57-ny*.15));const p=(y*w+x)*4;
+    im.data[p]=Math.round(shade*255);im.data[p+1]=im.data[p];im.data[p+2]=im.data[p];im.data[p+3]=Math.round(alpha*255);
+  }g.putImageData(im,0,0);
+},false);
+fxCloudTexture.generateMipmaps=true;
+class LabBillboards {
+  constructor(capacity,kind){
+    this.capacity=capacity;this.kind=kind;this.particles=[];
+    const base=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry();
+    g.index=base.index;g.setAttribute('position',base.attributes.position);g.setAttribute('uv',base.attributes.uv);
+    this.centers=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(THREE.DynamicDrawUsage);
+    this.data=new THREE.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(THREE.DynamicDrawUsage);
+    this.tints=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('pCenter',this.centers);g.setAttribute('pData',this.data);g.setAttribute('pTint',this.tints);g.instanceCount=0;
+    const mat=new THREE.ShaderMaterial({uniforms:{cloud:{value:fxCloudTexture},uTime:{value:0},kind:{value:kind}},
+      transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending,side:THREE.DoubleSide,forceSinglePass:true,
+      vertexShader:`attribute vec3 pCenter; attribute vec4 pData; attribute vec3 pTint;
+        varying vec2 vUv; varying vec4 vData; varying vec3 vTint; varying float vDepth;
+        void main(){vUv=uv;vData=pData;vTint=pTint;
+          vec4 center=modelViewMatrix*vec4(pCenter,1.0);
+          float c=cos(pData.y),s=sin(pData.y);
+          center.xy+=mat2(c,-s,s,c)*position.xy*pData.x;
+          vDepth=-center.z;gl_Position=projectionMatrix*center;}`,
+      fragmentShader:`uniform sampler2D cloud;uniform float uTime;uniform float kind;
+        varying vec2 vUv;varying vec4 vData;varying vec3 vTint;varying float vDepth;
+        void main(){
+          vec2 uv=vUv;uv.x+=sin(uv.y*14.0+uTime*2.1+vData.y)*.012;
+          vec4 n=texture2D(cloud,uv);float a=n.a*vData.z;
+          // Fade particles very close to the head, rather than filling one eye.
+          a*=smoothstep(.06,.22,vDepth);
+          vec3 col;
+          if(kind<.5){
+            float hot=clamp(vData.w*.86+n.r*.64-.27,0.0,1.0);
+            vec3 dark=vec3(.10,.022,.008),red=vec3(.85,.065,.007),orange=vec3(2.4,.48,.025),yellow=vec3(4.0,2.3,.52);
+            col=mix(dark,red,smoothstep(.08,.38,hot));
+            col=mix(col,orange,smoothstep(.30,.65,hot));col=mix(col,yellow,smoothstep(.67,.98,hot));
+            a*=smoothstep(.14,.44,n.r+vData.w*.21);
+          }else{
+            col=vTint*(.47+n.r*.9);
+            col+=vec3(.36,.085,.015)*vData.w*n.r;
+          }
+          if(a<.008)discard;
+          gl_FragColor=vec4(col,a);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`});
+    this.mesh=new THREE.Mesh(g,mat);this.mesh.frustumCulled=false;this.mesh.renderOrder=kind<.5?3:4;
+    fxGroup.add(this.mesh);
+  }
+  add(p){if(this.particles.length<this.capacity)this.particles.push(p);}
+  clear(){this.particles.length=0;this.mesh.geometry.instanceCount=0;this.mesh.visible=false;}
+  update(dt,eye,time){
+    const a=this.particles;
+    for(let i=a.length-1;i>=0;i--){const p=a[i];p.age+=dt;if(p.age>p.life){a.splice(i,1);continue;}
+      if(p.age<0)continue;
+      p.pos.addScaledVector(p.vel,dt);p.vel.x*=Math.exp(-dt*p.drag);p.vel.z*=Math.exp(-dt*p.drag);
+      p.vel.y+=dt*p.lift;p.angle+=dt*p.spin;
+    }
+    a.sort((p,q)=>q.pos.distanceToSquared(eye)-p.pos.distanceToSquared(eye));
+    let k=0;
+    for(const p of a){if(p.age<0)continue;const f=p.age/p.life;
+      const grow=1-Math.exp(-p.age*(this.kind<.5?7:1.2));
+      const size=p.size+(p.maxSize-p.size)*grow;
+      const fadeIn=Math.min(1,p.age/(this.kind<.5?.035:.23));
+      const opacity=p.opacity*fadeIn*Math.pow(Math.max(0,1-f),this.kind<.5?1.1:.8);
+      this.centers.setXYZ(k,p.pos.x,p.pos.y,p.pos.z);
+      this.data.setXYZW(k,size,p.angle,opacity,p.heat*Math.pow(1-f,2));
+      this.tints.setXYZ(k,p.tint[0],p.tint[1],p.tint[2]);k++;
+    }
+    this.mesh.visible=k>0;this.mesh.geometry.instanceCount=k;
+    this.centers.needsUpdate=true;this.data.needsUpdate=true;this.tints.needsUpdate=true;
+    this.mesh.material.uniforms.uTime.value=time;
+  }
+}
+const blastFire=new LabBillboards(42,0),blastSmoke=new LabBillboards(78,1),blastDust=new LabBillboards(32,2);
+const sparkPositions=new Float32Array(MAX_SPARKS*6),sparkColors=new Float32Array(MAX_SPARKS*6);
+const sparkGeometry=new THREE.BufferGeometry();
+sparkGeometry.setAttribute('position',new THREE.BufferAttribute(sparkPositions,3).setUsage(THREE.DynamicDrawUsage));
+sparkGeometry.setAttribute('color',new THREE.BufferAttribute(sparkColors,3).setUsage(THREE.DynamicDrawUsage));sparkGeometry.setDrawRange(0,0);
+const sparkLines=new THREE.LineSegments(sparkGeometry,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+sparkLines.frustumCulled=false;sparkLines.renderOrder=5;fxGroup.add(sparkLines);
+const debrisMat=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.72,roughness:.57});
+const debrisMesh=new THREE.InstancedMesh(labBevel(1,1,1,.08),debrisMat,MAX_DEBRIS);
+debrisMesh.count=0;debrisMesh.frustumCulled=false;debrisMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);fxGroup.add(debrisMesh);
+function spawnSparks(worldPos,count=26,speed=2.4,huge=false){
+  const quality=labSettings.quality==='balanced'?.62:1,comfort=labSettings.reduced?.42:1;
+  count=Math.ceil(count*quality*comfort);
+  for(let i=0;i<count&&sparks.length<MAX_SPARKS;i++){
+    const a=Math.random()*Math.PI*2,sp=speed*(.35+Math.random()*.85);
+    sparks.push({pos:worldPos.clone(),vel:new THREE.Vector3(Math.cos(a)*sp,(huge?.4:.2)+Math.random()*sp,Math.sin(a)*sp),age:0,life:(huge?1.1:.32)+Math.random()*(huge?1.8:.46),trail:huge?.018:.009});
+  }
+}
+function fxPuff(pos,vel,size,maxSize,life,heat,delay=0,kind=0){
+  return {pos:pos.clone(),vel:vel.clone(),size,maxSize,life,heat,age:-delay,angle:Math.random()*6.28,spin:(Math.random()-.5)*.7,
+    opacity:kind===0?.90:kind===1?.58:.24,tint:kind===2?[.28,.25,.20]:[.105,.121,.128],drag:kind===0?1.4:1.0,lift:kind===0?.12:.04};
+}
+const shockMaterial=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  uniforms:{opacity:{value:0}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`uniform float opacity;varying vec2 vUv;void main(){float r=length(vUv-.5);float ring=exp(-pow((r-.39)*43.0,2.0));float a=ring*opacity; if(a<.002)discard;gl_FragColor=vec4(.95,.59,.25,a);
+  #include <colorspace_fragment>
+  }`});
+const shockRing=new THREE.Mesh(new THREE.PlaneGeometry(1,1),shockMaterial);shockRing.rotation.x=-Math.PI/2;shockRing.visible=false;fxGroup.add(shockRing);
+const glowTexture=labCanvas(128,128,(g,w,h)=>{const d=g.createRadialGradient(64,64,0,64,64,64);d.addColorStop(0,'rgba(255,225,140,1)');d.addColorStop(.2,'rgba(255,171,60,.7)');d.addColorStop(.5,'rgba(255,90,15,.18)');d.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=d;g.fillRect(0,0,w,h);});
+const blastGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));blastGlow.visible=false;blastGlow.renderOrder=2;fxGroup.add(blastGlow);
+const scorchTexture=labCanvas(512,512,(g,w,h)=>{
+  const r=labRNG(185),d=g.createRadialGradient(256,256,30,256,256,250);d.addColorStop(0,'rgba(3,4,4,.99)');d.addColorStop(.4,'rgba(12,9,6,.85)');d.addColorStop(.75,'rgba(25,15,6,.38)');d.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=d;g.fillRect(0,0,w,h);
+  for(let i=0;i<90;i++){const a=r()*6.28,ra=50+r()*170;g.strokeStyle=`rgba(6,5,4,${.10+r()*.25})`;g.lineWidth=1+r()*5;g.beginPath();g.moveTo(256+Math.cos(a)*ra,256+Math.sin(a)*ra);g.lineTo(256+Math.cos(a)*(ra+40),256+Math.sin(a)*(ra+40));g.stroke();}
+});
+const scorchMesh=new THREE.Mesh(new THREE.PlaneGeometry(.98,.66),new THREE.MeshBasicMaterial({map:scorchTexture,transparent:true,depthWrite:false}));
+scorchMesh.rotation.x=-Math.PI/2;scorchMesh.position.set(0,.003,0);scorchMesh.visible=false;bombRoot.add(scorchMesh);
+const wreckageGroup=new THREE.Group();wreckageGroup.visible=false;bombRoot.add(wreckageGroup);
+const wreckCharMat=new THREE.MeshStandardMaterial({color:0x151919,metalness:.48,roughness:.87,bumpMap:labBrush,bumpScale:.0007});
+const wreckEmberMat=new THREE.MeshStandardMaterial({color:0x32130a,emissive:0xd7480c,emissiveIntensity:1,metalness:.15,roughness:.95});
+labBox(wreckageGroup,[.46,.019,.29],[0,.015,0],wreckCharMat,.004);
+const wreckR=labRNG(234);
+for(let i=0;i<18;i++){
+  const m=labBox(wreckageGroup,[.025+wreckR()*.07,.006+wreckR()*.018,.02+wreckR()*.065],[(wreckR()-.5)*.39,.028+wreckR()*.025,(wreckR()-.5)*.24],i%4===0?wreckEmberMat:wreckCharMat,.003);
+  m.rotation.set((wreckR()-.5)*.5,wreckR()*6.28,(wreckR()-.5)*.3);
+}
+function restoreUnshakenCamera(){
+  if(cameraShakeOffset.lengthSq()>0){camera.position.sub(cameraShakeOffset);cameraShakeOffset.set(0,0,0);camera.updateMatrixWorld();}
+}
+function clearExplosionFX(){
+  restoreUnshakenCamera();explosionTime=-1;camShakeAmp=0;pendingOutcome=null;secondaryHapticDone=false;smolderClock=0;
+  blastLight.intensity=0;document.getElementById('blast-flash').style.opacity='0';
+  sparks.length=0;shrapnel.length=0;smokePuffs.length=0;fireballLayers.length=0;
+  blastFire.clear();blastSmoke.clear();blastDust.clear();debrisMesh.count=0;sparkGeometry.setDrawRange(0,0);
+  shockRing.visible=false;blastGlow.visible=false;scorchMesh.visible=false;wreckageGroup.visible=false;casingGroup.visible=true;
+  if(!renderer.xr.isPresenting&&camera.fov!==44){camera.fov=44;camera.updateProjectionMatrix();}
+}
+function triggerMassiveExplosion(){
+  clearExplosionFX();explosionTime=0;camShakeAmp=labSettings.reduced?0:.010;
+  sfx.playExplosion();pulseVRHaptics(0,labSettings.reduced?.25:.75,190);pulseVRHaptics(1,labSettings.reduced?.25:.75,190);
+  casingGroup.visible=false;snipReticle.visible=false;scorchMesh.visible=true;wreckageGroup.visible=true;
+  // World-space light, corrected for raised workbench posture.
+  blastLight.position.copy(blastOrigin);worldRoot.localToWorld(blastLight.position);blastLight.intensity=14;
+  shockRing.position.copy(blastOrigin);shockRing.position.y=.824;shockRing.visible=!labSettings.reduced;shockRing.scale.setScalar(.2);
+  blastGlow.position.copy(blastOrigin);blastGlow.visible=true;blastGlow.material.opacity=labSettings.reduced?.15:.8;
+  const balanced=labSettings.quality==='balanced',fireCount=labSettings.reduced?12:balanced?22:34,smokeCount=labSettings.reduced?14:balanced?32:48;
+  // Irregular lobes travel out from the core, then curl upward and cool.
+  for(let i=0;i<fireCount;i++){
+    const a=i*2.39996,tilt=.18+Math.random()*.85,r=.08+Math.random()*.12;
+    const v=new THREE.Vector3(Math.cos(a)*(.2+Math.random()*.65),tilt,Math.sin(a)*(.2+Math.random()*.65));
+    const p=blastOrigin.clone().add(new THREE.Vector3(Math.cos(a)*r,Math.random()*.055,Math.sin(a)*r));
+    blastFire.add(fxPuff(p,v,.07,.33+Math.random()*.36,.6+Math.random()*1.0,.65+Math.random()*.4,i<5?0:Math.random()*.22,0));
+  }
+  for(let i=0;i<smokeCount;i++){
+    const a=i*2.39996,p=blastOrigin.clone().add(new THREE.Vector3(Math.cos(a)*.12,Math.random()*.09,Math.sin(a)*.12));
+    const v=new THREE.Vector3(Math.cos(a)*(.1+Math.random()*.32),.16+Math.random()*.33,Math.sin(a)*(.1+Math.random()*.32));
+    blastSmoke.add(fxPuff(p,v,.10,.46+Math.random()*.5,3.4+Math.random()*2.6,.55,.12+Math.random()*.48,1));
+  }
+  if(!labSettings.reduced)for(let i=0;i<(balanced?12:22);i++){
+    const a=i/22*Math.PI*2,v=new THREE.Vector3(Math.cos(a)*1.1,.03,Math.sin(a)*1.1);
+    const p=new THREE.Vector3(Math.cos(a)*.2,.837,-.02+Math.sin(a)*.16);
+    blastDust.add(fxPuff(p,v,.08,.54,1.4+Math.random()*.8,0,.08,2));
+  }
+  const palette=[0x495459,0x172326,0x969e9b,0x98743b,0x263f35,0x203548];
+  const count=labSettings.reduced?20:balanced?36:56;
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2,speed=.65+Math.random()*2.4;
+    shrapnel.push({pos:blastOrigin.clone().add(new THREE.Vector3((Math.random()-.5)*.35,Math.random()*.06,(Math.random()-.5)*.2)),
+      vel:new THREE.Vector3(Math.cos(a)*speed,1.2+Math.random()*2.7,Math.sin(a)*speed),rot:new THREE.Euler(Math.random()*3,Math.random()*3,Math.random()*3),
+      spin:new THREE.Vector3((Math.random()-.5)*16,(Math.random()-.5)*16,(Math.random()-.5)*16),
+      scale:new THREE.Vector3(.012+Math.random()*.047,.004+Math.random()*.013,.015+Math.random()*.045),sleep:false});
+    debrisMesh.setColorAt(i,_fxColor.setHex(palette[i%palette.length]));
+  }
+  debrisMesh.count=count;if(debrisMesh.instanceColor)debrisMesh.instanceColor.needsUpdate=true;
+  spawnSparks(blastOrigin,340,3.6,true);
+}
+function updateExplosionAndParticles(dt){
+  // Pooled streak sparks: short trails and physically directed falls, not cubes.
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.age+=dt;if(s.age>=s.life){sparks.splice(i,1);continue;}
+    const previousY=s.pos.y;s.vel.y-=7.5*dt;s.pos.addScaledVector(s.vel,dt);
+    const onBench=Math.abs(s.pos.x)<.71&&Math.abs(s.pos.z)<.44&&previousY>=.803;
+    const ground=onBench?.805:-worldRoot.position.y+.008;
+    if(s.pos.y<ground){s.pos.y=ground;s.vel.y=Math.abs(s.vel.y)*.28;s.vel.x*=.72;s.vel.z*=.72;}
+  }
+  for(let i=0;i<sparks.length;i++){const s=sparks[i],f=s.age/s.life,k=i*6;
+    sparkPositions[k]=s.pos.x;sparkPositions[k+1]=s.pos.y;sparkPositions[k+2]=s.pos.z;
+    sparkPositions[k+3]=s.pos.x-s.vel.x*s.trail;sparkPositions[k+4]=s.pos.y-s.vel.y*s.trail-.003;sparkPositions[k+5]=s.pos.z-s.vel.z*s.trail;
+    const fade=Math.pow(1-f,.65),g=Math.max(.08,1-f*1.55),b=Math.max(.015,.65-f*2.2);
+    sparkColors[k]=fade*2;sparkColors[k+1]=fade*g*1.7;sparkColors[k+2]=fade*b;
+    sparkColors[k+3]=fade*.35;sparkColors[k+4]=fade*g*.18;sparkColors[k+5]=fade*b*.1;
+  }
+  sparkGeometry.setDrawRange(0,sparks.length*2);sparkGeometry.attributes.position.needsUpdate=true;sparkGeometry.attributes.color.needsUpdate=true;
+  for(let i=0;i<shrapnel.length;i++){const d=shrapnel[i];
+    if(!d.sleep){
+      const previousY=d.pos.y;d.vel.y-=9.81*dt;d.pos.addScaledVector(d.vel,dt);d.rot.x+=d.spin.x*dt;d.rot.y+=d.spin.y*dt;d.rot.z+=d.spin.z*dt;
+      const onBench=Math.abs(d.pos.x)<.70&&Math.abs(d.pos.z)<.435&&previousY>=.803+d.scale.y*.5;
+      const ground=(onBench?.805:-worldRoot.position.y+.009)+d.scale.y*.5;
+      if(d.pos.y<ground){d.pos.y=ground;d.vel.y=Math.abs(d.vel.y)*.3;d.vel.x*=.7;d.vel.z*=.7;d.spin.multiplyScalar(.60);
+        if(d.vel.lengthSq()<.012){d.sleep=true;d.rot.x=0;d.rot.z=0;}}
+      // Containment-room walls: fragments do not travel through the room.
+      if(Math.abs(d.pos.x)>3.34){d.pos.x=Math.sign(d.pos.x)*3.34;d.vel.x*=-.24;}
+      if(d.pos.z<-2.63||d.pos.z>3.75){d.pos.z=THREE.MathUtils.clamp(d.pos.z,-2.63,3.75);d.vel.z*=-.24;}
+    }
+    _fxTmp.position.copy(d.pos);_fxTmp.rotation.copy(d.rot);_fxTmp.scale.copy(d.scale);_fxTmp.updateMatrix();debrisMesh.setMatrixAt(i,_fxTmp.matrix);
+  }
+  if(shrapnel.length)debrisMesh.instanceMatrix.needsUpdate=true;
+  const activeCam=renderer.xr.isPresenting?renderer.xr.getCamera():camera;
+  activeCam.getWorldPosition(_fxEye);fxGroup.worldToLocal(_fxEye);
+  const time=Math.max(0,explosionTime);
+  blastFire.update(dt,_fxEye,time);blastSmoke.update(dt,_fxEye,time);blastDust.update(dt,_fxEye,time);
+  if(explosionTime<0)return;
+  explosionTime+=dt;const t=explosionTime;
+  if(!secondaryHapticDone&&t>.23){secondaryHapticDone=true;pulseVRHaptics(0,labSettings.reduced?.1:.3,80);pulseVRHaptics(1,labSettings.reduced?.1:.3,80);}
+  // One subdued flash; headset feedback comes from world lighting only.
+  const flash=labSettings.reduced||renderer.xr.isPresenting?0:.34*Math.exp(-t*20);
+  document.getElementById('blast-flash').style.opacity=String(flash);
+  blastLight.position.copy(blastOrigin);worldRoot.localToWorld(blastLight.position);
+  blastLight.intensity=(labSettings.reduced?7:14)*Math.exp(-t*3.4)+Math.max(0,1-t/6)*.28;
+  blastLight.color.setHex(t<.12?0xffda8b:0xff7729);
+  shockRing.visible=!labSettings.reduced&&t<.65;shockRing.scale.setScalar(.25+t*6.8);shockMaterial.uniforms.opacity.value=.22*Math.max(0,1-t/.65);
+  blastGlow.visible=t<.8;blastGlow.scale.setScalar(.16+1.5*(1-Math.exp(-t*6)));blastGlow.material.opacity=(labSettings.reduced?.13:.62)*Math.exp(-t*6);
+  wreckEmberMat.emissiveIntensity=Math.max(.04,(.7+.12*Math.sin(t*7))*Math.exp(-t*.3));
+  if(t>.9&&t<9){smolderClock+=dt;const interval=labSettings.reduced?.7:.28;if(smolderClock>interval){smolderClock=0;
+    const p=blastOrigin.clone().add(new THREE.Vector3((Math.random()-.5)*.2,-.085,(Math.random()-.5)*.15));
+    blastSmoke.add(fxPuff(p,new THREE.Vector3(.025,.17,.018),.04,.25,2.6,0,0,1));}}
+  if(!renderer.xr.isPresenting&&!labSettings.reduced&&t<1.2){
+    const amp=camShakeAmp*Math.exp(-t*4);cameraShakeOffset.set(Math.sin(t*81)*amp,Math.cos(t*69)*amp*.75,0);camera.position.add(cameraShakeOffset);
+  }
+}
+
+// ============================================================================
+// 7. 10-LEVEL ZERO-GUESSWORK CAMPAIGN GENERATOR
+// ============================================================================
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildLevelConfig(levelNum) {
+  const paletteKeys = Object.keys(WIRE_COLORS);
+  const randSN = (forceParity = null) => {
+    const d1 = Math.floor(Math.random() * 9) + 1;
+    const d2 = Math.floor(Math.random() * 10);
+    const d3 = Math.floor(Math.random() * 10);
+    let d4 = Math.floor(Math.random() * 10);
+    if (forceParity === 'even') d4 = (Math.floor(Math.random() * 5) * 2);
+    if (forceParity === 'odd') d4 = (Math.floor(Math.random() * 5) * 2 + 1);
+    return `MK4-${d1}${d2}${d3}${d4}`;
+  };
+
+  let title = '', clue = '', timeLimit = 50, wireCount = 2;
+  let sn = randSN();
+  let wires = []; // { colorKey, leftIdx, rightIdx, volts, ledMode, ledColor }
+  let solutionOrder = []; // array of wire indices in required cut order
+  let stroopSpec = null;
+
+  const makeWires = (count, colors, rightSlots, voltsArr, ledArr) => {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      out.push({
+        id: i,
+        colorKey: colors[i],
+        colorObj: WIRE_COLORS[colors[i]],
+        leftIdx: i,
+        rightIdx: rightSlots[i],
+        volts: voltsArr[i],
+        ledMode: ledArr[i].mode,   // 'off' | 'solid' | 'blink'
+        ledColor: ledArr[i].color  // hex
+      });
+    }
+    return out;
+  };
+
+  if (levelNum === 1) {
+    title = 'ORIENTATION';
+    wireCount = 2; timeLimit = 45;
+    const cols = shuffle(['RED', 'BLUE']);
+    const rSlots = shuffle([0, 1]);
+    wires = makeWires(2, cols, rSlots, [5.2, 11.8], [{ mode: 'solid', color: 0x22c55e }, { mode: 'solid', color: 0x22c55e }]);
+    const target = wires.find(w => w.rightIdx === 0);
+    solutionOrder = [target.id];
+    clue = 'Trace the cables. Cut the wire connected to terminal R1.';
+  }
+  else if (levelNum === 2) {
+    title = 'SIGNAL LOCK';
+    wireCount = 3; timeLimit = 50;
+    const cols = shuffle(['RED', 'GREEN', 'YELLOW']);
+    const rSlots = shuffle([0, 1, 2]);
+    const targetIdx = Math.floor(Math.random() * 3);
+    const leds = [0, 1, 2].map(i => i === targetIdx ? { mode: 'blink', color: 0xef4444 } : { mode: 'solid', color: 0x22c55e });
+    wires = makeWires(3, cols, rSlots, [4.8, 9.1, 12.4], leds);
+    solutionOrder = [targetIdx];
+    clue = 'Inspect the left terminal LEDs. Cut the wire with the BLINKING RED LED.';
+  }
+  else if (levelNum === 3) {
+    title = 'SERIAL PROTOCOL';
+    wireCount = 4; timeLimit = 55;
+    const isEven = Math.random() < 0.5;
+    sn = randSN(isEven ? 'even' : 'odd');
+    const cols = shuffle(['BLUE', 'YELLOW', 'RED', 'GREEN']);
+    const rSlots = shuffle([0, 1, 2, 3]);
+    const leds = cols.map(() => ({ mode: 'solid', color: 0x38bdf8 }));
+    wires = makeWires(4, cols, rSlots, [6.2, 8.5, 11.0, 14.2], leds);
+    const target = wires.find(w => w.colorKey === (isEven ? 'BLUE' : 'YELLOW'));
+    solutionOrder = [target.id];
+    clue = 'Check S/N plate below. If last digit is EVEN cut BLUE; if ODD cut YELLOW.';
+  }
+  else if (levelNum === 4) {
+    title = 'OVERLAP TRACE';
+    wireCount = 4; timeLimit = 60;
+    const cols = shuffle(['ORANGE', 'PURPLE', 'CYAN', 'WHITE']);
+    // Guarantee non-trivial crossing so L4 crosses to R1
+    const others = shuffle([1, 2, 3]);
+    const rSlots = [others[0], others[1], others[2], 0];
+    const leds = cols.map(() => ({ mode: 'solid', color: 0xf59e0b }));
+    wires = makeWires(4, cols, rSlots, [7.4, 10.3, 5.1, 13.6], leds);
+    solutionOrder = [3];
+    clue = 'Wires weave over/under in 3D. Cut the wire routed from L4 to R1.';
+  }
+  else if (levelNum === 5) {
+    title = 'HIGH VOLTAGE';
+    wireCount = 5; timeLimit = 65;
+    const cols = shuffle(['RED', 'BLUE', 'GREEN', 'ORANGE', 'WHITE']);
+    const rSlots = shuffle([0, 1, 2, 3, 4]);
+    const hotIdx = Math.floor(Math.random() * 5);
+    const volts = [0,1,2,3,4].map(i => i === hotIdx ? +(19.6 + Math.random()*3.2).toFixed(1) : +(3.2 + Math.random()*9.5).toFixed(1));
+    const leds = cols.map(() => ({ mode: 'solid', color: 0x22c55e }));
+    wires = makeWires(5, cols, rSlots, volts, leds);
+    solutionOrder = [hotIdx];
+    clue = 'Use VOLTAGE PROBE (Right-Click / L-Hand). Cut the wire over 18.0V.';
+  }
+  else if (levelNum === 6) {
+    title = 'DUAL SEQUENCE';
+    wireCount = 5; timeLimit = 70;
+    const cols = shuffle(['GREEN', 'RED', 'BLUE', 'YELLOW', 'PURPLE']);
+    const rSlots = shuffle([0, 1, 2, 3, 4]);
+    const leds = cols.map(() => ({ mode: 'solid', color: 0x38bdf8 }));
+    wires = makeWires(5, cols, rSlots, [5.5, 9.0, 12.1, 6.4, 14.0], leds);
+    const w1 = wires.find(w => w.colorKey === 'GREEN');
+    const w2 = wires.find(w => w.colorKey === 'RED');
+    solutionOrder = [w1.id, w2.id];
+    clue = 'Cut TWO wires in exact order: 1st GREEN, then 2nd RED.';
+  }
+  else if (levelNum === 7) {
+    title = 'STROOP OVERRIDE';
+    wireCount = 6; timeLimit = 75;
+    const cols = shuffle(['RED', 'BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'PURPLE']);
+    const rSlots = shuffle([0, 1, 2, 3, 4, 5]);
+    const inkKey = cols[Math.floor(Math.random() * cols.length)];
+    const wordChoices = cols.filter(c => c !== inkKey);
+    const wordKey = wordChoices[Math.floor(Math.random() * wordChoices.length)];
+    stroopSpec = { wordText: wordKey, inkHex: WIRE_COLORS[inkKey].css };
+    const leds = cols.map(() => ({ mode: 'solid', color: 0xf59e0b }));
+    wires = makeWires(6, cols, rSlots, [4.2, 7.8, 11.2, 6.0, 13.5, 8.9], leds);
+    const target = wires.find(w => w.colorKey === inkKey);
+    solutionOrder = [target.id];
+    clue = 'Cut the wire matching the INK COLOR below — NOT the written word!';
+  }
+  else if (levelNum === 8) {
+    title = 'DEAD-LINE ISOLATION';
+    wireCount = 6; timeLimit = 80;
+    const cols = shuffle(['RED', 'BLUE', 'GREEN', 'YELLOW', 'CYAN', 'WHITE']);
+    const rSlots = shuffle([0, 1, 2, 3, 4, 5]);
+    const deadIdx = Math.floor(Math.random() * 6);
+    const volts = [0,1,2,3,4,5].map(i => i === deadIdx ? 0.0 : +(4.8 + Math.random()*11.4).toFixed(1));
+    const leds = cols.map(() => ({ mode: 'solid', color: 0x38bdf8 }));
+    wires = makeWires(6, cols, rSlots, volts, leds);
+    solutionOrder = [deadIdx];
+    clue = 'Probe every cable. Cut the ONLY dead wire reading exactly 0.0V.';
+  }
+  else if (levelNum === 9) {
+    title = 'PRIORITY MATRIX';
+    wireCount = 7; timeLimit = 85;
+    const cols = shuffle(paletteKeys).slice(0, 7);
+    const rSlots = shuffle([0, 1, 2, 3, 4, 5, 6]);
+    const pair = shuffle([0, 1, 2, 3, 4, 5, 6]);
+    const targetIdx = pair[0];
+    const decoyGreenIdx = pair[1];
+    const leds = [0,1,2,3,4,5,6].map(i => {
+      if (i === targetIdx || i === decoyGreenIdx) return { mode: 'solid', color: 0x22c55e };
+      return i % 2 === 0 ? { mode: 'blink', color: 0xef4444 } : { mode: 'solid', color: 0xf59e0b };
+    });
+    const volts = [0,1,2,3,4,5,6].map(i => {
+      if (i === targetIdx) return +(15.4 + Math.random()*4.2).toFixed(1);
+      if (i === decoyGreenIdx) return +(4.1 + Math.random()*5.2).toFixed(1);
+      return +(14.2 + Math.random()*6.0).toFixed(1);
+    });
+    wires = makeWires(7, cols, rSlots, volts, leds);
+    solutionOrder = [targetIdx];
+    clue = 'Cut the wire with a SOLID GREEN LED whose voltage is ABOVE 12.0V.';
+  }
+  else {
+    title = 'OMEGA PROTOCOL';
+    wireCount = 8; timeLimit = 95;
+    const cols = shuffle(paletteKeys);
+    const rSlots = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
+    // Guarantee 3 strictly distinct targets:
+    // 1st: highest voltage (>20V)
+    // 2nd: ends at R8 (rightIdx === 7)
+    // 3rd: blinking amber LED
+    const r8WireIdx = rSlots.indexOf(7);
+    const others = shuffle([0,1,2,3,4,5,6,7].filter(i => i !== r8WireIdx));
+    const hotIdx = others[0];
+    const blinkIdx = others[1];
+    const volts = [0,1,2,3,4,5,6,7].map(i => i === hotIdx ? +(21.4 + Math.random()*2.1).toFixed(1) : +(3.8 + Math.random()*11.5).toFixed(1));
+    const leds = [0,1,2,3,4,5,6,7].map(i => i === blinkIdx ? { mode: 'blink', color: 0xf59e0b } : { mode: 'solid', color: 0x22c55e });
+    wires = makeWires(8, cols, rSlots, volts, leds);
+    solutionOrder = [hotIdx, r8WireIdx, blinkIdx];
+    clue = 'Cut 3 in order: 1st >20V wire, 2nd wire ending at R8, 3rd BLINKING AMBER LED.';
+  }
+
+  return { id: levelNum, title, clue, timeLimit, sn, wireCount, wires, solutionOrder, stroopSpec };
+}
+
+// ============================================================================
+// 8. BUILD LEVEL GEOMETRY (TERMINALS, LEDs, LABELS & COLLISION-FREE WIRES)
+// ============================================================================
+let currentLevel = 1;
+let levelConfig = null;
+let gameState = 'menu'; // 'menu' | 'playing' | 'defused' | 'exploded'
+let timeLeft = 45;
+let strikes = 0;
+let stepIndex = 0;
+let lastTickSecond = -1;
+
+function clearWireBay() {
+  for (const ch of activeChains) ch.dispose();
+  activeChains = [];
+  wireHitMeshes = [];
+  terminalLEDs = [];
+  while (wireBayGroup.children.length > 0) {
+    const obj = wireBayGroup.children[0];
+    wireBayGroup.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      if (obj.material.map) obj.material.map.dispose();
+      obj.material.dispose();
+    }
+  }
+}
+
+function buildWireBay(cfg) {
+  clearWireBay();
+  const n = cfg.wireCount;
+  const zMin = -0.072;
+  const zMax = 0.116;
+  const slotZ = (idx) => n === 1 ? 0.022 : zMin + (idx / (n - 1)) * (zMax - zMin);
+
+  const termBlockGeo = new THREE.BoxGeometry(0.024, 0.018, 0.020);
+  const screwGeo = new THREE.CylinderGeometry(0.0042, 0.0042, 0.006, 10);
+  const ledGeo = new THREE.SphereGeometry(0.0048, 12, 12);
+
+  // Build Left & Right Terminals + Labels + Status LEDs
+  for (let i = 0; i < n; i++) {
+    const z = slotZ(i);
+
+    // Left terminal block
+    const lBlock = new THREE.Mesh(termBlockGeo, darkSteelMat);
+    lBlock.position.set(-0.184, PCB_FLOOR_Y + 0.008, z);
+    wireBayGroup.add(lBlock);
+    const lScrew = new THREE.Mesh(screwGeo, aluminumMat);
+    lScrew.position.set(-0.184, PCB_FLOOR_Y + 0.019, z);
+    wireBayGroup.add(lScrew);
+
+    // Left label L1..Ln
+    const lLbl = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.026, 0.015),
+      new THREE.MeshBasicMaterial({ map: createLabelTexture(`L${i + 1}`, '#0f172a', '#e2e8f0') })
+    );
+    lLbl.rotation.x = -Math.PI / 2;
+    lLbl.position.set(-0.214, PCB_FLOOR_Y + 0.001, z);
+    wireBayGroup.add(lLbl);
+
+    // Left Terminal LED
+    const wSpec = cfg.wires[i];
+    const ledMat = new THREE.MeshStandardMaterial({
+      color: wSpec.ledColor, emissive: wSpec.ledColor,
+      emissiveIntensity: wSpec.ledMode === 'off' ? 0 : 1.35, roughness: 0.25
+    });
+    const ledMesh = new THREE.Mesh(ledGeo, ledMat);
+    ledMesh.position.set(-0.168, PCB_FLOOR_Y + 0.017, z);
+    wireBayGroup.add(ledMesh);
+    terminalLEDs.push({ mat: ledMat, mode: wSpec.ledMode, color: wSpec.ledColor });
+
+    // Right terminal block
+    const rBlock = new THREE.Mesh(termBlockGeo, darkSteelMat);
+    rBlock.position.set(0.184, PCB_FLOOR_Y + 0.008, z);
+    wireBayGroup.add(rBlock);
+    const rScrew = new THREE.Mesh(screwGeo, aluminumMat);
+    rScrew.position.set(0.184, PCB_FLOOR_Y + 0.019, z);
+    wireBayGroup.add(rScrew);
+
+    // Right label R1..Rn
+    const rLbl = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.026, 0.015),
+      new THREE.MeshBasicMaterial({ map: createLabelTexture(`R${i + 1}`, '#0f172a', '#e2e8f0') })
+    );
+    rLbl.rotation.x = -Math.PI / 2;
+    rLbl.position.set(0.214, PCB_FLOOR_Y + 0.001, z);
+    wireBayGroup.add(rLbl);
+  }
+
+  // Create Solid-Core Wires with layered 3D arches
+  for (let i = 0; i < n; i++) {
+    const wSpec = cfg.wires[i];
+    const zStart = slotZ(wSpec.leftIdx);
+    const zEnd = slotZ(wSpec.rightIdx);
+    const crossingDelta = Math.abs(wSpec.leftIdx - wSpec.rightIdx);
+    // Distinct arch heights so crossing wires naturally weave over/under
+    const archHeight = 0.022 + (i % 3) * 0.016 + crossingDelta * 0.0065;
+    const zCurveBias = ((i % 2 === 0 ? 1 : -1) * 0.012);
+
+    const pts = [];
+    for (let k = 0; k < NODES_PER_WIRE; k++) {
+      const t = k / (NODES_PER_WIRE - 1);
+      const x = -0.172 + t * 0.344;
+      const smoothT = t * t * (3 - 2 * t);
+      const z = zStart + (zEnd - zStart) * smoothT + Math.sin(t * Math.PI) * zCurveBias;
+      const y = PCB_FLOOR_Y + 0.012 + Math.sin(t * Math.PI) * archHeight;
+      pts.push(new THREE.Vector3(x, y, z));
+    }
+    const chain = new WireChain(wSpec, pts, false);
+    activeChains.push(chain);
+    wireHitMeshes.push(chain.hitMesh);
+  }
+
+  // 60-step collision pre-relaxation so ZERO wires intersect each other or the PCB
+  for (let iter = 0; iter < 60; iter++) {
+    for (const ch of activeChains) {
+      for (let k = 0; k < ch.nodes.length - 1; k++) {
+        const a = ch.nodes[k], b = ch.nodes[k + 1];
+        _vA.subVectors(b.pos, a.pos);
+        const len = _vA.length();
+        if (len < 1e-6) continue;
+        const diff = (len - ch.segLengths[k]) / len;
+        if (!a.pinned && !b.pinned) {
+          a.pos.addScaledVector(_vA, diff * 0.45);
+          b.pos.addScaledVector(_vA, -diff * 0.45);
+        } else if (a.pinned && !b.pinned) {
+          b.pos.addScaledVector(_vA, -diff * 0.9);
+        } else if (!a.pinned && b.pinned) {
+          a.pos.addScaledVector(_vA, diff * 0.9);
+        }
+      }
+      // Smooth curve without sharp bends
+      for (let k = 1; k < ch.nodes.length - 1; k++) {
+        _vA.addVectors(ch.nodes[k - 1].pos, ch.nodes[k + 1].pos).multiplyScalar(0.5);
+        ch.nodes[k].pos.lerp(_vA, 0.12);
+      }
+    }
+    resolveAllWireCollisions(activeChains, true);
+  }
+
+  // Freeze solved rest poses so intact wires are 100% solid & rock-steady
+  for (const ch of activeChains) {
+    for (const nd of ch.nodes) {
+      nd.prev.copy(nd.pos);
+      nd.rest.copy(nd.pos);
+    }
+    ch.lockedSolid = true;
+    ch.updateMeshGeometry();
+  }
+}
+
+// ============================================================================
+// 9. WIRE CUTTING, VOLTAGE PROBING & GAME LOGIC
+// ============================================================================
+const uiLevelPill = document.getElementById('level-pill');
+const uiTimerPill = document.getElementById('timer-pill');
+const uiClueTitle = document.getElementById('clue-title');
+const uiClueText = document.getElementById('clue-text');
+const uiProbeReadout = document.getElementById('probe-readout');
+const uiTargetLock = document.getElementById('target-lock-pill');
+const uiToast = document.getElementById('toast');
+const modalStart = document.getElementById('modal-start');
+const modalResult = document.getElementById('modal-result');
+
+let toastTimer = null;
+function showToast(msg, type = 'warn') {
+  uiToast.textContent = msg;
+  uiToast.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { uiToast.className = ''; }, 2100);
+}
+
+function updateStrikeVisuals() {
+  for (let i = 0; i < 3; i++) {
+    const lit = i < strikes;
+    document.getElementById(`s-dot-${i}`).classList.toggle('lit', lit);
+    strikeLampMats[i].color.setHex(lit ? 0xef4444 : 0x3f1d1d);
+    strikeLampMats[i].emissive.setHex(lit ? 0xef4444 : 0x000000);
+    strikeLampMats[i].emissiveIntensity = lit ? 1.8 : 0;
+  }
+}
+
+function loadLevel(lvlNum) {
+  demoBlast = false;
+  document.body.classList.remove('menu-open');
+  modalStart.classList.add('hidden');
+  modalResult.classList.remove('blast-result');
+  currentLevel = Math.max(1, Math.min(10, lvlNum));
+  clearExplosionFX();
+  levelConfig = buildLevelConfig(currentLevel);
+  timeLeft = levelConfig.timeLimit;
+  strikes = 0;
+  stepIndex = 0;
+  lastTickSecond = Math.ceil(timeLeft);
+  gameState = 'playing';
+
+  drawSerialPlate(levelConfig.sn);
+  drawTimerDisplay(timeLeft, 'active');
+  const progTxt = levelConfig.solutionOrder.length > 1 ? `STEP 0/${levelConfig.solutionOrder.length}` : '';
+  drawLCDScreen(levelConfig, progTxt, levelConfig.stroopSpec);
+  buildWireBay(levelConfig);
+  updateStrikeVisuals();
+
+  uiLevelPill.textContent = `LVL ${currentLevel} / 10`;
+  uiTimerPill.classList.remove('safe');
+  uiTimerPill.textContent = `${String(Math.floor(timeLeft / 60)).padStart(2,'0')}:${String(Math.ceil(timeLeft) % 60).padStart(2,'0')}`;
+  uiTargetLock.classList.remove('visible');
+  uiProbeReadout.textContent = 'PROBE: --.- V';
+  uiClueTitle.textContent = `LEVEL ${currentLevel} — ${levelConfig.title}`;
+  uiClueText.innerHTML = levelConfig.stroopSpec
+    ? `${levelConfig.clue} &nbsp;<span style="background:#020617;padding:2px 10px;border-radius:6px;border:1px solid #475569;font-weight:800;color:${levelConfig.stroopSpec.inkHex}">${levelConfig.stroopSpec.wordText}</span>`
+    : levelConfig.clue;
+
+  modalResult.classList.add('hidden');
+}
+
+function showResultModal(won) {
+  modalResult.classList.toggle('blast-result', !won);
+  const badge = document.getElementById('res-badge');
+  const title = document.getElementById('res-title');
+  const desc = document.getElementById('res-desc');
+  const btnNext = document.getElementById('btn-res-next');
+
+  if (won) {
+    const isFinal = currentLevel >= 10;
+    badge.className = 'card-badge ok';
+    badge.textContent = isFinal ? 'CAMPAIGN COMPLETE' : `LEVEL ${currentLevel} CLEARED`;
+    title.textContent = isFinal ? 'MASTER EOD SPECIALIST!' : 'BOMB DEFUSED!';
+    desc.textContent = isFinal
+      ? `All 10 MK-IV protocols neutralized! Remaining time: ${Math.ceil(timeLeft)}s.`
+      : `MK-IV Core neutralized with ${Math.ceil(timeLeft)}s remaining and ${strikes} strike${strikes === 1 ? '' : 's'}.`;
+    btnNext.style.display = 'inline-flex';
+    btnNext.textContent = isFinal ? '↻ Play From Level 1' : `Level ${currentLevel + 1} →`;
+  } else {
+    badge.className = 'card-badge danger';
+    badge.textContent = demoBlast ? 'VISUAL EFFECTS PREVIEW' : 'DETONATION CONFIRMED';
+    title.textContent = demoBlast ? 'CONTAINMENT TEST' : 'CORE DETONATED';
+    desc.textContent = demoBlast
+      ? 'Fire, pressure wave, sparks and debris settle into smoke and charred wreckage. Retry starts the actual puzzle.'
+      : strikes >= 3 ? 'Three strikes triggered the MK-IV fail-safe charge.' : 'Countdown reached 00:00.';
+    btnNext.style.display = 'none';
+  }
+  modalResult.classList.remove('hidden');
+}
+
+function cutWireChain(chain, localHitPt, controllerIdx = -1) {
+  if (gameState !== 'playing' || !chain || chain.isCut) return;
+
+  sfx.playSnip();
+  if (controllerIdx >= 0) pulseVRHaptics(controllerIdx, 0.85, 85);
+
+  const info = chain.getClosestPointInfo(localHitPt);
+  const splitIdx = info.splitIndex;
+
+  // Build left and right solid-core snipped halves
+  const leftNodes = chain.nodes.slice(0, splitIdx + 1).map(n => n.pos.clone());
+  const rightNodes = chain.nodes.slice(splitIdx).map(n => n.pos.clone()).reverse();
+
+  // Remove intact wire
+  const idx = activeChains.indexOf(chain);
+  if (idx >= 0) activeChains.splice(idx, 1);
+  const hIdx = wireHitMeshes.indexOf(chain.hitMesh);
+  if (hIdx >= 0) wireHitMeshes.splice(hIdx, 1);
+  chain.dispose();
+
+  const leftHalf = new WireChain(chain.spec, leftNodes, true);
+  const rightHalf = new WireChain(chain.spec, rightNodes, true);
+
+  // Crisp ~2.2 cm solid-core copper spring-back away from the snip point
+  const recoilDist = 0.022;
+  const lTip = leftHalf.nodes[leftHalf.nodes.length - 1];
+  const rTip = rightHalf.nodes[rightHalf.nodes.length - 1];
+  lTip.pos.x -= recoilDist; lTip.pos.y += 0.015; lTip.rest.copy(lTip.pos);
+  rTip.pos.x += recoilDist; rTip.pos.y += 0.015; rTip.rest.copy(rTip.pos);
+
+  activeChains.push(leftHalf, rightHalf);
+
+  // World-space spark burst at snip point
+  const worldSnipPt = info.point.clone();
+  casingGroup.localToWorld(worldSnipPt);
+  const worldLocalFx = fxGroup.worldToLocal(worldSnipPt.clone());
+  spawnSparks(worldLocalFx, 28, 2.2, false);
+
+  // Evaluate Puzzle Logic
+  const expectedWireId = levelConfig.solutionOrder[stepIndex];
+  if (chain.spec.id === expectedWireId) {
+    stepIndex++;
+    if (stepIndex >= levelConfig.solutionOrder.length) {
+      gameState = 'defused';
+      sfx.playDefused();
+      drawTimerDisplay(timeLeft, 'defused');
+      drawLCDScreen(levelConfig, 'DEFUSED ✓', null);
+      uiTimerPill.textContent = 'SAFE';
+      uiTimerPill.classList.add('safe');
+      showToast('✓ MK-IV CORE NEUTRALIZED!', 'ok');
+      pendingOutcome = { won: true, remaining: 0.85 };
+    } else {
+      sfx.playStepOk();
+      drawLCDScreen(levelConfig, `STEP ${stepIndex}/${levelConfig.solutionOrder.length}`, levelConfig.stroopSpec);
+      showToast(`✓ WIRE ${stepIndex}/${levelConfig.solutionOrder.length} CUT — CONTINUE!`, 'ok');
+    }
+  } else {
+    strikes++;
+    updateStrikeVisuals();
+    timeLeft = Math.max(0, timeLeft - 5);
+    sfx.playStrike();
+    if (controllerIdx >= 0) pulseVRHaptics(controllerIdx, 1.0, 180);
+    spawnSparks(worldLocalFx, 44, 3.0, false);
+
+    if (strikes >= 3 || timeLeft <= 0) {
+      detonateBomb();
+    } else {
+      showToast(`⚠ WRONG WIRE! STRIKE ${strikes}/3 (-5s)`, 'err');
+    }
+  }
+}
+
+function detonateBomb() {
+  if (gameState === 'exploded') return;
+  gameState = 'exploded';
+  drawTimerDisplay(0, 'exploded');
+  uiTimerPill.textContent = 'BOOM';
+  triggerMassiveExplosion();
+  pendingOutcome = { won: false, remaining: 3.1 };
+}
+
+// ============================================================================
+// 10. DESKTOP CONTROLS (14px CLICK TOLERANCE, SHIFT/RMB PROBE) & VR TOOLS
+// ============================================================================
+let desktopTool = 'cutter'; // 'cutter' | 'probe'
+let shiftHeld = false;
+let rmbHeld = false;
+let hoveredChain = null;
+let hoveredLocalPt = new THREE.Vector3();
+let lastProbedWireId = -1;
+let needleTargetAngle = 0.08;
+
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2(-99, -99);
+let pointerDownPos = null;
+let pointerDownBtn = -1;
+
+function effectiveDesktopTool() {
+  return (shiftHeld || rmbHeld) ? 'probe' : desktopTool;
+}
+
+function setDesktopTool(tool) {
+  desktopTool = tool;
+  document.getElementById('btn-tool-cutter').classList.toggle('active', tool === 'cutter');
+  document.getElementById('btn-tool-probe').classList.toggle('probe-active', tool === 'probe');
+  uiProbeReadout.classList.toggle('visible', tool === 'probe');
+}
+
+function triggerWorkbenchButton(btnId) {
+  sfx.playTick(false);
+  if (btnId === 'retry') loadLevel(currentLevel);
+  else if (btnId === 'next') loadLevel(currentLevel >= 10 ? 1 : currentLevel + 1);
+  else if (btnId === 'posture') togglePosture();
+}
+
+function togglePosture() {
+  restoreUnshakenCamera();
+  const previousHeight = worldRoot.position.y;
+  currentPosture = currentPosture === 'seated' ? 'standing' : 'seated';
+  const yOff = POSTURE_HEIGHTS[currentPosture];
+  worldRoot.position.y = yOff;
+  const heightDelta = yOff - previousHeight;
+  for (const d of shrapnel) {
+    const restingOnBench = d.sleep && Math.abs(d.pos.x) < 0.70 && Math.abs(d.pos.z) < 0.435 && d.pos.y > 0.79;
+    if (!restingOnBench) d.pos.y -= heightDelta;
+  }
+  for (const batch of [blastFire, blastSmoke, blastDust]) for (const p of batch.particles) p.pos.y -= heightDelta;
+  for (const p of sparks) p.pos.y -= heightDelta;
+  if (!renderer.xr.isPresenting) {
+    focusLabCamera(labOverview);
+  }
+  const btn = document.getElementById('btn-posture');
+  btn.textContent = currentPosture === 'seated' ? '🪑 Seated' : '🧍 Standing';
+  const tex = createWorkbenchButtonTexture(currentPosture.toUpperCase(), 'HEIGHT', '#38bdf8');
+  benchBtnPosture.userData.capMat.map.dispose();
+  benchBtnPosture.userData.capMat.map = tex;
+  benchBtnPosture.userData.capMat.needsUpdate = true;
+}
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  sfx.init();
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+  pointerDownBtn = e.button;
+  if (e.button === 2) {
+    rmbHeld = true;
+    uiProbeReadout.classList.add('visible');
+  }
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (e.button === 2) {
+    rmbHeld = false;
+    if (desktopTool !== 'probe') uiProbeReadout.classList.remove('visible');
+  }
+  if (!pointerDownPos) return;
+  const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  pointerDownPos = null;
+
+  // 14px tolerance so slight mouse movement never cancels a snip!
+  if (dist <= 14 && e.button === 0 && !renderer.xr.isPresenting) {
+    // Check 3D workbench buttons first
+    raycaster.setFromCamera(pointerNDC, camera);
+    const btnHits = raycaster.intersectObjects(workbenchButtons, false);
+    if (btnHits.length > 0) {
+      triggerWorkbenchButton(btnHits[0].object.userData.btnId);
+      return;
+    }
+    if (gameState === 'playing' && hoveredChain && effectiveDesktopTool() === 'cutter') {
+      cutWireChain(hoveredChain, hoveredLocalPt, -1);
+    }
+  }
+});
+
+renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Shift') { shiftHeld = true; uiProbeReadout.classList.add('visible'); }
+  if (e.key === 'v' || e.key === 'V') setDesktopTool(desktopTool === 'probe' ? 'cutter' : 'probe');
+  if (e.key === 'r' || e.key === 'R') { if (gameState !== 'menu') loadLevel(currentLevel); }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'Shift') {
+    shiftHeld = false;
+    if (desktopTool !== 'probe' && !rmbHeld) uiProbeReadout.classList.remove('visible');
+  }
+});
+
+// ============================================================================
+// 11. META QUEST 3 WEBXR CONTROLLERS (3D WIRE CUTTERS & LIVE VOLTAGE PROBE)
+// ============================================================================
+const vrControllers = [renderer.xr.getController(0), renderer.xr.getController(1)];
+const vrInputs = [null, null];
+let cutterJawL = null, cutterJawR = null, cutterSqueeze = 0;
+let vrProbeCanvas = null, vrProbeCtx = null, vrProbeTex = null;
+
+function pulseVRHaptics(idx, intensity = 0.6, durationMs = 60) {
+  const src = vrInputs[idx];
+  if (src && src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]) {
+    try { src.gamepad.hapticActuators[0].pulse(intensity, durationMs); } catch (_) {}
+  }
+}
+
+function buildVRWireCutters() {
+  const grp = new THREE.Group();
+  const handleMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.9 });
+
+  const hL = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.095), handleMat);
+  hL.position.set(-0.012, 0, 0.035); hL.rotation.y = 0.12; grp.add(hL);
+  const hR = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.095), handleMat);
+  hR.position.set(0.012, 0, 0.035); hR.rotation.y = -0.12; grp.add(hR);
+
+  const pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.018, 12), steelMat);
+  pivot.position.set(0, 0, -0.015); grp.add(pivot);
+
+  cutterJawL = new THREE.Group(); cutterJawL.position.set(-0.005, 0, -0.018);
+  const jL = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.012, 0.048), steelMat);
+  jL.position.set(0, 0, -0.022); cutterJawL.add(jL); grp.add(cutterJawL);
+
+  cutterJawR = new THREE.Group(); cutterJawR.position.set(0.005, 0, -0.018);
+  const jR = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.012, 0.048), steelMat);
+  jR.position.set(0, 0, -0.022); cutterJawR.add(jR); grp.add(cutterJawR);
+
+  // Subtle laser fallback ray
+  const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-0.05), new THREE.Vector3(0,0,-0.85)]);
+  const rayLine = new THREE.Line(rayGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 }));
+  grp.add(rayLine);
+  return grp;
+}
+
+function buildVRVoltageProbe() {
+  const grp = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.026, 0.022, 0.125),
+    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 })
+  );
+  body.position.set(0, 0, 0.02); grp.add(body);
+
+  const needle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.0014, 0.0028, 0.068, 10),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 })
+  );
+  needle.rotation.x = Math.PI / 2;
+  needle.position.set(0, 0, -0.072); grp.add(needle);
+
+  // Live Mini OLED Screen right on top of the VR Probe
+  vrProbeCanvas = document.createElement('canvas');
+  vrProbeCanvas.width = 256; vrProbeCanvas.height = 96;
+  vrProbeCtx = vrProbeCanvas.getContext('2d');
+  vrProbeTex = new THREE.CanvasTexture(vrProbeCanvas);
+  vrProbeTex.colorSpace = THREE.SRGBColorSpace;
+  drawVRProbeOLED('--.- V');
+
+  const oled = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.052, 0.020),
+    new THREE.MeshBasicMaterial({ map: vrProbeTex })
+  );
+  oled.rotation.x = -Math.PI / 2;
+  oled.position.set(0, 0.012, 0.015);
+  grp.add(oled);
+
+  const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-0.105), new THREE.Vector3(0,0,-0.75)]);
+  const rayLine = new THREE.Line(rayGeo, new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.42 }));
+  grp.add(rayLine);
+  return grp;
+}
+
+function drawVRProbeOLED(text, hot = false) {
+  if (!vrProbeCtx) return;
+  vrProbeCtx.fillStyle = '#090d16';
+  vrProbeCtx.fillRect(0, 0, 256, 96);
+  vrProbeCtx.strokeStyle = hot ? '#ef4444' : '#f59e0b';
+  vrProbeCtx.lineWidth = 6; vrProbeCtx.strokeRect(3, 3, 250, 90);
+  vrProbeCtx.fillStyle = hot ? '#fca5a5' : '#fef08a';
+  vrProbeCtx.font = '800 50px monospace';
+  vrProbeCtx.textAlign = 'center'; vrProbeCtx.textBaseline = 'middle';
+  vrProbeCtx.fillText(text, 128, 50);
+  vrProbeTex.needsUpdate = true;
+}
+
+let vrRightLocked = null;
+let vrRightPt = new THREE.Vector3();
+
+vrControllers.forEach((ctrl, idx) => {
+  scene.add(ctrl);
+  ctrl.addEventListener('connected', (e) => {
+    vrInputs[idx] = e.data;
+    const isLeft = e.data.handedness === 'left';
+    while (ctrl.children.length) ctrl.remove(ctrl.children[0]);
+    ctrl.userData.role = isLeft ? 'probe' : 'cutter';
+    ctrl.add(isLeft ? buildVRVoltageProbe() : buildVRWireCutters());
+  });
+  ctrl.addEventListener('disconnected', () => {
+    vrInputs[idx] = null;
+    while (ctrl.children.length) ctrl.remove(ctrl.children[0]);
+  });
+  ctrl.addEventListener('selectstart', () => {
+    sfx.init();
+    // Check 3D workbench buttons with controller ray
+    const tempMat = new THREE.Matrix4().extractRotation(ctrl.matrixWorld);
+    raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+    raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMat);
+    const bHits = raycaster.intersectObjects(workbenchButtons, false);
+    if (bHits.length > 0) {
+      triggerWorkbenchButton(bHits[0].object.userData.btnId);
+      pulseVRHaptics(idx, 0.5, 45);
+      return;
+    }
+
+    if (ctrl.userData.role !== 'probe') {
+      cutterSqueeze = 1.0;
+      if (gameState === 'playing' && vrRightLocked) {
+        cutWireChain(vrRightLocked, vrRightPt, idx);
+        vrRightLocked = null;
+      }
+    }
+  });
+});
+
+// Helper: Find wire near a 3D VR tool tip (4.5cm magnetic proximity lock) OR via laser fallback
+function findVRTargetWire(ctrl, tipOffsetZ) {
+  const tipWorld = new THREE.Vector3(0, 0, tipOffsetZ).applyMatrix4(ctrl.matrixWorld);
+  const tipLocal = casingGroup.worldToLocal(tipWorld.clone());
+
+  let bestChain = null;
+  let bestDist = 0.045; // 4.5cm close-proximity snap!
+  let bestInfo = null;
+
+  for (const ch of activeChains) {
+    if (ch.isCut) continue;
+    const info = ch.getClosestPointInfo(tipLocal);
+    if (info.dist < bestDist) {
+      bestDist = info.dist;
+      bestChain = ch;
+      bestInfo = info;
+    }
+  }
+  if (bestChain) return { chain: bestChain, point: bestInfo.point, tangent: bestInfo.tangent };
+
+  // Laser fallback
+  const rotMat = new THREE.Matrix4().extractRotation(ctrl.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+  raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rotMat);
+  const hits = raycaster.intersectObjects(wireHitMeshes, false);
+  if (hits.length > 0 && hits[0].distance < 1.2) {
+    const ch = hits[0].object.userData.chain;
+    if (ch && !ch.isCut) {
+      const lp = casingGroup.worldToLocal(hits[0].point.clone());
+      const info = ch.getClosestPointInfo(lp);
+      return { chain: ch, point: info.point, tangent: info.tangent };
+    }
+  }
+  return null;
+}
+
+// WebXR Button Setup
+const btnVR = document.getElementById('btn-vr');
+let currentXRSession = null;
+
+async function setupWebXRButton() {
+  if (!navigator.xr) {
+    btnVR.disabled = true; btnVR.textContent = '🥽 VR (Quest Browser)';
+    return;
+  }
+  const supported = await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
+  if (!supported) {
+    btnVR.disabled = true; btnVR.textContent = '🥽 VR Unavailable';
+    return;
+  }
+  btnVR.addEventListener('click', async () => {
+    sfx.init();
+    if (!currentXRSession) {
+      try {
+        const session = await navigator.xr.requestSession('immersive-vr', {
+          optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+        });
+        currentXRSession = session;
+        restoreUnshakenCamera();
+        renderer.xr.setReferenceSpaceType('local-floor');
+        await renderer.xr.setSession(session);
+        btnVR.textContent = '⏹ EXIT VR';
+        if (gameState === 'menu') { modalStart.classList.add('hidden'); loadLevel(1); }
+        session.addEventListener('end', () => {
+          currentXRSession = null;
+          btnVR.textContent = '🥽 ENTER VR';
+          setTimeout(() => focusLabCamera(false), 0);
+        });
+      } catch (err) {
+        showToast('Could not start WebXR session', 'err');
+      }
+    } else {
+      currentXRSession.end();
+    }
+  });
+}
+setupWebXRButton();
+
+// ============================================================================
+// 12. HUD BUTTON WIRING
+// ============================================================================
+document.getElementById('btn-start-game').addEventListener('click', () => {
+  sfx.init();
+  modalStart.classList.add('hidden');
+  focusLabCamera(false);
+  loadLevel(1);
+});
+document.getElementById('btn-retry').addEventListener('click', () => {
+  sfx.init();
+  if (gameState !== 'menu') loadLevel(currentLevel);
+});
+document.getElementById('btn-res-retry').addEventListener('click', () => {
+  sfx.init();
+  focusLabCamera(false);
+  loadLevel(currentLevel);
+});
+document.getElementById('btn-res-next').addEventListener('click', () => {
+  sfx.init();
+  loadLevel(currentLevel >= 10 ? 1 : currentLevel + 1);
+});
+document.getElementById('btn-posture').addEventListener('click', () => { sfx.init(); togglePosture(); });
+document.getElementById('btn-mute').addEventListener('click', (e) => {
+  sfx.init();
+  const muted = sfx.toggleMute();
+  e.currentTarget.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+});
+document.getElementById('btn-tool-cutter').addEventListener('click', () => setDesktopTool('cutter'));
+document.getElementById('btn-tool-probe').addEventListener('click', () => setDesktopTool('probe'));
+
+function previewExplosion(replay = false) {
+  sfx.init();
+  modalStart.classList.add('hidden');
+  document.body.classList.remove('menu-open');
+  if (!replay || gameState === 'menu') loadLevel(currentLevel);
+  modalResult.classList.add('hidden');
+  demoBlast = true;
+  if (!renderer.xr.isPresenting) {
+    restoreUnshakenCamera();
+    camera.position.set(0.32, 1.45 + worldRoot.position.y, 1.37);
+    controls.target.set(0, 1.02 + worldRoot.position.y, -0.02);
+    controls.update();
+    labOverview = true;
+    document.getElementById('btn-view').textContent = 'Focus device';
+  }
+  gameState = 'playing';
+  detonateBomb();
+}
+document.getElementById('btn-demo-blast').addEventListener('click', () => previewExplosion(false));
+document.getElementById('btn-replay-blast').addEventListener('click', () => previewExplosion(true));
+document.getElementById('btn-view').addEventListener('click', () => focusLabCamera(!labOverview));
+document.getElementById('btn-quality').addEventListener('click', () => {
+  labSettings.quality = labSettings.quality === 'high' ? 'balanced' : 'high'; applyLabQuality();
+});
+document.getElementById('btn-comfort').addEventListener('click', () => {
+  labSettings.reduced = !labSettings.reduced;
+  restoreUnshakenCamera();
+  if (labSettings.reduced) { shockRing.visible = false; document.getElementById('blast-flash').style.opacity = '0'; }
+  applyLabQuality();
+});
+window.addEventListener('blur', () => { shiftHeld = false; rmbHeld = false; pointerDownPos = null; });
+window.addEventListener('keydown', e => {
+  if (e.code === 'KeyF' && !e.repeat && gameState !== 'menu') focusLabCamera(!labOverview);
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================================
+// 13. MAIN ANIMATION LOOP
+// ============================================================================
+const clock = new THREE.Clock();
+let prevLockedId = -1;
+
+// Initial preview render behind start modal
+drawSerialPlate('MK4-8824');
+drawTimerDisplay(45, 'active');
+drawLCDScreen({ id: 1, title: 'DEFUSE LAB READY', clue: 'Press START DEFUSAL to begin your 10-level MK-IV mission.' });
+buildWireBay(buildLevelConfig(1));
+applyLabQuality();
+focusLabCamera(true);
+window.__defuseLabReady = true;
+window.defuseLabDiagnostics = () => ({
+  build: LAB_BUILD, state: gameState, level: currentLevel, quality: labSettings.quality,
+  reducedEffects: labSettings.reduced, xrPresenting: renderer.xr.isPresenting,
+  particleCounts: {fire:blastFire.particles.length, smoke:blastSmoke.particles.length, dust:blastDust.particles.length, sparks:sparks.length, debris:shrapnel.length},
+  drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+  geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures
+});
+document.getElementById('boot-status').className = 'ready';
+document.getElementById('boot-status').textContent = 'LAB ONLINE / Select Start or Preview explosion.';
+document.getElementById('btn-start-game').disabled = false;
+document.getElementById('btn-demo-blast').disabled = false;
+
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  restoreUnshakenCamera();
+  if (!renderer.xr.isPresenting) controls.update();
+  if (pendingOutcome) {
+    pendingOutcome.remaining -= dt;
+    if (pendingOutcome.remaining <= 0) {
+      const won = pendingOutcome.won; pendingOutcome = null;
+      if ((won && gameState === 'defused') || (!won && gameState === 'exploded')) showResultModal(won);
+    }
+  }
+
+  // 1. Countdown Timer & Warning Strobe
+  if (gameState === 'playing') {
+    timeLeft = Math.max(0, timeLeft - dt);
+    const secCeil = Math.ceil(timeLeft);
+    if (secCeil !== lastTickSecond) {
+      lastTickSecond = secCeil;
+      drawTimerDisplay(timeLeft, 'active');
+      const mm = String(Math.floor(secCeil / 60)).padStart(2, '0');
+      const ss = String(secCeil % 60).padStart(2, '0');
+      uiTimerPill.textContent = `${mm}:${ss}`;
+      if (secCeil > 0) sfx.playTick(secCeil <= 10);
+    }
+    if (timeLeft <= 0) detonateBomb();
+  }
+
+  // Strobe dome pulse
+  const strobeFreq = gameState === 'playing' ? (timeLeft <= 10 ? 9.5 : 3.2) : 1.0;
+  const strobePulse = labSettings.reduced ? 0.6 : 0.35 + 0.65 * Math.max(0, Math.sin(elapsed * strobeFreq));
+  const strobeColor = gameState === 'defused' ? 0x22c55e : (timeLeft <= 10 || strikes >= 2 ? 0xef4444 : 0xf59e0b);
+  strobeMat.color.setHex(strobeColor);
+  strobeMat.emissive.setHex(strobeColor);
+  strobeMat.emissiveIntensity = gameState === 'exploded' ? 0 : strobePulse * 1.4;
+  strobeLight.color.setHex(strobeColor);
+  strobeLight.intensity = gameState === 'exploded' ? 0 : strobePulse * 0.65;
+
+  // Blinking terminal LEDs
+  const blinkOn = Math.sin(elapsed * 7.5) > 0;
+  for (const led of terminalLEDs) {
+    if (led.mode === 'blink') {
+      led.mat.emissiveIntensity = blinkOn ? 1.85 : 0.05;
+      led.mat.color.setHex(blinkOn ? led.color : 0x1e293b);
+    }
+  }
+
+  // 2. Wire Targeting (Desktop vs VR)
+  for (const ch of activeChains) ch.setHighlight(null);
+  snipReticle.visible = false;
+  hoveredChain = null;
+  vrRightLocked = null;
+
+  let probedVolts = null;
+
+  if (gameState === 'playing') {
+    if (renderer.xr.isPresenting) {
+      // VR Dual-Hand Processing
+      let rightTarget = null;
+      let leftTarget = null;
+      vrControllers.forEach((ctrl, idx) => {
+        if (!vrInputs[idx]) return;
+        if (ctrl.userData.role === 'probe') {
+          leftTarget = findVRTargetWire(ctrl, -0.105);
+        } else {
+          rightTarget = findVRTargetWire(ctrl, -0.055);
+        }
+      });
+
+      if (leftTarget) {
+        leftTarget.chain.setHighlight('probe');
+        probedVolts = leftTarget.chain.spec.volts;
+        drawVRProbeOLED(`${probedVolts.toFixed(1)} V`, probedVolts >= 18);
+        if (lastProbedWireId !== leftTarget.chain.spec.id) {
+          lastProbedWireId = leftTarget.chain.spec.id;
+          sfx.playProbeBeep(probedVolts);
+        }
+      } else {
+        lastProbedWireId = -1;
+        drawVRProbeOLED('--.- V', false);
+      }
+
+      if (rightTarget) {
+        vrRightLocked = rightTarget.chain;
+        vrRightPt.copy(rightTarget.point);
+        vrRightLocked.setHighlight('cut');
+        snipReticle.visible = true;
+        snipReticleMat.color.setHex(0x38bdf8);
+        snipReticle.position.copy(rightTarget.point);
+        snipReticle.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), rightTarget.tangent);
+        if (prevLockedId !== vrRightLocked.spec.id) {
+          prevLockedId = vrRightLocked.spec.id;
+          const rIdx = vrControllers.findIndex((c, i) => vrInputs[i] && c.userData.role !== 'probe');
+          if (rIdx >= 0) pulseVRHaptics(rIdx, 0.25, 25);
+        }
+      } else {
+        prevLockedId = -1;
+      }
+
+      // Animate VR Cutter Jaws
+      if (cutterJawL && cutterJawR) {
+        cutterSqueeze = Math.max(0, cutterSqueeze - dt * 5.5);
+        const ang = 0.22 * (1 - cutterSqueeze);
+        cutterJawL.rotation.y = ang;
+        cutterJawR.rotation.y = -ang;
+      }
+    } else {
+      // Desktop Raycast against thick invisible hit-tubes
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(wireHitMeshes, false);
+      if (hits.length > 0) {
+        const ch = hits[0].object.userData.chain;
+        if (ch && !ch.isCut) {
+          const lp = casingGroup.worldToLocal(hits[0].point.clone());
+          const info = ch.getClosestPointInfo(lp);
+          hoveredChain = ch;
+          hoveredLocalPt.copy(info.point);
+
+          const toolNow = effectiveDesktopTool();
+          ch.setHighlight(toolNow === 'probe' ? 'probe' : 'cut');
+          snipReticle.visible = true;
+          snipReticleMat.color.setHex(toolNow === 'probe' ? 0xf59e0b : 0x38bdf8);
+          snipReticle.position.copy(info.point);
+          snipReticle.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), info.tangent);
+
+          uiTargetLock.classList.add('visible');
+          uiTargetLock.classList.toggle('probe', toolNow === 'probe');
+          uiTargetLock.textContent = toolNow === 'probe'
+            ? `⚡ PROBING: ${ch.spec.colorObj.name} WIRE`
+            : `🎯 LOCKED: ${ch.spec.colorObj.name} WIRE`;
+
+          if (toolNow === 'probe') {
+            probedVolts = ch.spec.volts;
+            uiProbeReadout.textContent = `⚡ PROBE: ${probedVolts.toFixed(1)} V`;
+            if (lastProbedWireId !== ch.spec.id) {
+              lastProbedWireId = ch.spec.id;
+              sfx.playProbeBeep(probedVolts);
+            }
+          } else {
+            lastProbedWireId = -1;
+          }
+        }
+      } else {
+        uiTargetLock.classList.remove('visible');
+        uiProbeReadout.textContent = '⚡ PROBE: --.- V';
+        lastProbedWireId = -1;
+      }
+    }
+  } else {
+    uiTargetLock.classList.remove('visible');
+  }
+
+  // Analog Voltmeter Needle Smooth Deflection + Realistic Jitter
+  if (probedVolts !== null) {
+    needleTargetAngle = (probedVolts / 24) * 1.18 - 0.59;
+  } else {
+    needleTargetAngle = -0.25 + Math.sin(elapsed * 2.1) * 0.06;
+  }
+  const jitter = (Math.random() - 0.5) * 0.018;
+  needlePivot.rotation.y += (needleTargetAngle + jitter - needlePivot.rotation.y) * Math.min(1, dt * 14);
+
+  // 3. Solid-Core Post-Cut Wire Physics & Explosion FX
+  stepSolidCoreWirePhysics(dt);
+  updateExplosionAndParticles(dt);
+  updateLabVisuals(dt, elapsed);
+
+  renderer.render(scene, camera);
+  restoreUnshakenCamera();
+});
+</script>
+</body>
+</html>
