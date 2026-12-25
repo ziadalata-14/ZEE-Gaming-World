@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>DEFUSE LAB V2 - Containment Lab | ZEE Gaming World</title>
+<title>DEFUSE LAB V2.1 - Containment Lab | ZEE Gaming World</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;600;700;800&display=swap');
 
@@ -283,7 +283,7 @@ body.reduced-effects * {animation:none!important;}
 <!-- Top HUD -->
 <div id="hud-top">
   <div class="hud-group">
-    <div class="pill brand-pill"><span class="brand-dot"></span> DEFUSE LAB · V2</div>
+    <div class="pill brand-pill"><span class="brand-dot"></span> DEFUSE LAB · V2.1</div>
     <div class="pill" id="level-pill">LVL 1 / 10</div>
     <div class="pill timer-pill" id="timer-pill">00:45</div>
     <div class="pill" title="Strikes (3rd strike detonates)">
@@ -327,7 +327,7 @@ body.reduced-effects * {animation:none!important;}
 <!-- Start Briefing Modal -->
 <div class="overlay" id="modal-start">
   <div class="card">
-    <div class="card-badge">ZEE GAMING WORLD / CONTAINMENT LAB V2</div>
+    <div class="card-badge">ZEE GAMING WORLD / CONTAINMENT LAB V2.1</div>
     <h1>DEFUSE LAB<span style="color:#8caeaa">.</span></h1>
     <div class="lab-subtitle">MK-IV / CONTAINMENT DIVISION / BAY 04</div>
     <p>Inspect the <strong>MK-IV Tactical Defuse Core</strong>, trace solid-core cables across the PCB bay, check live voltages, and snip the exact wire before the clock hits zero. Three strikes trigger detonation.</p>
@@ -1200,8 +1200,8 @@ serialPlate.position.set(0, 0.116, 0.168);
 casingGroup.add(serialPlate);
 
 // Angled Rear Console Bridge: LCD Clue Screen + Smoked-Glass Timer + 3 Strike Lamps + Strobe Dome
-const bridgeBase = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.095, 0.105), darkSteelMat);
-bridgeBase.position.set(0, 0.155, -0.135);
+const bridgeBase = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.045, 0.075), darkSteelMat);
+bridgeBase.position.set(0, 0.132, -0.145);
 bridgeBase.castShadow = true;
 casingGroup.add(bridgeBase);
 
@@ -1215,7 +1215,7 @@ const lcdScreen = new THREE.Mesh(
   new THREE.PlaneGeometry(0.268, 0.098),
   new THREE.MeshBasicMaterial({ map: lcdTex })
 );
-lcdScreen.position.set(-0.088, 0.187, -0.097);
+lcdScreen.position.copy(lcdBezel.position).add(new THREE.Vector3(0, 0, 0.013).applyEuler(lcdBezel.rotation));
 lcdScreen.rotation.x = -0.34;
 casingGroup.add(lcdScreen);
 
@@ -1229,7 +1229,7 @@ const timerFace = new THREE.Mesh(
   new THREE.PlaneGeometry(0.152, 0.058),
   new THREE.MeshBasicMaterial({ map: timerTex })
 );
-timerFace.position.set(0.148, 0.195, -0.096);
+timerFace.position.copy(timerBezel.position).add(new THREE.Vector3(0, 0, 0.014).applyEuler(timerBezel.rotation));
 timerFace.rotation.x = -0.34;
 casingGroup.add(timerFace);
 
@@ -1691,7 +1691,7 @@ function stepSolidCoreWirePhysics(dt) {
 // 6. V2 CONTAINMENT LAB AND POOLED CINEMATIC EFFECTS
 // ============================================================================
 // V2 - Original procedural industrial-lab art. No downloaded textures.
-const LAB_BUILD = 'V2 - Containment Lab';
+const LAB_BUILD = 'V2.1 - Clear Displays';
 const labSettings = { quality: 'high', reduced: false };
 try {
   const saved = JSON.parse(localStorage.getItem('zee-defuse-lab-v2-visuals') || '{}');
@@ -1896,7 +1896,7 @@ function enhanceWorkbench() {
     labBox(tray,[.004,.005,.045],[-.06+i*.055,.018,-.08],labTrim,.001);
   }
   // Chassis machining details: keep all interactive geometry unchanged.
-  for(const m of [mainBody,bayBezel,bridgeBase,lcdBezel,timerBezel,meterBox]){
+  for(const m of [mainBody,bayBezel,meterBox]){
     const p=m.geometry.parameters;
     if(p.width){m.geometry.dispose();m.geometry=labBevel(p.width,p.height,p.depth,.004);}
   }
@@ -1925,7 +1925,7 @@ function drawLabMonitor(elapsed, force=false) {
     const phase=i*.12-elapsed*1.5;const y=204+(failed?Math.sin(i*3+elapsed)*2:Math.sin(phase)*20+Math.sin(phase*2.3)*9+Math.pow(Math.max(0,Math.sin(phase*.7)),22)*-42);
     if(i===0)g.moveTo(x,y);else g.lineTo(x,y);}g.stroke();
   g.fillStyle=accent;g.font='700 24px monospace';g.fillText(failed?'EVENT: DETONATION':safe?'STATUS: NEUTRALIZED':'MONITORING / MK-IV',25,327);
-  g.fillStyle='#6e959d';g.font='17px monospace';g.fillText('ZEE LABS                    VISUAL V2',25,365);labMonitorTex.needsUpdate=true;
+  g.fillStyle='#6e959d';g.font='17px monospace';g.fillText('ZEE LABS                    VISUAL V2.1',25,365);labMonitorTex.needsUpdate=true;
 }
 // Sparse dust in the work-light cone; one inexpensive draw call.
 const labDustGeo=new THREE.BufferGeometry();
