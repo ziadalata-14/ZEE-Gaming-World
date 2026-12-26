@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>PAC-MAN VR: NEON MAZE</title>
+<title>PAC-MAN VR: NEON MAZE v2 — Awareness Lab</title>
 <style>
   :root {
     --cyan: #38e8ff;
     --blue: #1478ff;
     --gold: #ffda44;
     --red: #ff3b5c;
+    --green: #4dff9e;
     --bg: #02050d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -22,6 +23,43 @@
   #game-canvas {
     position: fixed; inset: 0; width: 100%; height: 100%; display: block;
   }
+
+  /* Directional Visor Proximity Danger Edge Glows */
+  .edge-glow {
+    position: fixed; pointer-events: none; z-index: 11;
+    opacity: 0; transition: opacity 0.08s linear;
+  }
+  #edge-left {
+    top: 0; bottom: 0; left: 0; width: 22vw;
+  }
+  #edge-right {
+    top: 0; bottom: 0; right: 0; width: 22vw;
+  }
+  #edge-top {
+    top: 0; left: 0; right: 0; height: 16vh;
+  }
+  #edge-bottom {
+    bottom: 0; left: 0; right: 0; height: 22vh;
+  }
+
+  /* Directional Danger Chevrons */
+  .edge-arrow {
+    position: fixed; pointer-events: none; z-index: 16;
+    font-size: 28px; font-weight: 900; letter-spacing: 1px;
+    opacity: 0; transition: opacity 0.1s linear;
+    display: flex; align-items: center; gap: 5px;
+    text-shadow: 0 0 14px currentColor;
+  }
+  .edge-arrow span.dist-lbl {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.8px;
+    background: rgba(2, 8, 20, 0.72);
+    border: 1px solid currentColor;
+    border-radius: 4px; padding: 1px 5px;
+  }
+  #arrow-left { left: 26px; top: 50%; transform: translateY(-50%); }
+  #arrow-right { right: 26px; top: 50%; transform: translateY(-50%); flex-direction: row-reverse; }
+  #arrow-top { top: 96px; left: 50%; transform: translateX(-50%); flex-direction: column; }
+  #arrow-bottom { bottom: 26px; left: 50%; transform: translateX(-50%); flex-direction: column-reverse; }
 
   /* VR Visor Frame Overlay */
   #visor-overlay {
@@ -54,13 +92,13 @@
   }
 
   #hud-top-left {
-    top: 26px; left: 42px;
+    top: 24px; left: 38px;
     transform: perspective(600px) rotateY(8deg);
     transform-origin: left top;
   }
   .score-line {
-    font-size: clamp(18px, 2.3vw, 30px);
-    font-weight: 800; letter-spacing: 1.5px;
+    font-size: clamp(17px, 2.1vw, 28px);
+    font-weight: 800; letter-spacing: 1.4px;
     color: var(--cyan);
   }
   .score-line span {
@@ -68,36 +106,36 @@
     text-shadow: 0 0 14px rgba(255, 218, 68, 0.85);
   }
   .highscore-line {
-    font-size: clamp(12px, 1.35vw, 18px);
-    font-weight: 700; letter-spacing: 1.2px;
+    font-size: clamp(11px, 1.25vw, 16px);
+    font-weight: 700; letter-spacing: 1.1px;
     color: #ffe27a; margin-top: 2px;
     text-shadow: 0 0 10px rgba(255, 210, 70, 0.65);
   }
   .stage-line {
-    font-size: clamp(12px, 1.25vw, 17px);
-    font-weight: 700; letter-spacing: 1.5px;
+    font-size: clamp(11px, 1.15vw, 15px);
+    font-weight: 700; letter-spacing: 1.4px;
     color: #7eeeff; margin-top: 3px;
   }
 
   #hud-top-right {
-    top: 26px; right: 42px; text-align: right;
+    top: 24px; right: 38px; text-align: right;
     transform: perspective(600px) rotateY(-8deg);
     transform-origin: right top;
   }
   #status-text {
-    font-size: clamp(20px, 2.5vw, 32px);
+    font-size: clamp(18px, 2.2vw, 29px);
     font-weight: 900; letter-spacing: 2px;
     color: #9bf6ff;
     text-shadow: 0 0 16px rgba(56, 232, 255, 0.9);
   }
   #pellets-text {
-    font-size: clamp(13px, 1.45vw, 20px);
-    font-weight: 700; letter-spacing: 1.4px;
+    font-size: clamp(12px, 1.35vw, 18px);
+    font-weight: 700; letter-spacing: 1.2px;
     color: #d8f8ff; margin-top: 3px;
   }
   #pellets-text span { color: var(--gold); }
   #power-bar-wrap {
-    margin-top: 6px; width: 190px; height: 7px; margin-left: auto;
+    margin-top: 6px; width: 175px; height: 7px; margin-left: auto;
     background: rgba(20, 60, 100, 0.5);
     border: 1px solid rgba(56, 232, 255, 0.6);
     border-radius: 4px; overflow: hidden;
@@ -111,63 +149,108 @@
 
   /* Bottom Left: Pixel Pac-Man Lives */
   #hud-bottom-left {
-    bottom: 28px; left: 42px;
-    display: flex; align-items: center; gap: 12px;
+    bottom: 26px; left: 38px;
+    display: flex; align-items: center; gap: 11px;
     transform: perspective(600px) rotateY(8deg);
     transform-origin: left bottom;
   }
   .life-icon {
-    width: 34px; height: 34px;
+    width: 32px; height: 32px;
     filter: drop-shadow(0 0 8px rgba(255, 220, 40, 0.9));
   }
 
-  /* Bottom Right: Perspective Holographic Minimap */
+  /* Front-Center Rotating Heading-Up Radar */
+  #front-radar-wrap {
+    position: fixed; bottom: 18px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 15; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  #front-radar-frame {
+    padding: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(4, 22, 52, 0.68) 0%, rgba(2, 10, 26, 0.82) 100%);
+    border: 2px solid rgba(56, 232, 255, 0.72);
+    box-shadow: 0 0 26px rgba(20, 160, 255, 0.42), inset 0 0 20px rgba(56, 232, 255, 0.22);
+    transform: perspective(460px) rotateX(26deg);
+    transform-origin: center bottom;
+  }
+  #front-radar-canvas {
+    display: block; width: 184px; height: 184px; border-radius: 50%;
+  }
+  #front-radar-label {
+    margin-top: 3px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+    color: rgba(130, 240, 255, 0.85);
+    text-shadow: 0 0 8px rgba(56, 232, 255, 0.75);
+  }
+
+  /* Bottom Right: Corner Minimap (Static Full Map OR Rotating Corner) */
   #hud-bottom-right {
-    bottom: 22px; right: 34px;
+    bottom: 22px; right: 32px;
     pointer-events: none;
   }
   #minimap-frame {
     padding: 8px;
-    background: rgba(3, 14, 34, 0.62);
-    border: 1.5px solid rgba(56, 232, 255, 0.65);
-    border-radius: 8px;
+    background: rgba(3, 14, 34, 0.66);
+    border: 1.5px solid rgba(56, 232, 255, 0.68);
+    border-radius: 10px;
     box-shadow: 0 0 22px rgba(20, 140, 255, 0.45), inset 0 0 18px rgba(56, 232, 255, 0.18);
-    transform: perspective(440px) rotateX(42deg) rotateZ(-10deg);
+    transform: perspective(440px) rotateX(36deg) rotateZ(-8deg);
     transform-origin: bottom right;
   }
   #minimap-canvas {
-    display: block; width: 190px; height: 190px;
+    display: block; width: 185px; height: 185px;
   }
 
-  /* Top-Center Compact Control Bar */
-  #controls-bar {
-    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-    z-index: 25; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-    pointer-events: auto;
+  /* Top-Center Dual-Row Control Dock (Awareness Lab + VR Controls) */
+  #controls-dock {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    pointer-events: auto; max-width: 72vw;
+  }
+  .controls-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 5px;
   }
   .hud-btn {
-    background: rgba(5, 20, 46, 0.78);
-    border: 1px solid rgba(56, 232, 255, 0.55);
+    background: rgba(5, 20, 46, 0.82);
+    border: 1px solid rgba(56, 232, 255, 0.5);
     color: #c8f6ff;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.7px;
-    padding: 6px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
+    padding: 5px 9px; border-radius: 6px;
     cursor: pointer; backdrop-filter: blur(6px);
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
     text-transform: uppercase;
+    white-space: nowrap;
   }
   .hud-btn:hover {
-    background: rgba(20, 85, 165, 0.85);
-    border-color: #7df3ff;
-    box-shadow: 0 0 12px rgba(56, 232, 255, 0.6);
+    background: rgba(20, 85, 165, 0.9);
+    border-color: #8cf6ff;
+    box-shadow: 0 0 12px rgba(56, 232, 255, 0.65);
   }
   .hud-btn.active {
-    background: rgba(20, 120, 220, 0.85);
+    background: rgba(18, 110, 210, 0.88);
     border-color: var(--gold);
     color: #fff6cc;
-    box-shadow: 0 0 12px rgba(255, 218, 68, 0.5);
+    box-shadow: 0 0 10px rgba(255, 218, 68, 0.45);
+  }
+  .hud-btn.upgrade-btn {
+    border-color: rgba(77, 255, 158, 0.65);
+    background: rgba(6, 36, 48, 0.86);
+    color: #c4ffe0;
+  }
+  .hud-btn.upgrade-btn.active {
+    background: rgba(10, 115, 92, 0.9);
+    border-color: #6affb0;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(77, 255, 158, 0.5);
+  }
+  .hud-btn .key-hint {
+    display: inline-block; margin-right: 4px; padding: 0 4px;
+    border-radius: 3px; background: rgba(255, 255, 255, 0.14);
+    color: var(--gold); font-size: 10px;
   }
   #btn-enter-vr {
-    background: linear-gradient(135deg, rgba(0, 140, 255, 0.9), rgba(0, 210, 255, 0.85));
+    background: linear-gradient(135deg, rgba(0, 140, 255, 0.92), rgba(0, 210, 255, 0.88));
     color: #021020; border-color: #b8fbff;
     font-weight: 900;
   }
@@ -175,50 +258,65 @@
     opacity: 0.45; cursor: not-allowed; background: rgba(15, 35, 65, 0.6); color: #8cb8cc;
   }
 
+  /* Toggle Feedback Toast */
+  #upgrade-toast {
+    position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+    z-index: 26; pointer-events: none;
+    background: rgba(4, 22, 46, 0.92);
+    border: 1.5px solid #6affb0;
+    border-radius: 8px; padding: 6px 14px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.9px;
+    color: #d6ffea;
+    box-shadow: 0 0 18px rgba(77, 255, 158, 0.45);
+    opacity: 0; transition: opacity 0.2s ease;
+    text-align: center;
+  }
+
   /* Center Start / Pause / Game Over Modal */
   #center-modal {
     position: fixed; inset: 0; z-index: 30;
     display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(2, 10, 28, 0.58), rgba(1, 4, 12, 0.86));
+    background: radial-gradient(circle at center, rgba(2, 10, 28, 0.62), rgba(1, 4, 12, 0.88));
     backdrop-filter: blur(4px);
   }
   #center-modal.hidden { display: none; }
   .modal-card {
-    width: min(520px, 92vw);
-    padding: 28px 30px;
+    width: min(580px, 94vw);
+    padding: 24px 28px;
     border-radius: 16px;
-    background: rgba(4, 15, 36, 0.92);
-    border: 2px solid rgba(56, 232, 255, 0.72);
-    box-shadow: 0 0 40px rgba(20, 130, 255, 0.45), inset 0 0 28px rgba(56, 232, 255, 0.12);
+    background: rgba(4, 15, 36, 0.94);
+    border: 2px solid rgba(56, 232, 255, 0.75);
+    box-shadow: 0 0 42px rgba(20, 130, 255, 0.45), inset 0 0 28px rgba(56, 232, 255, 0.12);
     text-align: center;
   }
   .modal-title {
-    font-size: clamp(26px, 4vw, 38px);
+    font-size: clamp(24px, 3.8vw, 36px);
     font-weight: 900; letter-spacing: 3px;
     color: var(--gold);
     text-shadow: 0 0 18px rgba(255, 218, 68, 0.85);
   }
   .modal-sub {
-    font-size: 13px; letter-spacing: 2px; color: var(--cyan);
-    margin-top: 4px; margin-bottom: 18px;
+    font-size: 12px; letter-spacing: 2px; color: #6affb0;
+    margin-top: 4px; margin-bottom: 14px; font-weight: 800;
   }
   .modal-desc {
-    font-size: 14px; line-height: 1.55; color: #cdeeff;
-    margin-bottom: 18px;
+    font-size: 13.5px; line-height: 1.5; color: #cdeeff;
+    margin-bottom: 14px;
   }
   .controls-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px;
     text-align: left; font-size: 12px; color: #aee9ff;
-    background: rgba(8, 28, 60, 0.62);
-    border: 1px solid rgba(56, 232, 255, 0.3);
-    border-radius: 10px; padding: 12px 14px; margin-bottom: 20px;
+    background: rgba(8, 28, 60, 0.65);
+    border: 1px solid rgba(56, 232, 255, 0.32);
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 16px;
   }
   .controls-grid b { color: var(--gold); }
+  .controls-grid .up { color: #6affb0; }
   .modal-actions {
     display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
   }
   .primary-btn {
-    padding: 12px 26px; font-size: 15px; font-weight: 900; letter-spacing: 1.5px;
+    padding: 11px 26px; font-size: 15px; font-weight: 900; letter-spacing: 1.5px;
     border-radius: 10px; border: 2px solid #ffe985;
     background: linear-gradient(135deg, #ffb800, #ffe14d);
     color: #061224; cursor: pointer;
@@ -227,21 +325,19 @@
   }
   .primary-btn:hover { transform: scale(1.04); box-shadow: 0 0 30px rgba(255, 220, 60, 0.9); }
   .vr-launch-btn {
-    padding: 12px 22px; font-size: 15px; font-weight: 900; letter-spacing: 1.3px;
+    padding: 11px 22px; font-size: 15px; font-weight: 900; letter-spacing: 1.3px;
     border-radius: 10px; border: 2px solid #8cf4ff;
     background: linear-gradient(135deg, #0077ff, #00d9ff);
     color: #031222; cursor: pointer;
     box-shadow: 0 0 22px rgba(0, 215, 255, 0.6);
   }
-  .vr-launch-btn:disabled {
-    opacity: 0.45; cursor: not-allowed;
-  }
+  .vr-launch-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   /* Floating Combo Callout */
   #combo-callout {
-    position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%);
+    position: fixed; left: 50%; top: 36%; transform: translate(-50%, -50%);
     z-index: 22; pointer-events: none;
-    font-size: 38px; font-weight: 900; letter-spacing: 2px;
+    font-size: 36px; font-weight: 900; letter-spacing: 2px;
     color: var(--gold);
     text-shadow: 0 0 22px rgba(255, 218, 68, 0.95), 0 0 8px #00e5ff;
     opacity: 0; transition: opacity 0.25s ease, transform 0.35s ease;
@@ -258,17 +354,18 @@
 
   /* Mobile / Touch Pad */
   #touch-controls {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    z-index: 24; display: none; gap: 10px; align-items: center;
+    position: fixed; bottom: 18px; left: 20px;
+    z-index: 24; display: none; gap: 8px; align-items: center;
   }
   .touch-btn {
-    width: 52px; height: 52px; border-radius: 12px;
-    background: rgba(6, 24, 54, 0.72);
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(6, 24, 54, 0.74);
     border: 1.5px solid rgba(56, 232, 255, 0.65);
-    color: #9ff6ff; font-size: 20px; font-weight: 900;
+    color: #9ff6ff; font-size: 18px; font-weight: 900;
   }
   @media (hover: none) and (pointer: coarse) {
     #touch-controls { display: flex; }
+    #front-radar-canvas { width: 136px; height: 136px; }
     #minimap-canvas { width: 130px; height: 130px; }
   }
 </style>
@@ -279,6 +376,18 @@
 <div id="screen-flash"></div>
 <div id="comfort-vignette"></div>
 <div id="stereo-divider"></div>
+
+<!-- 4-Way Visor Proximity Danger Glows -->
+<div id="edge-left" class="edge-glow"></div>
+<div id="edge-right" class="edge-glow"></div>
+<div id="edge-top" class="edge-glow"></div>
+<div id="edge-bottom" class="edge-glow"></div>
+
+<!-- 4-Way Directional Danger Arrows -->
+<div id="arrow-left" class="edge-arrow">◀ <span class="dist-lbl"></span></div>
+<div id="arrow-right" class="edge-arrow">▶ <span class="dist-lbl"></span></div>
+<div id="arrow-top" class="edge-arrow">▲ <span class="dist-lbl"></span></div>
+<div id="arrow-bottom" class="edge-arrow">▼ <span class="dist-lbl"></span></div>
 
 <!-- Curved VR Visor Frame -->
 <div id="visor-overlay">
@@ -297,17 +406,14 @@
         <stop offset="100%" stop-color="#38e8ff" stop-opacity="0.9"/>
       </linearGradient>
     </defs>
-    <!-- Outer dark vignette bezel -->
-    <path d="M0,0 H1600 V900 H0 Z M36,36 Q800,92 1564,36 Q1590,450 1564,864 Q800,808 36,864 Q10,450 36,36 Z"
-          fill="rgba(1, 5, 14, 0.78)" fill-rule="evenodd"/>
-    <!-- Glowing curved visor border -->
-    <path d="M36,36 Q800,92 1564,36 Q1590,450 1564,864 Q800,808 36,864 Q10,450 36,36 Z"
-          fill="none" stroke="url(#visor-grad)" stroke-width="3.2" filter="url(#neon-glow)"/>
-    <!-- Subtle tech corner accents -->
-    <path d="M46,160 L92,160 L110,178 M1554,160 L1508,160 L1490,178"
-          fill="none" stroke="rgba(56,232,255,0.38)" stroke-width="1.6"/>
-    <path d="M46,740 L92,740 L110,722 M1554,740 L1508,740 L1490,722"
-          fill="none" stroke="rgba(56,232,255,0.38)" stroke-width="1.6"/>
+    <path d="M0,0 H1600 V900 H0 Z M34,34 Q800,86 1566,34 Q1592,450 1566,866 Q800,814 34,866 Q8,450 34,34 Z"
+          fill="rgba(1, 5, 14, 0.72)" fill-rule="evenodd"/>
+    <path d="M34,34 Q800,86 1566,34 Q1592,450 1566,866 Q800,814 34,866 Q8,450 34,34 Z"
+          fill="none" stroke="url(#visor-grad)" stroke-width="3.0" filter="url(#neon-glow)"/>
+    <path d="M44,160 L90,160 L108,178 M1556,160 L1510,160 L1492,178"
+          fill="none" stroke="rgba(56,232,255,0.35)" stroke-width="1.5"/>
+    <path d="M44,740 L90,740 L108,722 M1556,740 L1510,740 L1492,722"
+          fill="none" stroke="rgba(56,232,255,0.35)" stroke-width="1.5"/>
   </svg>
 </div>
 
@@ -328,23 +434,52 @@
 <!-- HUD Bottom-Left: Lives -->
 <div id="hud-bottom-left" class="hud-block"></div>
 
-<!-- HUD Bottom-Right: Perspective Minimap -->
-<div id="hud-bottom-right" class="hud-block">
+<!-- Front-Center Rotating Heading-Up Radar -->
+<div id="front-radar-wrap">
+  <div id="front-radar-frame">
+    <canvas id="front-radar-canvas" width="220" height="220"></canvas>
+  </div>
+  <div id="front-radar-label">HEADING-UP RADAR</div>
+</div>
+
+<!-- Bottom-Right Corner Minimap -->
+<div id="hud-bottom-right" class="hud-block" style="display:none;">
   <div id="minimap-frame">
     <canvas id="minimap-canvas" width="220" height="220"></canvas>
   </div>
 </div>
 
-<!-- Top-Center Controls Bar -->
-<div id="controls-bar">
-  <button class="hud-btn" id="btn-enter-vr" title="Launch WebXR on Meta Quest / VR Headset">Enter VR</button>
-  <button class="hud-btn active" id="btn-view-mode" title="Press V to switch view">View: 1st Person</button>
-  <button class="hud-btn active" id="btn-snap-turn" title="Press T for 90° snap turn vs smooth">Turn: Snap 90°</button>
-  <button class="hud-btn active" id="btn-vignette" title="Press G for VR comfort vignette">Vignette: ON</button>
-  <button class="hud-btn" id="btn-posture" title="Press C for Seated or Standing eye height">Height: Standing</button>
-  <button class="hud-btn active" id="btn-audio" title="Press M to mute/unmute">SFX: ON</button>
-  <button class="hud-btn" id="btn-pause" title="Press P to pause">Pause</button>
+<!-- Top-Center Controls Dock -->
+<div id="controls-dock">
+  <!-- Row 1: Awareness Upgrades (A/B Test Live!) -->
+  <div class="controls-row">
+    <button class="hud-btn upgrade-btn active" id="btn-walls" title="Press 1: Short (1.3m) / Holo-Top / Tall">
+      <span class="key-hint">1</span>Walls: Short (1.3m)
+    </button>
+    <button class="hud-btn upgrade-btn active" id="btn-spatial" title="Press 2: True 3D HRTF Ghost Audio vs Classic Mono">
+      <span class="key-hint">2</span>Audio: 3D Spatial
+    </button>
+    <button class="hud-btn upgrade-btn active" id="btn-radar" title="Press 3: Front Rotating / VR Wrist-Corner / Full Map / OFF">
+      <span class="key-hint">3</span>Radar: Front Rotating
+    </button>
+    <button class="hud-btn upgrade-btn active" id="btn-edge-glow" title="Press 4: Visor Peripheral Ghost Danger Glow">
+      <span class="key-hint">4</span>Edge Glow: ON
+    </button>
+  </div>
+  <!-- Row 2: VR & Comfort Controls -->
+  <div class="controls-row">
+    <button class="hud-btn" id="btn-enter-vr" title="Launch WebXR on Meta Quest / VR Headset">Enter VR</button>
+    <button class="hud-btn active" id="btn-view-mode" title="Press V to switch camera view">View: 1st Person</button>
+    <button class="hud-btn active" id="btn-snap-turn" title="Press T for 90° snap turn vs smooth">Turn: Snap 90°</button>
+    <button class="hud-btn active" id="btn-vignette" title="Press G for VR comfort vignette">Vignette: ON</button>
+    <button class="hud-btn" id="btn-posture" title="Press C for Standing vs Seated eye height">Height: Standing</button>
+    <button class="hud-btn active" id="btn-audio" title="Press M to mute/unmute">SFX: ON</button>
+    <button class="hud-btn" id="btn-pause" title="Press P to pause">Pause</button>
+  </div>
 </div>
+
+<!-- Live Upgrade Feedback Toast -->
+<div id="upgrade-toast"></div>
 
 <!-- Combo Callout -->
 <div id="combo-callout"></div>
@@ -360,18 +495,20 @@
 <!-- Start / Pause / Game Over Modal -->
 <div id="center-modal">
   <div class="modal-card">
-    <div class="modal-title" id="modal-title">PAC-MAN VR</div>
-    <div class="modal-sub" id="modal-sub">NEON CIRCUIT MAZE • WEBXR EDITION</div>
+    <div class="modal-title" id="modal-title">PAC-MAN VR v2</div>
+    <div class="modal-sub" id="modal-sub">GHOST AWARENESS LAB • WEBXR EDITION</div>
     <div class="modal-desc" id="modal-desc">
-      Step inside the glowing neon labyrinth. Eat floating luminous pellets, watch for ghost light spilling around corners, grab corner Power Pellets to turn the tables, and survive the maze in First-Person VR, Split-Screen Stereo, or Tabletop Diorama mode.
+      Test all 4 anti-surprise upgrades live while playing—individually or together—to discover the most fun way to outsmart the ghosts! Use headphones or Quest speakers to feel the 3D directional ghost hums.
     </div>
     <div class="controls-grid">
-      <div><b>Desktop Move:</b> W A S D / Arrows</div>
-      <div><b>Desktop Turn:</b> Q / E or Mouse Drag</div>
-      <div><b>Quest / VR Move:</b> Left Thumbstick</div>
-      <div><b>Quest / VR Turn:</b> Right Thumbstick</div>
-      <div><b>Switch View (V):</b> 1st-Person / Stereo / Tabletop</div>
-      <div><b>VR Buttons:</b> A/X Height • B/Y Diorama</div>
+      <div><b class="up">[1] Wall Style:</b> Short (1.3m) / Holo-Top / Tall</div>
+      <div><b class="up">[2] 3D Sound:</b> True HRTF Directional vs Mono</div>
+      <div><b class="up">[3] Radar:</b> Front Rotating / Wrist / Full / OFF</div>
+      <div><b class="up">[4] Edge Glow:</b> Colored Visor Danger Warnings</div>
+      <div><b>Desktop Move:</b> W A S D / Arrows • Q/E Turn</div>
+      <div><b>VR Headset:</b> L-Stick Move • R-Stick Turn</div>
+      <div><b>VR Triggers:</b> R-Trig Walls • L-Trig Radar</div>
+      <div><b>VR Grips/Btns:</b> L-Grip Glow • R-Grip 3D Audio</div>
     </div>
     <div class="modal-actions">
       <button class="primary-btn" id="btn-start-game">PLAY GAME</button>
@@ -388,8 +525,6 @@
 
   // =========================================================================
   // 1. MAZE DEFINITION (19x21 Classic-Inspired Symmetrical Neon Labyrinth)
-  // # = Neon Circuit Wall, . = Pellet, O = Power Pellet, ' ' = Empty
-  // G = Ghost House Interior, - = Ghost Gate, P = Player Spawn, T = Tunnel
   // =========================================================================
   const MAZE_TEMPLATE = [
     "###################",
@@ -418,7 +553,9 @@
   const ROWS = MAZE_TEMPLATE.length;
   const COLS = MAZE_TEMPLATE[0].length;
   const CELL = 3.2;          // Corridor width in meters
-  const WALL_H = 3.5;        // Wall height in meters
+  const WALL_BASE_H = 1.28;  // Chest-high wall height (lets you see ghost domes gliding over!)
+  const WALL_TOP_H = 2.22;   // Upper wall section (total tall height = 3.50m)
+  const WALL_TOTAL_H = WALL_BASE_H + WALL_TOP_H;
   const HALF_W = (COLS * CELL) / 2;
   const HALF_H = (ROWS * CELL) / 2;
 
@@ -437,8 +574,7 @@
   function isWallCell(col, row, allowGate = false) {
     if (row < 0 || row >= ROWS) return true;
     if (col < 0 || col >= COLS) {
-      // Allow horizontal warp tunnel on row 9
-      return row !== 9;
+      return row !== 9; // Horizontal warp tunnel on row 9
     }
     const ch = MAZE_TEMPLATE[row][col];
     if (ch === '#') return true;
@@ -447,50 +583,54 @@
   }
 
   // =========================================================================
-  // 2. PROCEDURAL WEB AUDIO SYNTH ENGINE
+  // 2. PROCEDURAL WEB AUDIO ENGINE WITH TRUE 3D HRTF SPATIAL GHOST EMITTERS
   // =========================================================================
   class ArcadeAudio {
     constructor() {
       this.ctx = null;
       this.enabled = true;
+      this.spatialEnabled = true;
       this.chompToggle = false;
       this.sirenOsc = null;
       this.sirenGain = null;
       this.sirenLfo = null;
+      this.ghostEmitters = [];
+      this.pingTimers = [0, 0, 0, 0];
     }
+
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         this.ctx = new AC();
-        this.setupSiren();
+        this.setupClassicSiren();
+        this.setupSpatialGhostEmitters();
       }
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume();
       }
     }
-    setupSiren() {
+
+    setupClassicSiren() {
       if (!this.ctx || this.sirenOsc) return;
       this.sirenOsc = this.ctx.createOscillator();
       this.sirenGain = this.ctx.createGain();
       this.sirenLfo = this.ctx.createOscillator();
       const lfoGain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
 
       this.sirenOsc.type = 'sawtooth';
       this.sirenOsc.frequency.value = 110;
-
-      const filter = this.ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 420;
 
       this.sirenLfo.type = 'sine';
       this.sirenLfo.frequency.value = 2.6;
       lfoGain.gain.value = 28;
-
       this.sirenLfo.connect(lfoGain);
       lfoGain.connect(this.sirenOsc.frequency);
 
-      this.sirenGain.gain.value = 0.0;
+      this.sirenGain.gain.value = 0;
       this.sirenOsc.connect(filter);
       filter.connect(this.sirenGain);
       this.sirenGain.connect(this.ctx.destination);
@@ -498,21 +638,191 @@
       this.sirenOsc.start();
       this.sirenLfo.start();
     }
-    updateProximitySiren(closestDist, powerMode, active) {
-      if (!this.ctx || !this.sirenGain) return;
+
+    setupSpatialGhostEmitters() {
+      if (!this.ctx || this.ghostEmitters.length > 0) return;
+      // Distinct eerie arcade synth voice per ghost
+      const voices = [
+        { type: 'sawtooth', baseFreq: 118, lfoDepth: 16 }, // Blinky (Red - tense bass)
+        { type: 'triangle', baseFreq: 168, lfoDepth: 22 }, // Inky (Cyan - shimmering mid)
+        { type: 'sine',     baseFreq: 215, lfoDepth: 26 }, // Pinky (Pink - airy high)
+        { type: 'triangle', baseFreq: 142, lfoDepth: 18 }  // Clyde (Orange - warm low-mid)
+      ];
+
+      this.ghostEmitters = voices.map((v) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = v.type;
+        osc.frequency.value = v.baseFreq;
+
+        const lfo = this.ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 3.0;
+
+        const lfoFreqGain = this.ctx.createGain();
+        lfoFreqGain.gain.value = v.lfoDepth;
+        lfo.connect(lfoFreqGain);
+        lfoFreqGain.connect(osc.frequency);
+
+        // Rhythmic tremolo pulse for directional readability
+        const tremGain = this.ctx.createGain();
+        tremGain.gain.value = 0.72;
+        const tremDepth = this.ctx.createGain();
+        tremDepth.gain.value = 0.28;
+        lfo.connect(tremDepth);
+        tremDepth.connect(tremGain.gain);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 520;
+
+        const masterGain = this.ctx.createGain();
+        masterGain.gain.value = 0;
+
+        const panner = this.ctx.createPanner();
+        panner.panningModel = 'HRTF';
+        panner.distanceModel = 'inverse';
+        panner.refDistance = 2.4;
+        panner.maxDistance = 26;
+        panner.rolloffFactor = 1.85;
+        panner.coneInnerAngle = 360;
+        panner.coneOuterAngle = 360;
+
+        osc.connect(filter);
+        filter.connect(tremGain);
+        tremGain.connect(masterGain);
+        masterGain.connect(panner);
+        panner.connect(this.ctx.destination);
+
+        osc.start();
+        lfo.start();
+
+        return { osc, lfo, filter, masterGain, panner, baseFreq: v.baseFreq };
+      });
+    }
+
+    setListenerPose(pos, forward, up) {
+      if (!this.ctx) return;
+      const listener = this.ctx.listener;
       const now = this.ctx.currentTime;
+      if (listener.positionX) {
+        listener.positionX.setTargetAtTime(pos.x, now, 0.03);
+        listener.positionY.setTargetAtTime(pos.y, now, 0.03);
+        listener.positionZ.setTargetAtTime(pos.z, now, 0.03);
+        listener.forwardX.setTargetAtTime(forward.x, now, 0.03);
+        listener.forwardY.setTargetAtTime(forward.y, now, 0.03);
+        listener.forwardZ.setTargetAtTime(forward.z, now, 0.03);
+        listener.upX.setTargetAtTime(up.x, now, 0.03);
+        listener.upY.setTargetAtTime(up.y, now, 0.03);
+        listener.upZ.setTargetAtTime(up.z, now, 0.03);
+      } else if (listener.setPosition) {
+        listener.setPosition(pos.x, pos.y, pos.z);
+        listener.setOrientation(forward.x, forward.y, forward.z, up.x, up.y, up.z);
+      }
+    }
+
+    setPannerPosition(panner, x, y, z) {
+      const now = this.ctx.currentTime;
+      if (panner.positionX) {
+        panner.positionX.setTargetAtTime(x, now, 0.03);
+        panner.positionY.setTargetAtTime(y, now, 0.03);
+        panner.positionZ.setTargetAtTime(z, now, 0.03);
+      } else if (panner.setPosition) {
+        panner.setPosition(x, y, z);
+      }
+    }
+
+    playSpatialPing(emitterIndex, freq, vol) {
+      if (!this.ctx || !this.enabled || !this.spatialEnabled) return;
+      const em = this.ghostEmitters[emitterIndex];
+      if (!em) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.09);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(em.panner);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    updateGhostAudio(ghostList, playerPos, playerForward, playerUp, powerMode, active, dt) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
       if (!this.enabled || !active) {
-        this.sirenGain.gain.setTargetAtTime(0, now, 0.08);
+        if (this.sirenGain) this.sirenGain.gain.setTargetAtTime(0, now, 0.08);
+        this.ghostEmitters.forEach(em => em.masterGain.gain.setTargetAtTime(0, now, 0.08));
         return;
       }
-      const proximity = Math.max(0, 1 - closestDist / (CELL * 6.5));
-      const targetVol = 0.015 + proximity * 0.085;
-      const baseFreq = powerMode ? 210 : (95 + proximity * 145);
-      const lfoRate = powerMode ? 7.5 : (2.2 + proximity * 5.2);
-      this.sirenGain.gain.setTargetAtTime(targetVol, now, 0.08);
-      this.sirenOsc.frequency.setTargetAtTime(baseFreq, now, 0.1);
-      this.sirenLfo.frequency.setTargetAtTime(lfoRate, now, 0.1);
+
+      // Compute closest active ghost distance
+      let closestDist = 999;
+      for (const g of ghostList) {
+        if (g.state !== 'EATEN' && g.state !== 'HOUSE') {
+          closestDist = Math.min(closestDist, Math.hypot(g.x - playerPos.x, g.z - playerPos.z));
+        }
+      }
+
+      if (this.spatialEnabled) {
+        // Silence classic mono siren, drive 4 true 3D HRTF ghost emitters!
+        if (this.sirenGain) this.sirenGain.gain.setTargetAtTime(0, now, 0.08);
+        this.setListenerPose(playerPos, playerForward, playerUp);
+
+        ghostList.forEach((g, idx) => {
+          const em = this.ghostEmitters[idx];
+          if (!em) return;
+          this.setPannerPosition(em.panner, g.x, 1.5, g.z);
+
+          if (g.state === 'HOUSE' || g.state === 'EATEN') {
+            em.masterGain.gain.setTargetAtTime(0, now, 0.1);
+            return;
+          }
+
+          const dist = Math.hypot(g.x - playerPos.x, g.z - playerPos.z);
+          const range = CELL * 6.5; // ~21m audible range
+          const prox = Math.max(0, 1 - dist / range);
+
+          const vol = g.state === 'FRIGHTENED' ? (0.04 + prox * 0.14) : (0.05 + prox * 0.26);
+          const freq = g.state === 'FRIGHTENED' ? (em.baseFreq * 1.45) : (em.baseFreq + prox * 65);
+          const lfoRate = g.state === 'FRIGHTENED' ? 7.2 : (2.4 + prox * 5.6);
+          const cutoff = 380 + prox * 1100;
+
+          em.masterGain.gain.setTargetAtTime(vol, now, 0.06);
+          em.osc.frequency.setTargetAtTime(freq, now, 0.08);
+          em.lfo.frequency.setTargetAtTime(lfoRate, now, 0.08);
+          em.filter.frequency.setTargetAtTime(cutoff, now, 0.08);
+
+          // Directional sonar ping when threatening ghost enters 4.2 tiles!
+          if ((g.state === 'CHASE' || g.state === 'SCATTER') && dist < CELL * 4.2) {
+            this.pingTimers[idx] -= dt;
+            if (this.pingTimers[idx] <= 0) {
+              const interval = 0.24 + (dist / (CELL * 4.2)) * 0.65;
+              this.pingTimers[idx] = interval;
+              this.playSpatialPing(idx, 560 + idx * 75 + prox * 280, 0.08 + prox * 0.14);
+            }
+          } else {
+            this.pingTimers[idx] = Math.min(this.pingTimers[idx], 0.25);
+          }
+        });
+      } else {
+        // Classic Mono Proximity Siren mode (for A/B comparison)
+        this.ghostEmitters.forEach(em => em.masterGain.gain.setTargetAtTime(0, now, 0.08));
+        if (this.sirenGain) {
+          const proximity = Math.max(0, 1 - closestDist / (CELL * 6.5));
+          const targetVol = 0.018 + proximity * 0.095;
+          const baseFreq = powerMode ? 210 : (95 + proximity * 145);
+          const lfoRate = powerMode ? 7.5 : (2.2 + proximity * 5.2);
+          this.sirenGain.gain.setTargetAtTime(targetVol, now, 0.08);
+          this.sirenOsc.frequency.setTargetAtTime(baseFreq, now, 0.1);
+          this.sirenLfo.frequency.setTargetAtTime(lfoRate, now, 0.1);
+        }
+      }
     }
+
     playTone(freqStart, freqEnd, dur, type = 'triangle', vol = 0.12) {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
@@ -530,11 +840,7 @@
     }
     playChomp() {
       this.chompToggle = !this.chompToggle;
-      if (this.chompToggle) {
-        this.playTone(260, 520, 0.09, 'triangle', 0.11);
-      } else {
-        this.playTone(500, 230, 0.09, 'triangle', 0.11);
-      }
+      this.playTone(this.chompToggle ? 260 : 500, this.chompToggle ? 520 : 230, 0.09, 'triangle', 0.10);
     }
     playPowerPellet() {
       this.playTone(180, 760, 0.28, 'sawtooth', 0.13);
@@ -564,43 +870,46 @@
         setTimeout(() => this.playTone(f, f, 0.11, 'square', 0.07), i * 115);
       });
     }
+    playUiClick() {
+      this.playTone(640, 920, 0.06, 'sine', 0.07);
+    }
   }
   const audio = new ArcadeAudio();
 
   // =========================================================================
-  // 3. PROCEDURAL TEXTURES MATCHING THE CONCEPT ART
+  // 3. PROCEDURAL TEXTURES (CIRCUIT WALLS, HOLO-GLASS, WET FLOOR, GLOWS)
   // =========================================================================
-  function createCircuitWallTextures() {
-    const size = 512;
+  function createCircuitWallTextures(isShortStrip = false) {
+    const w = 512;
+    const h = isShortStrip ? 256 : 512;
     const diffCanvas = document.createElement('canvas');
-    diffCanvas.width = diffCanvas.height = size;
+    diffCanvas.width = w; diffCanvas.height = h;
     const dctx = diffCanvas.getContext('2d');
 
     const emisCanvas = document.createElement('canvas');
-    emisCanvas.width = emisCanvas.height = size;
+    emisCanvas.width = w; emisCanvas.height = h;
     const ectx = emisCanvas.getContext('2d');
 
-    // Dark obsidian metallic base
-    const grad = dctx.createLinearGradient(0, 0, size, size);
-    grad.addColorStop(0, '#070f22');
-    grad.addColorStop(0.5, '#0b1834');
+    const grad = dctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#071024');
+    grad.addColorStop(0.5, '#0c1b3a');
     grad.addColorStop(1, '#050b18');
     dctx.fillStyle = grad;
-    dctx.fillRect(0, 0, size, size);
+    dctx.fillRect(0, 0, w, h);
 
-    // Subtle dark panel grid
-    dctx.strokeStyle = 'rgba(25, 85, 165, 0.28)';
+    dctx.strokeStyle = 'rgba(28, 92, 175, 0.28)';
     dctx.lineWidth = 2;
-    for (let i = 0; i <= size; i += 64) {
-      dctx.beginPath(); dctx.moveTo(i, 0); dctx.lineTo(i, size); dctx.stroke();
-      dctx.beginPath(); dctx.moveTo(0, i); dctx.lineTo(size, i); dctx.stroke();
+    for (let x = 0; x <= w; x += 64) {
+      dctx.beginPath(); dctx.moveTo(x, 0); dctx.lineTo(x, h); dctx.stroke();
+    }
+    for (let y = 0; y <= h; y += 64) {
+      dctx.beginPath(); dctx.moveTo(0, y); dctx.lineTo(w, y); dctx.stroke();
     }
 
-    // Emissive black base
     ectx.fillStyle = '#000000';
-    ectx.fillRect(0, 0, size, size);
+    ectx.fillRect(0, 0, w, h);
 
-    const drawNeonPath = (ctx, pts, width, color, blur) => {
+    const drawNeon = (ctx, pts, width, color, blur) => {
       ctx.save();
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
@@ -609,65 +918,81 @@
       ctx.shadowColor = color;
       ctx.shadowBlur = blur;
       ctx.beginPath();
-      pts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
       ctx.stroke();
       ctx.restore();
     };
 
-    const drawCircuitLayer = (ctx, isEmissive) => {
+    const drawLayer = (ctx, isEmissive) => {
       const outerC = isEmissive ? '#1b9dff' : '#35b8ff';
       const innerC = isEmissive ? '#8cf5ff' : '#bdf9ff';
-      const blurOuter = isEmissive ? 18 : 8;
+      const blurOuter = isEmissive ? 16 : 7;
       const blurInner = isEmissive ? 6 : 2;
 
-      // Double perimeter frame (classic neon Pac-Man wall vibe)
-      const frame1 = [[16,16],[496,16],[496,496],[16,496],[16,16]];
-      const frame2 = [[34,34],[478,34],[478,478],[34,478],[34,34]];
-      drawNeonPath(ctx, frame1, 8, outerC, blurOuter);
-      drawNeonPath(ctx, frame1, 3, innerC, blurInner);
-      drawNeonPath(ctx, frame2, 3.5, '#1777ff', blurOuter * 0.7);
+      const f1 = [[14, 14], [w - 14, 14], [w - 14, h - 14], [14, h - 14], [14, 14]];
+      const f2 = [[30, 30], [w - 30, 30], [w - 30, h - 30], [30, h - 30], [30, 30]];
+      drawNeon(ctx, f1, 7.5, outerC, blurOuter);
+      drawNeon(ctx, f1, 2.8, innerC, blurInner);
+      drawNeon(ctx, f2, 3.0, '#1777ff', blurOuter * 0.7);
 
-      // Geometric PCB / Tron circuit traces
-      const traces = [
-        [[34, 128], [130, 128], [168, 166], [344, 166], [382, 128], [478, 128]],
-        [[34, 384], [130, 384], [168, 346], [344, 346], [382, 384], [478, 384]],
-        [[128, 34], [128, 92], [196, 92], [224, 120], [288, 120], [316, 92], [384, 92], [384, 34]],
-        [[128, 478], [128, 420], [196, 420], [224, 392], [288, 392], [316, 420], [384, 420], [384, 478]],
-        [[86, 186], [142, 242], [142, 270], [86, 326]],
-        [[426, 186], [370, 242], [370, 270], [426, 326]],
+      const traces = isShortStrip ? [
+        [[30, h * 0.5], [120, h * 0.5], [156, h * 0.3], [356, h * 0.3], [392, h * 0.5], [w - 30, h * 0.5]],
+        [[120, h * 0.5], [156, h * 0.72], [356, h * 0.72], [392, h * 0.5]],
+        [[210, 30], [210, h * 0.3], [302, h * 0.3], [302, 30]],
+        [[210, h - 30], [210, h * 0.72], [302, h * 0.72], [302, h - 30]]
+      ] : [
+        [[30, 128], [130, 128], [168, 166], [344, 166], [382, 128], [482, 128]],
+        [[30, 384], [130, 384], [168, 346], [344, 346], [382, 384], [482, 384]],
+        [[128, 30], [128, 92], [196, 92], [224, 120], [288, 120], [316, 92], [384, 92], [384, 30]],
+        [[128, 482], [128, 420], [196, 420], [224, 392], [288, 392], [316, 420], [384, 420], [384, 482]],
         [[198, 220], [314, 220], [314, 292], [198, 292], [198, 220]]
       ];
-      traces.forEach(t => {
-        drawNeonPath(ctx, t, 5.5, '#1382ff', blurOuter * 0.85);
-        drawNeonPath(ctx, t, 2, innerC, blurInner);
-      });
 
-      // Glowing circuit nodes
-      const nodes = [
-        [130,128],[382,128],[130,384],[382,384],
-        [198,220],[314,220],[198,292],[314,292],
-        [256,166],[256,346],[86,256],[426,256]
-      ];
-      nodes.forEach(([x, y]) => {
-        ctx.save();
-        ctx.fillStyle = '#a8f9ff';
-        ctx.shadowColor = '#28c6ff';
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      traces.forEach(t => {
+        drawNeon(ctx, t, 5, '#1382ff', blurOuter * 0.85);
+        drawNeon(ctx, t, 2, innerC, blurInner);
       });
     };
 
-    drawCircuitLayer(dctx, false);
-    drawCircuitLayer(ectx, true);
+    drawLayer(dctx, false);
+    drawLayer(ectx, true);
 
     const map = new THREE.CanvasTexture(diffCanvas);
     map.anisotropy = 4;
     const emissiveMap = new THREE.CanvasTexture(emisCanvas);
     emissiveMap.anisotropy = 4;
     return { map, emissiveMap };
+  }
+
+  function createHoloGlassTexture() {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = 'rgba(12, 75, 165, 0.24)';
+    ctx.fillRect(0, 0, size, size);
+
+    // Horizontal holographic scanlines
+    ctx.fillStyle = 'rgba(70, 225, 255, 0.14)';
+    for (let y = 0; y < size; y += 8) {
+      ctx.fillRect(0, y, size, 2);
+    }
+    // Crisp glowing neon cyan border + tech cross
+    ctx.strokeStyle = 'rgba(90, 240, 255, 0.92)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(4, 4, size - 8, size - 8);
+
+    ctx.strokeStyle = 'rgba(56, 200, 255, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.5); ctx.lineTo(size, size * 0.5);
+    ctx.moveTo(size * 0.5, 0); ctx.lineTo(size * 0.5, size);
+    ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
   }
 
   function createWetFloorTextures() {
@@ -683,32 +1008,27 @@
     cctx.fillStyle = '#050a14';
     cctx.fillRect(0, 0, size, size);
 
-    // Subtle dark concrete / wet asphalt mottling
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 550; i++) {
       const x = Math.random() * size;
       const y = Math.random() * size;
-      const r = 6 + Math.random() * 28;
+      const r = 6 + Math.random() * 26;
       const v = 8 + Math.floor(Math.random() * 14);
       cctx.fillStyle = `rgba(${v}, ${v + 8}, ${v + 24}, 0.16)`;
-      cctx.beginPath();
-      cctx.arc(x, y, r, 0, Math.PI * 2);
-      cctx.fill();
+      cctx.beginPath(); cctx.arc(x, y, r, 0, Math.PI * 2); cctx.fill();
     }
-    // Subtle dark floor tiles & cyan reflections
-    cctx.strokeStyle = 'rgba(26, 98, 180, 0.25)';
+    cctx.strokeStyle = 'rgba(26, 98, 180, 0.28)';
     cctx.lineWidth = 2;
     for (let i = 0; i <= size; i += 128) {
       cctx.beginPath(); cctx.moveTo(i, 0); cctx.lineTo(i, size); cctx.stroke();
       cctx.beginPath(); cctx.moveTo(0, i); cctx.lineTo(size, i); cctx.stroke();
     }
 
-    // Roughness map: darker = glossier wet puddles
     rctx.fillStyle = '#282828';
     rctx.fillRect(0, 0, size, size);
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < 220; i++) {
       const x = Math.random() * size;
       const y = Math.random() * size;
-      const r = 14 + Math.random() * 48;
+      const r = 14 + Math.random() * 46;
       const g = rctx.createRadialGradient(x, y, 2, x, y, r);
       const dark = Math.random() > 0.45 ? 10 : 75;
       g.addColorStop(0, `rgba(${dark},${dark},${dark},0.45)`);
@@ -734,9 +1054,9 @@
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext('2d');
-    const g = ctx.createRadialGradient(size/2, size/2, 2, size/2, size/2, size/2);
+    const g = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
     g.addColorStop(0, innerColor);
-    g.addColorStop(0.35, midColor);
+    g.addColorStop(0.38, midColor);
     g.addColorStop(1, outerColor);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
@@ -756,101 +1076,104 @@
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x020612);
-  scene.fog = new THREE.FogExp2(0x030b1c, 0.026);
+  scene.fog = new THREE.FogExp2(0x030b1c, 0.022);
 
-  const camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.1, 140);
+  const camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.1, 160);
   const stereoCamera = new THREE.StereoCamera();
   stereoCamera.eyeSep = 0.064;
 
-  // Player Rig (holds VR camera + WebXR diegetic visor HUD)
   const playerRig = new THREE.Group();
   playerRig.add(camera);
   scene.add(playerRig);
 
-  // Tabletop Diorama Root (entire world sits inside mazeRoot so we can shrink/tilt it for Diorama mode)
   const mazeRoot = new THREE.Group();
   scene.add(mazeRoot);
 
   // Lighting
-  const ambientLight = new THREE.AmbientLight(0x1e4480, 0.95);
-  scene.add(ambientLight);
-
-  const hemiLight = new THREE.HemisphereLight(0x3090ff, 0x091326, 0.7);
-  scene.add(hemiLight);
-
-  // Player headlamp / subtle golden aura
-  const playerLight = new THREE.PointLight(0x70c8ff, 1.3, 14, 1.6);
-  playerLight.position.set(0, 0.2, 0);
+  scene.add(new THREE.AmbientLight(0x224b8a, 1.0));
+  scene.add(new THREE.HemisphereLight(0x3696ff, 0x0a1428, 0.75));
+  const playerLight = new THREE.PointLight(0x70c8ff, 1.25, 14, 1.6);
   camera.add(playerLight);
 
   // =========================================================================
-  // 5. BUILD NEON CIRCUIT MAZE, WET FLOOR, CEILING & PELLETS
+  // 5. INSTANCED MODULAR NEON WALLS (TALL / SHORT 1.28m / HOLO-GLASS TOP)
   // =========================================================================
-  const wallTex = createCircuitWallTextures();
+  const wallShortTex = createCircuitWallTextures(true);
+  const wallTallTex = createCircuitWallTextures(false);
+  const holoGlassTex = createHoloGlassTexture();
   const floorTex = createWetFloorTextures();
   const yellowGlowTex = createRadialGlowTexture('rgba(255,250,180,0.95)', 'rgba(255,200,40,0.45)');
   const floorReflectYellowTex = createRadialGlowTexture('rgba(255,215,70,0.55)', 'rgba(255,165,20,0.18)');
-  const cyanGlowTex = createRadialGlowTexture('rgba(160,250,255,0.9)', 'rgba(20,160,255,0.35)');
 
-  // Reflective Wet Floor
-  const floorMat = new THREE.MeshStandardMaterial({
-    map: floorTex.map,
-    roughnessMap: floorTex.roughnessMap,
-    roughness: 0.14,
-    metalness: 0.65,
-    color: 0x0c1932
-  });
+  // Glossy Wet Floor
   const floorMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(COLS * CELL + 12, ROWS * CELL + 12),
-    floorMat
+    new THREE.MeshStandardMaterial({
+      map: floorTex.map,
+      roughnessMap: floorTex.roughnessMap,
+      roughness: 0.14,
+      metalness: 0.65,
+      color: 0x0c1932
+    })
   );
   floorMesh.rotation.x = -Math.PI / 2;
-  floorMesh.position.y = 0;
   mazeRoot.add(floorMesh);
 
-  // Dark Industrial Ceiling (hidden in Tabletop mode)
-  const ceilingMat = new THREE.MeshStandardMaterial({
-    color: 0x050c1a,
-    roughness: 0.35,
-    metalness: 0.7,
-    emissive: 0x04122b,
-    emissiveIntensity: 0.45
-  });
+  // High Atmospheric Cyber Canopy Ceiling (so peeking over short walls feels expansive!)
+  const ceilingCanvas = document.createElement('canvas');
+  ceilingCanvas.width = ceilingCanvas.height = 256;
+  const cctx = ceilingCanvas.getContext('2d');
+  cctx.fillStyle = '#030816';
+  cctx.fillRect(0, 0, 256, 256);
+  cctx.strokeStyle = 'rgba(28, 120, 220, 0.32)';
+  cctx.lineWidth = 3;
+  cctx.strokeRect(2, 2, 252, 252);
+  const ceilTex = new THREE.CanvasTexture(ceilingCanvas);
+  ceilTex.wrapS = ceilTex.wrapT = THREE.RepeatWrapping;
+  ceilTex.repeat.set(COLS, ROWS);
+
   const ceilingMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(COLS * CELL + 4, ROWS * CELL + 4),
-    ceilingMat
+    new THREE.PlaneGeometry(COLS * CELL + 8, ROWS * CELL + 8),
+    new THREE.MeshBasicMaterial({ map: ceilTex, transparent: true, opacity: 0.85 })
   );
   ceilingMesh.rotation.x = Math.PI / 2;
-  ceilingMesh.position.y = WALL_H + 0.05;
+  ceilingMesh.position.y = 7.4;
   mazeRoot.add(ceilingMesh);
 
-  // Wall Material
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: wallTex.map,
-    emissiveMap: wallTex.emissiveMap,
+  // Wall Materials
+  const wallBaseMat = new THREE.MeshStandardMaterial({
+    map: wallShortTex.map,
+    emissiveMap: wallShortTex.emissiveMap,
     emissive: new THREE.Color(0x28b8ff),
     emissiveIntensity: 1.45,
     roughness: 0.22,
     metalness: 0.55
   });
 
-  // Glowing Neon Baseboard Strip along Wall Bottoms for crisp wet floor glow
-  const baseStripMat = new THREE.MeshBasicMaterial({
-    color: 0x38e8ff,
-    transparent: true,
-    opacity: 0.75
+  const wallSolidTopMat = new THREE.MeshStandardMaterial({
+    map: wallTallTex.map,
+    emissiveMap: wallTallTex.emissiveMap,
+    emissive: new THREE.Color(0x28b8ff),
+    emissiveIntensity: 1.40,
+    roughness: 0.22,
+    metalness: 0.55
   });
 
-  // Build Wall Cubes + Ghost Gate
-  const wallGeo = new THREE.BoxGeometry(CELL, WALL_H, CELL);
-  const baseStripGeo = new THREE.BoxGeometry(CELL + 0.05, 0.08, CELL + 0.05);
+  const wallHoloGlassMat = new THREE.MeshBasicMaterial({
+    map: holoGlassTex,
+    color: 0x38d8ff,
+    transparent: true,
+    opacity: 0.34,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
 
-  const wallGroup = new THREE.Group();
-  const baseStrips = new THREE.Group();
-  mazeRoot.add(wallGroup);
-  mazeRoot.add(baseStrips);
+  const baseStripMat = new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.78 });
+  const topRailMat = new THREE.MeshBasicMaterial({ color: 0x6ef2ff, transparent: true, opacity: 0.92 });
 
-  // Collect pellet, power pellet, player spawn, ghost spawns
+  // Collect wall cell coordinates & pellets
+  const wallCoords = [];
   const pelletDefs = [];
   let playerSpawnGrid = { col: 9, row: 11 };
 
@@ -858,22 +1181,14 @@
     for (let c = 0; c < COLS; c++) {
       const ch = MAZE_TEMPLATE[r][c];
       const pos = gridToWorld(c, r);
-
       if (ch === '#') {
-        const w = new THREE.Mesh(wallGeo, wallMat);
-        w.position.set(pos.x, WALL_H * 0.5, pos.z);
-        wallGroup.add(w);
-
-        const strip = new THREE.Mesh(baseStripGeo, baseStripMat);
-        strip.position.set(pos.x, 0.05, pos.z);
-        baseStrips.add(strip);
+        wallCoords.push(pos);
       } else if (ch === '-') {
-        // Translucent Energy Gate for Ghost House
         const gate = new THREE.Mesh(
-          new THREE.BoxGeometry(CELL, 0.35, 0.25),
-          new THREE.MeshBasicMaterial({ color: 0xff5ce6, transparent: true, opacity: 0.85 })
+          new THREE.BoxGeometry(CELL, 0.32, 0.24),
+          new THREE.MeshBasicMaterial({ color: 0xff5ce6, transparent: true, opacity: 0.88 })
         );
-        gate.position.set(pos.x, 1.8, pos.z);
+        gate.position.set(pos.x, 1.15, pos.z);
         mazeRoot.add(gate);
       } else if (ch === '.' || ch === 'O') {
         pelletDefs.push({ col: c, row: r, power: ch === 'O', x: pos.x, z: pos.z });
@@ -883,7 +1198,37 @@
     }
   }
 
-  // Build Floating Luminous Pellets + Floor Reflections
+  // Create InstancedMeshes for super-fast Quest 3 VR framerate!
+  const wallCount = wallCoords.length;
+  const baseWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, WALL_BASE_H, CELL), wallBaseMat, wallCount);
+  const upperWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL, WALL_TOP_H, CELL), wallSolidTopMat, wallCount);
+  const baseStripInst = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.05, 0.07, CELL + 0.05), baseStripMat, wallCount);
+  const topRailInst = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.04, 0.07, CELL + 0.04), topRailMat, wallCount);
+
+  const dummy = new THREE.Object3D();
+  wallCoords.forEach((pos, i) => {
+    dummy.position.set(pos.x, WALL_BASE_H * 0.5, pos.z);
+    dummy.updateMatrix();
+    baseWallInst.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(pos.x, WALL_BASE_H + WALL_TOP_H * 0.5, pos.z);
+    dummy.updateMatrix();
+    upperWallInst.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(pos.x, 0.04, pos.z);
+    dummy.updateMatrix();
+    baseStripInst.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(pos.x, WALL_BASE_H + 0.02, pos.z);
+    dummy.updateMatrix();
+    topRailInst.setMatrixAt(i, dummy.matrix);
+  });
+  [baseWallInst, upperWallInst, baseStripInst, topRailInst].forEach(inst => {
+    inst.instanceMatrix.needsUpdate = true;
+    mazeRoot.add(inst);
+  });
+
+  // Floating Luminous Pellets + Floor Reflections
   const pelletGeo = new THREE.SphereGeometry(0.22, 16, 16);
   const pelletMat = new THREE.MeshBasicMaterial({ color: 0xffe469 });
   const powerPelletGeo = new THREE.SphereGeometry(0.46, 20, 20);
@@ -892,34 +1237,27 @@
   const powerReflectGeo = new THREE.PlaneGeometry(2.4, 2.4);
 
   const pellets = [];
-  const powerPelletLights = [];
-
   pelletDefs.forEach((def, idx) => {
     const group = new THREE.Group();
     group.position.set(def.x, 0, def.z);
 
-    const orb = new THREE.Mesh(
-      def.power ? powerPelletGeo : pelletGeo,
-      def.power ? powerPelletMat : pelletMat
-    );
-    orb.position.y = def.power ? 1.1 : 0.72;
+    const orb = new THREE.Mesh(def.power ? powerPelletGeo : pelletGeo, def.power ? powerPelletMat : pelletMat);
+    orb.position.y = def.power ? 1.05 : 0.68;
     group.add(orb);
 
-    // Additive halo sprite around pellet
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({
       map: yellowGlowTex,
       color: def.power ? 0xffffff : 0xffd84d,
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      opacity: def.power ? 0.95 : 0.75
+      opacity: def.power ? 0.95 : 0.72
     }));
-    const haloScale = def.power ? 2.2 : 1.05;
-    halo.scale.set(haloScale, haloScale, 1);
+    const s = def.power ? 2.2 : 1.05;
+    halo.scale.set(s, s, 1);
     halo.position.y = orb.position.y;
     group.add(halo);
 
-    // Glossy reflection pool on the dark wet floor beneath pellet
     const refl = new THREE.Mesh(
       def.power ? powerReflectGeo : reflectPlaneGeo,
       new THREE.MeshBasicMaterial({
@@ -927,7 +1265,7 @@
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        opacity: def.power ? 0.85 : 0.58
+        opacity: def.power ? 0.85 : 0.56
       })
     );
     refl.rotation.x = -Math.PI / 2;
@@ -940,48 +1278,38 @@
         new THREE.TorusGeometry(0.68, 0.04, 10, 32),
         new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.85 })
       );
-      ring.position.y = 1.1;
+      ring.position.y = 1.05;
       group.add(ring);
 
       const pLight = new THREE.PointLight(0xffd244, 1.5, 9, 1.8);
-      pLight.position.set(0, 1.2, 0);
+      pLight.position.set(0, 1.15, 0);
       group.add(pLight);
-      powerPelletLights.push(pLight);
     }
 
     mazeRoot.add(group);
-    pellets.push({
-      ...def,
-      group,
-      orb,
-      halo,
-      refl,
-      ring,
-      eaten: false,
-      phase: idx * 0.37
-    });
+    pellets.push({ ...def, group, orb, halo, refl, ring, eaten: false, phase: idx * 0.37 });
   });
 
-  // Bonus Neon Fruit (spawns at player spawn spot after 45 and 110 pellets)
+  // Bonus Crystal
   const bonusGroup = new THREE.Group();
   const bonusCore = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.42, 0),
     new THREE.MeshBasicMaterial({ color: 0xff2a85 })
   );
-  bonusCore.position.y = 1.15;
+  bonusCore.position.y = 1.12;
   const bonusHalo = new THREE.Sprite(new THREE.SpriteMaterial({
     map: createRadialGlowTexture('rgba(255,150,210,0.95)', 'rgba(255,30,130,0.4)'),
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
   }));
   bonusHalo.scale.set(2.1, 2.1, 1);
-  bonusHalo.position.y = 1.15;
+  bonusHalo.position.y = 1.12;
   bonusGroup.add(bonusCore, bonusHalo);
   const bonusPos = gridToWorld(playerSpawnGrid.col, playerSpawnGrid.row);
   bonusGroup.position.set(bonusPos.x, 0, bonusPos.z);
   bonusGroup.visible = false;
   mazeRoot.add(bonusGroup);
 
-  // Tabletop Mode 3D Pac-Man Avatar (visible only in Diorama mode)
+  // Tabletop Mode 3D Pac-Man Avatar
   const pacmanAvatar = new THREE.Group();
   const pacSphere = new THREE.Mesh(
     new THREE.SphereGeometry(0.68, 24, 24, 0.35, Math.PI * 2 - 0.7),
@@ -999,67 +1327,59 @@
   mazeRoot.add(pacmanAvatar);
 
   // =========================================================================
-  // 6. TRANSLUCENT HOLOGRAPHIC GHOSTS (MATCHING THE CONCEPT IMAGE)
+  // 6. TRANSLUCENT HOLOGRAPHIC GHOSTS (TALL ENOUGH TO SPOT OVER SHORT WALLS!)
   // =========================================================================
   function createGhostGeometry() {
-    // Dome + cylindrical body + wavy translucent ruffled skirt
-    const geo = new THREE.SphereGeometry(0.82, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.55);
-    const bodyHeight = 1.12;
-    const radialSegs = 28;
-    const heightSegs = 10;
-    const skirtGeo = new THREE.CylinderGeometry(0.82, 0.92, bodyHeight, radialSegs, heightSegs, true);
+    const domeGeo = new THREE.SphereGeometry(0.84, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const bodyHeight = 1.15;
+    const skirtGeo = new THREE.CylinderGeometry(0.84, 0.94, bodyHeight, 28, 10, true);
     const posAttr = skirtGeo.attributes.position;
-
     for (let i = 0; i < posAttr.count; i++) {
       const x = posAttr.getX(i);
       const y = posAttr.getY(i);
       const z = posAttr.getZ(i);
-      // y goes from +bodyHeight/2 (top) to -bodyHeight/2 (bottom)
-      const t = (bodyHeight * 0.5 - y) / bodyHeight; // 0 at top, 1 at bottom
+      const t = (bodyHeight * 0.5 - y) / bodyHeight;
       const angle = Math.atan2(z, x);
       const wave = Math.sin(angle * 6) * 0.16 * (t * t);
       const flare = 1 + 0.08 * Math.sin(angle * 6) * t;
       posAttr.setXYZ(i, x * flare, y - bodyHeight * 0.5 + wave, z * flare);
     }
     skirtGeo.computeVertexNormals();
-    return { domeGeo: geo, skirtGeo };
+    return { domeGeo, skirtGeo };
   }
 
   const ghostGeos = createGhostGeometry();
-
   const GHOST_CONFIGS = [
-    { name: 'Blinky', color: 0xff2b45, glowCss: 'rgba(255,50,70,0.65)', spawnCol: 9, spawnRow: 7, scatterCol: 17, scatterRow: 1, releaseDelay: 0 },
-    { name: 'Inky',   color: 0x26e8ff, glowCss: 'rgba(40,235,255,0.65)', spawnCol: 8, spawnRow: 9, scatterCol: 17, scatterRow: 19, releaseDelay: 3.5 },
-    { name: 'Pinky',  color: 0xff62d4, glowCss: 'rgba(255,100,220,0.65)', spawnCol: 9, spawnRow: 9, scatterCol: 1, scatterRow: 1, releaseDelay: 6.5 },
-    { name: 'Clyde',  color: 0xff9a26, glowCss: 'rgba(255,155,40,0.65)', spawnCol: 10, spawnRow: 9, scatterCol: 1, scatterRow: 19, releaseDelay: 10.0 }
+    { name: 'Blinky', color: 0xff2b45, rgb: [255, 43, 69],  hexCss: '#ff2b45', glowCss: 'rgba(255,50,70,0.68)',  spawnCol: 9,  spawnRow: 7, scatterCol: 17, scatterRow: 1,  releaseDelay: 0 },
+    { name: 'Inky',   color: 0x26e8ff, rgb: [38, 232, 255], hexCss: '#26e8ff', glowCss: 'rgba(40,235,255,0.68)', spawnCol: 8,  spawnRow: 9, scatterCol: 17, scatterRow: 19, releaseDelay: 3.5 },
+    { name: 'Pinky',  color: 0xff62d4, rgb: [255, 98, 212], hexCss: '#ff62d4', glowCss: 'rgba(255,100,220,0.68)',spawnCol: 9,  spawnRow: 9, scatterCol: 1,  scatterRow: 1,  releaseDelay: 6.5 },
+    { name: 'Clyde',  color: 0xff9a26, rgb: [255, 154, 38], hexCss: '#ff9a26', glowCss: 'rgba(255,155,40,0.68)', spawnCol: 10, spawnRow: 9, scatterCol: 1,  scatterRow: 19, releaseDelay: 10.0 }
   ];
 
   const ghosts = GHOST_CONFIGS.map((cfg, idx) => {
     const group = new THREE.Group();
 
-    // Outer translucent holographic shell
     const shellMat = new THREE.MeshPhysicalMaterial({
       color: cfg.color,
       emissive: cfg.color,
-      emissiveIntensity: 0.95,
+      emissiveIntensity: 1.0,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.62,
       roughness: 0.12,
       metalness: 0.05,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    // Inner glowing plasma core
     const coreMat = new THREE.MeshBasicMaterial({
       color: cfg.color,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.34,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
 
     const bodyGroup = new THREE.Group();
-    bodyGroup.position.y = 1.48;
+    bodyGroup.position.y = 1.56; // Dome crown reaches ~2.40m (vividly visible above 1.28m short walls!)
 
     const dome = new THREE.Mesh(ghostGeos.domeGeo, shellMat);
     const skirt = new THREE.Mesh(ghostGeos.skirtGeo, shellMat);
@@ -1067,25 +1387,17 @@
     innerDome.scale.set(0.84, 0.84, 0.84);
     const innerSkirt = new THREE.Mesh(ghostGeos.skirtGeo, coreMat);
     innerSkirt.scale.set(0.84, 0.84, 0.84);
+    const wireDome = new THREE.Mesh(ghostGeos.domeGeo, new THREE.MeshBasicMaterial({
+      color: 0xffffff, wireframe: true, transparent: true, opacity: 0.09, depthWrite: false
+    }));
+    wireDome.scale.set(1.01, 1.01, 1.01);
 
-    bodyGroup.add(dome, skirt, innerDome, innerSkirt);
+    bodyGroup.add(dome, skirt, innerDome, innerSkirt, wireDome);
     group.add(bodyGroup);
 
-    // Subtle wireframe holographic scanlines inside ghost
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.09,
-      depthWrite: false
-    });
-    const wireDome = new THREE.Mesh(ghostGeos.domeGeo, wireMat);
-    wireDome.scale.set(1.01, 1.01, 1.01);
-    bodyGroup.add(wireDome);
-
-    // Luminous Eyes (stay visible even when ghost is eaten!)
+    // Luminous Eyes
     const eyesGroup = new THREE.Group();
-    eyesGroup.position.set(0, 1.62, 0.68);
+    eyesGroup.position.set(0, 1.70, 0.70);
     const eyeWhiteGeo = new THREE.SphereGeometry(0.22, 16, 16);
     const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const pupilGeo = new THREE.SphereGeometry(0.11, 12, 12);
@@ -1105,48 +1417,40 @@
     eyesGroup.add(leftEye, rightEye, leftPupil, rightPupil);
     group.add(eyesGroup);
 
-    // Floating holographic sparkles beneath ghost skirt
+    // Floating holographic sparkles beneath ghost
     const sparkCount = 16;
     const sparkGeo = new THREE.BufferGeometry();
     const sparkPos = new Float32Array(sparkCount * 3);
     for (let s = 0; s < sparkCount; s++) {
       const a = Math.random() * Math.PI * 2;
-      const r = Math.random() * 0.72;
-      sparkPos[s*3] = Math.cos(a) * r;
-      sparkPos[s*3 + 1] = 0.15 + Math.random() * 0.55;
-      sparkPos[s*3 + 2] = Math.sin(a) * r;
+      const r = Math.random() * 0.74;
+      sparkPos[s * 3] = Math.cos(a) * r;
+      sparkPos[s * 3 + 1] = 0.15 + Math.random() * 0.55;
+      sparkPos[s * 3 + 2] = Math.sin(a) * r;
     }
     sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
     const sparkMat = new THREE.PointsMaterial({
-      color: cfg.color,
-      size: 0.11,
-      transparent: true,
-      opacity: 0.85,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
+      color: cfg.color, size: 0.11, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false
     });
     const sparks = new THREE.Points(sparkGeo, sparkMat);
     group.add(sparks);
 
-    // Colored Floor Reflection Pool directly under ghost
+    // Colored Floor Reflection Pool
     const reflTex = createRadialGlowTexture(cfg.glowCss, 'rgba(30,90,200,0.12)');
     const floorRefl = new THREE.Mesh(
       new THREE.PlaneGeometry(3.2, 3.2),
       new THREE.MeshBasicMaterial({
-        map: reflTex,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        opacity: 0.85
+        map: reflTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.85
       })
     );
     floorRefl.rotation.x = -Math.PI / 2;
     floorRefl.position.y = 0.02;
     group.add(floorRefl);
 
-    // Dynamic Colored PointLight (spills light around blind corners!)
-    const gLight = new THREE.PointLight(cfg.color, 2.2, 13, 1.5);
-    gLight.position.set(0, 1.5, 0);
+    // Dynamic Colored PointLight
+    const gLight = new THREE.PointLight(cfg.color, 2.3, 14, 1.5);
+    gLight.position.set(0, 1.65, 0);
     group.add(gLight);
 
     mazeRoot.add(group);
@@ -1157,8 +1461,6 @@
       group,
       bodyGroup,
       eyesGroup,
-      leftPupil,
-      rightPupil,
       shellMat,
       coreMat,
       sparks,
@@ -1177,7 +1479,7 @@
   });
 
   // =========================================================================
-  // 7. 3D DIEGETIC WEBXR VISOR HUD (VISIBLE INSIDE META QUEST 3)
+  // 7. WEBXR 3D DIEGETIC VISOR HUD + LEFT-WRIST HOLOGRAPHIC RADAR WATCH
   // =========================================================================
   const vrHudCanvas = document.createElement('canvas');
   vrHudCanvas.width = 1024;
@@ -1185,13 +1487,9 @@
   const vrHudCtx = vrHudCanvas.getContext('2d');
   const vrHudTex = new THREE.CanvasTexture(vrHudCanvas);
   const vrHudMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.55, 0.78),
+    new THREE.PlaneGeometry(1.56, 0.78),
     new THREE.MeshBasicMaterial({
-      map: vrHudTex,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      opacity: 0.92
+      map: vrHudTex, transparent: true, depthTest: false, depthWrite: false, opacity: 0.94
     })
   );
   vrHudMesh.position.set(0, 0, -1.35);
@@ -1199,11 +1497,47 @@
   vrHudMesh.visible = false;
   camera.add(vrHudMesh);
 
+  // Left-Wrist Smartwatch Holographic Radar (WebXR)
+  const wristRadarCanvas = document.createElement('canvas');
+  wristRadarCanvas.width = 256;
+  wristRadarCanvas.height = 256;
+  const wristRadarCtx = wristRadarCanvas.getContext('2d');
+  const wristRadarTex = new THREE.CanvasTexture(wristRadarCanvas);
+
+  const wristRadarGroup = new THREE.Group();
+  const wristDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(0.088, 36),
+    new THREE.MeshBasicMaterial({ map: wristRadarTex, transparent: true, side: THREE.DoubleSide })
+  );
+  const wristRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.088, 0.096, 36),
+    new THREE.MeshBasicMaterial({ color: 0x38e8ff, side: THREE.DoubleSide })
+  );
+  wristRadarGroup.add(wristDisc, wristRing);
+  wristRadarGroup.position.set(0.04, 0.055, -0.02);
+  wristRadarGroup.rotation.set(-Math.PI * 0.35, 0.25, 0);
+  wristRadarGroup.visible = false;
+
+  const xrController0 = renderer.xr.getController(0);
+  const xrController1 = renderer.xr.getController(1);
+  playerRig.add(xrController0, xrController1);
+  xrController0.add(wristRadarGroup);
+
+  function bindControllerHandedness(ctrl) {
+    ctrl.addEventListener('connected', (event) => {
+      if (event.data && event.data.handedness === 'left') {
+        ctrl.add(wristRadarGroup);
+      }
+    });
+  }
+  bindControllerHandedness(xrController0);
+  bindControllerHandedness(xrController1);
+
   // =========================================================================
-  // 8. GAME STATE & SETTINGS
+  // 8. GAME STATE & AWARENESS LAB SETTINGS
   // =========================================================================
   const state = {
-    mode: 'MENU',        // MENU, READY, PLAYING, DYING, STAGE_CLEAR, PAUSED, GAME_OVER
+    mode: 'MENU',
     score: 0,
     highScore: parseInt(localStorage.getItem('pacman_vr_highscore') || '25000', 10),
     stage: 1,
@@ -1218,25 +1552,42 @@
     bonusTimer: 0,
     bonusCount: 0,
 
-    // Player Spatial State
+    // Player spatial pose
     px: 0,
     pz: 0,
-    yaw: 0,             // 0 = looking -Z (North / Up on minimap)
+    yaw: 0,
     targetYaw: 0,
+    headYaw: 0,         // Includes WebXR HMD yaw for accurate radar/edge-glow/audio!
     moveSpeed: 6.4,
     isMoving: false,
-    standingHeight: true, // true = 1.62m, false = 1.18m seated
+    standingHeight: true,
 
-    // View & Comfort Options
-    viewMode: 0,         // 0 = First-Person VR, 1 = Split-Screen Stereo VR, 2 = Tabletop 3D Diorama
+    // View & Comfort
+    viewMode: 0,        // 0 = 1st-Person, 1 = Split Stereo, 2 = Tabletop 3D
     snapTurn: true,
     vignetteOn: true,
     vignetteLevel: 0,
-    inWebXR: false
+    inWebXR: false,
+
+    // === 4 TESTABLE ANTI-SURPRISE UPGRADES ===
+    wallMode: 'SHORT',  // 'SHORT' | 'HOLO' | 'TALL'
+    spatialAudio: true, // true = 3D HRTF per ghost | false = Classic Mono Siren
+    radarMode: 'FRONT', // 'FRONT' | 'WRIST' | 'CORNER' | 'OFF'
+    edgeGlow: true,     // true = 4-way colored peripheral danger glow
+
+    // Current edge danger values (shared by Desktop HUD & WebXR Visor!)
+    edgeDanger: {
+      left:   { intensity: 0, rgb: [255,43,69], hex: '#ff2b45', dist: 99 },
+      right:  { intensity: 0, rgb: [255,43,69], hex: '#ff2b45', dist: 99 },
+      top:    { intensity: 0, rgb: [255,43,69], hex: '#ff2b45', dist: 99 },
+      bottom: { intensity: 0, rgb: [255,43,69], hex: '#ff2b45', dist: 99 }
+    },
+    vrToastText: '',
+    vrToastTimer: 0
   };
 
   // =========================================================================
-  // 9. UI REFERENCES & HELPERS
+  // 9. UI REFERENCES & UPGRADE TOGGLES
   // =========================================================================
   const elScore = document.getElementById('score-val');
   const elHighScore = document.getElementById('highscore-val');
@@ -1256,9 +1607,26 @@
   const elModalDesc = document.getElementById('modal-desc');
   const elStartBtn = document.getElementById('btn-start-game');
   const elCombo = document.getElementById('combo-callout');
+  const elToast = document.getElementById('upgrade-toast');
+
+  const frontRadarWrap = document.getElementById('front-radar-wrap');
+  const frontRadarCanvas = document.getElementById('front-radar-canvas');
+  const frCtx = frontRadarCanvas.getContext('2d');
+  const cornerMapWrap = document.getElementById('hud-bottom-right');
   const minimapCanvas = document.getElementById('minimap-canvas');
   const mmCtx = minimapCanvas.getContext('2d');
 
+  const edgeEls = {
+    left:   { glow: document.getElementById('edge-left'),   arrow: document.getElementById('arrow-left') },
+    right:  { glow: document.getElementById('edge-right'),  arrow: document.getElementById('arrow-right') },
+    top:    { glow: document.getElementById('edge-top'),    arrow: document.getElementById('arrow-top') },
+    bottom: { glow: document.getElementById('edge-bottom'), arrow: document.getElementById('arrow-bottom') }
+  };
+
+  const btnWalls = document.getElementById('btn-walls');
+  const btnSpatial = document.getElementById('btn-spatial');
+  const btnRadar = document.getElementById('btn-radar');
+  const btnEdgeGlow = document.getElementById('btn-edge-glow');
   const btnEnterVR = document.getElementById('btn-enter-vr');
   const btnModalVR = document.getElementById('btn-modal-vr');
   const btnViewMode = document.getElementById('btn-view-mode');
@@ -1267,6 +1635,122 @@
   const btnPosture = document.getElementById('btn-posture');
   const btnAudio = document.getElementById('btn-audio');
   const btnPause = document.getElementById('btn-pause');
+
+  let toastTimeout = null;
+  function showUpgradeToast(msg) {
+    elToast.textContent = msg;
+    elToast.style.opacity = '1';
+    state.vrToastText = msg;
+    state.vrToastTimer = 2.4;
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => { elToast.style.opacity = '0'; }, 2200);
+  }
+
+  function applyWallMode() {
+    if (state.wallMode === 'SHORT') {
+      upperWallInst.visible = false;
+      topRailInst.visible = true;
+      btnWalls.innerHTML = '<span class="key-hint">1</span>Walls: Short (1.3m)';
+      btnWalls.classList.add('active');
+    } else if (state.wallMode === 'HOLO') {
+      upperWallInst.visible = true;
+      upperWallInst.material = wallHoloGlassMat;
+      topRailInst.visible = true;
+      btnWalls.innerHTML = '<span class="key-hint">1</span>Walls: Holo-Top';
+      btnWalls.classList.add('active');
+    } else {
+      upperWallInst.visible = true;
+      upperWallInst.material = wallSolidTopMat;
+      topRailInst.visible = false;
+      btnWalls.innerHTML = '<span class="key-hint">1</span>Walls: Tall (3.5m)';
+      btnWalls.classList.remove('active');
+    }
+  }
+
+  function cycleWallMode() {
+    const order = ['SHORT', 'HOLO', 'TALL'];
+    state.wallMode = order[(order.indexOf(state.wallMode) + 1) % order.length];
+    applyWallMode();
+    audio.playUiClick();
+    const msgs = {
+      SHORT: 'WALLS: SHORT (1.3m) — Peek over corridors to track ghosts!',
+      HOLO:  'WALLS: HOLO-GLASS TOP — See glowing ghosts through upper glass!',
+      TALL:  'WALLS: TALL SOLID (3.5m) — Classic blind-corner corridors'
+    };
+    showUpgradeToast(msgs[state.wallMode]);
+  }
+
+  function toggleSpatialAudio() {
+    audio.init();
+    state.spatialAudio = !state.spatialAudio;
+    audio.spatialEnabled = state.spatialAudio;
+    btnSpatial.innerHTML = state.spatialAudio
+      ? '<span class="key-hint">2</span>Audio: 3D Spatial'
+      : '<span class="key-hint">2</span>Audio: Classic Mono';
+    btnSpatial.classList.toggle('active', state.spatialAudio);
+    audio.playUiClick();
+    showUpgradeToast(state.spatialAudio
+      ? '3D SPATIAL AUDIO: ON — Hear each ghost in Left / Right / Behind!'
+      : '3D SPATIAL AUDIO: OFF — Switched to classic mono proximity siren');
+  }
+
+  function applyRadarMode() {
+    const isFront = state.radarMode === 'FRONT';
+    const isWrist = state.radarMode === 'WRIST';
+    const isCorner = state.radarMode === 'CORNER';
+
+    frontRadarWrap.style.display = isFront ? 'flex' : 'none';
+    cornerMapWrap.style.display = (isWrist || isCorner) ? 'block' : 'none';
+    wristRadarGroup.visible = state.inWebXR && isWrist;
+
+    const labels = {
+      FRONT:  'Radar: Front Rotating',
+      WRIST:  'Radar: Wrist / Corner',
+      CORNER: 'Radar: Full Map',
+      OFF:    'Radar: OFF'
+    };
+    btnRadar.innerHTML = `<span class="key-hint">3</span>${labels[state.radarMode]}`;
+    btnRadar.classList.toggle('active', state.radarMode !== 'OFF');
+  }
+
+  function cycleRadarMode() {
+    const order = ['FRONT', 'WRIST', 'CORNER', 'OFF'];
+    state.radarMode = order[(order.indexOf(state.radarMode) + 1) % order.length];
+    applyRadarMode();
+    audio.playUiClick();
+    const msgs = {
+      FRONT:  'RADAR: FRONT HEADING-UP — Rotates with your view, dead-ahead is UP!',
+      WRIST:  'RADAR: VR LEFT-WRIST WATCH (Desktop: Corner Heading-Up)',
+      CORNER: 'RADAR: FULL NORTH-UP MAZE — Classic static overview',
+      OFF:    'RADAR: OFF — Pure audio, walls & edge-glow test!'
+    };
+    showUpgradeToast(msgs[state.radarMode]);
+  }
+
+  function toggleEdgeGlow() {
+    state.edgeGlow = !state.edgeGlow;
+    btnEdgeGlow.innerHTML = state.edgeGlow
+      ? '<span class="key-hint">4</span>Edge Glow: ON'
+      : '<span class="key-hint">4</span>Edge Glow: OFF';
+    btnEdgeGlow.classList.toggle('active', state.edgeGlow);
+    if (!state.edgeGlow) clearEdgeGlowDOM();
+    audio.playUiClick();
+    showUpgradeToast(state.edgeGlow
+      ? 'VISOR EDGE GLOW: ON — Peripheral color warnings for close ghosts!'
+      : 'VISOR EDGE GLOW: OFF');
+  }
+
+  function clearEdgeGlowDOM() {
+    ['left', 'right', 'top', 'bottom'].forEach(side => {
+      edgeEls[side].glow.style.opacity = '0';
+      edgeEls[side].arrow.style.opacity = '0';
+    });
+  }
+
+  btnWalls.addEventListener('click', cycleWallMode);
+  btnSpatial.addEventListener('click', toggleSpatialAudio);
+  btnRadar.addEventListener('click', cycleRadarMode);
+  btnEdgeGlow.addEventListener('click', toggleEdgeGlow);
 
   function createPixelPacmanSVG() {
     return `<svg class="life-icon" viewBox="0 0 12 12" shape-rendering="crispEdges">
@@ -1327,12 +1811,46 @@
   // =========================================================================
   // 10. RESET & STAGE MANAGEMENT
   // =========================================================================
+  function setGhostVisualState(g, mode, flashWhite = false) {
+    if (mode === 'EATEN') {
+      g.bodyGroup.visible = false;
+      g.sparks.visible = false;
+      g.floorRefl.visible = false;
+      g.gLight.color.setHex(0xffffff);
+      g.gLight.intensity = 1.1;
+    } else if (mode === 'FRIGHTENED') {
+      g.bodyGroup.visible = true;
+      g.sparks.visible = true;
+      g.floorRefl.visible = true;
+      const col = flashWhite ? 0xffffff : 0x1644ff;
+      g.shellMat.color.setHex(col);
+      g.shellMat.emissive.setHex(col);
+      g.shellMat.opacity = 0.72;
+      g.coreMat.color.setHex(col);
+      g.sparkMat.color.setHex(col);
+      g.gLight.color.setHex(col);
+      g.gLight.intensity = 2.0;
+    } else {
+      g.bodyGroup.visible = true;
+      g.sparks.visible = true;
+      g.floorRefl.visible = true;
+      g.shellMat.color.setHex(g.color);
+      g.shellMat.emissive.setHex(g.color);
+      g.shellMat.opacity = 0.62;
+      g.coreMat.color.setHex(g.color);
+      g.sparkMat.color.setHex(g.color);
+      g.gLight.color.setHex(g.color);
+      g.gLight.intensity = 2.3;
+    }
+  }
+
   function resetEntitiesPositions() {
     const pPos = gridToWorld(playerSpawnGrid.col, playerSpawnGrid.row);
     state.px = pPos.x;
     state.pz = pPos.z;
-    state.yaw = 0; // Facing North (-Z)
+    state.yaw = 0;
     state.targetYaw = 0;
+    state.headYaw = 0;
 
     ghosts.forEach((g, i) => {
       const pos = gridToWorld(g.spawnCol, g.spawnRow);
@@ -1353,14 +1871,12 @@
     state.bonusActive = false;
     state.bonusCount = 0;
     bonusGroup.visible = false;
-    pellets.forEach(p => {
-      p.eaten = false;
-      p.group.visible = true;
-    });
+    pellets.forEach(p => { p.eaten = false; p.group.visible = true; });
   }
 
   function startNewGame() {
     audio.init();
+    audio.spatialEnabled = state.spatialAudio;
     state.score = 0;
     state.stage = 1;
     state.lives = 3;
@@ -1387,52 +1903,25 @@
     updateHUD();
   }
 
-  function setGhostVisualState(g, mode, flashWhite = false) {
-    if (mode === 'EATEN') {
-      g.bodyGroup.visible = false;
-      g.sparks.visible = false;
-      g.floorRefl.visible = false;
-      g.gLight.color.setHex(0xffffff);
-      g.gLight.intensity = 1.1;
-    } else if (mode === 'FRIGHTENED') {
-      g.bodyGroup.visible = true;
-      g.sparks.visible = true;
-      g.floorRefl.visible = true;
-      const col = flashWhite ? 0xffffff : 0x1644ff;
-      g.shellMat.color.setHex(col);
-      g.shellMat.emissive.setHex(col);
-      g.shellMat.opacity = 0.68;
-      g.coreMat.color.setHex(col);
-      g.sparkMat.color.setHex(col);
-      g.gLight.color.setHex(col);
-      g.gLight.intensity = 2.0;
-    } else {
-      g.bodyGroup.visible = true;
-      g.sparks.visible = true;
-      g.floorRefl.visible = true;
-      g.shellMat.color.setHex(g.color);
-      g.shellMat.emissive.setHex(g.color);
-      g.shellMat.opacity = 0.58;
-      g.coreMat.color.setHex(g.color);
-      g.sparkMat.color.setHex(g.color);
-      g.gLight.color.setHex(g.color);
-      g.gLight.intensity = 2.2;
-    }
-  }
-
   // =========================================================================
-  // 11. INPUT HANDLING (KEYBOARD, MOUSE, TOUCH, WEBXR QUEST CONTROLLERS)
+  // 11. INPUT HANDLING (DESKTOP + MOBILE + QUEST 3 WEBXR CONTROLLERS)
   // =========================================================================
   const keys = {};
   let dragging = false;
   let lastMouseX = 0;
   let xrSnapCooldown = 0;
-  let xrBtnAHeld = false;
-  let xrBtnBHeld = false;
+  const xrBtnLatch = { lTrig: false, rTrig: false, lGrip: false, rGrip: false, lBtn: false, rBtn: false };
 
   window.addEventListener('keydown', (e) => {
     const code = e.code;
     keys[code] = true;
+    // Live Awareness Upgrade Hotkeys
+    if (code === 'Digit1') cycleWallMode();
+    if (code === 'Digit2') toggleSpatialAudio();
+    if (code === 'Digit3') cycleRadarMode();
+    if (code === 'Digit4') toggleEdgeGlow();
+
+    // Camera & Comfort Hotkeys
     if (code === 'KeyV') cycleViewMode();
     if (code === 'KeyT') toggleSnapTurn();
     if (code === 'KeyG') toggleVignette();
@@ -1457,9 +1946,7 @@
     const dx = e.clientX - lastMouseX;
     lastMouseX = e.clientX;
     if (state.snapTurn) {
-      if (Math.abs(dx) > 45) {
-        state.targetYaw -= Math.sign(dx) * (Math.PI / 2);
-      }
+      if (Math.abs(dx) > 45) state.targetYaw -= Math.sign(dx) * (Math.PI / 2);
     } else {
       state.targetYaw -= dx * 0.0055;
       state.yaw = state.targetYaw;
@@ -1480,7 +1967,6 @@
   bindTouch('t-left', () => { state.targetYaw += Math.PI / 2; });
   bindTouch('t-right', () => { state.targetYaw -= Math.PI / 2; });
 
-  // HUD Button Handlers
   function cycleViewMode() {
     state.viewMode = (state.viewMode + 1) % 3;
     const labels = ['View: 1st Person', 'View: Stereo VR', 'View: Tabletop 3D'];
@@ -1503,6 +1989,7 @@
     state.standingHeight = !state.standingHeight;
     btnPosture.textContent = state.standingHeight ? 'Height: Standing' : 'Height: Seated';
     btnPosture.classList.toggle('active', !state.standingHeight);
+    showUpgradeToast(state.standingHeight ? 'HEIGHT: STANDING (1.68m)' : 'HEIGHT: SEATED (1.42m — Peek over Short Walls!)');
   }
   function toggleAudio() {
     audio.init();
@@ -1515,7 +2002,7 @@
       state.mode = 'PAUSED';
       elModalTitle.textContent = 'PAUSED';
       elModalSub.textContent = `STAGE ${String(state.stage).padStart(2,'0')} • SCORE ${state.score.toLocaleString()}`;
-      elModalDesc.textContent = 'Take a breather inside the neon labyrinth. Press PLAY GAME or P to jump back in.';
+      elModalDesc.textContent = 'Try toggling [1] Wall Style, [2] 3D Spatial Audio, [3] Rotating Radar, or [4] Edge Danger Glow to compare what feels best!';
       elStartBtn.textContent = 'RESUME';
       elModal.classList.remove('hidden');
       updateHUD();
@@ -1533,11 +2020,8 @@
   btnAudio.addEventListener('click', toggleAudio);
   btnPause.addEventListener('click', togglePause);
   elStartBtn.addEventListener('click', () => {
-    if (state.mode === 'PAUSED') {
-      togglePause();
-    } else {
-      startNewGame();
-    }
+    if (state.mode === 'PAUSED') togglePause();
+    else startNewGame();
   });
 
   function applyViewModeTransforms() {
@@ -1547,7 +2031,6 @@
 
     if (isTabletop) {
       if (state.inWebXR) {
-        // Shrink maze to a crisp 1.5m glowing holographic table right in front of the VR player
         const s = 0.025;
         mazeRoot.scale.set(s, s, s);
         mazeRoot.position.set(0, 0.85, -1.15);
@@ -1570,7 +2053,7 @@
   }
 
   // =========================================================================
-  // 12. NATIVE WEBXR SUPPORT (META QUEST 3 / PCVR HEADSETS)
+  // 12. NATIVE WEBXR SUPPORT (META QUEST 3)
   // =========================================================================
   let xrSupported = false;
   if ('xr' in navigator) {
@@ -1605,17 +2088,17 @@
       state.inWebXR = true;
       vrHudMesh.visible = true;
       elStereoDiv.style.display = 'none';
-      if (state.mode === 'MENU' || state.mode === 'GAME_OVER') {
-        startNewGame();
-      } else if (state.mode === 'PAUSED') {
-        togglePause();
-      }
+      applyRadarMode();
+      if (state.mode === 'MENU' || state.mode === 'GAME_OVER') startNewGame();
+      else if (state.mode === 'PAUSED') togglePause();
       applyViewModeTransforms();
 
       session.addEventListener('end', () => {
         state.inWebXR = false;
         vrHudMesh.visible = false;
+        wristRadarGroup.visible = false;
         applyViewModeTransforms();
+        applyRadarMode();
       });
     } catch (err) {
       console.warn('WebXR session failed:', err);
@@ -1626,7 +2109,7 @@
   btnModalVR.addEventListener('click', enterWebXR);
 
   // =========================================================================
-  // 13. PLAYER COLLISION & CORRIDOR-ASSIST MOVEMENT
+  // 13. PLAYER COLLISION, CORRIDOR-ASSIST MOVEMENT & VR CONTROLLER HOTKEYS
   // =========================================================================
   const PLAYER_RADIUS = 0.88;
 
@@ -1653,7 +2136,6 @@
     if (keys['KeyS'] || keys['ArrowDown'] || touchState.back) fwdInput -= 1;
 
     if (state.viewMode === 2) {
-      // In Tabletop mode: A/D or Left/Right move directly in world X, W/S move in world Z
       if (keys['KeyA'] || keys['ArrowLeft']) strafeInput -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) strafeInput += 1;
     } else {
@@ -1667,23 +2149,26 @@
       }
     }
 
-    // Read Meta Quest / WebXR Controller Thumbsticks & Buttons
+    // Meta Quest 3 / WebXR Thumbsticks + Live Enhancement Triggers/Grips
     const session = renderer.xr.getSession();
     if (session && session.inputSources) {
       xrSnapCooldown = Math.max(0, xrSnapCooldown - dt);
       for (const src of session.inputSources) {
         if (!src.gamepad) continue;
         const axes = src.gamepad.axes;
-        const buttons = src.gamepad.buttons;
+        const btns = src.gamepad.buttons;
         const axX = axes.length >= 4 ? axes[2] : (axes[0] || 0);
         const axY = axes.length >= 4 ? axes[3] : (axes[1] || 0);
+        const trig = btns[0] && btns[0].pressed;
+        const grip = btns[1] && btns[1].pressed;
+        const faceBtn = (btns[4] && btns[4].pressed) || (btns[5] && btns[5].pressed);
 
         if (src.handedness === 'left') {
           if (Math.abs(axY) > 0.16) fwdInput -= axY;
           if (Math.abs(axX) > 0.16) strafeInput += axX;
-          if (buttons[4] && buttons[4].pressed) {
-            if (!xrBtnAHeld) { togglePosture(); xrBtnAHeld = true; }
-          } else { xrBtnAHeld = false; }
+          if (trig) { if (!xrBtnLatch.lTrig) { cycleRadarMode(); xrBtnLatch.lTrig = true; } } else xrBtnLatch.lTrig = false;
+          if (grip) { if (!xrBtnLatch.lGrip) { toggleEdgeGlow(); xrBtnLatch.lGrip = true; } } else xrBtnLatch.lGrip = false;
+          if (faceBtn) { if (!xrBtnLatch.lBtn) { togglePosture(); xrBtnLatch.lBtn = true; } } else xrBtnLatch.lBtn = false;
         } else if (src.handedness === 'right') {
           if (Math.abs(axX) > 0.28) {
             if (state.snapTurn) {
@@ -1695,18 +2180,19 @@
               turnInput -= axX;
             }
           }
-          if (buttons[5] && buttons[5].pressed) {
-            if (!xrBtnBHeld) {
+          if (trig) { if (!xrBtnLatch.rTrig) { cycleWallMode(); xrBtnLatch.rTrig = true; } } else xrBtnLatch.rTrig = false;
+          if (grip) { if (!xrBtnLatch.rGrip) { toggleSpatialAudio(); xrBtnLatch.rGrip = true; } } else xrBtnLatch.rGrip = false;
+          if (faceBtn) {
+            if (!xrBtnLatch.rBtn) {
               state.viewMode = state.viewMode === 2 ? 0 : 2;
               applyViewModeTransforms();
-              xrBtnBHeld = true;
+              xrBtnLatch.rBtn = true;
             }
-          } else { xrBtnBHeld = false; }
+          } else xrBtnLatch.rBtn = false;
         }
       }
     }
 
-    // Turning (smooth or eased snap)
     if (turnInput !== 0 && !state.snapTurn) {
       state.targetYaw += turnInput * 2.4 * dt;
     } else if (turnInput !== 0 && state.snapTurn && xrSnapCooldown <= 0) {
@@ -1718,7 +2204,7 @@
     const yawDiff = state.targetYaw - state.yaw;
     state.yaw += yawDiff * Math.min(1, dt * 16);
 
-    // Determine movement heading (account for WebXR head yaw when in 1st-person VR!)
+    // Track true head yaw (includes Quest 3 head rotation)
     let moveYaw = state.yaw;
     if (state.inWebXR && state.viewMode !== 2) {
       const xrCam = renderer.xr.getCamera(camera);
@@ -1727,6 +2213,7 @@
       const euler = new THREE.Euler().setFromQuaternion(q, 'YXZ');
       moveYaw = euler.y;
     }
+    state.headYaw = moveYaw;
 
     let vx = 0, vz = 0;
     if (state.viewMode === 2) {
@@ -1735,6 +2222,7 @@
       if (Math.hypot(vx, vz) > 0.05) {
         state.yaw = Math.atan2(-vx, -vz);
         state.targetYaw = state.yaw;
+        state.headYaw = state.yaw;
       }
     } else {
       const sinY = Math.sin(moveYaw);
@@ -1749,40 +2237,33 @@
       vx = (vx / Math.max(1, mag)) * state.moveSpeed * dt;
       vz = (vz / Math.max(1, mag)) * state.moveSpeed * dt;
 
-      // Independent axis sliding with gentle corridor auto-centering assist
       const gNow = worldToGrid(state.px, state.pz);
       const cellCenter = gridToWorld(gNow.col, gNow.row);
 
-      let nextX = state.px + vx;
-      let nextZ = state.pz + vz;
-
-      if (canOccupy(nextX, state.pz)) {
-        state.px = nextX;
+      if (canOccupy(state.px + vx, state.pz)) {
+        state.px += vx;
       } else {
-        // Gentle nudge toward row center to round corners effortlessly
         const nudgeZ = Math.sign(cellCenter.z - state.pz) * Math.min(Math.abs(cellCenter.z - state.pz), 3.6 * dt);
         if (canOccupy(state.px, state.pz + nudgeZ)) state.pz += nudgeZ;
       }
 
-      if (canOccupy(state.px, nextZ)) {
-        state.pz = nextZ;
+      if (canOccupy(state.px, state.pz + vz)) {
+        state.pz += vz;
       } else {
         const nudgeX = Math.sign(cellCenter.x - state.px) * Math.min(Math.abs(cellCenter.x - state.px), 3.6 * dt);
         if (canOccupy(state.px + nudgeX, state.pz)) state.px += nudgeX;
       }
 
-      // Warp tunnel wrap-around
       const limitX = HALF_W + CELL * 0.35;
       if (state.px < -limitX) state.px = limitX - 0.1;
       if (state.px > limitX) state.px = -limitX + 0.1;
     }
 
-    // Comfort Vignette smoothing during motion or snap turns
+    // Comfort Vignette
     const wantVig = state.vignetteOn && state.viewMode !== 2 && (state.isMoving || Math.abs(yawDiff) > 0.08);
-    state.vignetteLevel += ((wantVig ? 0.85 : 0) - state.vignetteLevel) * Math.min(1, dt * 10);
+    state.vignetteLevel += ((wantVig ? 0.82 : 0) - state.vignetteLevel) * Math.min(1, dt * 10);
     elVignette.style.opacity = state.vignetteLevel.toFixed(3);
 
-    // Update Tabletop Pac-Man Avatar
     pacmanAvatar.position.set(state.px, 0, state.pz);
     pacmanAvatar.rotation.y = state.yaw;
 
@@ -1790,8 +2271,7 @@
     for (let i = 0; i < pellets.length; i++) {
       const p = pellets[i];
       if (p.eaten) continue;
-      const distSq = (state.px - p.x) ** 2 + (state.pz - p.z) ** 2;
-      if (distSq < 1.35 * 1.35) {
+      if ((state.px - p.x) ** 2 + (state.pz - p.z) ** 2 < 1.35 * 1.35) {
         p.eaten = true;
         p.group.visible = false;
         state.pelletsEaten++;
@@ -1803,11 +2283,9 @@
           audio.playPowerPellet();
           triggerFlash('rgba(56, 232, 255, 0.5)', 0.38);
           showCallout('POWER MODE!', '#38e8ff');
-
           ghosts.forEach(g => {
             if (g.state === 'CHASE' || g.state === 'SCATTER') {
               g.state = 'FRIGHTENED';
-              // Reverse ghost direction when frightened
               g.dir = { dc: -g.dir.dc, dr: -g.dir.dr };
               setGhostVisualState(g, 'FRIGHTENED');
             }
@@ -1817,7 +2295,6 @@
           audio.playChomp();
         }
 
-        // Spawn bonus fruit at 45 and 110 pellets
         if ((state.pelletsEaten === 45 && state.bonusCount === 0) ||
             (state.pelletsEaten === 110 && state.bonusCount === 1)) {
           state.bonusCount++;
@@ -1829,7 +2306,6 @@
 
         updateHUD();
 
-        // Check Stage Clear
         if (state.pelletsEaten >= state.totalPellets) {
           state.mode = 'STAGE_CLEAR';
           state.stateTimer = 2.6;
@@ -1842,11 +2318,10 @@
       }
     }
 
-    // Bonus Crystal pickup
     if (state.bonusActive) {
       state.bonusTimer -= dt;
       bonusCore.rotation.y += dt * 2.4;
-      bonusCore.position.y = 1.15 + Math.sin(performance.now() * 0.005) * 0.14;
+      bonusCore.position.y = 1.12 + Math.sin(performance.now() * 0.005) * 0.14;
       if (state.bonusTimer <= 0) {
         state.bonusActive = false;
         bonusGroup.visible = false;
@@ -1863,55 +2338,122 @@
   }
 
   // =========================================================================
-  // 14. GHOST AI (CLASSIC PAC-MAN INTERSECTION TARGETING)
+  // 14. GHOST AI & 4-WAY PERIPHERAL EDGE DANGER CALCULATION
   // =========================================================================
   const DIRS = [
-    { dc: 0, dr: -1 }, // N
-    { dc: -1, dr: 0 }, // W
-    { dc: 0, dr: 1 },  // S
-    { dc: 1, dr: 0 }   // E
+    { dc: 0, dr: -1 },
+    { dc: -1, dr: 0 },
+    { dc: 0, dr: 1 },
+    { dc: 1, dr: 0 }
   ];
 
   function chooseNextGhostDir(g, targetCol, targetRow, allowGate) {
     const valid = [];
     for (const d of DIRS) {
-      // Avoid 180-degree reversal unless dead end
       if (d.dc === -g.dir.dc && d.dr === -g.dir.dr) continue;
-      const nc = g.col + d.dc;
-      const nr = g.row + d.dr;
-      if (!isWallCell(nc, nr, allowGate)) {
-        valid.push(d);
-      }
+      if (!isWallCell(g.col + d.dc, g.row + d.dr, allowGate)) valid.push(d);
     }
-    if (valid.length === 0) {
-      return { dc: -g.dir.dc, dr: -g.dir.dr };
-    }
-    if (g.state === 'FRIGHTENED') {
-      return valid[Math.floor(Math.random() * valid.length)];
-    }
-    let best = valid[0];
-    let bestDist = Infinity;
+    if (valid.length === 0) return { dc: -g.dir.dc, dr: -g.dir.dr };
+    if (g.state === 'FRIGHTENED') return valid[Math.floor(Math.random() * valid.length)];
+    let best = valid[0], bestDist = Infinity;
     for (const d of valid) {
-      const nc = g.col + d.dc;
-      const nr = g.row + d.dr;
-      const dist = (nc - targetCol) ** 2 + (nr - targetRow) ** 2;
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = d;
-      }
+      const dist = (g.col + d.dc - targetCol) ** 2 + (g.row + d.dr - targetRow) ** 2;
+      if (dist < bestDist) { bestDist = dist; best = d; }
     }
     return best;
   }
 
+  function updateEdgeDangerIndicators(elapsed) {
+    const ed = state.edgeDanger;
+    ['left', 'right', 'top', 'bottom'].forEach(s => {
+      ed[s].intensity = 0;
+      ed[s].dist = 99;
+    });
+
+    if (!state.edgeGlow || state.mode !== 'PLAYING' || state.viewMode === 2) {
+      clearEdgeGlowDOM();
+      return;
+    }
+
+    const warnRadius = CELL * 4.8; // ~15.4 meters (4.8 corridors away)
+    const sinY = Math.sin(state.headYaw);
+    const cosY = Math.cos(state.headYaw);
+
+    for (const g of ghosts) {
+      if (g.state !== 'CHASE' && g.state !== 'SCATTER') continue;
+      const dx = g.x - state.px;
+      const dz = g.z - state.pz;
+      const dist = Math.hypot(dx, dz);
+      if (dist > warnRadius) continue;
+
+      const raw = Math.max(0, Math.min(1, 1 - (dist - 1.5) / (warnRadius - 1.5)));
+      const pulse = dist < CELL * 2.4 ? (0.82 + 0.18 * Math.sin(elapsed * 14)) : 1.0;
+      const strength = Math.pow(raw, 1.25) * pulse;
+
+      // Local coordinates relative to player's gaze:
+      // Forward = (-sinY, -cosY), Right = (cosY, -sinY)
+      const localFwd = dx * (-sinY) + dz * (-cosY);
+      const localRight = dx * cosY + dz * (-sinY);
+
+      const fwdW = Math.max(0, localFwd / Math.max(0.01, dist));
+      const backW = Math.max(0, -localFwd / Math.max(0.01, dist));
+      const rightW = Math.max(0, localRight / Math.max(0.01, dist));
+      const leftW = Math.max(0, -localRight / Math.max(0.01, dist));
+
+      const mapEdge = (side, weight) => {
+        const val = strength * Math.pow(weight, 0.85);
+        if (val > ed[side].intensity) {
+          ed[side].intensity = val;
+          ed[side].rgb = g.rgb;
+          ed[side].hex = g.hexCss;
+          ed[side].dist = dist;
+        }
+      };
+
+      mapEdge('left', leftW);
+      mapEdge('right', rightW);
+      mapEdge('top', fwdW * 0.72); // softer ahead since you can already see them
+      mapEdge('bottom', backW * 1.15); // extra clear behind warning!
+    }
+
+    // Apply to Desktop DOM Overlays
+    const grads = {
+      left:   (r,g,b,a) => `radial-gradient(ellipse at 0% 50%, rgba(${r},${g},${b},${a}) 0%, rgba(${r},${g},${b},0) 72%)`,
+      right:  (r,g,b,a) => `radial-gradient(ellipse at 100% 50%, rgba(${r},${g},${b},${a}) 0%, rgba(${r},${g},${b},0) 72%)`,
+      top:    (r,g,b,a) => `radial-gradient(ellipse at 50% 0%, rgba(${r},${g},${b},${a}) 0%, rgba(${r},${g},${b},0) 72%)`,
+      bottom: (r,g,b,a) => `radial-gradient(ellipse at 50% 100%, rgba(${r},${g},${b},${a}) 0%, rgba(${r},${g},${b},0) 72%)`
+    };
+
+    ['left', 'right', 'top', 'bottom'].forEach(side => {
+      const d = ed[side];
+      const ui = edgeEls[side];
+      if (d.intensity > 0.04) {
+        const [r, g, b] = d.rgb;
+        const alpha = Math.min(0.75, d.intensity * 0.72).toFixed(3);
+        ui.glow.style.background = grads[side](r, g, b, alpha);
+        ui.glow.style.opacity = '1';
+
+        if (d.intensity > 0.25) {
+          ui.arrow.style.color = d.hex;
+          ui.arrow.style.opacity = Math.min(1, (d.intensity - 0.15) * 1.35).toFixed(2);
+          const lbl = ui.arrow.querySelector('.dist-lbl');
+          if (lbl) lbl.textContent = `${Math.max(1, Math.round(d.dist))}m`;
+        } else {
+          ui.arrow.style.opacity = '0';
+        }
+      } else {
+        ui.glow.style.opacity = '0';
+        ui.arrow.style.opacity = '0';
+      }
+    });
+  }
+
   function updateGhosts(dt, elapsed) {
-    // Power mode countdown & flashing warning
     if (state.powerTimer > 0) {
       state.powerTimer -= dt;
       const flashing = state.powerTimer < 2.6 && Math.floor(elapsed * 8) % 2 === 0;
       ghosts.forEach(g => {
-        if (g.state === 'FRIGHTENED') {
-          setGhostVisualState(g, 'FRIGHTENED', flashing);
-        }
+        if (g.state === 'FRIGHTENED') setGhostVisualState(g, 'FRIGHTENED', flashing);
       });
       if (state.powerTimer <= 0) {
         state.powerTimer = 0;
@@ -1926,20 +2468,14 @@
     }
 
     const pGrid = worldToGrid(state.px, state.pz);
-    let closestThreatDist = 999;
 
     for (const g of ghosts) {
-      // Hover & skirt shimmer animation
       g.bobPhase += dt * 4.2;
-      g.bodyGroup.position.y = 1.48 + Math.sin(g.bobPhase) * 0.1;
-      g.eyesGroup.position.y = 1.62 + Math.sin(g.bobPhase) * 0.1;
+      g.bodyGroup.position.y = 1.56 + Math.sin(g.bobPhase) * 0.1;
+      g.eyesGroup.position.y = 1.70 + Math.sin(g.bobPhase) * 0.1;
       g.sparks.rotation.y += dt * 0.9;
+      g.group.rotation.y = Math.atan2(state.px - g.x, state.pz - g.z);
 
-      // Eyes track player!
-      const angleToPlayer = Math.atan2(state.px - g.x, state.pz - g.z);
-      g.group.rotation.y = angleToPlayer;
-
-      // House release timer
       if (g.state === 'HOUSE') {
         g.releaseTimer -= dt;
         if (g.releaseTimer <= 0) {
@@ -1954,13 +2490,11 @@
         continue;
       }
 
-      // Speed by state & stage
       const baseSpeed = 4.35 + Math.min(2.1, (state.stage - 1) * 0.35);
       let speed = baseSpeed;
       if (g.state === 'FRIGHTENED') speed = baseSpeed * 0.58;
       if (g.state === 'EATEN') speed = 9.2;
 
-      // Target cell by ghost personality
       let targetCol = pGrid.col;
       let targetRow = pGrid.row;
       let allowGate = false;
@@ -1968,20 +2502,17 @@
       if (g.state === 'EATEN') {
         targetCol = 9; targetRow = 9; allowGate = true;
       } else if (g.name === 'Pinky') {
-        // Ambush 3 tiles ahead of player facing direction
-        targetCol = pGrid.col - Math.round(Math.sin(state.yaw) * 3);
-        targetRow = pGrid.row - Math.round(Math.cos(state.yaw) * 3);
+        targetCol = pGrid.col - Math.round(Math.sin(state.headYaw) * 3);
+        targetRow = pGrid.row - Math.round(Math.cos(state.headYaw) * 3);
       } else if (g.name === 'Inky') {
-        // Flanking offset
-        targetCol = pGrid.col + Math.round(Math.cos(state.yaw) * 2);
-        targetRow = pGrid.row - Math.round(Math.sin(state.yaw) * 2);
+        targetCol = pGrid.col + Math.round(Math.cos(state.headYaw) * 2);
+        targetRow = pGrid.row - Math.round(Math.sin(state.headYaw) * 2);
       } else if (g.name === 'Clyde') {
-        // Chase when far, scatter when close
-        const dTiles = Math.hypot(g.col - pGrid.col, g.row - pGrid.row);
-        if (dTiles < 5) { targetCol = g.scatterCol; targetRow = g.scatterRow; }
+        if (Math.hypot(g.col - pGrid.col, g.row - pGrid.row) < 5) {
+          targetCol = g.scatterCol; targetRow = g.scatterRow;
+        }
       }
 
-      // Move smoothly toward center of next tile
       const nextCol = g.col + g.dir.dc;
       const nextRow = g.row + g.dir.dr;
       const targetWorld = gridToWorld(nextCol, nextRow);
@@ -1997,7 +2528,6 @@
         g.col = nextCol;
         g.row = nextRow;
 
-        // Horizontal warp tunnel for ghosts
         if (g.row === 9 && g.col < 0) {
           g.col = COLS - 1;
           const w = gridToWorld(g.col, g.row);
@@ -2008,7 +2538,6 @@
           g.x = w.x; g.z = w.z;
         }
 
-        // Reached ghost house as eaten eyes -> respawn!
         if (g.state === 'EATEN' && g.col === 9 && g.row === 9) {
           g.state = 'HOUSE';
           g.releaseTimer = 1.6;
@@ -2023,12 +2552,7 @@
 
       g.group.position.set(g.x, 0, g.z);
 
-      // Player-Ghost collision check
       const distToPlayer = Math.hypot(state.px - g.x, state.pz - g.z);
-      if (g.state !== 'EATEN') {
-        closestThreatDist = Math.min(closestThreatDist, distToPlayer);
-      }
-
       if (distToPlayer < 1.38) {
         if (g.state === 'FRIGHTENED') {
           g.state = 'EATEN';
@@ -2041,7 +2565,6 @@
           showCallout(`+${pts} ${g.name.toUpperCase()}!`, '#38e8ff');
           updateHUD();
         } else if (g.state === 'CHASE' || g.state === 'SCATTER') {
-          // Player caught!
           state.lives--;
           state.mode = 'DYING';
           state.stateTimer = 1.75;
@@ -2054,37 +2577,179 @@
       }
     }
 
-    audio.updateProximitySiren(closestThreatDist, state.powerTimer > 0, state.mode === 'PLAYING');
+    // Update 3D Spatial (or Classic Mono) Ghost Audio
+    const eyeY = state.standingHeight ? 1.68 : 1.42;
+    const listenerPos = { x: state.px, y: eyeY, z: state.pz };
+    const forward = { x: -Math.sin(state.headYaw), y: 0, z: -Math.cos(state.headYaw) };
+    const up = { x: 0, y: 1, z: 0 };
+    audio.updateGhostAudio(ghosts, listenerPos, forward, up, state.powerTimer > 0, state.mode === 'PLAYING', dt);
   }
 
   // =========================================================================
-  // 15. HOLOGRAPHIC MINIMAP & WEBXR 3D VISOR CANVAS RENDERING
+  // 15. ROTATING HEADING-UP RADAR, FULL NORTH-UP MAP & WEBXR VISOR RENDERING
   // =========================================================================
-  function drawMinimap(ctx, w, h) {
-    ctx.clearRect(0, 0, w, h);
+  function drawHeadingUpRadar(ctx, size) {
+    const cx = size / 2;
+    const cy = size / 2;
+    const R = size * 0.47;
 
-    // Subtle glowing grid background
-    ctx.fillStyle = 'rgba(4, 16, 40, 0.85)';
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Deep radar background
+    const bgGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
+    bgGrad.addColorStop(0, 'rgba(10, 38, 78, 0.85)');
+    bgGrad.addColorStop(1, 'rgba(2, 12, 30, 0.94)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle forward vision cone wedge (always pointing UP!)
+    ctx.fillStyle = 'rgba(56, 232, 255, 0.10)';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, -Math.PI / 2 - 0.62, -Math.PI / 2 + 0.62);
+    ctx.closePath();
+    ctx.fill();
+
+    // Concentric range rings
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.22)';
+    ctx.lineWidth = 1;
+    [0.33, 0.66].forEach(f => {
+      ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    // World-to-Radar scale: 6.2 cells fit from center to rim
+    const scale = R / (CELL * 6.2);
+
+    // Rotate maze around player so UP is always player's facing direction (headYaw)!
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(state.headYaw);
+
+    // Draw nearby maze walls
+    ctx.fillStyle = 'rgba(24, 130, 255, 0.36)';
+    ctx.strokeStyle = '#38e8ff';
+    ctx.lineWidth = 1.25;
+    const cellPx = CELL * scale;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (MAZE_TEMPLATE[r][c] !== '#') continue;
+        const wPos = gridToWorld(c, r);
+        const rx = (wPos.x - state.px) * scale;
+        const ry = (wPos.z - state.pz) * scale;
+        if (Math.hypot(rx, ry) > R + cellPx) continue;
+        ctx.fillRect(rx - cellPx / 2 + 0.8, ry - cellPx / 2 + 0.8, cellPx - 1.6, cellPx - 1.6);
+        ctx.strokeRect(rx - cellPx / 2 + 0.8, ry - cellPx / 2 + 0.8, cellPx - 1.6, cellPx - 1.6);
+      }
+    }
+
+    // Draw nearby remaining pellets
+    for (let i = 0; i < pellets.length; i++) {
+      const p = pellets[i];
+      if (p.eaten) continue;
+      const rx = (p.x - state.px) * scale;
+      const ry = (p.z - state.pz) * scale;
+      if (Math.hypot(rx, ry) > R) continue;
+      ctx.fillStyle = p.power ? '#ffffff' : 'rgba(255, 224, 85, 0.82)';
+      ctx.beginPath();
+      ctx.arc(rx, ry, p.power ? 4.2 : 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw ghosts with velocity/direction arrows!
+    for (const g of ghosts) {
+      const dx = g.x - state.px;
+      const dz = g.z - state.pz;
+      const rx = dx * scale;
+      const ry = dz * scale;
+      const distPx = Math.hypot(rx, ry);
+      const col = g.state === 'FRIGHTENED' ? '#3b7bff' : (g.state === 'EATEN' ? '#ffffff' : g.hexCss);
+
+      if (distPx <= R - 7) {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 5.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Movement heading tick so you see if ghost is coming toward you!
+        if (g.state !== 'HOUSE') {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + g.dir.dc * 9.5, ry + g.dir.dr * 9.5);
+          ctx.stroke();
+        }
+      } else {
+        // Out-of-range rim pointer triangle
+        const ang = Math.atan2(ry, rx);
+        const ex = Math.cos(ang) * (R - 5);
+        const ey = Math.sin(ang) * (R - 5);
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(ang);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(5, 0);
+        ctx.lineTo(-4, -4);
+        ctx.lineTo(-4, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    ctx.restore(); // end rotated world
+
+    // Center Player Chevron (always pointing straight UP = forward!)
+    ctx.fillStyle = '#ffdf2b';
+    ctx.shadowColor = '#ffdf2b';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 9);
+    ctx.lineTo(cx + 7, cy + 7);
+    ctx.lineTo(cx, cy + 3);
+    ctx.lineTo(cx - 7, cy + 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.restore(); // end circular clip
+
+    // Outer glowing ring + UP notch
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffda44';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - R - 3);
+    ctx.lineTo(cx - 5, cy - R + 5);
+    ctx.lineTo(cx + 5, cy - R + 5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawFullNorthUpMap(ctx, w, h) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(4, 16, 40, 0.88)';
     ctx.fillRect(0, 0, w, h);
 
     const pad = 10;
     const cw = (w - pad * 2) / COLS;
     const ch = (h - pad * 2) / ROWS;
 
-    // Subtle red-cyan cyber grid lines
-    ctx.strokeStyle = 'rgba(255, 60, 120, 0.16)';
-    ctx.lineWidth = 1;
-    for (let c = 0; c <= COLS; c += 2) {
-      ctx.beginPath(); ctx.moveTo(pad + c * cw, pad); ctx.lineTo(pad + c * cw, h - pad); ctx.stroke();
-    }
-    for (let r = 0; r <= ROWS; r += 2) {
-      ctx.beginPath(); ctx.moveTo(pad, pad + r * ch); ctx.lineTo(w - pad, pad + r * ch); ctx.stroke();
-    }
-
-    // Glowing Cyan Wireframe Walls
     ctx.strokeStyle = '#38e8ff';
-    ctx.fillStyle = 'rgba(20, 120, 255, 0.28)';
-    ctx.lineWidth = 1.3;
+    ctx.fillStyle = 'rgba(20, 120, 255, 0.30)';
+    ctx.lineWidth = 1.25;
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         if (MAZE_TEMPLATE[r][c] === '#') {
@@ -2096,113 +2761,144 @@
       }
     }
 
-    // Remaining Pellets
     for (let i = 0; i < pellets.length; i++) {
       const p = pellets[i];
       if (p.eaten) continue;
       const x = pad + (p.col + 0.5) * cw;
       const y = pad + (p.row + 0.5) * ch;
       ctx.fillStyle = p.power ? '#ffffff' : 'rgba(255, 224, 90, 0.72)';
-      ctx.beginPath();
-      ctx.arc(x, y, p.power ? 3.2 : 1.3, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, p.power ? 3.2 : 1.3, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Ghosts on Minimap
     for (const g of ghosts) {
       const gx = pad + ((g.x + HALF_W) / (COLS * CELL)) * (w - pad * 2);
       const gy = pad + ((g.z + HALF_H) / (ROWS * CELL)) * (h - pad * 2);
-      ctx.fillStyle = g.state === 'FRIGHTENED' ? '#3b7bff' : (g.state === 'EATEN' ? '#ffffff' : '#' + g.color.toString(16).padStart(6, '0'));
-      ctx.beginPath();
-      ctx.arc(gx, gy, 4.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = g.state === 'FRIGHTENED' ? '#3b7bff' : (g.state === 'EATEN' ? '#ffffff' : g.hexCss);
+      ctx.beginPath(); ctx.arc(gx, gy, 4.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Player Directional Yellow Arrow
     const px = pad + ((state.px + HALF_W) / (COLS * CELL)) * (w - pad * 2);
     const py = pad + ((state.pz + HALF_H) / (ROWS * CELL)) * (h - pad * 2);
     ctx.save();
     ctx.translate(px, py);
-    ctx.rotate(-state.yaw);
+    ctx.rotate(-state.headYaw);
     ctx.fillStyle = '#ffdf2b';
-    ctx.shadowColor = '#ffdf2b';
-    ctx.shadowBlur = 8;
     ctx.beginPath();
-    ctx.moveTo(0, -6.5);
-    ctx.lineTo(5.2, 5.5);
-    ctx.lineTo(0, 2.5);
-    ctx.lineTo(-5.2, 5.5);
+    ctx.moveTo(0, -6.5); ctx.lineTo(5.2, 5.5); ctx.lineTo(0, 2.5); ctx.lineTo(-5.2, 5.5);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
   }
 
-  function updateWebXRHudCanvas() {
+  function updateWebXRHudCanvas(dt) {
     if (!state.inWebXR) return;
     const ctx = vrHudCtx;
     const W = vrHudCanvas.width;
     const H = vrHudCanvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle curved visor border inside WebXR
-    ctx.strokeStyle = 'rgba(56, 232, 255, 0.7)';
-    ctx.lineWidth = 4;
+    // 4-Way Edge Danger Glow directly inside the Quest 3 visor!
+    if (state.edgeGlow) {
+      const ed = state.edgeDanger;
+      const drawEdge = (side, x0, y0, x1, y1, rx, ry, rw, rh) => {
+        const d = ed[side];
+        if (d.intensity <= 0.05) return;
+        const [r, g, b] = d.rgb;
+        const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+        grad.addColorStop(0, `rgba(${r},${g},${b},${Math.min(0.75, d.intensity * 0.72)})`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(rx, ry, rw, rh);
+      };
+      drawEdge('left',   0, 0, 170, 0, 0, 0, 170, H);
+      drawEdge('right',  W, 0, W - 170, 0, W - 170, 0, 170, H);
+      drawEdge('top',    0, 0, 0, 110, 0, 0, W, 110);
+      drawEdge('bottom', 0, H, 0, H - 130, 0, H - 130, W, 130);
+    }
+
+    // Subtle neon visor frame
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.65)';
+    ctx.lineWidth = 3.5;
     ctx.strokeRect(18, 18, W - 36, H - 36);
 
-    // Top-left Score
-    ctx.font = 'bold 34px monospace';
+    // Top-left Score & Active Upgrades
+    ctx.font = 'bold 32px monospace';
     ctx.fillStyle = '#38e8ff';
-    ctx.fillText('SCORE: ', 44, 68);
+    ctx.fillText('SCORE: ', 40, 62);
     ctx.fillStyle = '#ffda44';
-    ctx.fillText(state.score.toLocaleString(), 182, 68);
-    ctx.font = 'bold 22px monospace';
+    ctx.fillText(state.score.toLocaleString(), 170, 62);
+    ctx.font = 'bold 20px monospace';
     ctx.fillStyle = '#ffe27a';
-    ctx.fillText(`STAGE ${String(state.stage).padStart(2,'0')}   LIVES: ${state.lives}`, 44, 102);
+    ctx.fillText(`STAGE ${String(state.stage).padStart(2,'0')}  LIVES: ${state.lives}`, 40, 92);
 
     // Top-right Status & Pellets
     ctx.textAlign = 'right';
-    ctx.font = 'bold 34px monospace';
+    ctx.font = 'bold 32px monospace';
     ctx.fillStyle = state.powerTimer > 0 ? '#ffda44' : '#9bf6ff';
-    ctx.fillText(state.powerTimer > 0 ? 'POWER MODE!' : elStatus.textContent, W - 44, 68);
-    ctx.font = 'bold 22px monospace';
+    ctx.fillText(state.powerTimer > 0 ? 'POWER MODE!' : elStatus.textContent, W - 40, 62);
+    ctx.font = 'bold 20px monospace';
     ctx.fillStyle = '#d8f8ff';
-    ctx.fillText(`PELLETS: ${state.pelletsEaten} / ${state.totalPellets}`, W - 44, 102);
+    ctx.fillText(`PELLETS: ${state.pelletsEaten} / ${state.totalPellets}`, W - 40, 92);
     ctx.textAlign = 'left';
 
-    // Bottom-right Minimap inside VR HUD
-    ctx.save();
-    ctx.translate(W - 210, H - 210);
-    drawMinimap(ctx, 180, 180);
-    ctx.restore();
+    // Upgrade feedback toast inside VR
+    if (state.vrToastTimer > 0) {
+      state.vrToastTimer = Math.max(0, state.vrToastTimer - dt * 2);
+      ctx.fillStyle = 'rgba(4, 24, 48, 0.88)';
+      ctx.fillRect(W * 0.16, 108, W * 0.68, 38);
+      ctx.strokeStyle = '#6affb0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.16, 108, W * 0.68, 38);
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillStyle = '#d6ffea';
+      ctx.fillText(state.vrToastText, W * 0.5, 133);
+      ctx.textAlign = 'left';
+    }
+
+    // Radar placement inside WebXR visor
+    if (state.radarMode === 'FRONT') {
+      ctx.save();
+      ctx.translate(W * 0.5 - 88, H - 196);
+      drawHeadingUpRadar(ctx, 176);
+      ctx.restore();
+    } else if (state.radarMode === 'CORNER') {
+      ctx.save();
+      ctx.translate(W - 205, H - 205);
+      drawFullNorthUpMap(ctx, 176, 176);
+      ctx.restore();
+    } else if (state.radarMode === 'WRIST') {
+      // Update 3D left-wrist watch texture!
+      drawHeadingUpRadar(wristRadarCtx, 256);
+      wristRadarTex.needsUpdate = true;
+    }
 
     vrHudTex.needsUpdate = true;
   }
 
   // =========================================================================
-  // 16. MAIN RENDER & ANIMATION LOOP (WEBXR COMPATIBLE)
+  // 16. MAIN RENDER & ANIMATION LOOP
   // =========================================================================
   let lastTime = performance.now();
   let hudFrameCounter = 0;
 
   function updateCameraPosition() {
-    const eyeY = state.standingHeight ? 1.62 : 1.18;
+    const eyeY = state.standingHeight ? 1.68 : 1.42;
 
     if (state.inWebXR) {
       if (state.viewMode !== 2) {
-        playerRig.position.set(state.px, state.standingHeight ? 0 : -0.42, state.pz);
+        playerRig.position.set(state.px, state.standingHeight ? 0 : -0.26, state.pz);
         playerRig.rotation.set(0, state.yaw, 0);
       }
       return;
     }
 
     if (state.viewMode === 2) {
-      // Tabletop 3D Diorama Overview Camera
       playerRig.position.set(0, 0, 0);
       playerRig.rotation.set(0, 0, 0);
       camera.position.set(state.px * 0.25, 42, 34 + state.pz * 0.18);
       camera.lookAt(state.px * 0.18, 0, state.pz * 0.18);
     } else {
-      // First-Person VR or Split-Screen Stereo VR
       playerRig.position.set(state.px, eyeY, state.pz);
       playerRig.rotation.set(0, state.yaw, 0);
       camera.position.set(0, 0, 0);
@@ -2215,11 +2911,11 @@
     lastTime = now;
     const elapsed = now * 0.001;
 
-    // Animate floating pellets & power pellet rings
+    // Animate pellets
     for (let i = 0; i < pellets.length; i++) {
       const p = pellets[i];
       if (p.eaten) continue;
-      const baseY = p.power ? 1.1 : 0.72;
+      const baseY = p.power ? 1.05 : 0.68;
       const bob = Math.sin(elapsed * 3.0 + p.phase) * (p.power ? 0.14 : 0.06);
       p.orb.position.y = baseY + bob;
       p.halo.position.y = baseY + bob;
@@ -2227,15 +2923,13 @@
         p.ring.position.y = baseY + bob;
         p.ring.rotation.x = elapsed * 2.1;
         p.ring.rotation.y = elapsed * 1.5;
-        const pulse = 1 + Math.sin(elapsed * 6.0) * 0.14;
-        p.orb.scale.setScalar(pulse);
+        p.orb.scale.setScalar(1 + Math.sin(elapsed * 6.0) * 0.14);
       }
     }
 
-    // Subtle neon pulse on walls
-    wallMat.emissiveIntensity = 1.35 + Math.sin(elapsed * 2.2) * 0.16;
+    wallBaseMat.emissiveIntensity = 1.35 + Math.sin(elapsed * 2.2) * 0.15;
+    wallSolidTopMat.emissiveIntensity = 1.30 + Math.sin(elapsed * 2.2) * 0.15;
 
-    // Game State Machine
     if (state.mode === 'READY') {
       state.stateTimer -= dt;
       if (state.stateTimer <= 0) {
@@ -2249,7 +2943,6 @@
       }
     } else if (state.mode === 'DYING') {
       state.stateTimer -= dt;
-      // Tilt camera dramatically on capture (desktop only for VR comfort)
       if (!state.inWebXR && state.viewMode !== 2) {
         camera.rotation.z = Math.sin((1.75 - state.stateTimer) * 5) * 0.22;
       }
@@ -2257,10 +2950,10 @@
         camera.rotation.z = 0;
         if (state.lives <= 0) {
           state.mode = 'GAME_OVER';
-          audio.updateProximitySiren(999, false, false);
+          audio.updateGhostAudio(ghosts, { x: 0, y: 1.6, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }, false, false, dt);
           elModalTitle.textContent = 'GAME OVER';
           elModalSub.textContent = `FINAL SCORE: ${state.score.toLocaleString()} • STAGE ${String(state.stage).padStart(2,'0')}`;
-          elModalDesc.textContent = 'The neon ghosts caught up to you! Ready for another run through the labyrinth?';
+          elModalDesc.textContent = 'The neon ghosts caught up to you! Which combo of Walls, 3D Audio, Radar & Edge Glow felt best? Try another run!';
           elStartBtn.textContent = 'PLAY AGAIN';
           elModal.classList.remove('hidden');
           updateHUD();
@@ -2275,44 +2968,44 @@
       }
     } else if (state.mode === 'STAGE_CLEAR') {
       state.stateTimer -= dt;
-      if (state.stateTimer <= 0) {
-        startNextStage();
-      }
+      if (state.stateTimer <= 0) startNextStage();
     } else {
-      audio.updateProximitySiren(999, false, false);
+      audio.updateGhostAudio(ghosts, { x: 0, y: 1.6, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }, false, false, dt);
     }
 
     updateCameraPosition();
+    updateEdgeDangerIndicators(elapsed);
 
-    // Draw Minimap & WebXR 3D Visor HUD
+    // Draw Radars & WebXR Visor
     hudFrameCounter++;
     if (hudFrameCounter % 2 === 0) {
-      drawMinimap(mmCtx, minimapCanvas.width, minimapCanvas.height);
-      if (state.inWebXR) updateWebXRHudCanvas();
+      if (state.radarMode === 'FRONT') {
+        drawHeadingUpRadar(frCtx, frontRadarCanvas.width);
+      } else if (state.radarMode === 'WRIST') {
+        drawHeadingUpRadar(mmCtx, minimapCanvas.width);
+      } else if (state.radarMode === 'CORNER') {
+        drawFullNorthUpMap(mmCtx, minimapCanvas.width, minimapCanvas.height);
+      }
+      if (state.inWebXR) updateWebXRHudCanvas(dt);
     }
 
-    // Render Scene (Standard, WebXR, or Stereoscopic Split-Screen VR)
+    // Render Scene
     if (!state.inWebXR && state.viewMode === 1) {
       const w = window.innerWidth;
       const h = window.innerHeight;
       camera.updateMatrixWorld();
       stereoCamera.aspect = (w / 2) / h;
       stereoCamera.update(camera);
-
       renderer.setScissorTest(true);
-      // Left Eye
       renderer.setScissor(0, 0, w / 2, h);
       renderer.setViewport(0, 0, w / 2, h);
       renderer.render(scene, stereoCamera.cameraL);
-      // Right Eye
       renderer.setScissor(w / 2, 0, w / 2, h);
       renderer.setViewport(w / 2, 0, w / 2, h);
       renderer.render(scene, stereoCamera.cameraR);
       renderer.setScissorTest(false);
     } else {
-      if (!state.inWebXR) {
-        renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
-      }
+      if (!state.inWebXR) renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
       renderer.render(scene, camera);
     }
   }
@@ -2323,10 +3016,12 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Initialize starting positions & HUD
+  // Boot with all upgrades active and ready to toggle live!
+  applyWallMode();
+  applyRadarMode();
   resetEntitiesPositions();
   updateHUD();
-  drawMinimap(mmCtx, minimapCanvas.width, minimapCanvas.height);
+  drawHeadingUpRadar(frCtx, frontRadarCanvas.width);
   renderer.setAnimationLoop(animate);
 })();
 </script>

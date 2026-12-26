@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>PAC-MAN VR: NEON MAZE</title>
+<style>
+  :root {
+    --cyan: #38e8ff;
+    --blue: #1478ff;
+    --gold: #ffda44;
+    --red: #ff3b5c;
+    --bg: #02050d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    font-family: 'Segoe UI', 'Orbitron', 'Rajdhani', system-ui, monospace;
+    color: #e8f8ff;
+  }
+  #game-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  }
+
+  /* VR Visor Frame Overlay */
+  #visor-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    overflow: hidden;
+  }
+  #visor-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+  }
+
+  /* Comfort Vignette */
+  #comfort-vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9;
+    background: radial-gradient(circle at center, rgba(0,0,0,0) 44%, rgba(0,4,12,0.88) 84%, rgba(0,0,0,0.98) 100%);
+    opacity: 0;
+    transition: opacity 0.14s ease-out;
+  }
+
+  /* Power Mode / Damage Screen Flash */
+  #screen-flash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 8;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+  }
+
+  /* HUD Panels */
+  .hud-block {
+    position: fixed; z-index: 15; pointer-events: none;
+    text-shadow: 0 0 10px rgba(56, 232, 255, 0.75);
+  }
+
+  #hud-top-left {
+    top: 26px; left: 42px;
+    transform: perspective(600px) rotateY(8deg);
+    transform-origin: left top;
+  }
+  .score-line {
+    font-size: clamp(18px, 2.3vw, 30px);
+    font-weight: 800; letter-spacing: 1.5px;
+    color: var(--cyan);
+  }
+  .score-line span {
+    color: var(--gold);
+    text-shadow: 0 0 14px rgba(255, 218, 68, 0.85);
+  }
+  .highscore-line {
+    font-size: clamp(12px, 1.35vw, 18px);
+    font-weight: 700; letter-spacing: 1.2px;
+    color: #ffe27a; margin-top: 2px;
+    text-shadow: 0 0 10px rgba(255, 210, 70, 0.65);
+  }
+  .stage-line {
+    font-size: clamp(12px, 1.25vw, 17px);
+    font-weight: 700; letter-spacing: 1.5px;
+    color: #7eeeff; margin-top: 3px;
+  }
+
+  #hud-top-right {
+    top: 26px; right: 42px; text-align: right;
+    transform: perspective(600px) rotateY(-8deg);
+    transform-origin: right top;
+  }
+  #status-text {
+    font-size: clamp(20px, 2.5vw, 32px);
+    font-weight: 900; letter-spacing: 2px;
+    color: #9bf6ff;
+    text-shadow: 0 0 16px rgba(56, 232, 255, 0.9);
+  }
+  #pellets-text {
+    font-size: clamp(13px, 1.45vw, 20px);
+    font-weight: 700; letter-spacing: 1.4px;
+    color: #d8f8ff; margin-top: 3px;
+  }
+  #pellets-text span { color: var(--gold); }
+  #power-bar-wrap {
+    margin-top: 6px; width: 190px; height: 7px; margin-left: auto;
+    background: rgba(20, 60, 100, 0.5);
+    border: 1px solid rgba(56, 232, 255, 0.6);
+    border-radius: 4px; overflow: hidden;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  #power-bar-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #38e8ff, #ffda44);
+    box-shadow: 0 0 10px #38e8ff;
+  }
+
+  /* Bottom Left: Pixel Pac-Man Lives */
+  #hud-bottom-left {
+    bottom: 28px; left: 42px;
+    display: flex; align-items: center; gap: 12px;
+    transform: perspective(600px) rotateY(8deg);
+    transform-origin: left bottom;
+  }
+  .life-icon {
+    width: 34px; height: 34px;
+    filter: drop-shadow(0 0 8px rgba(255, 220, 40, 0.9));
+  }
+
+  /* Bottom Right: Perspective Holographic Minimap */
+  #hud-bottom-right {
+    bottom: 22px; right: 34px;
+    pointer-events: none;
+  }
+  #minimap-frame {
+    padding: 8px;
+    background: rgba(3, 14, 34, 0.62);
+    border: 1.5px solid rgba(56, 232, 255, 0.65);
+    border-radius: 8px;
+    box-shadow: 0 0 22px rgba(20, 140, 255, 0.45), inset 0 0 18px rgba(56, 232, 255, 0.18);
+    transform: perspective(440px) rotateX(42deg) rotateZ(-10deg);
+    transform-origin: bottom right;
+  }
+  #minimap-canvas {
+    display: block; width: 190px; height: 190px;
+  }
+
+  /* Top-Center Compact Control Bar */
+  #controls-bar {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 25; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    background: rgba(5, 20, 46, 0.78);
+    border: 1px solid rgba(56, 232, 255, 0.55);
+    color: #c8f6ff;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.7px;
+    padding: 6px 10px; border-radius: 6px;
+    cursor: pointer; backdrop-filter: blur(6px);
+    transition: all 0.15s ease;
+    text-transform: uppercase;
+  }
+  .hud-btn:hover {
+    background: rgba(20, 85, 165, 0.85);
+    border-color: #7df3ff;
+    box-shadow: 0 0 12px rgba(56, 232, 255, 0.6);
+  }
+  .hud-btn.active {
+    background: rgba(20, 120, 220, 0.85);
+    border-color: var(--gold);
+    color: #fff6cc;
+    box-shadow: 0 0 12px rgba(255, 218, 68, 0.5);
+  }
+  #btn-enter-vr {
+    background: linear-gradient(135deg, rgba(0, 140, 255, 0.9), rgba(0, 210, 255, 0.85));
+    color: #021020; border-color: #b8fbff;
+    font-weight: 900;
+  }
+  #btn-enter-vr:disabled {
+    opacity: 0.45; cursor: not-allowed; background: rgba(15, 35, 65, 0.6); color: #8cb8cc;
+  }
+
+  /* Center Start / Pause / Game Over Modal */
+  #center-modal {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(2, 10, 28, 0.58), rgba(1, 4, 12, 0.86));
+    backdrop-filter: blur(4px);
+  }
+  #center-modal.hidden { display: none; }
+  .modal-card {
+    width: min(520px, 92vw);
+    padding: 28px 30px;
+    border-radius: 16px;
+    background: rgba(4, 15, 36, 0.92);
+    border: 2px solid rgba(56, 232, 255, 0.72);
+    box-shadow: 0 0 40px rgba(20, 130, 255, 0.45), inset 0 0 28px rgba(56, 232, 255, 0.12);
+    text-align: center;
+  }
+  .modal-title {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 900; letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(255, 218, 68, 0.85);
+  }
+  .modal-sub {
+    font-size: 13px; letter-spacing: 2px; color: var(--cyan);
+    margin-top: 4px; margin-bottom: 18px;
+  }
+  .modal-desc {
+    font-size: 14px; line-height: 1.55; color: #cdeeff;
+    margin-bottom: 18px;
+  }
+  .controls-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px;
+    text-align: left; font-size: 12px; color: #aee9ff;
+    background: rgba(8, 28, 60, 0.62);
+    border: 1px solid rgba(56, 232, 255, 0.3);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 20px;
+  }
+  .controls-grid b { color: var(--gold); }
+  .modal-actions {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  }
+  .primary-btn {
+    padding: 12px 26px; font-size: 15px; font-weight: 900; letter-spacing: 1.5px;
+    border-radius: 10px; border: 2px solid #ffe985;
+    background: linear-gradient(135deg, #ffb800, #ffe14d);
+    color: #061224; cursor: pointer;
+    box-shadow: 0 0 22px rgba(255, 210, 40, 0.65);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .primary-btn:hover { transform: scale(1.04); box-shadow: 0 0 30px rgba(255, 220, 60, 0.9); }
+  .vr-launch-btn {
+    padding: 12px 22px; font-size: 15px; font-weight: 900; letter-spacing: 1.3px;
+    border-radius: 10px; border: 2px solid #8cf4ff;
+    background: linear-gradient(135deg, #0077ff, #00d9ff);
+    color: #031222; cursor: pointer;
+    box-shadow: 0 0 22px rgba(0, 215, 255, 0.6);
+  }
+  .vr-launch-btn:disabled {
+    opacity: 0.45; cursor: not-allowed;
+  }
+
+  /* Floating Combo Callout */
+  #combo-callout {
+    position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%);
+    z-index: 22; pointer-events: none;
+    font-size: 38px; font-weight: 900; letter-spacing: 2px;
+    color: var(--gold);
+    text-shadow: 0 0 22px rgba(255, 218, 68, 0.95), 0 0 8px #00e5ff;
+    opacity: 0; transition: opacity 0.25s ease, transform 0.35s ease;
+  }
+
+  /* Stereo Split Center Divider */
+  #stereo-divider {
+    position: fixed; top: 0; bottom: 0; left: 50%; width: 3px;
+    transform: translateX(-50%);
+    background: rgba(56, 232, 255, 0.65);
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.8);
+    z-index: 12; pointer-events: none; display: none;
+  }
+
+  /* Mobile / Touch Pad */
+  #touch-controls {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 24; display: none; gap: 10px; align-items: center;
+  }
+  .touch-btn {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: rgba(6, 24, 54, 0.72);
+    border: 1.5px solid rgba(56, 232, 255, 0.65);
+    color: #9ff6ff; font-size: 20px; font-weight: 900;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    #touch-controls { display: flex; }
+    #minimap-canvas { width: 130px; height: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+<div id="screen-flash"></div>
+<div id="comfort-vignette"></div>
+<div id="stereo-divider"></div>
+
+<!-- Curved VR Visor Frame -->
+<div id="visor-overlay">
+  <svg id="visor-svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+    <defs>
+      <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="4" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+      <linearGradient id="visor-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.9"/>
+        <stop offset="50%" stop-color="#1b88ff" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#38e8ff" stop-opacity="0.9"/>
+      </linearGradient>
+    </defs>
+    <!-- Outer dark vignette bezel -->
+    <path d="M0,0 H1600 V900 H0 Z M36,36 Q800,92 1564,36 Q1590,450 1564,864 Q800,808 36,864 Q10,450 36,36 Z"
+          fill="rgba(1, 5, 14, 0.78)" fill-rule="evenodd"/>
+    <!-- Glowing curved visor border -->
+    <path d="M36,36 Q800,92 1564,36 Q1590,450 1564,864 Q800,808 36,864 Q10,450 36,36 Z"
+          fill="none" stroke="url(#visor-grad)" stroke-width="3.2" filter="url(#neon-glow)"/>
+    <!-- Subtle tech corner accents -->
+    <path d="M46,160 L92,160 L110,178 M1554,160 L1508,160 L1490,178"
+          fill="none" stroke="rgba(56,232,255,0.38)" stroke-width="1.6"/>
+    <path d="M46,740 L92,740 L110,722 M1554,740 L1508,740 L1490,722"
+          fill="none" stroke="rgba(56,232,255,0.38)" stroke-width="1.6"/>
+  </svg>
+</div>
+
+<!-- HUD Top-Left -->
+<div id="hud-top-left" class="hud-block">
+  <div class="score-line">SCORE: <span id="score-val">0</span></div>
+  <div class="highscore-line">HIGH SCORE: <span id="highscore-val">25,000</span></div>
+  <div class="stage-line">STAGE <span id="stage-val">01</span></div>
+</div>
+
+<!-- HUD Top-Right -->
+<div id="hud-top-right" class="hud-block">
+  <div id="status-text">READY!</div>
+  <div id="pellets-text">PELLETS: <span id="pellets-eaten">0</span> / <span id="pellets-total">0</span></div>
+  <div id="power-bar-wrap"><div id="power-bar-fill"></div></div>
+</div>
+
+<!-- HUD Bottom-Left: Lives -->
+<div id="hud-bottom-left" class="hud-block"></div>
+
+<!-- HUD Bottom-Right: Perspective Minimap -->
+<div id="hud-bottom-right" class="hud-block">
+  <div id="minimap-frame">
+    <canvas id="minimap-canvas" width="220" height="220"></canvas>
+  </div>
+</div>
+
+<!-- Top-Center Controls Bar -->
+<div id="controls-bar">
+  <button class="hud-btn" id="btn-enter-vr" title="Launch WebXR on Meta Quest / VR Headset">Enter VR</button>
+  <button class="hud-btn active" id="btn-view-mode" title="Press V to switch view">View: 1st Person</button>
+  <button class="hud-btn active" id="btn-snap-turn" title="Press T for 90° snap turn vs smooth">Turn: Snap 90°</button>
+  <button class="hud-btn active" id="btn-vignette" title="Press G for VR comfort vignette">Vignette: ON</button>
+  <button class="hud-btn" id="btn-posture" title="Press C for Seated or Standing eye height">Height: Standing</button>
+  <button class="hud-btn active" id="btn-audio" title="Press M to mute/unmute">SFX: ON</button>
+  <button class="hud-btn" id="btn-pause" title="Press P to pause">Pause</button>
+</div>
+
+<!-- Combo Callout -->
+<div id="combo-callout"></div>
+
+<!-- Mobile Touch Controls -->
+<div id="touch-controls">
+  <button class="touch-btn" id="t-left">⟲</button>
+  <button class="touch-btn" id="t-fwd">▲</button>
+  <button class="touch-btn" id="t-back">▼</button>
+  <button class="touch-btn" id="t-right">⟳</button>
+</div>
+
+<!-- Start / Pause / Game Over Modal -->
+<div id="center-modal">
+  <div class="modal-card">
+    <div class="modal-title" id="modal-title">PAC-MAN VR</div>
+    <div class="modal-sub" id="modal-sub">NEON CIRCUIT MAZE • WEBXR EDITION</div>
+    <div class="modal-desc" id="modal-desc">
+      Step inside the glowing neon labyrinth. Eat floating luminous pellets, watch for ghost light spilling around corners, grab corner Power Pellets to turn the tables, and survive the maze in First-Person VR, Split-Screen Stereo, or Tabletop Diorama mode.
+    </div>
+    <div class="controls-grid">
+      <div><b>Desktop Move:</b> W A S D / Arrows</div>
+      <div><b>Desktop Turn:</b> Q / E or Mouse Drag</div>
+      <div><b>Quest / VR Move:</b> Left Thumbstick</div>
+      <div><b>Quest / VR Turn:</b> Right Thumbstick</div>
+      <div><b>Switch View (V):</b> 1st-Person / Stereo / Tabletop</div>
+      <div><b>VR Buttons:</b> A/X Height • B/Y Diorama</div>
+    </div>
+    <div class="modal-actions">
+      <button class="primary-btn" id="btn-start-game">PLAY GAME</button>
+      <button class="vr-launch-btn" id="btn-modal-vr">ENTER VR HEADSET</button>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js r128 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. MAZE DEFINITION (19x21 Classic-Inspired Symmetrical Neon Labyrinth)
+  // # = Neon Circuit Wall, . = Pellet, O = Power Pellet, ' ' = Empty
+  // G = Ghost House Interior, - = Ghost Gate, P = Player Spawn, T = Tunnel
+  // =========================================================================
+  const MAZE_TEMPLATE = [
+    "###################",
+    "#O.......#.......O#",
+    "#.##.###.#.###.##.#",
+    "#.................#",
+    "#.##.#.#####.#.##.#",
+    "#....#...#...#....#",
+    "####.### # ###.####",
+    "   #.#       #.#   ",
+    "####.# ##-## #.####",
+    "T   .  #GGG#  .   T",
+    "####.# ##### #.####",
+    "   #.#   P   #.#   ",
+    "####.# ##### #.####",
+    "#........#........#",
+    "#.##.###.#.###.##.#",
+    "#O.#..... .....#.O#",
+    "##.#.#.#####.#.#.##",
+    "#....#...#...#....#",
+    "#.######.#.######.#",
+    "#.................#",
+    "###################"
+  ];
+
+  const ROWS = MAZE_TEMPLATE.length;
+  const COLS = MAZE_TEMPLATE[0].length;
+  const CELL = 3.2;          // Corridor width in meters
+  const WALL_H = 3.5;        // Wall height in meters
+  const HALF_W = (COLS * CELL) / 2;
+  const HALF_H = (ROWS * CELL) / 2;
+
+  function gridToWorld(col, row) {
+    return {
+      x: col * CELL - HALF_W + CELL * 0.5,
+      z: row * CELL - HALF_H + CELL * 0.5
+    };
+  }
+  function worldToGrid(x, z) {
+    return {
+      col: Math.floor((x + HALF_W) / CELL),
+      row: Math.floor((z + HALF_H) / CELL)
+    };
+  }
+  function isWallCell(col, row, allowGate = false) {
+    if (row < 0 || row >= ROWS) return true;
+    if (col < 0 || col >= COLS) {
+      // Allow horizontal warp tunnel on row 9
+      return row !== 9;
+    }
+    const ch = MAZE_TEMPLATE[row][col];
+    if (ch === '#') return true;
+    if (ch === '-' && !allowGate) return true;
+    return false;
+  }
+
+  // =========================================================================
+  // 2. PROCEDURAL WEB AUDIO SYNTH ENGINE
+  // =========================================================================
+  class ArcadeAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.chompToggle = false;
+      this.sirenOsc = null;
+      this.sirenGain = null;
+      this.sirenLfo = null;
+    }
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.setupSiren();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+    setupSiren() {
+      if (!this.ctx || this.sirenOsc) return;
+      this.sirenOsc = this.ctx.createOscillator();
+      this.sirenGain = this.ctx.createGain();
+      this.sirenLfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+
+      this.sirenOsc.type = 'sawtooth';
+      this.sirenOsc.frequency.value = 110;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 420;
+
+      this.sirenLfo.type = 'sine';
+      this.sirenLfo.frequency.value = 2.6;
+      lfoGain.gain.value = 28;
+
+      this.sirenLfo.connect(lfoGain);
+      lfoGain.connect(this.sirenOsc.frequency);
+
+      this.sirenGain.gain.value = 0.0;
+      this.sirenOsc.connect(filter);
+      filter.connect(this.sirenGain);
+      this.sirenGain.connect(this.ctx.destination);
+
+      this.sirenOsc.start();
+      this.sirenLfo.start();
+    }
+    updateProximitySiren(closestDist, powerMode, active) {
+      if (!this.ctx || !this.sirenGain) return;
+      const now = this.ctx.currentTime;
+      if (!this.enabled || !active) {
+        this.sirenGain.gain.setTargetAtTime(0, now, 0.08);
+        return;
+      }
+      const proximity = Math.max(0, 1 - closestDist / (CELL * 6.5));
+      const targetVol = 0.015 + proximity * 0.085;
+      const baseFreq = powerMode ? 210 : (95 + proximity * 145);
+      const lfoRate = powerMode ? 7.5 : (2.2 + proximity * 5.2);
+      this.sirenGain.gain.setTargetAtTime(targetVol, now, 0.08);
+      this.sirenOsc.frequency.setTargetAtTime(baseFreq, now, 0.1);
+      this.sirenLfo.frequency.setTargetAtTime(lfoRate, now, 0.1);
+    }
+    playTone(freqStart, freqEnd, dur, type = 'triangle', vol = 0.12) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    playChomp() {
+      this.chompToggle = !this.chompToggle;
+      if (this.chompToggle) {
+        this.playTone(260, 520, 0.09, 'triangle', 0.11);
+      } else {
+        this.playTone(500, 230, 0.09, 'triangle', 0.11);
+      }
+    }
+    playPowerPellet() {
+      this.playTone(180, 760, 0.28, 'sawtooth', 0.13);
+      setTimeout(() => this.playTone(320, 980, 0.25, 'sine', 0.12), 90);
+    }
+    playEatGhost() {
+      this.playTone(300, 1100, 0.14, 'square', 0.11);
+      setTimeout(() => this.playTone(620, 1480, 0.18, 'triangle', 0.12), 100);
+    }
+    playBonusFruit() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => this.playTone(f, f * 1.03, 0.11, 'sine', 0.11), i * 65);
+      });
+    }
+    playDeath() {
+      [620, 540, 450, 360, 270, 180, 95].forEach((f, i) => {
+        setTimeout(() => this.playTone(f, f * 0.72, 0.12, 'sawtooth', 0.12), i * 95);
+      });
+    }
+    playStageClear() {
+      [440, 554, 659, 880, 1108].forEach((f, i) => {
+        setTimeout(() => this.playTone(f, f * 1.02, 0.16, 'triangle', 0.13), i * 110);
+      });
+    }
+    playReady() {
+      [261, 523, 392, 329, 523, 392].forEach((f, i) => {
+        setTimeout(() => this.playTone(f, f, 0.11, 'square', 0.07), i * 115);
+      });
+    }
+  }
+  const audio = new ArcadeAudio();
+
+  // =========================================================================
+  // 3. PROCEDURAL TEXTURES MATCHING THE CONCEPT ART
+  // =========================================================================
+  function createCircuitWallTextures() {
+    const size = 512;
+    const diffCanvas = document.createElement('canvas');
+    diffCanvas.width = diffCanvas.height = size;
+    const dctx = diffCanvas.getContext('2d');
+
+    const emisCanvas = document.createElement('canvas');
+    emisCanvas.width = emisCanvas.height = size;
+    const ectx = emisCanvas.getContext('2d');
+
+    // Dark obsidian metallic base
+    const grad = dctx.createLinearGradient(0, 0, size, size);
+    grad.addColorStop(0, '#070f22');
+    grad.addColorStop(0.5, '#0b1834');
+    grad.addColorStop(1, '#050b18');
+    dctx.fillStyle = grad;
+    dctx.fillRect(0, 0, size, size);
+
+    // Subtle dark panel grid
+    dctx.strokeStyle = 'rgba(25, 85, 165, 0.28)';
+    dctx.lineWidth = 2;
+    for (let i = 0; i <= size; i += 64) {
+      dctx.beginPath(); dctx.moveTo(i, 0); dctx.lineTo(i, size); dctx.stroke();
+      dctx.beginPath(); dctx.moveTo(0, i); dctx.lineTo(size, i); dctx.stroke();
+    }
+
+    // Emissive black base
+    ectx.fillStyle = '#000000';
+    ectx.fillRect(0, 0, size, size);
+
+    const drawNeonPath = (ctx, pts, width, color, blur) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = blur;
+      ctx.beginPath();
+      pts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawCircuitLayer = (ctx, isEmissive) => {
+      const outerC = isEmissive ? '#1b9dff' : '#35b8ff';
+      const innerC = isEmissive ? '#8cf5ff' : '#bdf9ff';
+      const blurOuter = isEmissive ? 18 : 8;
+      const blurInner = isEmissive ? 6 : 2;
+
+      // Double perimeter frame (classic neon Pac-Man wall vibe)
+      const frame1 = [[16,16],[496,16],[496,496],[16,496],[16,16]];
+      const frame2 = [[34,34],[478,34],[478,478],[34,478],[34,34]];
+      drawNeonPath(ctx, frame1, 8, outerC, blurOuter);
+      drawNeonPath(ctx, frame1, 3, innerC, blurInner);
+      drawNeonPath(ctx, frame2, 3.5, '#1777ff', blurOuter * 0.7);
+
+      // Geometric PCB / Tron circuit traces
+      const traces = [
+        [[34, 128], [130, 128], [168, 166], [344, 166], [382, 128], [478, 128]],
+        [[34, 384], [130, 384], [168, 346], [344, 346], [382, 384], [478, 384]],
+        [[128, 34], [128, 92], [196, 92], [224, 120], [288, 120], [316, 92], [384, 92], [384, 34]],
+        [[128, 478], [128, 420], [196, 420], [224, 392], [288, 392], [316, 420], [384, 420], [384, 478]],
+        [[86, 186], [142, 242], [142, 270], [86, 326]],
+        [[426, 186], [370, 242], [370, 270], [426, 326]],
+        [[198, 220], [314, 220], [314, 292], [198, 292], [198, 220]]
+      ];
+      traces.forEach(t => {
+        drawNeonPath(ctx, t, 5.5, '#1382ff', blurOuter * 0.85);
+        drawNeonPath(ctx, t, 2, innerC, blurInner);
+      });
+
+      // Glowing circuit nodes
+      const nodes = [
+        [130,128],[382,128],[130,384],[382,384],
+        [198,220],[314,220],[198,292],[314,292],
+        [256,166],[256,346],[86,256],[426,256]
+      ];
+      nodes.forEach(([x, y]) => {
+        ctx.save();
+        ctx.fillStyle = '#a8f9ff';
+        ctx.shadowColor = '#28c6ff';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    };
+
+    drawCircuitLayer(dctx, false);
+    drawCircuitLayer(ectx, true);
+
+    const map = new THREE.CanvasTexture(diffCanvas);
+    map.anisotropy = 4;
+    const emissiveMap = new THREE.CanvasTexture(emisCanvas);
+    emissiveMap.anisotropy = 4;
+    return { map, emissiveMap };
+  }
+
+  function createWetFloorTextures() {
+    const size = 512;
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = colorCanvas.height = size;
+    const cctx = colorCanvas.getContext('2d');
+
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = roughCanvas.height = size;
+    const rctx = roughCanvas.getContext('2d');
+
+    cctx.fillStyle = '#050a14';
+    cctx.fillRect(0, 0, size, size);
+
+    // Subtle dark concrete / wet asphalt mottling
+    for (let i = 0; i < 600; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const r = 6 + Math.random() * 28;
+      const v = 8 + Math.floor(Math.random() * 14);
+      cctx.fillStyle = `rgba(${v}, ${v + 8}, ${v + 24}, 0.16)`;
+      cctx.beginPath();
+      cctx.arc(x, y, r, 0, Math.PI * 2);
+      cctx.fill();
+    }
+    // Subtle dark floor tiles & cyan reflections
+    cctx.strokeStyle = 'rgba(26, 98, 180, 0.25)';
+    cctx.lineWidth = 2;
+    for (let i = 0; i <= size; i += 128) {
+      cctx.beginPath(); cctx.moveTo(i, 0); cctx.lineTo(i, size); cctx.stroke();
+      cctx.beginPath(); cctx.moveTo(0, i); cctx.lineTo(size, i); cctx.stroke();
+    }
+
+    // Roughness map: darker = glossier wet puddles
+    rctx.fillStyle = '#282828';
+    rctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 240; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const r = 14 + Math.random() * 48;
+      const g = rctx.createRadialGradient(x, y, 2, x, y, r);
+      const dark = Math.random() > 0.45 ? 10 : 75;
+      g.addColorStop(0, `rgba(${dark},${dark},${dark},0.45)`);
+      g.addColorStop(1, 'rgba(40,40,40,0)');
+      rctx.fillStyle = g;
+      rctx.beginPath(); rctx.arc(x, y, r, 0, Math.PI * 2); rctx.fill();
+    }
+
+    const map = new THREE.CanvasTexture(colorCanvas);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(COLS * 0.5, ROWS * 0.5);
+    map.anisotropy = 4;
+
+    const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+    roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+    roughnessMap.repeat.set(COLS * 0.5, ROWS * 0.5);
+
+    return { map, roughnessMap };
+  }
+
+  function createRadialGlowTexture(innerColor, midColor, outerColor = 'rgba(0,0,0,0)') {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const g = ctx.createRadialGradient(size/2, size/2, 2, size/2, size/2, size/2);
+    g.addColorStop(0, innerColor);
+    g.addColorStop(0.35, midColor);
+    g.addColorStop(1, outerColor);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  // =========================================================================
+  // 4. THREE.JS + WEBXR SCENE SETUP
+  // =========================================================================
+  const canvas = document.getElementById('game-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
+  renderer.xr.enabled = true;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x020612);
+  scene.fog = new THREE.FogExp2(0x030b1c, 0.026);
+
+  const camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.1, 140);
+  const stereoCamera = new THREE.StereoCamera();
+  stereoCamera.eyeSep = 0.064;
+
+  // Player Rig (holds VR camera + WebXR diegetic visor HUD)
+  const playerRig = new THREE.Group();
+  playerRig.add(camera);
+  scene.add(playerRig);
+
+  // Tabletop Diorama Root (entire world sits inside mazeRoot so we can shrink/tilt it for Diorama mode)
+  const mazeRoot = new THREE.Group();
+  scene.add(mazeRoot);
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0x1e4480, 0.95);
+  scene.add(ambientLight);
+
+  const hemiLight = new THREE.HemisphereLight(0x3090ff, 0x091326, 0.7);
+  scene.add(hemiLight);
+
+  // Player headlamp / subtle golden aura
+  const playerLight = new THREE.PointLight(0x70c8ff, 1.3, 14, 1.6);
+  playerLight.position.set(0, 0.2, 0);
+  camera.add(playerLight);
+
+  // =========================================================================
+  // 5. BUILD NEON CIRCUIT MAZE, WET FLOOR, CEILING & PELLETS
+  // =========================================================================
+  const wallTex = createCircuitWallTextures();
+  const floorTex = createWetFloorTextures();
+  const yellowGlowTex = createRadialGlowTexture('rgba(255,250,180,0.95)', 'rgba(255,200,40,0.45)');
+  const floorReflectYellowTex = createRadialGlowTexture('rgba(255,215,70,0.55)', 'rgba(255,165,20,0.18)');
+  const cyanGlowTex = createRadialGlowTexture('rgba(160,250,255,0.9)', 'rgba(20,160,255,0.35)');
+
+  // Reflective Wet Floor
+  const floorMat = new THREE.MeshStandardMaterial({
+    map: floorTex.map,
+    roughnessMap: floorTex.roughnessMap,
+    roughness: 0.14,
+    metalness: 0.65,
+    color: 0x0c1932
+  });
+  const floorMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(COLS * CELL + 12, ROWS * CELL + 12),
+    floorMat
+  );
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.position.y = 0;
+  mazeRoot.add(floorMesh);
+
+  // Dark Industrial Ceiling (hidden in Tabletop mode)
+  const ceilingMat = new THREE.MeshStandardMaterial({
+    color: 0x050c1a,
+    roughness: 0.35,
+    metalness: 0.7,
+    emissive: 0x04122b,
+    emissiveIntensity: 0.45
+  });
+  const ceilingMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(COLS * CELL + 4, ROWS * CELL + 4),
+    ceilingMat
+  );
+  ceilingMesh.rotation.x = Math.PI / 2;
+  ceilingMesh.position.y = WALL_H + 0.05;
+  mazeRoot.add(ceilingMesh);
+
+  // Wall Material
+  const wallMat = new THREE.MeshStandardMaterial({
+    map: wallTex.map,
+    emissiveMap: wallTex.emissiveMap,
+    emissive: new THREE.Color(0x28b8ff),
+    emissiveIntensity: 1.45,
+    roughness: 0.22,
+    metalness: 0.55
+  });
+
+  // Glowing Neon Baseboard Strip along Wall Bottoms for crisp wet floor glow
+  const baseStripMat = new THREE.MeshBasicMaterial({
+    color: 0x38e8ff,
+    transparent: true,
+    opacity: 0.75
+  });
+
+  // Build Wall Cubes + Ghost Gate
+  const wallGeo = new THREE.BoxGeometry(CELL, WALL_H, CELL);
+  const baseStripGeo = new THREE.BoxGeometry(CELL + 0.05, 0.08, CELL + 0.05);
+
+  const wallGroup = new THREE.Group();
+  const baseStrips = new THREE.Group();
+  mazeRoot.add(wallGroup);
+  mazeRoot.add(baseStrips);
+
+  // Collect pellet, power pellet, player spawn, ghost spawns
+  const pelletDefs = [];
+  let playerSpawnGrid = { col: 9, row: 11 };
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const ch = MAZE_TEMPLATE[r][c];
+      const pos = gridToWorld(c, r);
+
+      if (ch === '#') {
+        const w = new THREE.Mesh(wallGeo, wallMat);
+        w.position.set(pos.x, WALL_H * 0.5, pos.z);
+        wallGroup.add(w);
+
+        const strip = new THREE.Mesh(baseStripGeo, baseStripMat);
+        strip.position.set(pos.x, 0.05, pos.z);
+        baseStrips.add(strip);
+      } else if (ch === '-') {
+        // Translucent Energy Gate for Ghost House
+        const gate = new THREE.Mesh(
+          new THREE.BoxGeometry(CELL, 0.35, 0.25),
+          new THREE.MeshBasicMaterial({ color: 0xff5ce6, transparent: true, opacity: 0.85 })
+        );
+        gate.position.set(pos.x, 1.8, pos.z);
+        mazeRoot.add(gate);
+      } else if (ch === '.' || ch === 'O') {
+        pelletDefs.push({ col: c, row: r, power: ch === 'O', x: pos.x, z: pos.z });
+      } else if (ch === 'P') {
+        playerSpawnGrid = { col: c, row: r };
+      }
+    }
+  }
+
+  // Build Floating Luminous Pellets + Floor Reflections
+  const pelletGeo = new THREE.SphereGeometry(0.22, 16, 16);
+  const pelletMat = new THREE.MeshBasicMaterial({ color: 0xffe469 });
+  const powerPelletGeo = new THREE.SphereGeometry(0.46, 20, 20);
+  const powerPelletMat = new THREE.MeshBasicMaterial({ color: 0xfff5a8 });
+  const reflectPlaneGeo = new THREE.PlaneGeometry(1.15, 1.15);
+  const powerReflectGeo = new THREE.PlaneGeometry(2.4, 2.4);
+
+  const pellets = [];
+  const powerPelletLights = [];
+
+  pelletDefs.forEach((def, idx) => {
+    const group = new THREE.Group();
+    group.position.set(def.x, 0, def.z);
+
+    const orb = new THREE.Mesh(
+      def.power ? powerPelletGeo : pelletGeo,
+      def.power ? powerPelletMat : pelletMat
+    );
+    orb.position.y = def.power ? 1.1 : 0.72;
+    group.add(orb);
+
+    // Additive halo sprite around pellet
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: yellowGlowTex,
+      color: def.power ? 0xffffff : 0xffd84d,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      opacity: def.power ? 0.95 : 0.75
+    }));
+    const haloScale = def.power ? 2.2 : 1.05;
+    halo.scale.set(haloScale, haloScale, 1);
+    halo.position.y = orb.position.y;
+    group.add(halo);
+
+    // Glossy reflection pool on the dark wet floor beneath pellet
+    const refl = new THREE.Mesh(
+      def.power ? powerReflectGeo : reflectPlaneGeo,
+      new THREE.MeshBasicMaterial({
+        map: floorReflectYellowTex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        opacity: def.power ? 0.85 : 0.58
+      })
+    );
+    refl.rotation.x = -Math.PI / 2;
+    refl.position.y = 0.015;
+    group.add(refl);
+
+    let ring = null;
+    if (def.power) {
+      ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.68, 0.04, 10, 32),
+        new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.85 })
+      );
+      ring.position.y = 1.1;
+      group.add(ring);
+
+      const pLight = new THREE.PointLight(0xffd244, 1.5, 9, 1.8);
+      pLight.position.set(0, 1.2, 0);
+      group.add(pLight);
+      powerPelletLights.push(pLight);
+    }
+
+    mazeRoot.add(group);
+    pellets.push({
+      ...def,
+      group,
+      orb,
+      halo,
+      refl,
+      ring,
+      eaten: false,
+      phase: idx * 0.37
+    });
+  });
+
+  // Bonus Neon Fruit (spawns at player spawn spot after 45 and 110 pellets)
+  const bonusGroup = new THREE.Group();
+  const bonusCore = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.42, 0),
+    new THREE.MeshBasicMaterial({ color: 0xff2a85 })
+  );
+  bonusCore.position.y = 1.15;
+  const bonusHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: createRadialGlowTexture('rgba(255,150,210,0.95)', 'rgba(255,30,130,0.4)'),
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  bonusHalo.scale.set(2.1, 2.1, 1);
+  bonusHalo.position.y = 1.15;
+  bonusGroup.add(bonusCore, bonusHalo);
+  const bonusPos = gridToWorld(playerSpawnGrid.col, playerSpawnGrid.row);
+  bonusGroup.position.set(bonusPos.x, 0, bonusPos.z);
+  bonusGroup.visible = false;
+  mazeRoot.add(bonusGroup);
+
+  // Tabletop Mode 3D Pac-Man Avatar (visible only in Diorama mode)
+  const pacmanAvatar = new THREE.Group();
+  const pacSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.68, 24, 24, 0.35, Math.PI * 2 - 0.7),
+    new THREE.MeshBasicMaterial({ color: 0xffdf30, side: THREE.DoubleSide })
+  );
+  pacSphere.rotation.y = Math.PI / 2;
+  pacSphere.position.y = 0.85;
+  const pacGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: yellowGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.75
+  }));
+  pacGlow.scale.set(2.4, 2.4, 1);
+  pacGlow.position.y = 0.85;
+  pacmanAvatar.add(pacSphere, pacGlow);
+  pacmanAvatar.visible = false;
+  mazeRoot.add(pacmanAvatar);
+
+  // =========================================================================
+  // 6. TRANSLUCENT HOLOGRAPHIC GHOSTS (MATCHING THE CONCEPT IMAGE)
+  // =========================================================================
+  function createGhostGeometry() {
+    // Dome + cylindrical body + wavy translucent ruffled skirt
+    const geo = new THREE.SphereGeometry(0.82, 28, 22, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const bodyHeight = 1.12;
+    const radialSegs = 28;
+    const heightSegs = 10;
+    const skirtGeo = new THREE.CylinderGeometry(0.82, 0.92, bodyHeight, radialSegs, heightSegs, true);
+    const posAttr = skirtGeo.attributes.position;
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const y = posAttr.getY(i);
+      const z = posAttr.getZ(i);
+      // y goes from +bodyHeight/2 (top) to -bodyHeight/2 (bottom)
+      const t = (bodyHeight * 0.5 - y) / bodyHeight; // 0 at top, 1 at bottom
+      const angle = Math.atan2(z, x);
+      const wave = Math.sin(angle * 6) * 0.16 * (t * t);
+      const flare = 1 + 0.08 * Math.sin(angle * 6) * t;
+      posAttr.setXYZ(i, x * flare, y - bodyHeight * 0.5 + wave, z * flare);
+    }
+    skirtGeo.computeVertexNormals();
+    return { domeGeo: geo, skirtGeo };
+  }
+
+  const ghostGeos = createGhostGeometry();
+
+  const GHOST_CONFIGS = [
+    { name: 'Blinky', color: 0xff2b45, glowCss: 'rgba(255,50,70,0.65)', spawnCol: 9, spawnRow: 7, scatterCol: 17, scatterRow: 1, releaseDelay: 0 },
+    { name: 'Inky',   color: 0x26e8ff, glowCss: 'rgba(40,235,255,0.65)', spawnCol: 8, spawnRow: 9, scatterCol: 17, scatterRow: 19, releaseDelay: 3.5 },
+    { name: 'Pinky',  color: 0xff62d4, glowCss: 'rgba(255,100,220,0.65)', spawnCol: 9, spawnRow: 9, scatterCol: 1, scatterRow: 1, releaseDelay: 6.5 },
+    { name: 'Clyde',  color: 0xff9a26, glowCss: 'rgba(255,155,40,0.65)', spawnCol: 10, spawnRow: 9, scatterCol: 1, scatterRow: 19, releaseDelay: 10.0 }
+  ];
+
+  const ghosts = GHOST_CONFIGS.map((cfg, idx) => {
+    const group = new THREE.Group();
+
+    // Outer translucent holographic shell
+    const shellMat = new THREE.MeshPhysicalMaterial({
+      color: cfg.color,
+      emissive: cfg.color,
+      emissiveIntensity: 0.95,
+      transparent: true,
+      opacity: 0.58,
+      roughness: 0.12,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    // Inner glowing plasma core
+    const coreMat = new THREE.MeshBasicMaterial({
+      color: cfg.color,
+      transparent: true,
+      opacity: 0.32,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    const bodyGroup = new THREE.Group();
+    bodyGroup.position.y = 1.48;
+
+    const dome = new THREE.Mesh(ghostGeos.domeGeo, shellMat);
+    const skirt = new THREE.Mesh(ghostGeos.skirtGeo, shellMat);
+    const innerDome = new THREE.Mesh(ghostGeos.domeGeo, coreMat);
+    innerDome.scale.set(0.84, 0.84, 0.84);
+    const innerSkirt = new THREE.Mesh(ghostGeos.skirtGeo, coreMat);
+    innerSkirt.scale.set(0.84, 0.84, 0.84);
+
+    bodyGroup.add(dome, skirt, innerDome, innerSkirt);
+    group.add(bodyGroup);
+
+    // Subtle wireframe holographic scanlines inside ghost
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.09,
+      depthWrite: false
+    });
+    const wireDome = new THREE.Mesh(ghostGeos.domeGeo, wireMat);
+    wireDome.scale.set(1.01, 1.01, 1.01);
+    bodyGroup.add(wireDome);
+
+    // Luminous Eyes (stay visible even when ghost is eaten!)
+    const eyesGroup = new THREE.Group();
+    eyesGroup.position.set(0, 1.62, 0.68);
+    const eyeWhiteGeo = new THREE.SphereGeometry(0.22, 16, 16);
+    const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const pupilGeo = new THREE.SphereGeometry(0.11, 12, 12);
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0b2c78 });
+
+    const leftEye = new THREE.Mesh(eyeWhiteGeo, eyeWhiteMat);
+    leftEye.scale.set(0.95, 1.2, 0.65);
+    leftEye.position.set(-0.27, 0, 0);
+    const rightEye = leftEye.clone();
+    rightEye.position.set(0.27, 0, 0);
+
+    const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+    leftPupil.position.set(-0.27, -0.02, 0.12);
+    const rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
+    rightPupil.position.set(0.27, -0.02, 0.12);
+
+    eyesGroup.add(leftEye, rightEye, leftPupil, rightPupil);
+    group.add(eyesGroup);
+
+    // Floating holographic sparkles beneath ghost skirt
+    const sparkCount = 16;
+    const sparkGeo = new THREE.BufferGeometry();
+    const sparkPos = new Float32Array(sparkCount * 3);
+    for (let s = 0; s < sparkCount; s++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * 0.72;
+      sparkPos[s*3] = Math.cos(a) * r;
+      sparkPos[s*3 + 1] = 0.15 + Math.random() * 0.55;
+      sparkPos[s*3 + 2] = Math.sin(a) * r;
+    }
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: cfg.color,
+      size: 0.11,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sparks = new THREE.Points(sparkGeo, sparkMat);
+    group.add(sparks);
+
+    // Colored Floor Reflection Pool directly under ghost
+    const reflTex = createRadialGlowTexture(cfg.glowCss, 'rgba(30,90,200,0.12)');
+    const floorRefl = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 3.2),
+      new THREE.MeshBasicMaterial({
+        map: reflTex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        opacity: 0.85
+      })
+    );
+    floorRefl.rotation.x = -Math.PI / 2;
+    floorRefl.position.y = 0.02;
+    group.add(floorRefl);
+
+    // Dynamic Colored PointLight (spills light around blind corners!)
+    const gLight = new THREE.PointLight(cfg.color, 2.2, 13, 1.5);
+    gLight.position.set(0, 1.5, 0);
+    group.add(gLight);
+
+    mazeRoot.add(group);
+
+    return {
+      ...cfg,
+      index: idx,
+      group,
+      bodyGroup,
+      eyesGroup,
+      leftPupil,
+      rightPupil,
+      shellMat,
+      coreMat,
+      sparks,
+      sparkMat,
+      floorRefl,
+      gLight,
+      col: cfg.spawnCol,
+      row: cfg.spawnRow,
+      x: 0,
+      z: 0,
+      dir: { dc: 0, dr: -1 },
+      state: idx === 0 ? 'CHASE' : 'HOUSE',
+      releaseTimer: cfg.releaseDelay,
+      bobPhase: idx * 1.5
+    };
+  });
+
+  // =========================================================================
+  // 7. 3D DIEGETIC WEBXR VISOR HUD (VISIBLE INSIDE META QUEST 3)
+  // =========================================================================
+  const vrHudCanvas = document.createElement('canvas');
+  vrHudCanvas.width = 1024;
+  vrHudCanvas.height = 512;
+  const vrHudCtx = vrHudCanvas.getContext('2d');
+  const vrHudTex = new THREE.CanvasTexture(vrHudCanvas);
+  const vrHudMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.55, 0.78),
+    new THREE.MeshBasicMaterial({
+      map: vrHudTex,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      opacity: 0.92
+    })
+  );
+  vrHudMesh.position.set(0, 0, -1.35);
+  vrHudMesh.renderOrder = 999;
+  vrHudMesh.visible = false;
+  camera.add(vrHudMesh);
+
+  // =========================================================================
+  // 8. GAME STATE & SETTINGS
+  // =========================================================================
+  const state = {
+    mode: 'MENU',        // MENU, READY, PLAYING, DYING, STAGE_CLEAR, PAUSED, GAME_OVER
+    score: 0,
+    highScore: parseInt(localStorage.getItem('pacman_vr_highscore') || '25000', 10),
+    stage: 1,
+    lives: 3,
+    pelletsEaten: 0,
+    totalPellets: pellets.length,
+    powerTimer: 0,
+    powerMax: 9.0,
+    ghostCombo: 0,
+    stateTimer: 0,
+    bonusActive: false,
+    bonusTimer: 0,
+    bonusCount: 0,
+
+    // Player Spatial State
+    px: 0,
+    pz: 0,
+    yaw: 0,             // 0 = looking -Z (North / Up on minimap)
+    targetYaw: 0,
+    moveSpeed: 6.4,
+    isMoving: false,
+    standingHeight: true, // true = 1.62m, false = 1.18m seated
+
+    // View & Comfort Options
+    viewMode: 0,         // 0 = First-Person VR, 1 = Split-Screen Stereo VR, 2 = Tabletop 3D Diorama
+    snapTurn: true,
+    vignetteOn: true,
+    vignetteLevel: 0,
+    inWebXR: false
+  };
+
+  // =========================================================================
+  // 9. UI REFERENCES & HELPERS
+  // =========================================================================
+  const elScore = document.getElementById('score-val');
+  const elHighScore = document.getElementById('highscore-val');
+  const elStage = document.getElementById('stage-val');
+  const elStatus = document.getElementById('status-text');
+  const elPelletsEaten = document.getElementById('pellets-eaten');
+  const elPelletsTotal = document.getElementById('pellets-total');
+  const elLives = document.getElementById('hud-bottom-left');
+  const elPowerWrap = document.getElementById('power-bar-wrap');
+  const elPowerFill = document.getElementById('power-bar-fill');
+  const elVignette = document.getElementById('comfort-vignette');
+  const elFlash = document.getElementById('screen-flash');
+  const elStereoDiv = document.getElementById('stereo-divider');
+  const elModal = document.getElementById('center-modal');
+  const elModalTitle = document.getElementById('modal-title');
+  const elModalSub = document.getElementById('modal-sub');
+  const elModalDesc = document.getElementById('modal-desc');
+  const elStartBtn = document.getElementById('btn-start-game');
+  const elCombo = document.getElementById('combo-callout');
+  const minimapCanvas = document.getElementById('minimap-canvas');
+  const mmCtx = minimapCanvas.getContext('2d');
+
+  const btnEnterVR = document.getElementById('btn-enter-vr');
+  const btnModalVR = document.getElementById('btn-modal-vr');
+  const btnViewMode = document.getElementById('btn-view-mode');
+  const btnSnapTurn = document.getElementById('btn-snap-turn');
+  const btnVignette = document.getElementById('btn-vignette');
+  const btnPosture = document.getElementById('btn-posture');
+  const btnAudio = document.getElementById('btn-audio');
+  const btnPause = document.getElementById('btn-pause');
+
+  function createPixelPacmanSVG() {
+    return `<svg class="life-icon" viewBox="0 0 12 12" shape-rendering="crispEdges">
+      <path d="M4,1 h4 v1 h2 v1 h1 v1 h-3 v1 h-2 v2 h2 v1 h3 v1 h-1 v1 h-2 v1 h-4 v-1 h-2 v-1 h-1 v-2 h-1 v-4 h1 v-2 h1 v-1 h2 z" fill="#ffdf2b"/>
+    </svg>`;
+  }
+
+  function updateHUD() {
+    elScore.textContent = state.score.toLocaleString();
+    if (state.score > state.highScore) {
+      state.highScore = state.score;
+      localStorage.setItem('pacman_vr_highscore', String(state.highScore));
+    }
+    elHighScore.textContent = state.highScore.toLocaleString();
+    elStage.textContent = String(state.stage).padStart(2, '0');
+    elPelletsEaten.textContent = state.pelletsEaten;
+    elPelletsTotal.textContent = state.totalPellets;
+
+    elLives.innerHTML = '';
+    for (let i = 0; i < Math.max(0, state.lives); i++) {
+      elLives.insertAdjacentHTML('beforeend', createPixelPacmanSVG());
+    }
+
+    if (state.powerTimer > 0) {
+      elPowerWrap.style.opacity = '1';
+      elPowerFill.style.width = `${Math.max(0, (state.powerTimer / state.powerMax) * 100)}%`;
+      elStatus.textContent = 'POWER MODE!';
+      elStatus.style.color = '#ffda44';
+    } else {
+      elPowerWrap.style.opacity = '0';
+      if (state.mode === 'READY') { elStatus.textContent = 'READY!'; elStatus.style.color = '#9bf6ff'; }
+      else if (state.mode === 'PLAYING') { elStatus.textContent = 'HUNTING'; elStatus.style.color = '#38e8ff'; }
+      else if (state.mode === 'PAUSED') { elStatus.textContent = 'PAUSED'; elStatus.style.color = '#ffe27a'; }
+      else if (state.mode === 'STAGE_CLEAR') { elStatus.textContent = 'STAGE CLEAR!'; elStatus.style.color = '#5dff9f'; }
+      else if (state.mode === 'GAME_OVER') { elStatus.textContent = 'GAME OVER'; elStatus.style.color = '#ff4b6a'; }
+    }
+  }
+
+  let comboTimeout = null;
+  function showCallout(text, color = '#ffda44') {
+    elCombo.textContent = text;
+    elCombo.style.color = color;
+    elCombo.style.opacity = '1';
+    elCombo.style.transform = 'translate(-50%, -62%) scale(1.08)';
+    clearTimeout(comboTimeout);
+    comboTimeout = setTimeout(() => {
+      elCombo.style.opacity = '0';
+      elCombo.style.transform = 'translate(-50%, -50%) scale(0.95)';
+    }, 850);
+  }
+
+  function triggerFlash(color, alpha = 0.35) {
+    elFlash.style.background = color;
+    elFlash.style.opacity = String(alpha);
+    setTimeout(() => { elFlash.style.opacity = '0'; }, 180);
+  }
+
+  // =========================================================================
+  // 10. RESET & STAGE MANAGEMENT
+  // =========================================================================
+  function resetEntitiesPositions() {
+    const pPos = gridToWorld(playerSpawnGrid.col, playerSpawnGrid.row);
+    state.px = pPos.x;
+    state.pz = pPos.z;
+    state.yaw = 0; // Facing North (-Z)
+    state.targetYaw = 0;
+
+    ghosts.forEach((g, i) => {
+      const pos = gridToWorld(g.spawnCol, g.spawnRow);
+      g.col = g.spawnCol;
+      g.row = g.spawnRow;
+      g.x = pos.x;
+      g.z = pos.z;
+      g.dir = { dc: i % 2 === 0 ? 1 : -1, dr: 0 };
+      g.state = i === 0 ? 'CHASE' : 'HOUSE';
+      g.releaseTimer = Math.max(0, g.releaseDelay - (state.stage - 1) * 0.8);
+      g.group.position.set(g.x, 0, g.z);
+      setGhostVisualState(g, 'NORMAL');
+    });
+  }
+
+  function resetPellets() {
+    state.pelletsEaten = 0;
+    state.bonusActive = false;
+    state.bonusCount = 0;
+    bonusGroup.visible = false;
+    pellets.forEach(p => {
+      p.eaten = false;
+      p.group.visible = true;
+    });
+  }
+
+  function startNewGame() {
+    audio.init();
+    state.score = 0;
+    state.stage = 1;
+    state.lives = 3;
+    state.powerTimer = 0;
+    state.powerMax = 9.0;
+    resetPellets();
+    resetEntitiesPositions();
+    state.mode = 'READY';
+    state.stateTimer = 1.65;
+    elModal.classList.add('hidden');
+    audio.playReady();
+    updateHUD();
+  }
+
+  function startNextStage() {
+    state.stage++;
+    state.powerTimer = 0;
+    state.powerMax = Math.max(4.5, 9.0 - (state.stage - 1) * 0.75);
+    resetPellets();
+    resetEntitiesPositions();
+    state.mode = 'READY';
+    state.stateTimer = 1.8;
+    audio.playReady();
+    updateHUD();
+  }
+
+  function setGhostVisualState(g, mode, flashWhite = false) {
+    if (mode === 'EATEN') {
+      g.bodyGroup.visible = false;
+      g.sparks.visible = false;
+      g.floorRefl.visible = false;
+      g.gLight.color.setHex(0xffffff);
+      g.gLight.intensity = 1.1;
+    } else if (mode === 'FRIGHTENED') {
+      g.bodyGroup.visible = true;
+      g.sparks.visible = true;
+      g.floorRefl.visible = true;
+      const col = flashWhite ? 0xffffff : 0x1644ff;
+      g.shellMat.color.setHex(col);
+      g.shellMat.emissive.setHex(col);
+      g.shellMat.opacity = 0.68;
+      g.coreMat.color.setHex(col);
+      g.sparkMat.color.setHex(col);
+      g.gLight.color.setHex(col);
+      g.gLight.intensity = 2.0;
+    } else {
+      g.bodyGroup.visible = true;
+      g.sparks.visible = true;
+      g.floorRefl.visible = true;
+      g.shellMat.color.setHex(g.color);
+      g.shellMat.emissive.setHex(g.color);
+      g.shellMat.opacity = 0.58;
+      g.coreMat.color.setHex(g.color);
+      g.sparkMat.color.setHex(g.color);
+      g.gLight.color.setHex(g.color);
+      g.gLight.intensity = 2.2;
+    }
+  }
+
+  // =========================================================================
+  // 11. INPUT HANDLING (KEYBOARD, MOUSE, TOUCH, WEBXR QUEST CONTROLLERS)
+  // =========================================================================
+  const keys = {};
+  let dragging = false;
+  let lastMouseX = 0;
+  let xrSnapCooldown = 0;
+  let xrBtnAHeld = false;
+  let xrBtnBHeld = false;
+
+  window.addEventListener('keydown', (e) => {
+    const code = e.code;
+    keys[code] = true;
+    if (code === 'KeyV') cycleViewMode();
+    if (code === 'KeyT') toggleSnapTurn();
+    if (code === 'KeyG') toggleVignette();
+    if (code === 'KeyC') togglePosture();
+    if (code === 'KeyM') toggleAudio();
+    if (code === 'KeyP' || code === 'Escape') togglePause();
+    if (state.mode === 'PLAYING' && state.snapTurn) {
+      if (code === 'KeyQ') state.targetYaw += Math.PI / 2;
+      if (code === 'KeyE') state.targetYaw -= Math.PI / 2;
+    }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (state.mode !== 'PLAYING') return;
+    dragging = true;
+    lastMouseX = e.clientX;
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging || state.mode !== 'PLAYING') return;
+    const dx = e.clientX - lastMouseX;
+    lastMouseX = e.clientX;
+    if (state.snapTurn) {
+      if (Math.abs(dx) > 45) {
+        state.targetYaw -= Math.sign(dx) * (Math.PI / 2);
+      }
+    } else {
+      state.targetYaw -= dx * 0.0055;
+      state.yaw = state.targetYaw;
+    }
+  });
+
+  // Mobile Touch Buttons
+  const touchState = { fwd: false, back: false };
+  const bindTouch = (id, downFn, upFn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); downFn(); });
+    el.addEventListener('pointerup', (e) => { e.preventDefault(); if (upFn) upFn(); });
+    el.addEventListener('pointerleave', () => { if (upFn) upFn(); });
+  };
+  bindTouch('t-fwd', () => touchState.fwd = true, () => touchState.fwd = false);
+  bindTouch('t-back', () => touchState.back = true, () => touchState.back = false);
+  bindTouch('t-left', () => { state.targetYaw += Math.PI / 2; });
+  bindTouch('t-right', () => { state.targetYaw -= Math.PI / 2; });
+
+  // HUD Button Handlers
+  function cycleViewMode() {
+    state.viewMode = (state.viewMode + 1) % 3;
+    const labels = ['View: 1st Person', 'View: Stereo VR', 'View: Tabletop 3D'];
+    btnViewMode.textContent = labels[state.viewMode];
+    elStereoDiv.style.display = (state.viewMode === 1 && !state.inWebXR) ? 'block' : 'none';
+    applyViewModeTransforms();
+  }
+  function toggleSnapTurn() {
+    state.snapTurn = !state.snapTurn;
+    btnSnapTurn.textContent = state.snapTurn ? 'Turn: Snap 90°' : 'Turn: Smooth';
+    btnSnapTurn.classList.toggle('active', state.snapTurn);
+  }
+  function toggleVignette() {
+    state.vignetteOn = !state.vignetteOn;
+    btnVignette.textContent = state.vignetteOn ? 'Vignette: ON' : 'Vignette: OFF';
+    btnVignette.classList.toggle('active', state.vignetteOn);
+    if (!state.vignetteOn) elVignette.style.opacity = '0';
+  }
+  function togglePosture() {
+    state.standingHeight = !state.standingHeight;
+    btnPosture.textContent = state.standingHeight ? 'Height: Standing' : 'Height: Seated';
+    btnPosture.classList.toggle('active', !state.standingHeight);
+  }
+  function toggleAudio() {
+    audio.init();
+    audio.enabled = !audio.enabled;
+    btnAudio.textContent = audio.enabled ? 'SFX: ON' : 'SFX: OFF';
+    btnAudio.classList.toggle('active', audio.enabled);
+  }
+  function togglePause() {
+    if (state.mode === 'PLAYING') {
+      state.mode = 'PAUSED';
+      elModalTitle.textContent = 'PAUSED';
+      elModalSub.textContent = `STAGE ${String(state.stage).padStart(2,'0')} • SCORE ${state.score.toLocaleString()}`;
+      elModalDesc.textContent = 'Take a breather inside the neon labyrinth. Press PLAY GAME or P to jump back in.';
+      elStartBtn.textContent = 'RESUME';
+      elModal.classList.remove('hidden');
+      updateHUD();
+    } else if (state.mode === 'PAUSED') {
+      state.mode = 'PLAYING';
+      elModal.classList.add('hidden');
+      updateHUD();
+    }
+  }
+
+  btnViewMode.addEventListener('click', cycleViewMode);
+  btnSnapTurn.addEventListener('click', toggleSnapTurn);
+  btnVignette.addEventListener('click', toggleVignette);
+  btnPosture.addEventListener('click', togglePosture);
+  btnAudio.addEventListener('click', toggleAudio);
+  btnPause.addEventListener('click', togglePause);
+  elStartBtn.addEventListener('click', () => {
+    if (state.mode === 'PAUSED') {
+      togglePause();
+    } else {
+      startNewGame();
+    }
+  });
+
+  function applyViewModeTransforms() {
+    const isTabletop = state.viewMode === 2;
+    ceilingMesh.visible = !isTabletop;
+    pacmanAvatar.visible = isTabletop;
+
+    if (isTabletop) {
+      if (state.inWebXR) {
+        // Shrink maze to a crisp 1.5m glowing holographic table right in front of the VR player
+        const s = 0.025;
+        mazeRoot.scale.set(s, s, s);
+        mazeRoot.position.set(0, 0.85, -1.15);
+        playerRig.position.set(0, 0, 0);
+        playerRig.rotation.set(0, 0, 0);
+      } else {
+        mazeRoot.scale.set(1, 1, 1);
+        mazeRoot.position.set(0, 0, 0);
+        camera.fov = 52;
+        camera.updateProjectionMatrix();
+      }
+    } else {
+      mazeRoot.scale.set(1, 1, 1);
+      mazeRoot.position.set(0, 0, 0);
+      if (!state.inWebXR) {
+        camera.fov = 78;
+        camera.updateProjectionMatrix();
+      }
+    }
+  }
+
+  // =========================================================================
+  // 12. NATIVE WEBXR SUPPORT (META QUEST 3 / PCVR HEADSETS)
+  // =========================================================================
+  let xrSupported = false;
+  if ('xr' in navigator) {
+    navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+      xrSupported = supported;
+      btnEnterVR.disabled = !supported;
+      btnModalVR.disabled = !supported;
+      if (!supported) {
+        btnEnterVR.textContent = 'VR (Use Headset)';
+        btnModalVR.textContent = 'VR HEADSET NOT DETECTED';
+      }
+    }).catch(() => {
+      btnEnterVR.disabled = true;
+      btnModalVR.disabled = true;
+    });
+  } else {
+    btnEnterVR.disabled = true;
+    btnModalVR.disabled = true;
+    btnEnterVR.textContent = 'VR (WebXR)';
+    btnModalVR.textContent = 'WEBXR UNAVAILABLE';
+  }
+
+  async function enterWebXR() {
+    if (!xrSupported) return;
+    audio.init();
+    try {
+      const session = await navigator.xr.requestSession('immersive-vr', {
+        optionalFeatures: ['local-floor', 'bounded-floor']
+      });
+      renderer.xr.setReferenceSpaceType('local-floor');
+      await renderer.xr.setSession(session);
+      state.inWebXR = true;
+      vrHudMesh.visible = true;
+      elStereoDiv.style.display = 'none';
+      if (state.mode === 'MENU' || state.mode === 'GAME_OVER') {
+        startNewGame();
+      } else if (state.mode === 'PAUSED') {
+        togglePause();
+      }
+      applyViewModeTransforms();
+
+      session.addEventListener('end', () => {
+        state.inWebXR = false;
+        vrHudMesh.visible = false;
+        applyViewModeTransforms();
+      });
+    } catch (err) {
+      console.warn('WebXR session failed:', err);
+    }
+  }
+
+  btnEnterVR.addEventListener('click', enterWebXR);
+  btnModalVR.addEventListener('click', enterWebXR);
+
+  // =========================================================================
+  // 13. PLAYER COLLISION & CORRIDOR-ASSIST MOVEMENT
+  // =========================================================================
+  const PLAYER_RADIUS = 0.88;
+
+  function canOccupy(nx, nz) {
+    const checks = [
+      [nx - PLAYER_RADIUS, nz - PLAYER_RADIUS],
+      [nx + PLAYER_RADIUS, nz - PLAYER_RADIUS],
+      [nx - PLAYER_RADIUS, nz + PLAYER_RADIUS],
+      [nx + PLAYER_RADIUS, nz + PLAYER_RADIUS]
+    ];
+    for (let i = 0; i < checks.length; i++) {
+      const g = worldToGrid(checks[i][0], checks[i][1]);
+      if (isWallCell(g.col, g.row, false)) return false;
+    }
+    return true;
+  }
+
+  function updatePlayer(dt) {
+    let fwdInput = 0;
+    let strafeInput = 0;
+    let turnInput = 0;
+
+    if (keys['KeyW'] || keys['ArrowUp'] || touchState.fwd) fwdInput += 1;
+    if (keys['KeyS'] || keys['ArrowDown'] || touchState.back) fwdInput -= 1;
+
+    if (state.viewMode === 2) {
+      // In Tabletop mode: A/D or Left/Right move directly in world X, W/S move in world Z
+      if (keys['KeyA'] || keys['ArrowLeft']) strafeInput -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) strafeInput += 1;
+    } else {
+      if (keys['KeyA']) strafeInput -= 1;
+      if (keys['KeyD']) strafeInput += 1;
+      if (keys['ArrowLeft']) turnInput += 1;
+      if (keys['ArrowRight']) turnInput -= 1;
+      if (!state.snapTurn) {
+        if (keys['KeyQ']) turnInput += 1;
+        if (keys['KeyE']) turnInput -= 1;
+      }
+    }
+
+    // Read Meta Quest / WebXR Controller Thumbsticks & Buttons
+    const session = renderer.xr.getSession();
+    if (session && session.inputSources) {
+      xrSnapCooldown = Math.max(0, xrSnapCooldown - dt);
+      for (const src of session.inputSources) {
+        if (!src.gamepad) continue;
+        const axes = src.gamepad.axes;
+        const buttons = src.gamepad.buttons;
+        const axX = axes.length >= 4 ? axes[2] : (axes[0] || 0);
+        const axY = axes.length >= 4 ? axes[3] : (axes[1] || 0);
+
+        if (src.handedness === 'left') {
+          if (Math.abs(axY) > 0.16) fwdInput -= axY;
+          if (Math.abs(axX) > 0.16) strafeInput += axX;
+          if (buttons[4] && buttons[4].pressed) {
+            if (!xrBtnAHeld) { togglePosture(); xrBtnAHeld = true; }
+          } else { xrBtnAHeld = false; }
+        } else if (src.handedness === 'right') {
+          if (Math.abs(axX) > 0.28) {
+            if (state.snapTurn) {
+              if (xrSnapCooldown <= 0) {
+                state.targetYaw -= Math.sign(axX) * (Math.PI / 2);
+                xrSnapCooldown = 0.34;
+              }
+            } else {
+              turnInput -= axX;
+            }
+          }
+          if (buttons[5] && buttons[5].pressed) {
+            if (!xrBtnBHeld) {
+              state.viewMode = state.viewMode === 2 ? 0 : 2;
+              applyViewModeTransforms();
+              xrBtnBHeld = true;
+            }
+          } else { xrBtnBHeld = false; }
+        }
+      }
+    }
+
+    // Turning (smooth or eased snap)
+    if (turnInput !== 0 && !state.snapTurn) {
+      state.targetYaw += turnInput * 2.4 * dt;
+    } else if (turnInput !== 0 && state.snapTurn && xrSnapCooldown <= 0) {
+      state.targetYaw += Math.sign(turnInput) * (Math.PI / 2);
+      xrSnapCooldown = 0.26;
+    }
+    if (xrSnapCooldown > 0 && !session) xrSnapCooldown -= dt;
+
+    const yawDiff = state.targetYaw - state.yaw;
+    state.yaw += yawDiff * Math.min(1, dt * 16);
+
+    // Determine movement heading (account for WebXR head yaw when in 1st-person VR!)
+    let moveYaw = state.yaw;
+    if (state.inWebXR && state.viewMode !== 2) {
+      const xrCam = renderer.xr.getCamera(camera);
+      const q = new THREE.Quaternion();
+      xrCam.getWorldQuaternion(q);
+      const euler = new THREE.Euler().setFromQuaternion(q, 'YXZ');
+      moveYaw = euler.y;
+    }
+
+    let vx = 0, vz = 0;
+    if (state.viewMode === 2) {
+      vx = strafeInput;
+      vz = -fwdInput;
+      if (Math.hypot(vx, vz) > 0.05) {
+        state.yaw = Math.atan2(-vx, -vz);
+        state.targetYaw = state.yaw;
+      }
+    } else {
+      const sinY = Math.sin(moveYaw);
+      const cosY = Math.cos(moveYaw);
+      vx = (-sinY * fwdInput) + (cosY * strafeInput);
+      vz = (-cosY * fwdInput) + (-sinY * strafeInput);
+    }
+
+    const mag = Math.hypot(vx, vz);
+    state.isMoving = mag > 0.08;
+    if (state.isMoving) {
+      vx = (vx / Math.max(1, mag)) * state.moveSpeed * dt;
+      vz = (vz / Math.max(1, mag)) * state.moveSpeed * dt;
+
+      // Independent axis sliding with gentle corridor auto-centering assist
+      const gNow = worldToGrid(state.px, state.pz);
+      const cellCenter = gridToWorld(gNow.col, gNow.row);
+
+      let nextX = state.px + vx;
+      let nextZ = state.pz + vz;
+
+      if (canOccupy(nextX, state.pz)) {
+        state.px = nextX;
+      } else {
+        // Gentle nudge toward row center to round corners effortlessly
+        const nudgeZ = Math.sign(cellCenter.z - state.pz) * Math.min(Math.abs(cellCenter.z - state.pz), 3.6 * dt);
+        if (canOccupy(state.px, state.pz + nudgeZ)) state.pz += nudgeZ;
+      }
+
+      if (canOccupy(state.px, nextZ)) {
+        state.pz = nextZ;
+      } else {
+        const nudgeX = Math.sign(cellCenter.x - state.px) * Math.min(Math.abs(cellCenter.x - state.px), 3.6 * dt);
+        if (canOccupy(state.px + nudgeX, state.pz)) state.px += nudgeX;
+      }
+
+      // Warp tunnel wrap-around
+      const limitX = HALF_W + CELL * 0.35;
+      if (state.px < -limitX) state.px = limitX - 0.1;
+      if (state.px > limitX) state.px = -limitX + 0.1;
+    }
+
+    // Comfort Vignette smoothing during motion or snap turns
+    const wantVig = state.vignetteOn && state.viewMode !== 2 && (state.isMoving || Math.abs(yawDiff) > 0.08);
+    state.vignetteLevel += ((wantVig ? 0.85 : 0) - state.vignetteLevel) * Math.min(1, dt * 10);
+    elVignette.style.opacity = state.vignetteLevel.toFixed(3);
+
+    // Update Tabletop Pac-Man Avatar
+    pacmanAvatar.position.set(state.px, 0, state.pz);
+    pacmanAvatar.rotation.y = state.yaw;
+
+    // Collect Pellets
+    for (let i = 0; i < pellets.length; i++) {
+      const p = pellets[i];
+      if (p.eaten) continue;
+      const distSq = (state.px - p.x) ** 2 + (state.pz - p.z) ** 2;
+      if (distSq < 1.35 * 1.35) {
+        p.eaten = true;
+        p.group.visible = false;
+        state.pelletsEaten++;
+
+        if (p.power) {
+          state.score += 50;
+          state.powerTimer = state.powerMax;
+          state.ghostCombo = 0;
+          audio.playPowerPellet();
+          triggerFlash('rgba(56, 232, 255, 0.5)', 0.38);
+          showCallout('POWER MODE!', '#38e8ff');
+
+          ghosts.forEach(g => {
+            if (g.state === 'CHASE' || g.state === 'SCATTER') {
+              g.state = 'FRIGHTENED';
+              // Reverse ghost direction when frightened
+              g.dir = { dc: -g.dir.dc, dr: -g.dir.dr };
+              setGhostVisualState(g, 'FRIGHTENED');
+            }
+          });
+        } else {
+          state.score += 10;
+          audio.playChomp();
+        }
+
+        // Spawn bonus fruit at 45 and 110 pellets
+        if ((state.pelletsEaten === 45 && state.bonusCount === 0) ||
+            (state.pelletsEaten === 110 && state.bonusCount === 1)) {
+          state.bonusCount++;
+          state.bonusActive = true;
+          state.bonusTimer = 14.0;
+          bonusGroup.visible = true;
+          showCallout('BONUS CRYSTAL!', '#ff5ce6');
+        }
+
+        updateHUD();
+
+        // Check Stage Clear
+        if (state.pelletsEaten >= state.totalPellets) {
+          state.mode = 'STAGE_CLEAR';
+          state.stateTimer = 2.6;
+          audio.playStageClear();
+          triggerFlash('rgba(80, 255, 160, 0.45)', 0.4);
+          showCallout(`STAGE ${String(state.stage).padStart(2,'0')} CLEAR!`, '#5dff9f');
+          updateHUD();
+          return;
+        }
+      }
+    }
+
+    // Bonus Crystal pickup
+    if (state.bonusActive) {
+      state.bonusTimer -= dt;
+      bonusCore.rotation.y += dt * 2.4;
+      bonusCore.position.y = 1.15 + Math.sin(performance.now() * 0.005) * 0.14;
+      if (state.bonusTimer <= 0) {
+        state.bonusActive = false;
+        bonusGroup.visible = false;
+      } else if ((state.px - bonusPos.x) ** 2 + (state.pz - bonusPos.z) ** 2 < 1.5 * 1.5) {
+        state.bonusActive = false;
+        bonusGroup.visible = false;
+        const pts = 500 * state.stage;
+        state.score += pts;
+        audio.playBonusFruit();
+        showCallout(`+${pts} BONUS!`, '#ff5ce6');
+        updateHUD();
+      }
+    }
+  }
+
+  // =========================================================================
+  // 14. GHOST AI (CLASSIC PAC-MAN INTERSECTION TARGETING)
+  // =========================================================================
+  const DIRS = [
+    { dc: 0, dr: -1 }, // N
+    { dc: -1, dr: 0 }, // W
+    { dc: 0, dr: 1 },  // S
+    { dc: 1, dr: 0 }   // E
+  ];
+
+  function chooseNextGhostDir(g, targetCol, targetRow, allowGate) {
+    const valid = [];
+    for (const d of DIRS) {
+      // Avoid 180-degree reversal unless dead end
+      if (d.dc === -g.dir.dc && d.dr === -g.dir.dr) continue;
+      const nc = g.col + d.dc;
+      const nr = g.row + d.dr;
+      if (!isWallCell(nc, nr, allowGate)) {
+        valid.push(d);
+      }
+    }
+    if (valid.length === 0) {
+      return { dc: -g.dir.dc, dr: -g.dir.dr };
+    }
+    if (g.state === 'FRIGHTENED') {
+      return valid[Math.floor(Math.random() * valid.length)];
+    }
+    let best = valid[0];
+    let bestDist = Infinity;
+    for (const d of valid) {
+      const nc = g.col + d.dc;
+      const nr = g.row + d.dr;
+      const dist = (nc - targetCol) ** 2 + (nr - targetRow) ** 2;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = d;
+      }
+    }
+    return best;
+  }
+
+  function updateGhosts(dt, elapsed) {
+    // Power mode countdown & flashing warning
+    if (state.powerTimer > 0) {
+      state.powerTimer -= dt;
+      const flashing = state.powerTimer < 2.6 && Math.floor(elapsed * 8) % 2 === 0;
+      ghosts.forEach(g => {
+        if (g.state === 'FRIGHTENED') {
+          setGhostVisualState(g, 'FRIGHTENED', flashing);
+        }
+      });
+      if (state.powerTimer <= 0) {
+        state.powerTimer = 0;
+        ghosts.forEach(g => {
+          if (g.state === 'FRIGHTENED') {
+            g.state = 'CHASE';
+            setGhostVisualState(g, 'NORMAL');
+          }
+        });
+      }
+      updateHUD();
+    }
+
+    const pGrid = worldToGrid(state.px, state.pz);
+    let closestThreatDist = 999;
+
+    for (const g of ghosts) {
+      // Hover & skirt shimmer animation
+      g.bobPhase += dt * 4.2;
+      g.bodyGroup.position.y = 1.48 + Math.sin(g.bobPhase) * 0.1;
+      g.eyesGroup.position.y = 1.62 + Math.sin(g.bobPhase) * 0.1;
+      g.sparks.rotation.y += dt * 0.9;
+
+      // Eyes track player!
+      const angleToPlayer = Math.atan2(state.px - g.x, state.pz - g.z);
+      g.group.rotation.y = angleToPlayer;
+
+      // House release timer
+      if (g.state === 'HOUSE') {
+        g.releaseTimer -= dt;
+        if (g.releaseTimer <= 0) {
+          g.state = state.powerTimer > 0 ? 'FRIGHTENED' : 'CHASE';
+          const exitPos = gridToWorld(9, 7);
+          g.col = 9; g.row = 7;
+          g.x = exitPos.x; g.z = exitPos.z;
+          g.dir = { dc: Math.random() < 0.5 ? -1 : 1, dr: 0 };
+          setGhostVisualState(g, g.state === 'FRIGHTENED' ? 'FRIGHTENED' : 'NORMAL');
+        }
+        g.group.position.set(g.x, 0, g.z);
+        continue;
+      }
+
+      // Speed by state & stage
+      const baseSpeed = 4.35 + Math.min(2.1, (state.stage - 1) * 0.35);
+      let speed = baseSpeed;
+      if (g.state === 'FRIGHTENED') speed = baseSpeed * 0.58;
+      if (g.state === 'EATEN') speed = 9.2;
+
+      // Target cell by ghost personality
+      let targetCol = pGrid.col;
+      let targetRow = pGrid.row;
+      let allowGate = false;
+
+      if (g.state === 'EATEN') {
+        targetCol = 9; targetRow = 9; allowGate = true;
+      } else if (g.name === 'Pinky') {
+        // Ambush 3 tiles ahead of player facing direction
+        targetCol = pGrid.col - Math.round(Math.sin(state.yaw) * 3);
+        targetRow = pGrid.row - Math.round(Math.cos(state.yaw) * 3);
+      } else if (g.name === 'Inky') {
+        // Flanking offset
+        targetCol = pGrid.col + Math.round(Math.cos(state.yaw) * 2);
+        targetRow = pGrid.row - Math.round(Math.sin(state.yaw) * 2);
+      } else if (g.name === 'Clyde') {
+        // Chase when far, scatter when close
+        const dTiles = Math.hypot(g.col - pGrid.col, g.row - pGrid.row);
+        if (dTiles < 5) { targetCol = g.scatterCol; targetRow = g.scatterRow; }
+      }
+
+      // Move smoothly toward center of next tile
+      const nextCol = g.col + g.dir.dc;
+      const nextRow = g.row + g.dir.dr;
+      const targetWorld = gridToWorld(nextCol, nextRow);
+
+      const dx = targetWorld.x - g.x;
+      const dz = targetWorld.z - g.z;
+      const dist = Math.hypot(dx, dz);
+      const step = speed * dt;
+
+      if (dist <= step || dist < 0.05) {
+        g.x = targetWorld.x;
+        g.z = targetWorld.z;
+        g.col = nextCol;
+        g.row = nextRow;
+
+        // Horizontal warp tunnel for ghosts
+        if (g.row === 9 && g.col < 0) {
+          g.col = COLS - 1;
+          const w = gridToWorld(g.col, g.row);
+          g.x = w.x; g.z = w.z;
+        } else if (g.row === 9 && g.col >= COLS) {
+          g.col = 0;
+          const w = gridToWorld(g.col, g.row);
+          g.x = w.x; g.z = w.z;
+        }
+
+        // Reached ghost house as eaten eyes -> respawn!
+        if (g.state === 'EATEN' && g.col === 9 && g.row === 9) {
+          g.state = 'HOUSE';
+          g.releaseTimer = 1.6;
+          setGhostVisualState(g, 'NORMAL');
+        } else {
+          g.dir = chooseNextGhostDir(g, targetCol, targetRow, allowGate);
+        }
+      } else {
+        g.x += (dx / dist) * step;
+        g.z += (dz / dist) * step;
+      }
+
+      g.group.position.set(g.x, 0, g.z);
+
+      // Player-Ghost collision check
+      const distToPlayer = Math.hypot(state.px - g.x, state.pz - g.z);
+      if (g.state !== 'EATEN') {
+        closestThreatDist = Math.min(closestThreatDist, distToPlayer);
+      }
+
+      if (distToPlayer < 1.38) {
+        if (g.state === 'FRIGHTENED') {
+          g.state = 'EATEN';
+          state.ghostCombo++;
+          const pts = 200 * Math.pow(2, Math.min(3, state.ghostCombo - 1));
+          state.score += pts;
+          setGhostVisualState(g, 'EATEN');
+          audio.playEatGhost();
+          triggerFlash('rgba(56, 232, 255, 0.45)', 0.3);
+          showCallout(`+${pts} ${g.name.toUpperCase()}!`, '#38e8ff');
+          updateHUD();
+        } else if (g.state === 'CHASE' || g.state === 'SCATTER') {
+          // Player caught!
+          state.lives--;
+          state.mode = 'DYING';
+          state.stateTimer = 1.75;
+          audio.playDeath();
+          triggerFlash('rgba(255, 35, 70, 0.75)', 0.65);
+          showCallout('CAUGHT!', '#ff3b5c');
+          updateHUD();
+          return;
+        }
+      }
+    }
+
+    audio.updateProximitySiren(closestThreatDist, state.powerTimer > 0, state.mode === 'PLAYING');
+  }
+
+  // =========================================================================
+  // 15. HOLOGRAPHIC MINIMAP & WEBXR 3D VISOR CANVAS RENDERING
+  // =========================================================================
+  function drawMinimap(ctx, w, h) {
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle glowing grid background
+    ctx.fillStyle = 'rgba(4, 16, 40, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = 10;
+    const cw = (w - pad * 2) / COLS;
+    const ch = (h - pad * 2) / ROWS;
+
+    // Subtle red-cyan cyber grid lines
+    ctx.strokeStyle = 'rgba(255, 60, 120, 0.16)';
+    ctx.lineWidth = 1;
+    for (let c = 0; c <= COLS; c += 2) {
+      ctx.beginPath(); ctx.moveTo(pad + c * cw, pad); ctx.lineTo(pad + c * cw, h - pad); ctx.stroke();
+    }
+    for (let r = 0; r <= ROWS; r += 2) {
+      ctx.beginPath(); ctx.moveTo(pad, pad + r * ch); ctx.lineTo(w - pad, pad + r * ch); ctx.stroke();
+    }
+
+    // Glowing Cyan Wireframe Walls
+    ctx.strokeStyle = '#38e8ff';
+    ctx.fillStyle = 'rgba(20, 120, 255, 0.28)';
+    ctx.lineWidth = 1.3;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (MAZE_TEMPLATE[r][c] === '#') {
+          const x = pad + c * cw;
+          const y = pad + r * ch;
+          ctx.fillRect(x + 0.8, y + 0.8, cw - 1.6, ch - 1.6);
+          ctx.strokeRect(x + 0.8, y + 0.8, cw - 1.6, ch - 1.6);
+        }
+      }
+    }
+
+    // Remaining Pellets
+    for (let i = 0; i < pellets.length; i++) {
+      const p = pellets[i];
+      if (p.eaten) continue;
+      const x = pad + (p.col + 0.5) * cw;
+      const y = pad + (p.row + 0.5) * ch;
+      ctx.fillStyle = p.power ? '#ffffff' : 'rgba(255, 224, 90, 0.72)';
+      ctx.beginPath();
+      ctx.arc(x, y, p.power ? 3.2 : 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ghosts on Minimap
+    for (const g of ghosts) {
+      const gx = pad + ((g.x + HALF_W) / (COLS * CELL)) * (w - pad * 2);
+      const gy = pad + ((g.z + HALF_H) / (ROWS * CELL)) * (h - pad * 2);
+      ctx.fillStyle = g.state === 'FRIGHTENED' ? '#3b7bff' : (g.state === 'EATEN' ? '#ffffff' : '#' + g.color.toString(16).padStart(6, '0'));
+      ctx.beginPath();
+      ctx.arc(gx, gy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Player Directional Yellow Arrow
+    const px = pad + ((state.px + HALF_W) / (COLS * CELL)) * (w - pad * 2);
+    const py = pad + ((state.pz + HALF_H) / (ROWS * CELL)) * (h - pad * 2);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(-state.yaw);
+    ctx.fillStyle = '#ffdf2b';
+    ctx.shadowColor = '#ffdf2b';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(0, -6.5);
+    ctx.lineTo(5.2, 5.5);
+    ctx.lineTo(0, 2.5);
+    ctx.lineTo(-5.2, 5.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function updateWebXRHudCanvas() {
+    if (!state.inWebXR) return;
+    const ctx = vrHudCtx;
+    const W = vrHudCanvas.width;
+    const H = vrHudCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle curved visor border inside WebXR
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.7)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(18, 18, W - 36, H - 36);
+
+    // Top-left Score
+    ctx.font = 'bold 34px monospace';
+    ctx.fillStyle = '#38e8ff';
+    ctx.fillText('SCORE: ', 44, 68);
+    ctx.fillStyle = '#ffda44';
+    ctx.fillText(state.score.toLocaleString(), 182, 68);
+    ctx.font = 'bold 22px monospace';
+    ctx.fillStyle = '#ffe27a';
+    ctx.fillText(`STAGE ${String(state.stage).padStart(2,'0')}   LIVES: ${state.lives}`, 44, 102);
+
+    // Top-right Status & Pellets
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 34px monospace';
+    ctx.fillStyle = state.powerTimer > 0 ? '#ffda44' : '#9bf6ff';
+    ctx.fillText(state.powerTimer > 0 ? 'POWER MODE!' : elStatus.textContent, W - 44, 68);
+    ctx.font = 'bold 22px monospace';
+    ctx.fillStyle = '#d8f8ff';
+    ctx.fillText(`PELLETS: ${state.pelletsEaten} / ${state.totalPellets}`, W - 44, 102);
+    ctx.textAlign = 'left';
+
+    // Bottom-right Minimap inside VR HUD
+    ctx.save();
+    ctx.translate(W - 210, H - 210);
+    drawMinimap(ctx, 180, 180);
+    ctx.restore();
+
+    vrHudTex.needsUpdate = true;
+  }
+
+  // =========================================================================
+  // 16. MAIN RENDER & ANIMATION LOOP (WEBXR COMPATIBLE)
+  // =========================================================================
+  let lastTime = performance.now();
+  let hudFrameCounter = 0;
+
+  function updateCameraPosition() {
+    const eyeY = state.standingHeight ? 1.62 : 1.18;
+
+    if (state.inWebXR) {
+      if (state.viewMode !== 2) {
+        playerRig.position.set(state.px, state.standingHeight ? 0 : -0.42, state.pz);
+        playerRig.rotation.set(0, state.yaw, 0);
+      }
+      return;
+    }
+
+    if (state.viewMode === 2) {
+      // Tabletop 3D Diorama Overview Camera
+      playerRig.position.set(0, 0, 0);
+      playerRig.rotation.set(0, 0, 0);
+      camera.position.set(state.px * 0.25, 42, 34 + state.pz * 0.18);
+      camera.lookAt(state.px * 0.18, 0, state.pz * 0.18);
+    } else {
+      // First-Person VR or Split-Screen Stereo VR
+      playerRig.position.set(state.px, eyeY, state.pz);
+      playerRig.rotation.set(0, state.yaw, 0);
+      camera.position.set(0, 0, 0);
+      camera.rotation.set(0, 0, 0);
+    }
+  }
+
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    const elapsed = now * 0.001;
+
+    // Animate floating pellets & power pellet rings
+    for (let i = 0; i < pellets.length; i++) {
+      const p = pellets[i];
+      if (p.eaten) continue;
+      const baseY = p.power ? 1.1 : 0.72;
+      const bob = Math.sin(elapsed * 3.0 + p.phase) * (p.power ? 0.14 : 0.06);
+      p.orb.position.y = baseY + bob;
+      p.halo.position.y = baseY + bob;
+      if (p.ring) {
+        p.ring.position.y = baseY + bob;
+        p.ring.rotation.x = elapsed * 2.1;
+        p.ring.rotation.y = elapsed * 1.5;
+        const pulse = 1 + Math.sin(elapsed * 6.0) * 0.14;
+        p.orb.scale.setScalar(pulse);
+      }
+    }
+
+    // Subtle neon pulse on walls
+    wallMat.emissiveIntensity = 1.35 + Math.sin(elapsed * 2.2) * 0.16;
+
+    // Game State Machine
+    if (state.mode === 'READY') {
+      state.stateTimer -= dt;
+      if (state.stateTimer <= 0) {
+        state.mode = 'PLAYING';
+        updateHUD();
+      }
+    } else if (state.mode === 'PLAYING') {
+      updatePlayer(dt);
+      if (state.mode === 'PLAYING') {
+        updateGhosts(dt, elapsed);
+      }
+    } else if (state.mode === 'DYING') {
+      state.stateTimer -= dt;
+      // Tilt camera dramatically on capture (desktop only for VR comfort)
+      if (!state.inWebXR && state.viewMode !== 2) {
+        camera.rotation.z = Math.sin((1.75 - state.stateTimer) * 5) * 0.22;
+      }
+      if (state.stateTimer <= 0) {
+        camera.rotation.z = 0;
+        if (state.lives <= 0) {
+          state.mode = 'GAME_OVER';
+          audio.updateProximitySiren(999, false, false);
+          elModalTitle.textContent = 'GAME OVER';
+          elModalSub.textContent = `FINAL SCORE: ${state.score.toLocaleString()} • STAGE ${String(state.stage).padStart(2,'0')}`;
+          elModalDesc.textContent = 'The neon ghosts caught up to you! Ready for another run through the labyrinth?';
+          elStartBtn.textContent = 'PLAY AGAIN';
+          elModal.classList.remove('hidden');
+          updateHUD();
+        } else {
+          resetEntitiesPositions();
+          state.powerTimer = 0;
+          state.mode = 'READY';
+          state.stateTimer = 1.5;
+          audio.playReady();
+          updateHUD();
+        }
+      }
+    } else if (state.mode === 'STAGE_CLEAR') {
+      state.stateTimer -= dt;
+      if (state.stateTimer <= 0) {
+        startNextStage();
+      }
+    } else {
+      audio.updateProximitySiren(999, false, false);
+    }
+
+    updateCameraPosition();
+
+    // Draw Minimap & WebXR 3D Visor HUD
+    hudFrameCounter++;
+    if (hudFrameCounter % 2 === 0) {
+      drawMinimap(mmCtx, minimapCanvas.width, minimapCanvas.height);
+      if (state.inWebXR) updateWebXRHudCanvas();
+    }
+
+    // Render Scene (Standard, WebXR, or Stereoscopic Split-Screen VR)
+    if (!state.inWebXR && state.viewMode === 1) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.updateMatrixWorld();
+      stereoCamera.aspect = (w / 2) / h;
+      stereoCamera.update(camera);
+
+      renderer.setScissorTest(true);
+      // Left Eye
+      renderer.setScissor(0, 0, w / 2, h);
+      renderer.setViewport(0, 0, w / 2, h);
+      renderer.render(scene, stereoCamera.cameraL);
+      // Right Eye
+      renderer.setScissor(w / 2, 0, w / 2, h);
+      renderer.setViewport(w / 2, 0, w / 2, h);
+      renderer.render(scene, stereoCamera.cameraR);
+      renderer.setScissorTest(false);
+    } else {
+      if (!state.inWebXR) {
+        renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+      }
+      renderer.render(scene, camera);
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Initialize starting positions & HUD
+  resetEntitiesPositions();
+  updateHUD();
+  drawMinimap(mmCtx, minimapCanvas.width, minimapCanvas.height);
+  renderer.setAnimationLoop(animate);
+})();
+</script>
+</body>
+</html>
