@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Pentomino VR: Woodcraft Studio — ZEE GAMING WORLD</title>
+<style>
+  :root {
+    --wood-dark: #2c1b10;
+    --wood-mid: #4a2e1b;
+    --wood-light: #d7b284;
+    --brass: #e0b25c;
+    --brass-bright: #ffd98a;
+    --cream: #fff6e6;
+    --cyan: #4de8ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #1a2433;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--cream);
+  }
+  #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+  /* Top HUD Bar */
+  #hud-top {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+    background: linear-gradient(180deg, rgba(44,27,16,0.92), rgba(28,17,10,0.94));
+    border: 2px solid var(--brass);
+    border-radius: 14px;
+    padding: 8px 18px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,220,150,0.35);
+    z-index: 20;
+    max-width: 96vw;
+  }
+  .brand-title {
+    font-weight: 800; letter-spacing: 1px; font-size: 15px;
+    color: var(--brass-bright); text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+  }
+  .hud-pill {
+    font-size: 12px; font-weight: 600;
+    background: rgba(255,235,200,0.1);
+    border: 1px solid rgba(224,178,92,0.45);
+    border-radius: 999px; padding: 4px 11px; color: #fbead2;
+    white-space: nowrap;
+  }
+  .hud-pill strong { color: var(--brass-bright); }
+
+  /* Bottom Action Bar */
+  #hud-bottom {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    background: linear-gradient(180deg, rgba(44,27,16,0.9), rgba(24,14,8,0.95));
+    border: 1.5px solid rgba(224,178,92,0.75);
+    border-radius: 14px; padding: 8px 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    z-index: 20;
+    max-width: 96vw;
+  }
+  .wood-btn {
+    background: linear-gradient(180deg, #6e4528, #4b2d18);
+    color: #fff6e6;
+    border: 1.5px solid var(--brass);
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #26150b, inset 0 1px 0 rgba(255,225,170,0.28);
+    transition: transform 0.08s, filter 0.12s, background 0.15s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .wood-btn:hover { filter: brightness(1.14); }
+  .wood-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #26150b; }
+  .wood-btn.active {
+    background: linear-gradient(180deg, #c7923a, #8d5f1d);
+    color: #1f1107; border-color: #fff0c2;
+  }
+  .wood-btn.vr-btn {
+    background: linear-gradient(180deg, #1b8fb8, #0f5d7a);
+    border-color: #7eeeff; color: #fff;
+  }
+  .wood-btn.vr-btn:disabled {
+    background: linear-gradient(180deg, #4b4642, #312d2a);
+    border-color: #887d73; color: #bbb; cursor: default;
+  }
+
+  /* Camera & Layer Controls */
+  #hud-side {
+    position: fixed; top: 76px; right: 14px;
+    display: flex; flex-direction: column; gap: 7px;
+    z-index: 20;
+  }
+  #layer-bar {
+    position: fixed; top: 76px; left: 14px;
+    display: none; flex-direction: column; gap: 7px;
+    background: rgba(36,21,12,0.92);
+    border: 1.5px solid var(--brass);
+    border-radius: 12px; padding: 10px;
+    z-index: 20;
+  }
+  #layer-bar .layer-title {
+    font-size: 11px; font-weight: 800; color: var(--brass-bright);
+    letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 2px;
+  }
+
+  /* Controls Hint Toast */
+  #controls-tip {
+    position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+    background: rgba(24,15,9,0.82);
+    border: 1px solid rgba(224,178,92,0.4);
+    border-radius: 999px;
+    padding: 5px 15px;
+    font-size: 11.5px; color: #f5dec0;
+    pointer-events: none; z-index: 18;
+    white-space: nowrap;
+  }
+  #toast {
+    position: fixed; top: 74px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    background: linear-gradient(180deg, #3b2415, #23140b);
+    border: 1.5px solid var(--brass-bright);
+    color: #fff6e6; font-weight: 700; font-size: 13px;
+    padding: 8px 18px; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 30;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Modals (Level Select & Victory) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,10,6,0.72);
+    backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 40; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: linear-gradient(160deg, #3e2516, #24140a);
+    border: 2.5px solid var(--brass);
+    border-radius: 18px;
+    padding: 22px 24px;
+    width: min(680px, 95vw);
+    max-height: 86vh; overflow-y: auto;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,225,165,0.28);
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(224,178,92,0.35);
+    padding-bottom: 12px; margin-bottom: 14px;
+  }
+  .modal-header h2 { color: var(--brass-bright); font-size: 20px; letter-spacing: 0.6px; }
+  .level-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px;
+  }
+  .level-card {
+    background: rgba(255,235,205,0.06);
+    border: 1.5px solid rgba(224,178,92,0.35);
+    border-radius: 11px; padding: 11px 12px;
+    cursor: pointer; text-align: left; color: var(--cream);
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .level-card:hover { transform: translateY(-2px); border-color: var(--brass-bright); background: rgba(255,225,170,0.12); }
+  .level-card.current { border-color: var(--cyan); box-shadow: 0 0 14px rgba(77,232,255,0.28); }
+  .level-card.solved { border-color: #7ee387; }
+  .lc-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--brass-bright); margin-bottom: 4px; }
+  .lc-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .lc-meta { font-size: 11px; color: #d8c0a0; }
+
+  #victory-card { text-align: center; max-width: 440px; }
+  #victory-card .stars { font-size: 38px; color: #ffd452; letter-spacing: 8px; margin: 10px 0; text-shadow: 0 0 18px rgba(255,210,70,0.65); }
+  #victory-card p { color: #f2dec0; font-size: 14px; margin-bottom: 18px; line-height: 1.45; }
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 720px) {
+    #controls-tip { display: none; }
+    .brand-title { font-size: 13px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+
+<div id="hud-top">
+  <span class="brand-title">🪵 PENTOMINO VR: WOODCRAFT STUDIO</span>
+  <span class="hud-pill" id="hud-level">Level <strong>1 / 11</strong> — First Dovetailed Tray</span>
+  <span class="hud-pill" id="hud-progress">Placed: <strong>0 / 3</strong></span>
+  <span class="hud-pill" id="hud-solved">Cleared: <strong>0 / 11</strong></span>
+</div>
+
+<div id="layer-bar">
+  <div class="layer-title">3D Pyramid Tier</div>
+  <button class="wood-btn active" data-layer="0">Layer 1 · Base (5×5)</button>
+  <button class="wood-btn" data-layer="1">Layer 2 · Mid (4×4)</button>
+  <button class="wood-btn" data-layer="2">Layer 3 · Crown (3×4)</button>
+</div>
+
+<div id="hud-side">
+  <button class="wood-btn active" data-cam="workbench">👁 Workbench</button>
+  <button class="wood-btn" data-cam="overhead">⬇ Overhead</button>
+  <button class="wood-btn" data-cam="studio">🏛 Studio</button>
+</div>
+
+<div id="toast"></div>
+<div id="controls-tip">Click: Pick/Place · Right-Click or [R]: Rotate · [F]/[Space]: Flip · [H]: Hint · [M]: Wood Finish · Shift+Drag: Orbit</div>
+
+<div id="hud-bottom">
+  <button class="wood-btn" id="btn-hint">💡 Hint (3)</button>
+  <button class="wood-btn" id="btn-undo">↩ Undo</button>
+  <button class="wood-btn" id="btn-reset">↺ Reset</button>
+  <button class="wood-btn" id="btn-finish">🪵 Painted Wood</button>
+  <button class="wood-btn" id="btn-posture">🪑 Seated VR</button>
+  <button class="wood-btn" id="btn-levels">📋 Levels</button>
+  <button class="wood-btn" id="btn-next">Next ⏭</button>
+  <button class="wood-btn vr-btn" id="btn-vr">🥽 Enter VR</button>
+</div>
+
+<div class="modal-backdrop" id="levels-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>🪵 Woodcraft Workshop — 11 Levels</h2>
+      <button class="wood-btn" id="btn-close-levels">✕ Close</button>
+    </div>
+    <div class="level-grid" id="level-grid"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="victory-modal">
+  <div class="modal-card" id="victory-card">
+    <h2 id="victory-title" style="color:var(--brass-bright); font-size:24px;">Masterpiece Complete!</h2>
+    <div class="stars">★ ★ ★</div>
+    <p id="victory-desc">Your handcrafted wooden tray is locked in and added to the studio trophy shelf.</p>
+    <div class="btn-row">
+      <button class="wood-btn" id="btn-vic-replay">↺ Replay</button>
+      <button class="wood-btn active" id="btn-vic-next">Next Level ⏭</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ============================================================================
+// 1. VERIFIED PENTOMINO DATA & 11 MATHEMATICALLY PROVEN LEVELS
+// ============================================================================
+const SHAPES = {
+  F: [[0,1],[1,0],[1,1],[1,2],[2,0]],
+  I: [[0,0],[0,1],[0,2],[0,3],[0,4]],
+  L: [[0,0],[1,0],[2,0],[3,0],[3,1]],
+  N: [[0,0],[1,0],[1,1],[2,1],[3,1]],
+  P: [[0,0],[0,1],[1,0],[1,1],[2,0]],
+  T: [[0,0],[0,1],[0,2],[1,1],[2,1]],
+  U: [[0,0],[0,2],[1,0],[1,1],[1,2]],
+  V: [[0,0],[1,0],[2,0],[2,1],[2,2]],
+  W: [[0,0],[1,0],[1,1],[2,1],[2,2]],
+  X: [[0,1],[1,0],[1,1],[1,2],[2,1]],
+  Y: [[0,1],[1,0],[1,1],[2,1],[3,1]],
+  Z: [[0,0],[0,1],[1,1],[2,1],[2,2]],
+};
+
+// Classic 12 satin-painted wooden puzzle colors (matching attached wooden tray) + 12 Natural Hardwoods
+const PIECE_STYLES = {
+  F: { painted: '#f05f97', hardwood: '#7a2f4d', woodName: 'Purpleheart' },
+  I: { painted: '#66d136', hardwood: '#b59d65', woodName: 'Olivewood' },
+  L: { painted: '#8fcfff', hardwood: '#d9be92', woodName: 'Hard Maple' },
+  N: { painted: '#1d1c1e', hardwood: '#2e2521', woodName: 'Ebony' },
+  P: { painted: '#eb7d3c', hardwood: '#b85a2b', woodName: 'Cedar' },
+  T: { painted: '#f0ce24', hardwood: '#d2a256', woodName: 'White Oak' },
+  U: { painted: '#9b9fa4', hardwood: '#c9b394', woodName: 'White Ash' },
+  V: { painted: '#f4f0e4', hardwood: '#e4cfb0', woodName: 'Birch' },
+  W: { painted: '#258732', hardwood: '#784829', woodName: 'Burmese Teak' },
+  X: { painted: '#e32b34', hardwood: '#9e3223', woodName: 'Padauk' },
+  Y: { painted: '#184dc4', hardwood: '#593724', woodName: 'Black Walnut' },
+  Z: { painted: '#5d3f54', hardwood: '#7a352a', woodName: 'Mahogany' },
+};
+
+const LEVELS = [{"id":1,"stage":1,"stageName":"Stage 1: Novice Joinery","title":"First Dovetailed Tray","difficulty":"NOVICE","rows":3,"cols":5,"blocked":[],"pieces":["L","V","P"],"locked":[],"solution":{"L":[[1,1],[2,1],[2,2],[2,3],[2,4]],"V":[[0,0],[0,1],[0,2],[1,0],[2,0]],"P":[[0,3],[0,4],[1,2],[1,3],[1,4]]},"desc":"Fit 3 handcrafted wooden pentominoes neatly into the birchwood tray."},{"id":2,"stage":1,"stageName":"Stage 1: Novice Joinery","title":"Corner Workshop","difficulty":"NOVICE","rows":4,"cols":5,"blocked":[],"pieces":["F","V","U","L"],"locked":[],"solution":{"F":[[1,3],[2,2],[2,3],[3,3],[3,4]],"V":[[0,2],[0,3],[0,4],[1,4],[2,4]],"U":[[1,1],[1,2],[2,1],[3,1],[3,2]],"L":[[0,0],[0,1],[1,0],[2,0],[3,0]]},"desc":"Rotate and flip 4 interlocking blocks to pack the 4\u00d75 tray."},{"id":3,"stage":1,"stageName":"Stage 1: Novice Joinery","title":"Artisan's Strip","difficulty":"APPRENTICE","rows":3,"cols":10,"blocked":[],"pieces":["I","P","N","F","Y","U"],"locked":[],"solution":{"I":[[0,0],[0,1],[0,2],[0,3],[0,4]],"P":[[1,0],[1,1],[2,0],[2,1],[2,2]],"N":[[1,2],[1,3],[2,3],[2,4],[2,5]],"F":[[0,5],[1,4],[1,5],[1,6],[2,6]],"Y":[[0,6],[0,7],[0,8],[0,9],[1,8]],"U":[[1,7],[1,9],[2,7],[2,8],[2,9]]},"desc":"A sleek 3\u00d710 joinery channel demanding smart horizontal alignment."},{"id":4,"stage":2,"stageName":"Stage 2: Shaped Trays","title":"Square Courtyard","difficulty":"APPRENTICE","rows":5,"cols":5,"blocked":[],"pieces":["F","L","P","X","U"],"locked":[],"solution":{"F":[[2,1],[3,0],[3,1],[3,2],[4,0]],"L":[[3,4],[4,1],[4,2],[4,3],[4,4]],"P":[[0,0],[0,1],[1,0],[1,1],[2,0]],"X":[[1,3],[2,2],[2,3],[2,4],[3,3]],"U":[[0,2],[0,3],[0,4],[1,2],[1,4]]},"desc":"Pack 5 classic blocks tightly inside a balanced 5\u00d75 square."},{"id":5,"stage":2,"stageName":"Stage 2: Shaped Trays","title":"The Timber Archway","difficulty":"JOURNEYMAN","rows":5,"cols":7,"blocked":[[0,0],[0,6],[4,2],[4,3],[4,4]],"pieces":["F","N","L","P","Z","V"],"locked":[],"solution":{"F":[[2,1],[3,1],[3,2],[4,0],[4,1]],"N":[[0,1],[1,0],[1,1],[2,0],[3,0]],"L":[[1,6],[2,6],[3,6],[4,5],[4,6]],"P":[[0,2],[0,3],[1,2],[1,3],[2,2]],"Z":[[0,4],[0,5],[1,4],[2,3],[2,4]],"V":[[1,5],[2,5],[3,3],[3,4],[3,5]]},"desc":"Work around 5 dark walnut pegs inlaid into an archway tray."},{"id":6,"stage":2,"stageName":"Stage 2: Shaped Trays","title":"Crossroads Frame","difficulty":"JOURNEYMAN","rows":6,"cols":6,"blocked":[[0,0],[0,5],[5,0],[5,5],[2,2],[3,3]],"pieces":["F","N","Z","X","T","P"],"locked":[],"solution":{"F":[[3,5],[4,3],[4,4],[4,5],[5,4]],"N":[[4,0],[4,1],[5,1],[5,2],[5,3]],"Z":[[2,0],[3,0],[3,1],[3,2],[4,2]],"X":[[0,1],[1,0],[1,1],[1,2],[2,1]],"T":[[0,2],[0,3],[0,4],[1,3],[2,3]],"P":[[1,4],[1,5],[2,4],[2,5],[3,4]]},"desc":"A chamfered 6\u00d76 workshop frame with diagonal walnut anchor posts."},{"id":7,"stage":3,"stageName":"Stage 3: Dual & Guided Master","title":"Dual Tray Workshop","difficulty":"EXPERT","rows":3,"cols":11,"blocked":[[0,5],[1,5],[2,5]],"pieces":["L","N","V","P","F","U"],"locked":[],"solution":{"L":[[1,4],[2,1],[2,2],[2,3],[2,4]],"N":[[0,3],[0,4],[1,1],[1,2],[1,3]],"V":[[0,0],[0,1],[0,2],[1,0],[2,0]],"P":[[0,9],[0,10],[1,9],[1,10],[2,10]],"F":[[0,8],[1,7],[1,8],[2,8],[2,9]],"U":[[0,6],[0,7],[1,6],[2,6],[2,7]]},"desc":"Split 6 wooden pieces cleanly across twin 3\u00d75 compartments."},{"id":8,"stage":3,"stageName":"Stage 3: Dual & Guided Master","title":"Grand Dual Trays","difficulty":"EXPERT","rows":4,"cols":11,"blocked":[[0,5],[1,5],[2,5],[3,5]],"pieces":["F","L","Y","T","I","N","U","P"],"locked":[],"solution":{"F":[[1,3],[2,2],[2,3],[2,4],[3,4]],"L":[[0,1],[0,2],[0,3],[0,4],[1,4]],"Y":[[2,1],[3,0],[3,1],[3,2],[3,3]],"T":[[0,0],[1,0],[1,1],[1,2],[2,0]],"I":[[3,6],[3,7],[3,8],[3,9],[3,10]],"N":[[0,8],[0,9],[0,10],[1,7],[1,8]],"U":[[0,6],[0,7],[1,6],[2,6],[2,7]],"P":[[1,9],[1,10],[2,8],[2,9],[2,10]]},"desc":"Balance 8 distinct pentominoes across two 4\u00d75 wooden trays."},{"id":9,"stage":3,"stageName":"Stage 3: Dual & Guided Master","title":"Guided Master 6\u00d710","difficulty":"MASTER","rows":6,"cols":10,"blocked":[],"pieces":["F","I","L","P","W","N","T","Y","X","U","Z","V"],"locked":["F","I","V","X"],"solution":{"F":[[3,1],[4,0],[4,1],[4,2],[5,0]],"I":[[5,1],[5,2],[5,3],[5,4],[5,5]],"L":[[2,0],[2,1],[2,2],[2,3],[3,0]],"P":[[0,0],[0,1],[1,0],[1,1],[1,2]],"W":[[0,2],[0,3],[1,3],[1,4],[2,4]],"N":[[3,2],[3,3],[4,3],[4,4],[4,5]],"T":[[0,4],[0,5],[0,6],[1,5],[2,5]],"Y":[[2,6],[3,4],[3,5],[3,6],[3,7]],"X":[[0,7],[1,6],[1,7],[1,8],[2,7]],"U":[[0,8],[0,9],[1,9],[2,8],[2,9]],"Z":[[3,8],[4,6],[4,7],[4,8],[5,6]],"V":[[3,9],[4,9],[5,7],[5,8],[5,9]]},"desc":"The classic 6\u00d710 wooden puzzle with 4 anchor pieces already set in place."},{"id":10,"stage":4,"stageName":"Stage 4: Grand Master & 3D","title":"Classic Master 6\u00d710","difficulty":"GRANDMASTER","rows":6,"cols":10,"blocked":[],"pieces":["F","I","L","P","W","N","T","Y","X","U","Z","V"],"locked":[],"solution":{"F":[[3,1],[4,0],[4,1],[4,2],[5,0]],"I":[[5,1],[5,2],[5,3],[5,4],[5,5]],"L":[[2,0],[2,1],[2,2],[2,3],[3,0]],"P":[[0,0],[0,1],[1,0],[1,1],[1,2]],"W":[[0,2],[0,3],[1,3],[1,4],[2,4]],"N":[[3,2],[3,3],[4,3],[4,4],[4,5]],"T":[[0,4],[0,5],[0,6],[1,5],[2,5]],"Y":[[2,6],[3,4],[3,5],[3,6],[3,7]],"X":[[0,7],[1,6],[1,7],[1,8],[2,7]],"U":[[0,8],[0,9],[1,9],[2,8],[2,9]],"Z":[[3,8],[4,6],[4,7],[4,8],[5,6]],"V":[[3,9],[4,9],[5,7],[5,8],[5,9]]},"desc":"All 12 classic wooden pentominoes. One iconic 6\u00d710 birchwood tray."},{"id":11,"stage":4,"stageName":"Stage 4: Grand Master & 3D","title":"3D Pyramid Pack","difficulty":"GRANDMASTER","is3D":true,"layers":[{"name":"Layer 1 (Base 5\u00d75)","rows":5,"cols":5,"blocked":[],"pieces":["F","V","Y","N","T"],"solution":{"F":[[2,1],[3,0],[3,1],[3,2],[4,0]],"V":[[0,0],[0,1],[0,2],[1,0],[2,0]],"Y":[[3,3],[4,1],[4,2],[4,3],[4,4]],"N":[[0,3],[0,4],[1,1],[1,2],[1,3]],"T":[[1,4],[2,2],[2,3],[2,4],[3,4]]}},{"name":"Layer 2 (Mid 4\u00d74)","rows":4,"cols":4,"blocked":[[0,0]],"pieces":["L","X","U"],"solution":{"L":[[0,2],[0,3],[1,3],[2,3],[3,3]],"X":[[0,1],[1,0],[1,1],[1,2],[2,1]],"U":[[2,0],[2,2],[3,0],[3,1],[3,2]]}},{"name":"Layer 3 (Crown 3\u00d74)","rows":3,"cols":4,"blocked":[[0,0],[0,3]],"pieces":["P","W"],"solution":{"P":[[1,0],[1,1],[2,0],[2,1],[2,2]],"W":[[0,1],[0,2],[1,2],[1,3],[2,3]]}}],"desc":"Build a 3-story wooden pyramid using 10 unique pentominoes across 3 stacked tiers."}];
+
+// ============================================================================
+// 2. PROCEDURAL WOODCRAFT AUDIO (WEB AUDIO API)
+// ============================================================================
+class WoodAudio {
+  constructor() { this.ctx = null; }
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  woodTap(freq = 320, duration = 0.085, gainAmt = 0.24, pitchDrop = 0.72) {
+    this.ensure();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq * 1.9, t);
+    filter.Q.setValueAtTime(3.2, t);
+    osc.type = 'triangle';
+    osc2.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * pitchDrop, t + duration);
+    osc2.frequency.setValueAtTime(freq * 2.42, t);
+    osc2.frequency.exponentialRampToValueAtTime(freq * 1.4, t + duration * 0.65);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(gainAmt, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + duration);
+    osc.connect(filter); osc2.connect(filter); filter.connect(g); g.connect(this.ctx.destination);
+    osc.start(t); osc2.start(t);
+    osc.stop(t + duration + 0.02); osc2.stop(t + duration + 0.02);
+  }
+  pickup() { this.woodTap(390, 0.07, 0.22, 1.15); }
+  rotate() { this.woodTap(520, 0.055, 0.16, 0.85); }
+  flip()   { this.woodTap(460, 0.075, 0.19, 0.78); setTimeout(() => this.woodTap(610, 0.05, 0.12, 0.9), 42); }
+  snap()   { this.woodTap(245, 0.13, 0.34, 0.62); setTimeout(() => this.woodTap(490, 0.08, 0.18, 0.85), 22); }
+  dropBack(){ this.woodTap(210, 0.09, 0.18, 0.7); }
+  invalid(){ this.woodTap(145, 0.09, 0.22, 0.75); setTimeout(() => this.woodTap(120, 0.1, 0.22, 0.7), 85); }
+  button() { this.woodTap(640, 0.045, 0.16, 0.82); }
+  hint()   {
+    [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => this.marimbaNote(f, 0.28, 0.16), i * 65));
+  }
+  marimbaNote(freq, dur = 0.42, amp = 0.22) {
+    this.ensure();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o1.type = 'sine'; o2.type = 'triangle';
+    o1.frequency.setValueAtTime(freq, t);
+    o2.frequency.setValueAtTime(freq * 4, t);
+    const g2 = this.ctx.createGain();
+    g2.gain.setValueAtTime(0.18, t);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(amp, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.ctx.destination);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + 0.1);
+  }
+  victory() {
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
+    notes.forEach((n, i) => setTimeout(() => this.marimbaNote(n, 0.65, 0.22), i * 95));
+  }
+}
+const audio = new WoodAudio();
+
+// ============================================================================
+// 3. PROCEDURAL HIGH-RES PBR WOOD GRAIN GENERATOR
+// ============================================================================
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function createWoodTextures(opts) {
+  const {
+    base = '#cfa777', grain = '#a87c4b', dark = '#7a522a',
+    size = 512, seed = 42, grainScale = 18, waviness = 10,
+    planks = 0, contrast = 1.0, painted = false, repeatX = 1, repeatY = 1
+  } = opts;
+  const rng = mulberry32(seed);
+  const cDiff = document.createElement('canvas');
+  cDiff.width = cDiff.height = size;
+  const ctx = cDiff.getContext('2d');
+
+  const cBump = document.createElement('canvas');
+  cBump.width = cBump.height = size;
+  const btx = cBump.getContext('2d');
+
+  const bRgb = hexToRgb(base);
+  const gRgb = hexToRgb(grain);
+  const dRgb = hexToRgb(dark);
+
+  const imgD = ctx.createImageData(size, size);
+  const imgB = btx.createImageData(size, size);
+  const p1 = rng() * 100, p2 = rng() * 100, p3 = rng() * 100;
+  const knotX = (0.2 + rng() * 0.6) * size;
+  const knotY = (0.2 + rng() * 0.6) * size;
+  const hasKnot = !painted && rng() > 0.35;
+
+  for (let y = 0; y < size; y++) {
+    const plankIdx = planks > 0 ? Math.floor((y / size) * planks) : 0;
+    const plankOff = plankIdx * 37.3;
+    const plankTone = planks > 0 ? (((plankIdx * 17 + seed) % 5) - 2) * 5 : 0;
+    const isSeam = planks > 0 && (y % Math.floor(size / planks) < 2);
+
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      const nx = x / size, ny = y / size;
+      let wave = Math.sin(nx * 6.283 + p1 + plankOff) * waviness
+               + Math.sin(nx * 18.85 + ny * 4.0 + p2) * (waviness * 0.35);
+      if (hasKnot) {
+        const dx = x - knotX, dy = (y - knotY) * 2.2;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 70) wave += Math.cos((dist / 70) * Math.PI * 0.5) * 28;
+      }
+      const v = (y + wave) / grainScale;
+      const ring = 0.5 + 0.5 * Math.sin(v * Math.PI * 2 + Math.sin(v * 0.5 + p3));
+      const fine = 0.5 + 0.5 * Math.sin((y * 1.7 + x * 0.08 + plankOff) * 0.9);
+      const pore = ((Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453) % 1);
+      const t = Math.min(1, Math.max(0, (ring * 0.72 + fine * 0.28) * contrast));
+
+      const mixAmt = painted ? 0.19 : 0.75;
+      let r = bRgb[0] * (1 - t * mixAmt) + gRgb[0] * (t * mixAmt);
+      let g = bRgb[1] * (1 - t * mixAmt) + gRgb[1] * (t * mixAmt);
+      let b = bRgb[2] * (1 - t * mixAmt) + gRgb[2] * (t * mixAmt);
+
+      if (ring > 0.82 && !painted) {
+        const k = (ring - 0.82) * 2.6;
+        r = r * (1 - k) + dRgb[0] * k;
+        g = g * (1 - k) + dRgb[1] * k;
+        b = b * (1 - k) + dRgb[2] * k;
+      }
+      const grainNoise = (pore - 0.5) * (painted ? 8 : 14);
+      r += plankTone + grainNoise;
+      g += plankTone + grainNoise;
+      b += plankTone + grainNoise;
+
+      let bumpVal = 128 + (ring - 0.5) * (painted ? 36 : 82) + (fine - 0.5) * 26;
+      if (isSeam) { r *= 0.42; g *= 0.42; b *= 0.42; bumpVal = 25; }
+
+      imgD.data[idx]     = Math.max(0, Math.min(255, r));
+      imgD.data[idx + 1] = Math.max(0, Math.min(255, g));
+      imgD.data[idx + 2] = Math.max(0, Math.min(255, b));
+      imgD.data[idx + 3] = 255;
+
+      const bv = Math.max(0, Math.min(255, bumpVal));
+      imgB.data[idx] = imgB.data[idx + 1] = imgB.data[idx + 2] = bv;
+      imgB.data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(imgD, 0, 0);
+  btx.putImageData(imgB, 0, 0);
+
+  const map = new THREE.CanvasTexture(cDiff);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const bumpMap = new THREE.CanvasTexture(cBump);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(repeatX, repeatY);
+
+  return { map, bumpMap };
+}
+
+// ============================================================================
+// 4. THREE.JS SCENE, RENDERER & WEBXR RIG
+// ============================================================================
+const container = document.getElementById('canvas-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.xr.enabled = true;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#9cd0f5');
+scene.fog = new THREE.Fog('#b9dff8', 18, 52);
+
+const userRig = new THREE.Group();
+scene.add(userRig);
+
+const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.04, 120);
+userRig.add(camera);
+
+// Desk height constants (VR friendly real-world meters)
+const DESK_Y = 0.78;
+const BOARD_Y = DESK_Y + 0.022;
+const CELL_SIZE = 0.056; // 5.6cm wooden blocks -> 6x10 tray is ~56cm x 34cm (authentic tabletop size!)
+const PIECE_H = 0.024;
+
+// Camera view presets for desktop
+const CAM_PRESETS = {
+  workbench: { pos: new THREE.Vector3(0, 1.46, 0.64), target: new THREE.Vector3(0, DESK_Y + 0.02, -0.02) },
+  overhead:  { pos: new THREE.Vector3(0, 1.72, 0.14), target: new THREE.Vector3(0, DESK_Y, -0.01) },
+  studio:    { pos: new THREE.Vector3(0, 1.62, 1.28), target: new THREE.Vector3(0, 1.12, -0.85) },
+};
+let activeCamPreset = 'workbench';
+let camPosGoal = CAM_PRESETS.workbench.pos.clone();
+let camTargetGoal = CAM_PRESETS.workbench.target.clone();
+let camTargetCur = CAM_PRESETS.workbench.target.clone();
+camera.position.copy(camPosGoal);
+camera.lookAt(camTargetCur);
+
+// Seated / Standing comfort state
+let seatedMode = localStorage.getItem('pentomino_seated') !== 'false';
+function applyPosture() {
+  const btn = document.getElementById('btn-posture');
+  btn.textContent = seatedMode ? '🪑 Seated VR' : '🧍 Standing VR';
+  if (renderer.xr.isPresenting) {
+    // Seated brings the user slightly closer & lower to workbench eye-level
+    userRig.position.set(0, seatedMode ? -0.18 : 0.02, seatedMode ? 0.56 : 0.64);
+  } else {
+    userRig.position.set(0, 0, 0);
+  }
+  updateDeskButtonLabels();
+}
+
+// ============================================================================
+// 5. LIGHTING & SUNLIT SKY OBSERVATORY STUDIO
+// ============================================================================
+const hemiLight = new THREE.HemisphereLight('#dff4ff', '#8f6942', 1.15);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight('#fff4de', 2.05);
+sunLight.position.set(3.2, 5.6, 2.8);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 0.5;
+sunLight.shadow.camera.far = 16;
+const sBound = 2.6;
+sunLight.shadow.camera.left = -sBound; sunLight.shadow.camera.right = sBound;
+sunLight.shadow.camera.top = sBound; sunLight.shadow.camera.bottom = -sBound;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+
+const warmFill = new THREE.PointLight('#ffcf96', 0.9, 6);
+warmFill.position.set(-1.3, 1.7, 0.8);
+scene.add(warmFill);
+
+const rimLight = new THREE.DirectionalLight('#b5e4ff', 0.6);
+rimLight.position.set(-2.5, 2.5, -3.5);
+scene.add(rimLight);
+
+// Generate Wood PBR Material Library
+const texBirch = createWoodTextures({ base: '#e2c598', grain: '#c7a069', dark: '#9e7642', seed: 11, grainScale: 16, waviness: 8 });
+const texOak   = createWoodTextures({ base: '#c7965c', grain: '#9b6c39', dark: '#6d4720', seed: 23, grainScale: 20, waviness: 9, planks: 8, repeatX: 2.5, repeatY: 1.5 });
+const texBarn  = createWoodTextures({ base: '#4a433d', grain: '#36302b', dark: '#1e1a17', seed: 37, grainScale: 13, waviness: 5, planks: 6, repeatX: 2, repeatY: 1.4 });
+const texWalnut= createWoodTextures({ base: '#593722', grain: '#3c2213', dark: '#241208', seed: 55, grainScale: 15, waviness: 11 });
+const texFloor = createWoodTextures({ base: '#9e7045', grain: '#7b522c', dark: '#543519', seed: 71, grainScale: 18, planks: 10, repeatX: 6, repeatY: 6 });
+
+const matBirch = new THREE.MeshStandardMaterial({ map: texBirch.map, bumpMap: texBirch.bumpMap, bumpScale: 0.003, roughness: 0.44, metalness: 0.02 });
+const matOak   = new THREE.MeshStandardMaterial({ map: texOak.map, bumpMap: texOak.bumpMap, bumpScale: 0.004, roughness: 0.48, metalness: 0.03 });
+const matBarn  = new THREE.MeshStandardMaterial({ map: texBarn.map, bumpMap: texBarn.bumpMap, bumpScale: 0.006, roughness: 0.78, metalness: 0.02 });
+const matWalnut= new THREE.MeshStandardMaterial({ map: texWalnut.map, bumpMap: texWalnut.bumpMap, bumpScale: 0.004, roughness: 0.42, metalness: 0.05 });
+const matBrass = new THREE.MeshStandardMaterial({ color: '#e2b55c', roughness: 0.28, metalness: 0.85 });
+const matBrassGlow = new THREE.MeshStandardMaterial({ color: '#ffd977', emissive: '#b87616', emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.85 });
+
+// Piece Materials (both Painted Wood and Natural Hardwoods!)
+let woodFinish = localStorage.getItem('pentomino_finish') || 'painted'; // 'painted' | 'hardwood'
+const pieceMaterials = {};
+Object.keys(PIECE_STYLES).forEach((k, idx) => {
+  const st = PIECE_STYLES[k];
+  const pt = createWoodTextures({ base: st.painted, grain: '#3a2a1c', dark: '#1a1109', seed: 100 + idx * 13, grainScale: 14, waviness: 6, painted: true });
+  const hw = createWoodTextures({ base: st.hardwood, grain: '#2e1a0e', dark: '#160b05', seed: 300 + idx * 19, grainScale: 13, waviness: 11, painted: false });
+  pieceMaterials[k] = {
+    painted: new THREE.MeshStandardMaterial({ map: pt.map, bumpMap: pt.bumpMap, bumpScale: 0.0022, roughness: 0.34, metalness: 0.04 }),
+    hardwood: new THREE.MeshStandardMaterial({ map: hw.map, bumpMap: hw.bumpMap, bumpScale: 0.0045, roughness: 0.42, metalness: 0.05 }),
+  };
+});
+
+// Build Sunlit Observatory Studio Environment
+const clouds = [];
+function buildStudio() {
+  // Sky dome gradient
+  const skyC = document.createElement('canvas'); skyC.width = 32; skyC.height = 256;
+  const sctx = skyC.getContext('2d');
+  const grad = sctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0.0, '#4a98dc');
+  grad.addColorStop(0.45, '#9ed4fa');
+  grad.addColorStop(0.78, '#e8f5ff');
+  grad.addColorStop(1.0, '#fce9cf');
+  sctx.fillStyle = grad; sctx.fillRect(0, 0, 32, 256);
+  const skyTex = new THREE.CanvasTexture(skyC);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(48, 28, 18),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+  );
+  scene.add(skyDome);
+
+  // Studio wooden plank floor
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(6.2, 48),
+    new THREE.MeshStandardMaterial({ map: texFloor.map, bumpMap: texFloor.bumpMap, bumpScale: 0.005, roughness: 0.58 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Curved panoramic observatory window mullions + oak ceiling ring & beams
+  const studioRadius = 4.6;
+  const beamMat = matWalnut;
+  const rimTop = new THREE.Mesh(new THREE.TorusGeometry(studioRadius, 0.11, 10, 48), beamMat);
+  rimTop.rotation.x = Math.PI / 2; rimTop.position.y = 3.25;
+  scene.add(rimTop);
+
+  const rimBot = new THREE.Mesh(new THREE.TorusGeometry(studioRadius, 0.12, 10, 48), matOak);
+  rimBot.rotation.x = Math.PI / 2; rimBot.position.y = 0.45;
+  scene.add(rimBot);
+
+  // Low wainscot wall around perimeter
+  const wallCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(studioRadius, studioRadius, 0.52, 40, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#e9dfd1', roughness: 0.82, side: THREE.BackSide })
+  );
+  wallCyl.position.y = 0.26;
+  scene.add(wallCyl);
+
+  // Vertical window columns & radial oak ceiling rafters
+  for (let i = 0; i < 12; i++) {
+    const ang = (i / 12) * Math.PI * 2;
+    const x = Math.sin(ang) * studioRadius;
+    const z = -Math.cos(ang) * studioRadius;
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.25, 0.12), beamMat);
+    col.position.set(x, 1.625, z);
+    col.lookAt(0, 1.625, 0);
+    scene.add(col);
+
+    // Overhead oak ceiling beam radiating to central oculus
+    const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, studioRadius - 0.7), matOak);
+    rafter.position.set(x * 0.55, 3.32, z * 0.55);
+    rafter.lookAt(0, 3.32, 0);
+    scene.add(rafter);
+  }
+  const oculus = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.1, 10, 32), beamMat);
+  oculus.rotation.x = Math.PI / 2; oculus.position.y = 3.35;
+  scene.add(oculus);
+
+  // Floating green sky islands outside observatory windows
+  const islandSpecs = [
+    { x: -11, y: 1.4, z: -15, s: 2.8 },
+    { x: -4.5, y: 0.5, z: -20, s: 2.1 },
+    { x: 9.5, y: 2.1, z: -16, s: 3.1 },
+    { x: 16, y: 0.8, z: -9, s: 2.4 },
+    { x: -16, y: 2.5, z: -6, s: 2.3 },
+  ];
+  const rockMat = new THREE.MeshStandardMaterial({ color: '#7b746d', roughness: 0.92, flatShading: true });
+  const grassMat = new THREE.MeshStandardMaterial({ color: '#5ba84c', roughness: 0.85, flatShading: true });
+  const leafMat = new THREE.MeshStandardMaterial({ color: '#3f8a39', roughness: 0.85, flatShading: true });
+  islandSpecs.forEach(sp => {
+    const grp = new THREE.Group();
+    const rock = new THREE.Mesh(new THREE.ConeGeometry(sp.s, sp.s * 1.35, 7), rockMat);
+    rock.rotation.x = Math.PI;
+    rock.position.y = -sp.s * 0.65;
+    grp.add(rock);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(sp.s * 1.02, sp.s * 0.85, sp.s * 0.25, 7), grassMat);
+    grp.add(cap);
+    for (let t = 0; t < 3; t++) {
+      const tree = new THREE.Mesh(new THREE.ConeGeometry(sp.s * 0.22, sp.s * 0.65, 6), leafMat);
+      tree.position.set((t - 1) * sp.s * 0.38, sp.s * 0.42, (t % 2 - 0.5) * sp.s * 0.3);
+      grp.add(tree);
+    }
+    grp.position.set(sp.x, sp.y, sp.z);
+    scene.add(grp);
+  });
+
+  // Drifting soft clouds
+  const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0 });
+  for (let i = 0; i < 14; i++) {
+    const cg = new THREE.Group();
+    const puffs = 3 + (i % 3);
+    for (let p = 0; p < puffs; p++) {
+      const r = 0.9 + (p % 2) * 0.55;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), cloudMat);
+      m.position.set((p - 1) * 1.1, (p % 2) * 0.3, (p % 3 - 1) * 0.35);
+      m.scale.set(1.3, 0.72, 0.9);
+      cg.add(m);
+    }
+    const ang = (i / 14) * Math.PI * 2;
+    const dist = 16 + (i % 4) * 5;
+    cg.position.set(Math.sin(ang) * dist, 3.8 + (i % 4) * 1.8, -Math.cos(ang) * dist);
+    cg.userData = { speed: 0.008 + (i % 3) * 0.004, angle: ang, dist };
+    scene.add(cg);
+    clouds.push(cg);
+  }
+
+  // Curved Oak Butcher-Block Workbench
+  const deskGroup = new THREE.Group();
+  const deskShape = new THREE.Shape();
+  deskShape.moveTo(-1.12, -0.44);
+  deskShape.quadraticCurveTo(0, -0.58, 1.12, -0.44);
+  deskShape.quadraticCurveTo(1.24, 0.04, 1.06, 0.44);
+  deskShape.quadraticCurveTo(0, 0.28, -1.06, 0.44);
+  deskShape.quadraticCurveTo(-1.24, 0.04, -1.12, -0.44);
+
+  const deskGeo = new THREE.ExtrudeGeometry(deskShape, {
+    depth: 0.055, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3
+  });
+  deskGeo.rotateX(Math.PI / 2);
+  const deskMesh = new THREE.Mesh(deskGeo, matOak);
+  deskMesh.position.y = DESK_Y;
+  deskMesh.receiveShadow = true;
+  deskMesh.castShadow = true;
+  deskGroup.add(deskMesh);
+
+  // Sturdy walnut legs
+  [[-0.86, -0.24], [0.86, -0.24], [-0.82, 0.24], [0.82, 0.24]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, DESK_Y - 0.04, 14), matWalnut);
+    leg.position.set(lx, (DESK_Y - 0.04) / 2, lz);
+    leg.castShadow = true; leg.receiveShadow = true;
+    deskGroup.add(leg);
+  });
+
+  // Weathered Dark Barnwood Tabletop Mat (resembles rustic photo backdrop!)
+  const matMesh = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.012, 0.56), matBarn);
+  matMesh.position.set(0, DESK_Y + 0.006, -0.02);
+  matMesh.receiveShadow = true;
+  deskGroup.add(matMesh);
+
+  // Brass inlay border trim around barnwood mat
+  const matTrim = new THREE.Mesh(new THREE.BoxGeometry(0.975, 0.008, 0.575), matBrass);
+  matTrim.position.set(0, DESK_Y + 0.003, -0.02);
+  deskGroup.add(matTrim);
+
+  scene.add(deskGroup);
+}
+buildStudio();
+
+// ============================================================================
+// 6. LEFT-WALL PROGRESSION MAP & RIGHT-WALL TROPHY SHELF + OVERHEAD BANNER
+// ============================================================================
+let solvedLevels = new Set(JSON.parse(localStorage.getItem('pentomino_solved') || '[]'));
+
+// Overhead Studio Title Banner
+const bannerCanvas = document.createElement('canvas');
+bannerCanvas.width = 1024; bannerCanvas.height = 192;
+const bannerCtx = bannerCanvas.getContext('2d');
+const bannerTex = new THREE.CanvasTexture(bannerCanvas);
+bannerTex.colorSpace = THREE.SRGBColorSpace;
+const bannerMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.75, 0.33),
+  new THREE.MeshBasicMaterial({ map: bannerTex, transparent: true })
+);
+bannerMesh.position.set(0, 2.18, -1.78);
+scene.add(bannerMesh);
+
+function updateStudioBanner(lvl) {
+  const ctx = bannerCtx;
+  ctx.clearRect(0, 0, 1024, 192);
+  // Dark wood / glass plaque
+  ctx.fillStyle = 'rgba(34, 21, 13, 0.88)';
+  ctx.strokeStyle = '#e0b25c';
+  ctx.lineWidth = 6;
+  roundRect(ctx, 10, 10, 1004, 172, 26);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#ffe3a3';
+  ctx.font = '800 44px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('PENTOMINO VR: WOODCRAFT STUDIO', 512, 74);
+
+  ctx.fillStyle = '#f2dec2';
+  ctx.font = '700 28px Segoe UI, sans-serif';
+  ctx.fillText(`LEVEL ${lvl.id} / ${LEVELS.length}: ${lvl.title.toUpperCase()}  •  CLEARED ${solvedLevels.size}/${LEVELS.length}  •  ${lvl.difficulty}`, 512, 134);
+  bannerTex.needsUpdate = true;
+}
+
+// Left-Wall Progression Map
+const mapCanvas = document.createElement('canvas');
+mapCanvas.width = 768; mapCanvas.height = 640;
+const mapCtx = mapCanvas.getContext('2d');
+const mapTex = new THREE.CanvasTexture(mapCanvas);
+mapTex.colorSpace = THREE.SRGBColorSpace;
+const mapPanel = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.48, 1.24),
+  new THREE.MeshBasicMaterial({ map: mapTex, transparent: true })
+);
+mapPanel.position.set(-1.68, 1.56, -1.25);
+mapPanel.rotation.y = 0.56;
+scene.add(mapPanel);
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function updateProgressionMap(curLevelIdx) {
+  const ctx = mapCtx;
+  ctx.clearRect(0, 0, 768, 640);
+  ctx.fillStyle = 'rgba(26, 17, 11, 0.84)';
+  ctx.strokeStyle = 'rgba(224, 178, 92, 0.85)';
+  ctx.lineWidth = 5;
+  roundRect(ctx, 10, 10, 748, 620, 26);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = '#ffd98a';
+  ctx.font = '800 30px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('WORKSHOP PROGRESSION MAP', 384, 58);
+
+  // Winding S-path for 11 nodes
+  const coords = [
+    [130, 540], [310, 540], [490, 540], [645, 470],
+    [540, 375], [350, 375], [165, 375], [125, 255],
+    [290, 210], [485, 210], [635, 135]
+  ];
+  ctx.lineWidth = 8;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const done = solvedLevels.has(LEVELS[i].id);
+    ctx.strokeStyle = done ? '#ffd257' : 'rgba(130, 210, 255, 0.4)';
+    ctx.beginPath();
+    ctx.moveTo(coords[i][0], coords[i][1]);
+    ctx.lineTo(coords[i + 1][0], coords[i + 1][1]);
+    ctx.stroke();
+  }
+
+  coords.forEach(([x, y], i) => {
+    const lvl = LEVELS[i];
+    const isSolved = solvedLevels.has(lvl.id);
+    const isCur = i === curLevelIdx;
+    ctx.beginPath();
+    ctx.arc(x, y, isCur ? 33 : 27, 0, Math.PI * 2);
+    ctx.fillStyle = isSolved ? '#d49a2a' : (isCur ? '#1e8ab5' : '#3c291b');
+    ctx.fill();
+    ctx.lineWidth = isCur ? 5 : 3;
+    ctx.strokeStyle = isCur ? '#6ef0ff' : (isSolved ? '#fff0a6' : '#8a6b4f');
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 22px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(isSolved ? '★' : String(lvl.id), x, y + 8);
+
+    ctx.fillStyle = isCur ? '#8ef5ff' : '#e8d4b8';
+    ctx.font = '700 15px Segoe UI, sans-serif';
+    ctx.fillText(`LVL ${lvl.id}`, x, y + 48);
+  });
+  mapTex.needsUpdate = true;
+}
+
+// Right-Wall Wooden Trophy Shelf (11 miniature wooden boards!)
+const trophyPlaques = [];
+function buildTrophyShelf() {
+  const shelfGroup = new THREE.Group();
+  shelfGroup.position.set(1.66, 1.48, -1.24);
+  shelfGroup.rotation.y = -0.56;
+
+  // Back wall frame
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.24, 0.04), matWalnut);
+  shelfGroup.add(back);
+
+  // 3 Wooden Shelves
+  [-0.36, 0.02, 0.40].forEach(sy => {
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.036, 0.24), matOak);
+    plank.position.set(0, sy, 0.12);
+    plank.castShadow = true; plank.receiveShadow = true;
+    shelfGroup.add(plank);
+  });
+
+  // 11 Miniature Trophy Boards (4 bottom, 4 mid, 3 top)
+  const slots = [
+    [-0.48, -0.25], [-0.16, -0.25], [0.16, -0.25], [0.48, -0.25],
+    [-0.48,  0.13], [-0.16,  0.13], [0.16,  0.13], [0.48,  0.13],
+    [-0.36,  0.51], [ 0.00,  0.51], [0.36,  0.51],
+  ];
+  const palette = ['#e32b34','#f0ce24','#184dc4','#258732','#eb7d3c','#f05f97'];
+  slots.forEach(([sx, sy], idx) => {
+    const mini = new THREE.Group();
+    const frameMat = matBirch.clone();
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.026), frameMat);
+    mini.add(frame);
+    // Tiny colorful wooden tiles inside each miniature trophy
+    for (let t = 0; t < 6; t++) {
+      const tile = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, 0.045, 0.012),
+        new THREE.MeshStandardMaterial({ color: palette[(idx + t) % palette.length], roughness: 0.45 })
+      );
+      tile.position.set(-0.062 + (t % 3) * 0.062, (t < 3 ? 0.028 : -0.028), 0.015);
+      mini.add(tile);
+    }
+    // Level 11 gets a mini 3D pyramid cap!
+    if (idx === 10) {
+      const pyr = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.12, 4), matBrass);
+      pyr.rotation.y = Math.PI / 4;
+      pyr.position.set(0, 0.02, 0.05);
+      mini.add(pyr);
+    }
+    // Brass star badge
+    const badge = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), matBrass.clone());
+    badge.position.set(0, 0.11, 0.02);
+    badge.visible = false;
+    mini.add(badge);
+
+    mini.position.set(sx, sy, 0.12);
+    mini.rotation.x = -0.18;
+    shelfGroup.add(mini);
+    trophyPlaques.push({ mini, frame, badge, levelId: idx + 1 });
+  });
+
+  scene.add(shelfGroup);
+}
+buildTrophyShelf();
+
+function updateTrophyShelf() {
+  trophyPlaques.forEach(tp => {
+    const done = solvedLevels.has(tp.levelId);
+    tp.badge.visible = done;
+    tp.frame.material = done ? matBrassGlow : matBirch;
+  });
+}
+
+// ============================================================================
+// 7. CARVED WOODEN & BRUSHED-BRASS 3D DESK BUTTONS
+// ============================================================================
+const deskButtons = [];
+const deskBtnGroup = new THREE.Group();
+scene.add(deskBtnGroup);
+
+function makeButtonLabelTex(text, sub = '') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#3c2313';
+  ctx.fillRect(0, 0, 256, 96);
+  ctx.strokeStyle = '#e0b25c';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(5, 5, 246, 86);
+  ctx.fillStyle = '#fff3d6';
+  ctx.font = '800 28px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, 128, sub ? 46 : 58);
+  if (sub) {
+    ctx.fillStyle = '#ffd67d';
+    ctx.font = '700 20px Segoe UI, sans-serif';
+    ctx.fillText(sub, 128, 76);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createDeskButton(id, label, x, z, rotY, onClick) {
+  const grp = new THREE.Group();
+  grp.position.set(x, DESK_Y + 0.008, z);
+  grp.rotation.y = rotY;
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.058), matBrass);
+  grp.add(base);
+
+  const capTex = makeButtonLabelTex(label);
+  const capMatTop = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.42, metalness: 0.1 });
+  const cap = new THREE.Mesh(
+    new THREE.BoxGeometry(0.138, 0.016, 0.048),
+    [matWalnut, matWalnut, capMatTop, matWalnut, matWalnut, matWalnut]
+  );
+  cap.position.y = 0.012;
+  cap.castShadow = true;
+  cap.userData = { isDeskButton: true, buttonId: id };
+  grp.add(cap);
+
+  deskBtnGroup.add(grp);
+  const obj = { id, grp, cap, capMatTop, baseY: 0.012, press: 0, onClick };
+  deskButtons.push(obj);
+  return obj;
+}
+
+function updateDeskButtonLabels() {
+  const fin = deskButtons.find(b => b.id === 'finish');
+  if (fin) fin.capMatTop.map = makeButtonLabelTex('FINISH', woodFinish === 'painted' ? 'PAINTED' : 'HARDWOOD');
+  const pos = deskButtons.find(b => b.id === 'posture');
+  if (pos) pos.capMatTop.map = makeButtonLabelTex('VR MODE', seatedMode ? 'SEATED' : 'STANDING');
+  const hnt = deskButtons.find(b => b.id === 'hint');
+  if (hnt) hnt.capMatTop.map = makeButtonLabelTex(`HINT (${hintsLeft})`);
+}
+
+// ============================================================================
+// 8. ROUNDED BEVELED BIRCHWOOD TRAY & PIECE GEOMETRY
+// ============================================================================
+const boardGroup = new THREE.Group();
+boardGroup.position.set(0, BOARD_Y, -0.02);
+scene.add(boardGroup);
+
+const piecesGroup = new THREE.Group();
+scene.add(piecesGroup);
+
+const ghostGroup = new THREE.Group();
+scene.add(ghostGroup);
+
+const hintGroup = new THREE.Group();
+scene.add(hintGroup);
+
+const sparkleGroup = new THREE.Group();
+scene.add(sparkleGroup);
+
+// Shared beveled unit block geometry for authentic handcrafted wooden tiles
+function createBeveledBlockGeo(size, height, bevel = 0.0032) {
+  const s = size * 0.475;
+  const sh = new THREE.Shape();
+  const r = 0.004;
+  sh.moveTo(-s + r, -s);
+  sh.lineTo(s - r, -s); sh.quadraticCurveTo(s, -s, s, -s + r);
+  sh.lineTo(s, s - r);  sh.quadraticCurveTo(s, s, s - r, s);
+  sh.lineTo(-s + r, s); sh.quadraticCurveTo(-s, s, -s, s - r);
+  sh.lineTo(-s, -s + r); sh.quadraticCurveTo(-s, -s, -s + r, -s);
+  const geo = new THREE.ExtrudeGeometry(sh, {
+    depth: height - bevel * 2,
+    bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, bevel, 0);
+  return geo;
+}
+const unitBlockGeo = createBeveledBlockGeo(CELL_SIZE, PIECE_H, 0.003);
+const ghostBlockGeo = new THREE.BoxGeometry(CELL_SIZE * 0.94, PIECE_H * 0.92, CELL_SIZE * 0.94);
+
+// Create a rounded rectangular hollow birchwood tray frame
+function createRoundedTrayFrame(innerW, innerD, border = 0.036, height = 0.030) {
+  const ow = innerW / 2 + border;
+  const od = innerD / 2 + border;
+  const r = 0.022;
+  const outer = new THREE.Shape();
+  outer.moveTo(-ow + r, -od);
+  outer.lineTo(ow - r, -od); outer.quadraticCurveTo(ow, -od, ow, -od + r);
+  outer.lineTo(ow, od - r);  outer.quadraticCurveTo(ow, od, ow - r, od);
+  outer.lineTo(-ow + r, od); outer.quadraticCurveTo(-ow, od, -ow, od - r);
+  outer.lineTo(-ow, -od + r); outer.quadraticCurveTo(-ow, -od, -ow + r, -od);
+
+  const iw = innerW / 2 + 0.002;
+  const id = innerD / 2 + 0.002;
+  const hole = new THREE.Path();
+  hole.moveTo(-iw, -id);
+  hole.lineTo(iw, -id); hole.lineTo(iw, id); hole.lineTo(-iw, id); hole.lineTo(-iw, -id);
+  outer.holes.push(hole);
+
+  const geo = new THREE.ExtrudeGeometry(outer, {
+    depth: height, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 3
+  });
+  geo.rotateX(-Math.PI / 2);
+  const mesh = new THREE.Mesh(geo, matBirch);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+
+// ============================================================================
+// 9. CORE GAME STATE & LEVEL MANAGEMENT
+// ============================================================================
+let currentLevelIdx = 0;
+let currentLayerIdx = 0; // For Level 11 (3D Pyramid Pack)
+let hintsLeft = 3;
+let piecesState = []; // Array of piece objects
+let undoStack = [];
+let heldPiece = null;
+let heldController = null;
+let levelWon = false;
+
+// Active layer helper (supports both 2D levels and 3-layer 3D Pyramid Pack)
+function getActiveLayerDef(lvl = LEVELS[currentLevelIdx], layerIdx = currentLayerIdx) {
+  if (lvl.is3D) return lvl.layers[layerIdx];
+  return lvl;
+}
+
+function getLayerElevation(lvl, layerIdx) {
+  return lvl.is3D ? layerIdx * (PIECE_H + 0.002) : 0;
+}
+
+function cellToWorld(lvl, layerIdx, r, c) {
+  const def = getActiveLayerDef(lvl, layerIdx);
+  const x = (c - (def.cols - 1) / 2) * CELL_SIZE;
+  const z = (r - (def.rows - 1) / 2) * CELL_SIZE;
+  const y = BOARD_Y + 0.005 + getLayerElevation(lvl, layerIdx);
+  return new THREE.Vector3(x, y, z - 0.02);
+}
+
+function worldToCell(lvl, layerIdx, wx, wz) {
+  const def = getActiveLayerDef(lvl, layerIdx);
+  const c = Math.round(wx / CELL_SIZE + (def.cols - 1) / 2);
+  const r = Math.round((wz + 0.02) / CELL_SIZE + (def.rows - 1) / 2);
+  return { r, c };
+}
+
+function normalizeCells(cells) {
+  const minR = Math.min(...cells.map(p => p[0]));
+  const minC = Math.min(...cells.map(p => p[1]));
+  return cells.map(([r, c]) => [r - minR, c - minC]);
+}
+
+function getTransformedCells(baseCells, rot, flipped) {
+  let pts = baseCells.map(([r, c]) => flipped ? [r, -c] : [r, c]);
+  for (let i = 0; i < (rot % 4); i++) {
+    pts = pts.map(([r, c]) => [c, -r]);
+  }
+  return normalizeCells(pts);
+}
+
+function getCellsCenter(cells) {
+  const avgR = cells.reduce((s, p) => s + p[0], 0) / cells.length;
+  const avgC = cells.reduce((s, p) => s + p[1], 0) / cells.length;
+  return { avgR, avgC };
+}
+
+function clearGroup(grp) {
+  while (grp.children.length > 0) {
+    const ch = grp.children[0];
+    grp.remove(ch);
+  }
+}
+
+// Build wooden board tray & walnut blockers for current level
+let boardHitPlane = null;
+function rebuildBoardVisuals() {
+  clearGroup(boardGroup);
+  const lvl = LEVELS[currentLevelIdx];
+
+  const baseDef = lvl.is3D ? lvl.layers[0] : lvl;
+  const innerW = baseDef.cols * CELL_SIZE;
+  const innerD = baseDef.rows * CELL_SIZE;
+
+  // Recessed dark tray base
+  const basePlate = new THREE.Mesh(
+    new THREE.BoxGeometry(innerW + 0.06, 0.012, innerD + 0.06),
+    matWalnut
+  );
+  basePlate.position.y = -0.002;
+  basePlate.receiveShadow = true;
+  boardGroup.add(basePlate);
+
+  // Rounded beveled birchwood frame
+  const frame = createRoundedTrayFrame(innerW, innerD, 0.036, 0.028);
+  boardGroup.add(frame);
+
+  // Brass corner pins
+  const px = innerW / 2 + 0.018, pz = innerD / 2 + 0.018;
+  [[-px,-pz],[px,-pz],[-px,pz],[px,pz]].forEach(([bx, bz]) => {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.033, 10), matBrass);
+    pin.position.set(bx, 0.016, bz);
+    boardGroup.add(pin);
+  });
+
+  // Render active layer grid grooves & walnut blockers
+  const def = getActiveLayerDef(lvl, currentLayerIdx);
+  const yLayer = 0.005 + getLayerElevation(lvl, currentLayerIdx);
+  const blockedSet = new Set(def.blocked.map(([r, c]) => `${r},${c}`));
+
+  // Subtle translucent tier guide rim for layers 1 & 2 in 3D Pyramid Pack
+  if (lvl.is3D && currentLayerIdx > 0) {
+    const lw = def.cols * CELL_SIZE, ld = def.rows * CELL_SIZE;
+    const guide = new THREE.Mesh(
+      new THREE.BoxGeometry(lw + 0.012, 0.003, ld + 0.012),
+      new THREE.MeshStandardMaterial({ color: '#ffd67a', transparent: true, opacity: 0.28, roughness: 0.4 })
+    );
+    guide.position.y = yLayer - 0.001;
+    boardGroup.add(guide);
+  }
+
+  const slotMat = new THREE.MeshStandardMaterial({ color: '#2b1b11', roughness: 0.85 });
+  const rimLineMat = new THREE.MeshBasicMaterial({ color: '#6b4a2f', transparent: true, opacity: 0.55 });
+  for (let r = 0; r < def.rows; r++) {
+    for (let c = 0; c < def.cols; c++) {
+      const cx = (c - (def.cols - 1) / 2) * CELL_SIZE;
+      const cz = (r - (def.rows - 1) / 2) * CELL_SIZE;
+      if (blockedSet.has(`${r},${c}`)) {
+        // Dark walnut carved blocker peg with brass stud
+        const peg = new THREE.Mesh(unitBlockGeo, matWalnut);
+        peg.position.set(cx, yLayer, cz);
+        peg.castShadow = true; peg.receiveShadow = true;
+        boardGroup.add(peg);
+        const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.008, 0.004, 12), matBrass);
+        stud.position.set(cx, yLayer + PIECE_H + 0.001, cz);
+        boardGroup.add(stud);
+      } else {
+        const cellPad = new THREE.Mesh(new THREE.PlaneGeometry(CELL_SIZE * 0.92, CELL_SIZE * 0.92), slotMat);
+        cellPad.rotation.x = -Math.PI / 2;
+        cellPad.position.set(cx, yLayer + 0.0005, cz);
+        cellPad.receiveShadow = true;
+        boardGroup.add(cellPad);
+
+        const outline = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.PlaneGeometry(CELL_SIZE * 0.96, CELL_SIZE * 0.96)),
+          rimLineMat
+        );
+        outline.rotation.x = -Math.PI / 2;
+        outline.position.set(cx, yLayer + 0.0012, cz);
+        boardGroup.add(outline);
+      }
+    }
+  }
+
+  // Invisible raycast plane at current active layer height
+  boardHitPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.2, 2.4),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  boardHitPlane.rotation.x = -Math.PI / 2;
+  boardHitPlane.position.y = yLayer + 0.005;
+  boardGroup.add(boardHitPlane);
+}
+
+// Build a 3D wooden pentomino mesh
+function rebuildPieceMesh(piece) {
+  while (piece.mesh.children.length > 0) piece.mesh.remove(piece.mesh.children[0]);
+  const cells = getTransformedCells(SHAPES[piece.type], piece.rot, piece.flipped);
+  const { avgR, avgC } = getCellsCenter(cells);
+  const mat = pieceMaterials[piece.type][woodFinish];
+
+  cells.forEach(([r, c]) => {
+    const blk = new THREE.Mesh(unitBlockGeo, mat);
+    blk.position.set((c - avgC) * CELL_SIZE, 0, (r - avgR) * CELL_SIZE);
+    blk.castShadow = true;
+    blk.receiveShadow = true;
+    blk.userData = { pieceRef: piece };
+    piece.mesh.add(blk);
+  });
+
+  // Brass anchor pin on pre-locked pieces (Level 9 Guided Master)
+  if (piece.locked) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.005, 12), matBrass);
+    pin.position.set(0, PIECE_H + 0.002, 0);
+    piece.mesh.add(pin);
+  }
+}
+
+function refreshAllPieceMaterials() {
+  piecesState.forEach(p => {
+    const mat = pieceMaterials[p.type][woodFinish];
+    p.mesh.children.forEach(ch => {
+      if (ch.userData && ch.userData.pieceRef) ch.material = mat;
+    });
+  });
+  const btn = document.getElementById('btn-finish');
+  btn.textContent = woodFinish === 'painted' ? '🪵 Painted Wood' : '🌲 Natural Hardwoods';
+  updateDeskButtonLabels();
+}
+
+function loadLevel(idx) {
+  currentLevelIdx = (idx + LEVELS.length) % LEVELS.length;
+  currentLayerIdx = 0;
+  hintsLeft = 3;
+  undoStack = [];
+  heldPiece = null;
+  heldController = null;
+  levelWon = false;
+  clearGroup(piecesGroup);
+  clearGroup(ghostGroup);
+  clearGroup(hintGroup);
+  piecesState = [];
+
+  const lvl = LEVELS[currentLevelIdx];
+  document.getElementById('layer-bar').style.display = lvl.is3D ? 'flex' : 'none';
+  updateLayerButtonsUI();
+  rebuildBoardVisuals();
+
+  // Gather pieces (across all layers if 3D pyramid)
+  const pieceSpecs = [];
+  if (lvl.is3D) {
+    lvl.layers.forEach((lay, lIdx) => {
+      lay.pieces.forEach(t => pieceSpecs.push({ type: t, layerIdx: lIdx, locked: false, sol: lay.solution[t] }));
+    });
+  } else {
+    const lockedSet = new Set(lvl.locked || []);
+    lvl.pieces.forEach(t => pieceSpecs.push({ type: t, layerIdx: 0, locked: lockedSet.has(t), sol: lvl.solution[t] }));
+  }
+
+  // Place pieces in tidy left & right workbench staging zones
+  const trayHalfW = ((lvl.is3D ? lvl.layers[0].cols : lvl.cols) * CELL_SIZE) / 2 + 0.075;
+  let unplacedIdx = 0;
+  pieceSpecs.forEach((sp) => {
+    const grp = new THREE.Group();
+    const piece = {
+      type: sp.type,
+      layerIdx: sp.layerIdx,
+      rot: 0,
+      flipped: false,
+      locked: sp.locked,
+      placed: false,
+      placedCells: null,
+      mesh: grp,
+      homePos: new THREE.Vector3(),
+      homeRotY: 0,
+    };
+
+    if (sp.locked) {
+      // Find exact orientation matching locked solution
+      const targetNorm = JSON.stringify([...sp.sol].sort((a,b) => a[0]-b[0] || a[1]-b[1]));
+      const minR = Math.min(...sp.sol.map(x => x[0]));
+      const minC = Math.min(...sp.sol.map(x => x[1]));
+      const solNorm = JSON.stringify(sp.sol.map(([r,c]) => [r-minR, c-minC]).sort((a,b) => a[0]-b[0] || a[1]-b[1]));
+      outer: for (let f = 0; f < 2; f++) {
+        for (let rt = 0; rt < 4; rt++) {
+          const cand = getTransformedCells(SHAPES[sp.type], rt, !!f).sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+          if (JSON.stringify(cand) === solNorm) {
+            piece.rot = rt; piece.flipped = !!f; break outer;
+          }
+        }
+      }
+      piece.placed = true;
+      piece.placedCells = sp.sol.map(([r,c]) => [r, c]);
+      rebuildPieceMesh(piece);
+      const { avgR, avgC } = getCellsCenter(piece.placedCells);
+      const def = getActiveLayerDef(lvl, sp.layerIdx);
+      const wx = (avgC - (def.cols - 1) / 2) * CELL_SIZE;
+      const wz = (avgR - (def.rows - 1) / 2) * CELL_SIZE - 0.02;
+      const wy = BOARD_Y + 0.005 + getLayerElevation(lvl, sp.layerIdx);
+      piece.mesh.position.set(wx, wy, wz);
+    } else {
+      const side = (unplacedIdx % 2 === 0) ? -1 : 1;
+      const slot = Math.floor(unplacedIdx / 2);
+      const colSlot = slot % 2;
+      const rowSlot = Math.floor(slot / 2);
+      const hx = side * (Math.max(trayHalfW + 0.14, 0.44) + colSlot * 0.22);
+      const hz = -0.26 + rowSlot * 0.20;
+      piece.homePos.set(hx, DESK_Y + 0.012, hz);
+      piece.homeRotY = side * -0.08;
+      piece.mesh.position.copy(piece.homePos);
+      piece.mesh.rotation.y = piece.homeRotY;
+      rebuildPieceMesh(piece);
+      unplacedIdx++;
+    }
+    piecesGroup.add(piece.mesh);
+    piecesState.push(piece);
+  });
+
+  updatePieceVisibilityFor3D();
+  updateHUD();
+  updateStudioBanner(lvl);
+  updateProgressionMap(currentLevelIdx);
+  updateTrophyShelf();
+  updateDeskButtonLabels();
+  showToast(`Level ${lvl.id}: ${lvl.title}`);
+}
+
+function updatePieceVisibilityFor3D() {
+  const lvl = LEVELS[currentLevelIdx];
+  if (!lvl.is3D) {
+    piecesState.forEach(p => p.mesh.visible = true);
+    return;
+  }
+  piecesState.forEach(p => {
+    // Show all placed pieces up to currentLayerIdx + all unplaced pieces belonging to currentLayerIdx
+    if (p.placed) {
+      p.mesh.visible = (p.layerIdx <= currentLayerIdx);
+    } else {
+      p.mesh.visible = (p.layerIdx === currentLayerIdx);
+    }
+  });
+}
+
+function setActiveLayer(layerIdx) {
+  const lvl = LEVELS[currentLevelIdx];
+  if (!lvl.is3D) return;
+  if (heldPiece) dropPieceBack(heldPiece);
+  currentLayerIdx = layerIdx;
+  clearGroup(hintGroup);
+  updateLayerButtonsUI();
+  rebuildBoardVisuals();
+  updatePieceVisibilityFor3D();
+  updateHUD();
+  audio.button();
+}
+
+function updateLayerButtonsUI() {
+  document.querySelectorAll('#layer-bar button').forEach(btn => {
+    const l = Number(btn.dataset.layer);
+    btn.classList.toggle('active', l === currentLayerIdx);
+  });
+}
+
+// ============================================================================
+// 10. PLACEMENT VALIDATION, SNAP GHOST, HINTS & VICTORY
+// ============================================================================
+function getOccupiedSet(layerIdx, ignorePiece = null) {
+  const occ = new Set();
+  const lvl = LEVELS[currentLevelIdx];
+  const def = getActiveLayerDef(lvl, layerIdx);
+  def.blocked.forEach(([r, c]) => occ.add(`${r},${c}`));
+  piecesState.forEach(p => {
+    if (p === ignorePiece || !p.placed || p.layerIdx !== layerIdx) return;
+    p.placedCells.forEach(([r, c]) => occ.add(`${r},${c}`));
+  });
+  return occ;
+}
+
+function computePlacementAtWorld(piece, wx, wz) {
+  const lvl = LEVELS[currentLevelIdx];
+  const def = getActiveLayerDef(lvl, piece.layerIdx);
+  const cells = getTransformedCells(SHAPES[piece.type], piece.rot, piece.flipped);
+  const { avgR, avgC } = getCellsCenter(cells);
+  const centerGridC = wx / CELL_SIZE + (def.cols - 1) / 2;
+  const centerGridR = (wz + 0.02) / CELL_SIZE + (def.rows - 1) / 2;
+  const baseR = Math.round(centerGridR - avgR);
+  const baseC = Math.round(centerGridC - avgC);
+  const placedCells = cells.map(([r, c]) => [baseR + r, baseC + c]);
+
+  const inBoundsAny = placedCells.some(([r, c]) => r >= 0 && r < def.rows && c >= 0 && c < def.cols);
+  const occ = getOccupiedSet(piece.layerIdx, piece);
+  const valid = placedCells.every(([r, c]) => r >= 0 && r < def.rows && c >= 0 && c < def.cols && !occ.has(`${r},${c}`));
+  return { placedCells, valid, inBoundsAny };
+}
+
+const matGhostValid = new THREE.MeshBasicMaterial({ color: '#42f2ff', transparent: true, opacity: 0.42 });
+const matGhostInvalid = new THREE.MeshBasicMaterial({ color: '#ff3b4e', transparent: true, opacity: 0.42 });
+const matHintGold = new THREE.MeshStandardMaterial({ color: '#ffd95e', emissive: '#ffaa14', emissiveIntensity: 0.9, transparent: true, opacity: 0.56, roughness: 0.2 });
+
+function updateGhostPreview(piece, wx, wz) {
+  clearGroup(ghostGroup);
+  if (!piece) return null;
+  const res = computePlacementAtWorld(piece, wx, wz);
+  if (!res.inBoundsAny) return res;
+  const lvl = LEVELS[currentLevelIdx];
+  const mat = res.valid ? matGhostValid : matGhostInvalid;
+  res.placedCells.forEach(([r, c]) => {
+    const pos = cellToWorld(lvl, piece.layerIdx, r, c);
+    const box = new THREE.Mesh(ghostBlockGeo, mat);
+    box.position.set(pos.x, pos.y + PIECE_H * 0.52, pos.z);
+    ghostGroup.add(box);
+  });
+  return res;
+}
+
+function snapPieceToCells(piece, placedCells, recordUndo = true) {
+  const lvl = LEVELS[currentLevelIdx];
+  const def = getActiveLayerDef(lvl, piece.layerIdx);
+  if (recordUndo) {
+    undoStack.push({
+      piece, prevPlaced: piece.placed, prevCells: piece.placedCells,
+      prevRot: piece.rot, prevFlipped: piece.flipped
+    });
+  }
+  piece.placed = true;
+  piece.placedCells = placedCells;
+  piece.mesh.rotation.y = 0;
+  const { avgR, avgC } = getCellsCenter(placedCells);
+  const wx = (avgC - (def.cols - 1) / 2) * CELL_SIZE;
+  const wz = (avgR - (def.rows - 1) / 2) * CELL_SIZE - 0.02;
+  const wy = BOARD_Y + 0.005 + getLayerElevation(lvl, piece.layerIdx);
+  piece.mesh.position.set(wx, wy, wz);
+  clearGroup(ghostGroup);
+  clearGroup(hintGroup);
+  audio.snap();
+  pulseHaptics(heldController, 0.55, 55);
+  updateHUD();
+  checkWinCondition();
+}
+
+function dropPieceBack(piece) {
+  piece.placed = false;
+  piece.placedCells = null;
+  piece.mesh.position.copy(piece.homePos);
+  piece.mesh.rotation.y = piece.homeRotY;
+  clearGroup(ghostGroup);
+  audio.dropBack();
+  updateHUD();
+}
+
+function triggerHint() {
+  if (levelWon) return;
+  if (hintsLeft <= 0) { showToast('No hints left on this level — try Undo or Reset!'); audio.invalid(); return; }
+  const lvl = LEVELS[currentLevelIdx];
+  const targetLayer = lvl.is3D ? currentLayerIdx : 0;
+  const def = getActiveLayerDef(lvl, targetLayer);
+
+  // Pick an unplaced piece (or misplaced piece) in active layer
+  const candidates = piecesState.filter(p => !p.locked && p.layerIdx === targetLayer && !p.placed);
+  let targetPiece = candidates[0];
+  if (!targetPiece) {
+    // Check if any placed piece differs from verified solution
+    const misplaced = piecesState.find(p => {
+      if (p.locked || p.layerIdx !== targetLayer) return false;
+      const solSet = new Set(def.solution[p.type].map(([r,c]) => `${r},${c}`));
+      return !p.placedCells || !p.placedCells.every(([r,c]) => solSet.has(`${r},${c}`));
+    });
+    if (misplaced) {
+      targetPiece = misplaced;
+      showToast(`Tip: Try repositioning the ${misplaced.type}-block to the golden hologram!`);
+    } else {
+      showToast('This tier is already complete!');
+      return;
+    }
+  } else {
+    showToast(`Golden Hint: Place the ${targetPiece.type}-block into the glowing spot!`);
+  }
+
+  hintsLeft--;
+  clearGroup(hintGroup);
+  const solCells = def.solution[targetPiece.type];
+  solCells.forEach(([r, c]) => {
+    const pos = cellToWorld(lvl, targetLayer, r, c);
+    const m = new THREE.Mesh(unitBlockGeo, matHintGold);
+    m.position.set(pos.x, pos.y + 0.004, pos.z);
+    hintGroup.add(m);
+  });
+  audio.hint();
+  updateHUD();
+  updateDeskButtonLabels();
+}
+
+function triggerUndo() {
+  if (heldPiece) { dropPieceBack(heldPiece); heldPiece = null; return; }
+  if (undoStack.length === 0) { showToast('Nothing to undo'); return; }
+  const act = undoStack.pop();
+  const p = act.piece;
+  p.rot = act.prevRot;
+  p.flipped = act.prevFlipped;
+  rebuildPieceMesh(p);
+  if (act.prevPlaced && act.prevCells) {
+    snapPieceToCells(p, act.prevCells, false);
+  } else {
+    dropPieceBack(p);
+  }
+  audio.button();
+}
+
+function checkWinCondition() {
+  const lvl = LEVELS[currentLevelIdx];
+  const allPlaced = piecesState.every(p => p.placed);
+  if (!allPlaced) {
+    // In 3D Pyramid Pack, auto-celebrate completing a tier and guide to next tier!
+    if (lvl.is3D) {
+      const layerPieces = piecesState.filter(p => p.layerIdx === currentLayerIdx);
+      if (layerPieces.every(p => p.placed) && currentLayerIdx < lvl.layers.length - 1) {
+        audio.hint();
+        showToast(`Layer ${currentLayerIdx + 1} Complete! Opening Layer ${currentLayerIdx + 2}...`);
+        setTimeout(() => setActiveLayer(currentLayerIdx + 1), 850);
+      }
+    }
+    return;
+  }
+
+  levelWon = true;
+  solvedLevels.add(lvl.id);
+  localStorage.setItem('pentomino_solved', JSON.stringify([...solvedLevels]));
+  audio.victory();
+  spawnVictorySparkles();
+  updateHUD();
+  updateStudioBanner(lvl);
+  updateProgressionMap(currentLevelIdx);
+  updateTrophyShelf();
+
+  document.getElementById('victory-title').textContent = `Level ${lvl.id} Cleared!`;
+  document.getElementById('victory-desc').textContent =
+    `"${lvl.title}" is crafted and displayed in gold on your studio trophy shelf.`;
+  document.getElementById('btn-vic-next').textContent =
+    currentLevelIdx < LEVELS.length - 1 ? 'Next Level ⏭' : 'Back to Level 1 ↺';
+  if (!renderer.xr.isPresenting) {
+    setTimeout(() => document.getElementById('victory-modal').classList.add('open'), 650);
+  } else {
+    showToast(`★ LEVEL ${lvl.id} COMPLETE! Press NEXT on the desk ★`);
+  }
+}
+
+function spawnVictorySparkles() {
+  clearGroup(sparkleGroup);
+  const geo = new THREE.OctahedronGeometry(0.011, 0);
+  for (let i = 0; i < 42; i++) {
+    const m = new THREE.Mesh(geo, i % 2 === 0 ? matBrassGlow : new THREE.MeshBasicMaterial({ color: '#7ef4ff' }));
+    m.position.set((Math.random() - 0.5) * 0.52, BOARD_Y + 0.04, -0.02 + (Math.random() - 0.5) * 0.34);
+    m.userData = {
+      vy: 0.14 + Math.random() * 0.25,
+      vx: (Math.random() - 0.5) * 0.14,
+      vz: (Math.random() - 0.5) * 0.14,
+      life: 2.2 + Math.random() * 1.4
+    };
+    sparkleGroup.add(m);
+  }
+}
+
+function updateHUD() {
+  const lvl = LEVELS[currentLevelIdx];
+  const placedCount = piecesState.filter(p => p.placed).length;
+  document.getElementById('hud-level').innerHTML = `Level <strong>${lvl.id} / ${LEVELS.length}</strong> — ${lvl.title}`;
+  document.getElementById('hud-progress').innerHTML = `Placed: <strong>${placedCount} / ${piecesState.length}</strong>`;
+  document.getElementById('hud-solved').innerHTML = `Cleared: <strong>${solvedLevels.size} / ${LEVELS.length}</strong>`;
+  document.getElementById('btn-hint').textContent = `💡 Hint (${hintsLeft})`;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ============================================================================
+// 11. BUILD TACTILE 3D DESK BUTTONS
+// ============================================================================
+createDeskButton('hint',    'HINT (3)',  -0.64,  0.22,  0.24, triggerHint);
+createDeskButton('undo',    'UNDO',      -0.46,  0.27,  0.14, triggerUndo);
+createDeskButton('reset',   'RESET',     -0.28,  0.30,  0.06, () => { audio.button(); loadLevel(currentLevelIdx); });
+createDeskButton('finish',  'FINISH',     0.28,  0.30, -0.06, toggleWoodFinish);
+createDeskButton('posture', 'VR MODE',    0.46,  0.27, -0.14, togglePosture);
+createDeskButton('next',    'NEXT LVL',   0.64,  0.22, -0.24, () => { audio.button(); loadLevel(currentLevelIdx + 1); });
+
+function pressDeskButton(btnObj) {
+  btnObj.press = 1.0;
+  audio.button();
+  btnObj.onClick();
+}
+
+function toggleWoodFinish() {
+  woodFinish = (woodFinish === 'painted') ? 'hardwood' : 'painted';
+  localStorage.setItem('pentomino_finish', woodFinish);
+  refreshAllPieceMaterials();
+  showToast(woodFinish === 'painted' ? 'Finish: Classic Satin-Painted Wood' : 'Finish: 12 Natural Hardwoods');
+}
+
+function togglePosture() {
+  seatedMode = !seatedMode;
+  localStorage.setItem('pentomino_seated', String(seatedMode));
+  applyPosture();
+  showToast(seatedMode ? 'VR Comfort: Seated Mode' : 'VR Comfort: Standing Mode');
+}
+
+// ============================================================================
+// 12. DESKTOP POINTER + KEYBOARD + WEBXR DUAL LASER CONTROLLERS
+// ============================================================================
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+let isOrbiting = false, orbitLastX = 0, orbitLastY = 0;
+
+function getPieceRayTargets() {
+  const arr = [];
+  piecesState.forEach(p => {
+    if (!p.mesh.visible || p.locked) return;
+    p.mesh.children.forEach(ch => { if (ch.userData && ch.userData.pieceRef) arr.push(ch); });
+  });
+  return arr;
+}
+
+function getButtonRayTargets() {
+  return deskButtons.map(b => b.cap);
+}
+
+function handleSelectDown(ray, controller = null) {
+  if (levelWon && !controller) return;
+  audio.ensure();
+
+  // 1. Check 3D Desk Buttons first (when not holding a piece)
+  if (!heldPiece) {
+    const btnHits = ray.intersectObjects(getButtonRayTargets(), false);
+    if (btnHits.length > 0) {
+      const id = btnHits[0].object.userData.buttonId;
+      const bObj = deskButtons.find(b => b.id === id);
+      if (bObj) { pressDeskButton(bObj); pulseHaptics(controller, 0.4, 30); return; }
+    }
+  }
+
+  // 2. If currently holding a piece -> attempt to place on board or drop back
+  if (heldPiece) {
+    const planeHits = boardHitPlane ? ray.intersectObject(boardHitPlane, false) : [];
+    if (planeHits.length > 0) {
+      const pt = planeHits[0].point;
+      const res = computePlacementAtWorld(heldPiece, pt.x, pt.z);
+      if (res.valid) {
+        snapPieceToCells(heldPiece, res.placedCells, true);
+        heldPiece = null; heldController = null;
+        return;
+      } else if (res.inBoundsAny) {
+        audio.invalid();
+        pulseHaptics(controller, 0.7, 90);
+        showToast('Blocked or overlapping! Rotate [R] or Flip [F]');
+        return;
+      }
+    }
+    dropPieceBack(heldPiece);
+    heldPiece = null; heldController = null;
+    return;
+  }
+
+  // 3. Otherwise pick up clicked piece
+  const pHits = ray.intersectObjects(getPieceRayTargets(), false);
+  if (pHits.length > 0) {
+    const piece = pHits[0].object.userData.pieceRef;
+    if (piece && !piece.locked) {
+      if (piece.placed) {
+        undoStack.push({
+          piece, prevPlaced: true, prevCells: piece.placedCells,
+          prevRot: piece.rot, prevFlipped: piece.flipped
+        });
+        piece.placed = false;
+        piece.placedCells = null;
+      }
+      heldPiece = piece;
+      heldController = controller;
+      piece.mesh.rotation.y = 0;
+      audio.pickup();
+      pulseHaptics(controller, 0.35, 35);
+      updateHUD();
+    }
+  }
+}
+
+function rotateHeldPiece() {
+  if (!heldPiece) return;
+  heldPiece.rot = (heldPiece.rot + 1) % 4;
+  rebuildPieceMesh(heldPiece);
+  audio.rotate();
+  pulseHaptics(heldController, 0.25, 22);
+}
+
+function flipHeldPiece() {
+  if (!heldPiece) return;
+  heldPiece.flipped = !heldPiece.flipped;
+  rebuildPieceMesh(heldPiece);
+  audio.flip();
+  pulseHaptics(heldController, 0.32, 28);
+}
+
+function updateHeldPiecePosition(ray) {
+  if (!heldPiece || !boardHitPlane) return;
+  const hits = ray.intersectObject(boardHitPlane, false);
+  if (hits.length > 0) {
+    const pt = hits[0].point;
+    const hoverY = BOARD_Y + 0.048 + getLayerElevation(LEVELS[currentLevelIdx], heldPiece.layerIdx);
+    heldPiece.mesh.position.lerp(new THREE.Vector3(pt.x, hoverY, pt.z), 0.38);
+    updateGhostPreview(heldPiece, pt.x, pt.z);
+  }
+}
+
+// Mouse / Touch Events
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (renderer.xr.isPresenting) return;
+  if (e.button === 2) {
+    if (heldPiece) { rotateHeldPiece(); return; }
+    isOrbiting = true; orbitLastX = e.clientX; orbitLastY = e.clientY;
+    return;
+  }
+  if (e.button === 1 || e.shiftKey) {
+    isOrbiting = true; orbitLastX = e.clientX; orbitLastY = e.clientY;
+    return;
+  }
+  if (e.button === 0) {
+    pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointerNDC, camera);
+    handleSelectDown(raycaster, null);
+  }
+});
+
+renderer.domElement.addEventListener('pointermove', e => {
+  if (renderer.xr.isPresenting) return;
+  if (isOrbiting) {
+    const dx = (e.clientX - orbitLastX) * 0.0055;
+    const dy = (e.clientY - orbitLastY) * 0.0045;
+    orbitLastX = e.clientX; orbitLastY = e.clientY;
+    const offset = camPosGoal.clone().sub(camTargetGoal);
+    const sph = new THREE.Spherical().setFromVector3(offset);
+    sph.theta -= dx;
+    sph.phi = Math.max(0.18, Math.min(1.42, sph.phi - dy));
+    camPosGoal.copy(camTargetGoal).add(new THREE.Vector3().setFromSpherical(sph));
+    return;
+  }
+  pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  if (heldPiece) {
+    raycaster.setFromCamera(pointerNDC, camera);
+    updateHeldPiecePosition(raycaster);
+  }
+});
+
+window.addEventListener('pointerup', () => { isOrbiting = false; });
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'r' || e.key === 'R') rotateHeldPiece();
+  else if (e.key === 'f' || e.key === 'F' || e.code === 'Space') { if (heldPiece) { e.preventDefault(); flipHeldPiece(); } }
+  else if (e.key === 'h' || e.key === 'H') triggerHint();
+  else if (e.key === 'z' || e.key === 'Z') triggerUndo();
+  else if (e.key === 'm' || e.key === 'M') toggleWoodFinish();
+  else if (e.key === 'Escape' && heldPiece) { dropPieceBack(heldPiece); heldPiece = null; }
+});
+
+// ============================================================================
+// 13. WEBXR DUAL LASER CONTROLLERS (META QUEST 3 READY)
+// ============================================================================
+const controllers = [];
+const tempMatrix = new THREE.Matrix4();
+
+function pulseHaptics(controller, intensity = 0.4, ms = 40) {
+  if (!controller || !controller.userData.inputSource) return;
+  const gp = controller.userData.inputSource.gamepad;
+  if (gp && gp.hapticActuators && gp.hapticActuators[0]) {
+    try { gp.hapticActuators[0].pulse(intensity, ms); } catch (_) {}
+  }
+}
+
+for (let i = 0; i < 2; i++) {
+  const ctrl = renderer.xr.getController(i);
+  ctrl.userData = { index: i, prevA: false, prevB: false, stickCooldown: 0, inputSource: null };
+
+  // Sleek cyan laser beam
+  const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-2.5)]);
+  const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: '#63eeff', transparent: true, opacity: 0.78 }));
+  ctrl.add(line);
+
+  // Stylized controller handle + brass ring
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.019, 0.11, 12), matWalnut);
+  handle.rotation.x = Math.PI / 2.4;
+  ctrl.add(handle);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.005, 8, 24), matBrass);
+  ring.position.set(0, 0.025, -0.02);
+  ctrl.add(ring);
+
+  ctrl.addEventListener('connected', e => { ctrl.userData.inputSource = e.data; });
+  ctrl.addEventListener('disconnected', () => { ctrl.userData.inputSource = null; });
+  ctrl.addEventListener('selectstart', () => {
+    tempMatrix.identity().extractRotation(ctrl.matrixWorld);
+    raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+    raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+    handleSelectDown(raycaster, ctrl);
+  });
+
+  userRig.add(ctrl);
+  controllers.push(ctrl);
+}
+
+// WebXR Session Button Setup
+const btnVR = document.getElementById('btn-vr');
+let xrSession = null;
+async function checkXRSupport() {
+  if (!navigator.xr) {
+    btnVR.textContent = '🥽 VR Unavailable';
+    btnVR.disabled = true;
+    return;
+  }
+  try {
+    const ok = await navigator.xr.isSessionSupported('immersive-vr');
+    if (!ok) { btnVR.textContent = '🥽 VR Headset Ready'; btnVR.disabled = true; }
+  } catch (_) {
+    btnVR.disabled = true;
+  }
+}
+checkXRSupport();
+
+btnVR.addEventListener('click', async () => {
+  if (!navigator.xr) return;
+  if (xrSession) { xrSession.end(); return; }
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', {
+      optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+    });
+    xrSession = session;
+    session.addEventListener('end', () => {
+      xrSession = null;
+      btnVR.textContent = '🥽 Enter VR';
+      applyPosture();
+    });
+    renderer.xr.setReferenceSpaceType('local-floor');
+    await renderer.xr.setSession(session);
+    btnVR.textContent = '🚪 Exit VR';
+    applyPosture();
+  } catch (err) {
+    showToast('Could not start WebXR session: ' + err.message);
+  }
+});
+
+// ============================================================================
+// 14. HUD & MODAL WIRING
+// ============================================================================
+document.getElementById('btn-hint').addEventListener('click', triggerHint);
+document.getElementById('btn-undo').addEventListener('click', triggerUndo);
+document.getElementById('btn-reset').addEventListener('click', () => { audio.button(); loadLevel(currentLevelIdx); });
+document.getElementById('btn-finish').addEventListener('click', toggleWoodFinish);
+document.getElementById('btn-posture').addEventListener('click', togglePosture);
+document.getElementById('btn-next').addEventListener('click', () => { audio.button(); loadLevel(currentLevelIdx + 1); });
+
+document.querySelectorAll('#hud-side button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.cam;
+    activeCamPreset = key;
+    camPosGoal.copy(CAM_PRESETS[key].pos);
+    camTargetGoal.copy(CAM_PRESETS[key].target);
+    document.querySelectorAll('#hud-side button').forEach(b => b.classList.toggle('active', b === btn));
+    audio.button();
+  });
+});
+
+document.querySelectorAll('#layer-bar button').forEach(btn => {
+  btn.addEventListener('click', () => setActiveLayer(Number(btn.dataset.layer)));
+});
+
+const levelsModal = document.getElementById('levels-modal');
+document.getElementById('btn-levels').addEventListener('click', () => {
+  const grid = document.getElementById('level-grid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lvl, i) => {
+    const solved = solvedLevels.has(lvl.id);
+    const card = document.createElement('button');
+    card.className = `level-card ${i === currentLevelIdx ? 'current' : ''} ${solved ? 'solved' : ''}`;
+    const pCount = lvl.is3D ? lvl.layers.reduce((s, l) => s + l.pieces.length, 0) : lvl.pieces.length;
+    card.innerHTML = `
+      <div class="lc-top"><span>LEVEL ${lvl.id} · ${lvl.difficulty}</span><span>${solved ? '★★★' : '☆☆☆'}</span></div>
+      <div class="lc-title">${lvl.title}</div>
+      <div class="lc-meta">${lvl.is3D ? '3-Layer 3D Pyramid' : `${lvl.rows}×${lvl.cols} Tray`} · ${pCount} pieces</div>
+    `;
+    card.addEventListener('click', () => {
+      levelsModal.classList.remove('open');
+      audio.button();
+      loadLevel(i);
+    });
+    grid.appendChild(card);
+  });
+  levelsModal.classList.add('open');
+  audio.button();
+});
+document.getElementById('btn-close-levels').addEventListener('click', () => levelsModal.classList.remove('open'));
+
+const vicModal = document.getElementById('victory-modal');
+document.getElementById('btn-vic-replay').addEventListener('click', () => { vicModal.classList.remove('open'); loadLevel(currentLevelIdx); });
+document.getElementById('btn-vic-next').addEventListener('click', () => { vicModal.classList.remove('open'); loadLevel(currentLevelIdx + 1); });
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================================
+// 15. ANIMATION LOOP
+// ============================================================================
+const clock = new THREE.Clock();
+loadLevel(0);
+refreshAllPieceMaterials();
+applyPosture();
+
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  // Smooth desktop camera preset interpolation
+  if (!renderer.xr.isPresenting) {
+    camera.position.lerp(camPosGoal, 0.09);
+    camTargetCur.lerp(camTargetGoal, 0.09);
+    camera.lookAt(camTargetCur);
+  } else {
+    // VR Controller tracking & A/B + Thumbstick rotate/flip
+    controllers.forEach(ctrl => {
+      const src = ctrl.userData.inputSource;
+      if (heldPiece && heldController === ctrl) {
+        tempMatrix.identity().extractRotation(ctrl.matrixWorld);
+        raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+        raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+        updateHeldPiecePosition(raycaster);
+      }
+      if (src && src.gamepad && heldPiece) {
+        const gp = src.gamepad;
+        const btnA = gp.buttons[4]?.pressed || false;
+        const btnB = gp.buttons[5]?.pressed || false;
+        if (btnA && !ctrl.userData.prevA) rotateHeldPiece();
+        if (btnB && !ctrl.userData.prevB) flipHeldPiece();
+        ctrl.userData.prevA = btnA;
+        ctrl.userData.prevB = btnB;
+
+        ctrl.userData.stickCooldown = Math.max(0, ctrl.userData.stickCooldown - dt);
+        const axX = gp.axes[2] ?? gp.axes[0] ?? 0;
+        const axY = gp.axes[3] ?? gp.axes[1] ?? 0;
+        if (ctrl.userData.stickCooldown <= 0) {
+          if (Math.abs(axX) > 0.68) { rotateHeldPiece(); ctrl.userData.stickCooldown = 0.28; }
+          else if (Math.abs(axY) > 0.68) { flipHeldPiece(); ctrl.userData.stickCooldown = 0.32; }
+        }
+      }
+    });
+  }
+
+  // Drifting clouds
+  clouds.forEach(c => {
+    c.userData.angle += c.userData.speed * dt;
+    c.position.x = Math.sin(c.userData.angle) * c.userData.dist;
+    c.position.z = -Math.cos(c.userData.angle) * c.userData.dist;
+  });
+
+  // Desk button spring rebound
+  deskButtons.forEach(b => {
+    if (b.press > 0.001) {
+      b.press = Math.max(0, b.press - dt * 5.2);
+      b.cap.position.y = b.baseY - Math.sin(b.press * Math.PI) * 0.007;
+    }
+  });
+
+  // Hint hologram gentle pulse
+  if (hintGroup.children.length > 0) {
+    const pulse = 0.42 + 0.22 * Math.sin(elapsed * 5.0);
+    matHintGold.opacity = pulse;
+    hintGroup.position.y = Math.sin(elapsed * 3.5) * 0.004;
+  }
+
+  // Victory golden sparkles
+  for (let i = sparkleGroup.children.length - 1; i >= 0; i--) {
+    const s = sparkleGroup.children[i];
+    s.position.x += s.userData.vx * dt;
+    s.position.y += s.userData.vy * dt;
+    s.position.z += s.userData.vz * dt;
+    s.rotation.y += dt * 4;
+    s.rotation.x += dt * 3;
+    s.userData.life -= dt;
+    if (s.userData.life <= 0) sparkleGroup.remove(s);
+  }
+
+  // Subtle trophy star spin
+  trophyPlaques.forEach(tp => {
+    if (tp.badge.visible) tp.badge.rotation.y = elapsed * 1.6;
+  });
+
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
