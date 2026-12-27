@@ -193,8 +193,10 @@
   </div>
   <div id="status-bar">Align the verandas &amp; ladders to power the portal</div>
   <div class="legend">
-    <span><i class="dot cyan"></i>+90° Gear Link</span>
-    <span><i class="dot ruby"></i>-90° Reverse Link</span>
+    <span><i class="dot" style="background:#ff3b47;box-shadow:0 0 6px #ff3b47"></i>Broken Path</span>
+    <span><i class="dot" style="background:#36ff7a;box-shadow:0 0 6px #36ff7a"></i>Aligned Path</span>
+    <span><i class="dot cyan"></i>+90° Link</span>
+    <span><i class="dot ruby"></i>-90° Link</span>
   </div>
   <div class="btn-row">
     <button class="btn" id="btn-prev">◀ Prev</button>
@@ -202,6 +204,8 @@
     <button class="btn" id="btn-next">Next ▶</button>
     <button class="btn" id="btn-spin-l">⟲ Cube</button>
     <button class="btn" id="btn-spin-r">⟳ Cube</button>
+    <button class="btn" id="btn-closer">« Closer</button>
+    <button class="btn" id="btn-farther">Farther »</button>
     <button class="btn" id="btn-view">⌖ View</button>
     <button class="btn active" id="btn-seated">Seated</button>
     <button class="btn" id="btn-standing">Standing</button>
@@ -209,7 +213,7 @@
   </div>
 </div>
 
-<div id="controls-hint">Drag or quick-click any wheel/crank to twist • Drag cube or background to inspect all 5 faces</div>
+<div id="controls-hint">VR: Left Stick / A-B / Grip to bring cube closer • Trigger on wheel to twist • Right Stick to rotate cube</div>
 
 <div id="level-modal">
   <div class="modal-card">
@@ -774,8 +778,12 @@ scene.add(dustMotes);
 // 4. DIORAMA ANCHOR & FLOATING 3D VR CONTROL PANEL
 // =========================================================================
 let comfortMode = 'seated';
+let vrReachDist = 0.44;    // Comfortable close reach in VR (adjustable 0.26m - 0.95m)
+let vrHeightOffset = 0.0;  // Fine height offset adjustable in VR
+const anchorForwardDir = new THREE.Vector3(0, 0, -1);
+
 const dioramaAnchor = new THREE.Group();
-dioramaAnchor.position.set(0, 1.15, -0.60);
+dioramaAnchor.position.set(0, 1.15, -vrReachDist);
 scene.add(dioramaAnchor);
 
 const cubeRoot = new THREE.Group();
@@ -784,8 +792,8 @@ let targetCubeYaw = -0.35;
 let targetCubePitch = 0.18;
 
 const vrPanelGroup = new THREE.Group();
-vrPanelGroup.position.set(0.68, -0.02, 0.06);
-vrPanelGroup.rotation.y = -0.38;
+vrPanelGroup.position.set(0.56, -0.02, 0.08);
+vrPanelGroup.rotation.y = -0.44;
 dioramaAnchor.add(vrPanelGroup);
 
 const vrStatusCanvas = document.createElement('canvas');
@@ -814,9 +822,14 @@ function updateVRStatusCard() {
   ctx.fillStyle = '#8ef5ff';
   ctx.font = 'bold 23px sans-serif';
   ctx.fillText(`Moves: ${moveCount} (Par ${lvl.par})   •   Crystals: ${poweredCrystals}/${lvl.crystals.length}`, 256, 94);
-  ctx.fillStyle = levelSolved ? '#ffe47a' : '#d6d2c6';
-  ctx.font = 'bold 21px sans-serif';
-  ctx.fillText(levelSolved ? '★ STAGE COMPLETE! ★' : 'Twist cranks or tap wheels to connect verandas', 256, 140);
+  ctx.fillStyle = levelSolved ? '#4dff88' : '#ffb8b8';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(
+    levelSolved
+      ? '★ PATH GREEN — STAGE COMPLETE! ★'
+      : `Reach: ${vrReachDist.toFixed(2)}m • L-Stick / Grip moves cube`,
+    256, 140
+  );
   vrStatusTex.needsUpdate = true;
 }
 
@@ -851,23 +864,58 @@ function makeVRButton(label, x, y, w, onClick) {
   return mesh;
 }
 
-makeVRButton('⟲ Cube', -0.082, 0.155, 0.152, () => { targetCubeYaw -= Math.PI / 2; playGearClack(310); });
-makeVRButton('⟳ Cube', 0.082, 0.155, 0.152, () => { targetCubeYaw += Math.PI / 2; playGearClack(310); });
-makeVRButton('⌖ Reset View', -0.082, 0.09, 0.152, () => resetCubeView());
-const vrThemeBtn = makeVRButton('Theme: Oak', 0.082, 0.09, 0.152, () => { applyTheme(currentThemeIdx + 1); playGearClack(520); });
-const vrSeatedBtn = makeVRButton('Mode: Seated', -0.082, 0.025, 0.152, () => setComfortMode(comfortMode === 'seated' ? 'standing' : 'seated'));
-makeVRButton('Recenter', 0.082, 0.025, 0.152, () => recenterDiorama());
-makeVRButton('◀ Prev', -0.082, -0.04, 0.152, () => loadLevel((currentLevelIdx - 1 + LEVELS.length) % LEVELS.length));
-makeVRButton('Next ▶', 0.082, -0.04, 0.152, () => loadLevel((currentLevelIdx + 1) % LEVELS.length));
-makeVRButton('↻ Reset Stage', 0, -0.108, 0.316, () => loadLevel(currentLevelIdx));
+makeVRButton('« Closer', -0.082, 0.155, 0.152, () => adjustReach(-0.06));
+makeVRButton('Farther »', 0.082, 0.155, 0.152, () => adjustReach(0.06));
+makeVRButton('▼ Lower', -0.082, 0.09, 0.152, () => adjustHeight(-0.06));
+makeVRButton('▲ Higher', 0.082, 0.09, 0.152, () => adjustHeight(0.06));
+makeVRButton('⟲ Cube', -0.082, 0.025, 0.152, () => { targetCubeYaw -= Math.PI / 2; playGearClack(310); });
+makeVRButton('⟳ Cube', 0.082, 0.025, 0.152, () => { targetCubeYaw += Math.PI / 2; playGearClack(310); });
+const vrSeatedBtn = makeVRButton('Mode: Seated', -0.082, -0.04, 0.152, () => setComfortMode(comfortMode === 'seated' ? 'standing' : 'seated'));
+makeVRButton('Recenter', 0.082, -0.04, 0.152, () => recenterDiorama());
+const vrThemeBtn = makeVRButton('Theme: Oak', -0.082, -0.105, 0.152, () => { applyTheme(currentThemeIdx + 1); playGearClack(520); });
+makeVRButton('↻ Reset', 0.082, -0.105, 0.152, () => loadLevel(currentLevelIdx));
+makeVRButton('◀ Prev', -0.082, -0.17, 0.152, () => loadLevel((currentLevelIdx - 1 + LEVELS.length) % LEVELS.length));
+makeVRButton('Next ▶', 0.082, -0.17, 0.152, () => loadLevel((currentLevelIdx + 1) % LEVELS.length));
+
+function adjustReach(deltaMeters, silent = false) {
+  const prev = vrReachDist;
+  vrReachDist = THREE.MathUtils.clamp(vrReachDist + deltaMeters, 0.26, 0.95);
+  const actualDelta = vrReachDist - prev;
+  if (Math.abs(actualDelta) < 0.0001) return;
+
+  if (renderer.xr.isPresenting) {
+    const xrCam = renderer.xr.getCamera();
+    const camPos = new THREE.Vector3();
+    xrCam.getWorldPosition(camPos);
+    const toCube = dioramaAnchor.position.clone().sub(camPos);
+    toCube.y = 0;
+    if (toCube.lengthSq() < 0.0004) toCube.copy(anchorForwardDir);
+    toCube.normalize();
+    dioramaAnchor.position.x = camPos.x + toCube.x * vrReachDist;
+    dioramaAnchor.position.z = camPos.z + toCube.z * vrReachDist;
+  } else {
+    camDist = THREE.MathUtils.clamp(camDist + actualDelta * 1.4, 0.72, 2.2);
+  }
+  updateVRStatusCard();
+  if (!silent) playGearClack(actualDelta < 0 ? 520 : 410, 0.14);
+}
+
+function adjustHeight(deltaMeters, silent = false) {
+  const newY = THREE.MathUtils.clamp(dioramaAnchor.position.y + deltaMeters, 0.72, 1.85);
+  if (Math.abs(newY - dioramaAnchor.position.y) < 0.0001) return;
+  dioramaAnchor.position.y = newY;
+  vrHeightOffset += deltaMeters;
+  if (!silent) playGearClack(deltaMeters > 0 ? 540 : 400, 0.14);
+}
 
 function setComfortMode(mode) {
   comfortMode = mode;
+  vrHeightOffset = 0;
   document.getElementById('btn-seated').classList.toggle('active', mode === 'seated');
   document.getElementById('btn-standing').classList.toggle('active', mode === 'standing');
   vrSeatedBtn.userData.label = mode === 'seated' ? 'Mode: Seated' : 'Mode: Standing';
   vrSeatedBtn.userData.draw(false, vrSeatedBtn.userData.label);
-  dioramaAnchor.position.y = mode === 'seated' ? 1.15 : 1.46;
+  dioramaAnchor.position.y = mode === 'seated' ? 1.14 : 1.44;
 }
 
 function recenterDiorama() {
@@ -880,15 +928,24 @@ function recenterDiorama() {
     dir.y = 0;
     if (dir.lengthSq() < 0.001) dir.set(0, 0, -1);
     dir.normalize();
-    const hOff = comfortMode === 'seated' ? -0.1 : -0.14;
-    dioramaAnchor.position.set(pos.x + dir.x * 0.62, Math.max(0.85, pos.y + hOff), pos.z + dir.z * 0.62);
+    anchorForwardDir.copy(dir);
+    const hOff = comfortMode === 'seated' ? -0.10 : -0.14;
+    dioramaAnchor.position.set(pos.x + dir.x * vrReachDist, Math.max(0.75, pos.y + hOff), pos.z + dir.z * vrReachDist);
     dioramaAnchor.lookAt(pos.x, dioramaAnchor.position.y, pos.z);
   } else {
-    dioramaAnchor.position.set(0, comfortMode === 'seated' ? 1.15 : 1.46, -0.60);
+    vrReachDist = 0.44;
+    camDist = 1.18;
+    dioramaAnchor.position.set(0, comfortMode === 'seated' ? 1.14 : 1.44, -vrReachDist);
     dioramaAnchor.rotation.set(0, 0, 0);
   }
+  updateVRStatusCard();
   playGearClack(540);
 }
+
+// Automatically recenter comfortably in front of player upon entering VR!
+renderer.xr.addEventListener('sessionstart', () => {
+  setTimeout(() => recenterDiorama(), 250);
+});
 
 function resetCubeView() {
   const lvl = LEVELS[currentLevelIdx];
@@ -945,10 +1002,13 @@ function spawnMiniSparks(origin, colorHex = 0xffe47a, count = 18) {
 // =========================================================================
 const HALF = 0.22;            // Cube half-extent (0.44m cube)
 const PORT_R = 0.146;         // Distance from face center to cardinal ports
-const VERANDA_DEPTH = 0.068;  // How far verandas protrude out from cube walls
-const WALK_OUT = 0.042;       // Centerline where the human bot walks outside walls
-const LADDER_OUT = 0.060;     // Offset outside wall where vertical ladder rungs sit
-const CLIMB_OUT = 0.072;      // Offset outside wall for robot body while climbing rungs
+const VERANDA_DEPTH = 0.064;  // Depth of horizontal veranda decks (wall offset 0.022 -> 0.086)
+const WALK_OUT = 0.054;       // Centerline where human bot walks (inner shoulder 0.034 clears 0.026 vertical ladders!)
+const LADDER_OUT = 0.022;     // Offset in turntable mount space where slim brass ladder rungs sit (+0.004 = 0.026 from wall)
+const WALL_LADDER_OUT = 0.026;// Exact wall offset of all vertical brass ladder rungs (turntable & fixed walls)
+const CLIMB_OUT = 0.044;      // Offset outside wall for robot body while climbing rungs (chest at 0.034 > 0.026 rungs)
+const START_S_OUT = 0.084;    // Exterior balcony stand offset for South start (completely outside ladder & crank)
+const START_SIDE_U = 0.192;   // Exterior side porch U-offset for West/East start (completely outside turntable bezel)
 const ARM_DECK_Y = 0.013;     // Top walkable Y of horizontal mid-face turntable arms
 const ROOF_Y = HALF + 0.014;  // Top walkable Y on rooftop deck
 
@@ -977,11 +1037,22 @@ function portFootPos(face, port) {
   if (face === 'top') {
     return new THREE.Vector3(u, ROOF_Y, -v);
   }
-  const footY = (port === 'E' || port === 'W') ? ARM_DECK_Y : v;
+  const isVertPort = (port === 'N' || port === 'S');
+  const footY = isVertPort ? v : ARM_DECK_Y;
+  const outDist = isVertPort ? CLIMB_OUT : WALK_OUT;
   return new THREE.Vector3()
-    .addScaledVector(b.n, HALF + WALK_OUT)
+    .addScaledVector(b.n, HALF + outDist)
     .addScaledVector(b.u, u)
     .setY(footY);
+}
+
+// Dedicated exterior start porch position so the robot ALWAYS stands 100% outside wheels, beams, ladders & cranks
+function startBotPos(face, port) {
+  if (face === 'top') return portFootPos(face, port);
+  if (port === 'S') return sideFacePt(face, 0, -PORT_R, START_S_OUT);
+  if (port === 'N') return sideFacePt(face, 0, PORT_R, START_S_OUT);
+  const uSign = port === 'E' ? 1 : -1;
+  return sideFacePt(face, uSign * START_SIDE_U, ARM_DECK_Y, WALK_OUT);
 }
 
 // Exact point on a side face at local (u, v) with given outward offset
@@ -1022,18 +1093,22 @@ function buildStaticLinkSegments(nodeA, nodeB) {
     const nA = FACE_BASIS[fA].n;
     const nB = FACE_BASIS[fB].n;
     const yLvl = posA.y;
+    const walkA = sideFacePt(fA, portCoords2D(pA)[0], yLvl, WALK_OUT);
+    const walkB = sideFacePt(fB, portCoords2D(pB)[0], yLvl, WALK_OUT);
     // Extended corner terrace centerline is OUTSIDE both walls by WALK_OUT!
     const cornerPt = new THREE.Vector3()
       .addScaledVector(nA, HALF + WALK_OUT)
       .addScaledVector(nB, HALF + WALK_OUT);
     cornerPt.y = yLvl;
-    return [
-      { kind: 'walk', from: posA, to: cornerPt, wallFace: fA, isCornerEnd: true, cornerPt },
-      { kind: 'walk', from: cornerPt, to: posB, wallFace: fB, isCornerStart: true, cornerPt }
-    ];
+    const outSegs = [];
+    if (posA.distanceTo(walkA) > 0.002) outSegs.push({ kind: 'walk', from: posA, to: walkA, wallFace: fA, micro: true });
+    outSegs.push({ kind: 'walk', from: walkA, to: cornerPt, wallFace: fA, isCornerEnd: true, cornerPt });
+    outSegs.push({ kind: 'walk', from: cornerPt, to: walkB, wallFace: fB, isCornerStart: true, cornerPt });
+    if (walkB.distanceTo(posB) > 0.002) outSegs.push({ kind: 'walk', from: walkB, to: posB, wallFace: fB, micro: true });
+    return outSegs;
   }
 
-  // Case 2: Side Face -> Top Face (Vertical Ladder Climb + Extended Rooftop Balcony Landing!)
+  // Case 2: Side Face -> Top Face (Clean Wall Ladder Climb — NO roof overhang blocking the climbing robot!)
   const sideFace = fA !== 'top' ? fA : fB;
   const sidePort = fA !== 'top' ? pA : pB;
   const topPort  = fA === 'top' ? pA : pB;
@@ -1046,32 +1121,28 @@ function buildStaticLinkSegments(nodeA, nodeB) {
   const segs = [];
 
   if (sidePort === 'N') {
-    // Straight vertical ladder climb from N landing up to extended rooftop overhang!
+    // Climb cleanly up the exterior wall ladder to ROOF_Y, then step straight onto the rooftop deck!
     const ladderBot = sideFacePt(sideFace, 0, PORT_R, CLIMB_OUT);
     const ladderTop = sideFacePt(sideFace, 0, ROOF_Y, CLIMB_OUT);
-    const roofEdge  = sideFacePt(sideFace, 0, ROOF_Y, WALK_OUT);
-    const roofInner = new THREE.Vector3().addScaledVector(nS, HALF - 0.015).setY(ROOF_Y);
+    const roofEdge  = new THREE.Vector3().addScaledVector(nS, HALF - 0.005).setY(ROOF_Y);
     segs.push({ kind: 'walk',  from: pStart,    to: ladderBot, wallFace: sideFace, micro: true });
     segs.push({ kind: 'climb', from: ladderBot, to: ladderTop, wallFace: sideFace, wallNormal: nS.clone() });
-    segs.push({ kind: 'walk',  from: ladderTop, to: roofEdge,  wallFace: 'top', roofOverhang: true, sideFace });
-    segs.push({ kind: 'walk',  from: roofEdge,  to: roofInner, wallFace: 'top', roofOverhang: true, sideFace });
-    segs.push({ kind: 'walk',  from: roofInner, to: pTopTarget, wallFace: 'top' });
+    segs.push({ kind: 'walk',  from: ladderTop, to: roofEdge,  wallFace: 'top', micro: true }); // step onto roof (no overhang mesh blocking climb!)
+    segs.push({ kind: 'walk',  from: roofEdge,  to: pTopTarget, wallFace: 'top' });
   } else {
-    // e.g. Stage 1: front:E (mid-height) -> walk out to veranda ladder bay -> climb tall wall ladder -> rooftop veranda!
-    const uBay = sidePort === 'E' ? 0.186 : -0.186;
-    const bayFoot   = sideFacePt(sideFace, uBay, pStart.y, WALK_OUT);
-    const ladderBot = sideFacePt(sideFace, uBay, pStart.y, CLIMB_OUT);
-    const ladderTop = sideFacePt(sideFace, uBay, ROOF_Y, CLIMB_OUT);
-    const roofOver  = sideFacePt(sideFace, uBay, ROOF_Y, WALK_OUT);
-    const roofCorner = new THREE.Vector3().addScaledVector(nS, HALF - 0.025).addScaledVector(uS, uBay).setY(ROOF_Y);
+    // Stage 1: front:E -> walk onto veranda ladder bay (u = 0.156, clears corner bracket!) -> climb wall ladder -> roof!
+    const uBay = sidePort === 'E' ? 0.156 : -0.156;
+    const bayFoot    = sideFacePt(sideFace, uBay, pStart.y, WALK_OUT);
+    const ladderBot  = sideFacePt(sideFace, uBay, pStart.y, CLIMB_OUT);
+    const ladderTop  = sideFacePt(sideFace, uBay, ROOF_Y, CLIMB_OUT);
+    const roofEdge   = new THREE.Vector3().addScaledVector(nS, HALF - 0.005).addScaledVector(uS, uBay).setY(ROOF_Y);
     const roofMid    = new THREE.Vector3().addScaledVector(nS, 0).addScaledVector(uS, uBay).setY(ROOF_Y);
 
     segs.push({ kind: 'walk',  from: pStart,    to: bayFoot,    wallFace: sideFace });
     segs.push({ kind: 'walk',  from: bayFoot,   to: ladderBot,  wallFace: sideFace, micro: true });
     segs.push({ kind: 'climb', from: ladderBot, to: ladderTop,  wallFace: sideFace, wallNormal: nS.clone() });
-    segs.push({ kind: 'walk',  from: ladderTop, to: roofOver,   wallFace: 'top', roofOverhang: true, sideFace, uBay });
-    segs.push({ kind: 'walk',  from: roofOver,  to: roofCorner, wallFace: 'top', roofOverhang: true, sideFace, uBay });
-    segs.push({ kind: 'walk',  from: roofCorner, to: roofMid,   wallFace: 'top' });
+    segs.push({ kind: 'walk',  from: ladderTop, to: roofEdge,   wallFace: 'top', micro: true }); // step cleanly onto roof!
+    segs.push({ kind: 'walk',  from: roofEdge,  to: roofMid,    wallFace: 'top' });
     segs.push({ kind: 'walk',  from: roofMid,   to: pTopTarget, wallFace: 'top' });
   }
 
@@ -1110,12 +1181,12 @@ const LEVELS = [
     ]
   },
   {
-    id: 3, name: "Lantern Balcony", par: 4,
+    id: 3, name: "Lantern Balcony", par: 3,
     desc: "Use the Front T-junction to energize the upper Power Crystal while connecting the wrap-around veranda to the Right wheel.",
     startYaw: -0.62, startPitch: 0.22,
     start: ['front', 'W'], portal: ['top', 'CENTER'], crystals: [['front', 'N']],
     turntables: [
-      { face: 'front', type: 'tee', startStep: 2, couples: [] },
+      { face: 'front', type: 'tee', startStep: 3, couples: [] },
       { face: 'right', type: 'elbow', startStep: 1, couples: [] }
     ],
     staticLinks: [
@@ -1138,12 +1209,12 @@ const LEVELS = [
   },
   {
     id: 5, name: "Twin-Deck Veranda", par: 3,
-    desc: "Introduces the Double-Elbow Split wheel (two separate L-bridges!) and a two-story wrap-around veranda. Loop power back over the upper deck to light both crystals!",
+    desc: "Introduces the Double-Elbow Split wheel (two separate L-bridges!) and a two-story wrap-around veranda. Feed both decks onto the Right split wheel to turn both crystals green!",
     startYaw: -0.68, startPitch: 0.24,
-    start: ['front', 'S'], portal: ['top', 'CENTER'], crystals: [['front', 'W'], ['right', 'S']],
+    start: ['front', 'S'], portal: ['top', 'CENTER'], crystals: [['right', 'S'], ['right', 'E']],
     turntables: [
-      { face: 'front', type: 'double_elbow', startStep: 1, couples: [] },
-      { face: 'right', type: 'tee', startStep: 0, couples: [] }
+      { face: 'front', type: 'tee', startStep: 0, couples: [] },
+      { face: 'right', type: 'double_elbow', startStep: 0, couples: [] }
     ],
     staticLinks: [
       [['front', 'E'], ['right', 'W']],
@@ -1203,7 +1274,7 @@ const LEVELS = [
     startYaw: -0.68, startPitch: 0.32,
     start: ['front', 'W'], portal: ['top', 'N'], crystals: [['right', 'E'], ['top', 'W']],
     turntables: [
-      { face: 'front', type: 'tee', startStep: 1, couples: [{ idx: 1, delta: -1 }] },
+      { face: 'front', type: 'tee', startStep: 3, couples: [{ idx: 1, delta: -1 }] },
       { face: 'right', type: 'double_elbow', startStep: 1, couples: [] },
       { face: 'top', type: 'tee', startStep: 2, couples: [] }
     ],
@@ -1398,6 +1469,8 @@ function buildHumanoidClockworkBot() {
 let currentLevelIdx = 0;
 let turntables = [];
 let staticLinkVisuals = [];
+let startConduitMats = [];
+let startRingMat = null;
 let crystalObjects = [];
 let sideMeshingGears = [];
 let cubeBodyMesh = null;
@@ -1445,7 +1518,7 @@ function buildVerandaSegment(pA, pB, wallFace, options = {}) {
   group.add(trim);
 
   // Glowing center energy conduit inlaid in the veranda planks
-  const conduitMat = new THREE.MeshStandardMaterial({ color: 0x3b4d63, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.25 });
+  const conduitMat = new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.05, roughness: 0.25 });
   const strip = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.003, len + 0.008), conduitMat);
   strip.position.y = 0.0015;
   group.add(strip);
@@ -1543,7 +1616,7 @@ function buildCornerTerrace(cornerCenter, faceA, faceB) {
   });
 
   // Glowing floor hub pad
-  const padMat = new THREE.MeshStandardMaterial({ color: 0x3b4d63, emissive: 0x000000, emissiveIntensity: 0 });
+  const padMat = new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.05 });
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.004, 12), padMat);
   pad.position.y = 0.002;
   g.add(pad);
@@ -1561,10 +1634,9 @@ function buildVerticalLadder(pBot, pTop, wallFace) {
   const yMax = Math.max(pBot.y, pTop.y);
   const height = yMax - yMin;
 
-  // Position ladder rungs cleanly at LADDER_OUT from wall (just behind the climbing robot at CLIMB_OUT!)
+  // Position ladder rungs cleanly at WALL_LADDER_OUT (0.064) matching turntable rungs!
   const baseCenter = pBot.clone().add(pTop).multiplyScalar(0.5);
-  // Shift inward from CLIMB_OUT to LADDER_OUT along -n
-  baseCenter.addScaledVector(n, LADDER_OUT - CLIMB_OUT);
+  baseCenter.addScaledVector(n, WALL_LADDER_OUT - CLIMB_OUT);
 
   const yaw = Math.atan2(n.x, n.z);
   g.position.copy(baseCenter);
@@ -1590,7 +1662,7 @@ function buildVerticalLadder(pBot, pTop, wallFace) {
   }
 
   // Standoff wall-mount brackets anchoring ladder back to the cube wall
-  const standoffLen = LADDER_OUT;
+  const standoffLen = WALL_LADDER_OUT;
   [-height * 0.35, height * 0.35].forEach(by => {
     [-ladderW / 2, ladderW / 2].forEach(rx => {
       const brk = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.006, standoffLen), sharedMats.corbel);
@@ -1600,7 +1672,7 @@ function buildVerticalLadder(pBot, pTop, wallFace) {
   });
 
   // Center glowing conduit spine behind rungs
-  const conduitMat = new THREE.MeshStandardMaterial({ color: 0x3b4d63, emissive: 0x000000, emissiveIntensity: 0 });
+  const conduitMat = new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.05 });
   const spine = new THREE.Mesh(new THREE.BoxGeometry(0.008, height, 0.005), conduitMat);
   spine.position.set(0, 0, -0.007);
   g.add(spine);
@@ -1634,16 +1706,7 @@ function buildStaticLinkVisual(nodeA, nodeB) {
     }
   });
 
-  // Add small veranda landing pads under N/S port junctions so ladders land on a real balcony!
-  [nodeA, nodeB].forEach(([f, p]) => {
-    if (f !== 'top' && (p === 'N' || p === 'S')) {
-      const fp = portFootPos(f, p);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.014, 0.068), sharedMats.walkway);
-      pad.position.copy(fp);
-      pad.position.y -= 0.007;
-      cubeRoot.add(pad);
-    }
-  });
+  // Clean continuous ladder junction — no protruding step shelf blocking vertical ladders!
 
   return {
     keyA: nodeKey(nodeA[0], nodeA[1]),
@@ -1681,8 +1744,11 @@ function buildDecorativeGear(radius, teeth = 10) {
   return g;
 }
 
-// Helper to build a protruding Veranda + Ladder Bridge Segment inside a Turntable Wheel
-function addTurntableBeam(parent, x1, y1, x2, y2, deckMat, conduitMat, isTopFace, ttIdx) {
+// Helper to build a Slim Wall-Mounted Brass Ladder + Folding Horizontal Veranda Deck inside a Turntable Wheel!
+// When an arm rotates HORIZONTAL, its wooden veranda deck unfolds outward (wall offset 0.022 -> 0.086) for walking.
+// When an arm rotates VERTICAL, its deck folds cleanly flat, leaving a slim wall-mounted brass ladder (wall offset 0.026)
+// so a robot walking horizontally across a T-junction NEVER hits or passes through a vertical wall!
+function addTurntableBeam(parent, x1, y1, x2, y2, deckMat, conduitMat, isTopFace, ttIdx, foldingLeaves) {
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy);
   const ang = Math.atan2(dy, dx);
@@ -1706,39 +1772,51 @@ function addTurntableBeam(parent, x1, y1, x2, y2, deckMat, conduitMat, isTopFace
     });
     g.add(plank, strip);
   } else {
-    // Side-Face Dual Veranda + Ladder Truss Beam!
-    // Protrudes outward from wall (z: 0 -> 0.062) so its top/bottom faces are wide horizontal VERANDA decks (0.062m deep)
-    // AND its outer face (z = 0.058) carries brass LADDER RUNGS when rotated vertically!
-    const beamDepth = 0.058;
     const beamThick = ARM_DECK_Y * 2; // 0.026m -> top surface sits cleanly at +ARM_DECK_Y!
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(len + 0.018, beamThick, beamDepth), deckMat);
-    beam.position.z = beamDepth / 2;
-    beam.userData = { turntableIdx: ttIdx };
-    g.add(beam);
 
-    // Glowing conduit inlay on top, bottom & front faces so it shines in any rotation!
-    const topStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.01, 0.003, 0.011), conduitMat);
-    topStrip.position.set(0, beamThick / 2 + 0.001, WALK_OUT);
-    const botStrip = topStrip.clone();
-    botStrip.position.y = -(beamThick / 2 + 0.001);
-    const frontStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.01, 0.008, 0.004), conduitMat);
-    frontStrip.position.set(0, 0, beamDepth + 0.001);
-    g.add(topStrip, botStrip, frontStrip);
+    // 1. PERMANENT SLIM WALL-MOUNTED LADDER SPINE (mount z: 0.002 -> 0.022 = wall offset 0.006 -> 0.026)
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(len + 0.016, beamThick, 0.016), deckMat);
+    spine.position.z = 0.010;
+    spine.userData = { turntableIdx: ttIdx };
+    g.add(spine);
 
-    // Twin Brass Ladder Rails along outer face (also act as veranda trim when horizontal!)
+    const frontStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.010, 0.008, 0.004), conduitMat);
+    frontStrip.position.set(0, 0, 0.019);
+    g.add(frontStrip);
+
+    // Twin Brass Ladder Side Rails + Cylindrical Rungs at mount z = LADDER_OUT (0.022 -> wall 0.026)
     [-beamThick / 2 + 0.002, beamThick / 2 - 0.002].forEach(ry => {
-      const stile = new THREE.Mesh(new THREE.BoxGeometry(len + 0.012, 0.0045, 0.005), sharedMats.metal);
-      stile.position.set(0, ry, LADDER_OUT);
+      const stile = new THREE.Mesh(new THREE.BoxGeometry(len + 0.012, 0.0042, 0.0045), sharedMats.metal);
+      stile.position.set(0, ry, LADDER_OUT - 0.0005);
       g.add(stile);
     });
-
-    // Brass Ladder Rungs across the outer face every 0.022m!
     const rungCount = Math.max(2, Math.floor(len / 0.022));
     for (let i = 0; i <= rungCount; i++) {
       const rx = -len / 2 + (i / rungCount) * len;
-      const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, beamThick + 0.004, 6), sharedMats.metal);
+      const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, beamThick + 0.003, 6), sharedMats.metal);
       rung.position.set(rx, 0, LADDER_OUT);
       g.add(rung);
+    }
+
+    // 2. FOLDING HORIZONTAL VERANDA LEAF (pivots/extends from mount z = 0.018 out to 0.082 = wall offset 0.022 -> 0.086!)
+    const leafPivot = new THREE.Group();
+    leafPivot.position.z = 0.018;
+    const leafDepth = VERANDA_DEPTH; // 0.064m -> matches static side verandas to the exact millimeter!
+    const leafDeck = new THREE.Mesh(new THREE.BoxGeometry(len + 0.024, beamThick, leafDepth), deckMat);
+    leafDeck.position.z = leafDepth / 2;
+    leafDeck.userData = { turntableIdx: ttIdx };
+    const leafTrim = new THREE.Mesh(new THREE.BoxGeometry(len + 0.026, beamThick + 0.002, 0.005), sharedMats.metal);
+    leafTrim.position.z = leafDepth - 0.001;
+    const stripZ = (WALK_OUT - 0.004) - 0.018; // aligns exactly with WALK_OUT = 0.054!
+    const topStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.020, 0.003, 0.011), conduitMat);
+    topStrip.position.set(0, beamThick / 2 + 0.001, stripZ);
+    const botStrip = topStrip.clone();
+    botStrip.position.y = -(beamThick / 2 + 0.001);
+    leafPivot.add(leafDeck, leafTrim, topStrip, botStrip);
+    g.add(leafPivot);
+
+    if (foldingLeaves) {
+      foldingLeaves.push({ mesh: leafPivot, localAng: ang });
     }
   }
   parent.add(g);
@@ -1785,46 +1863,52 @@ function buildTurntable(spec, idx) {
   }
 
   const deckMat = new THREE.MeshStandardMaterial({ color: THEMES[currentThemeIdx].deckColor, roughness: 0.54, metalness: 0.08 });
-  const conduitMat = new THREE.MeshStandardMaterial({ color: 0x3b4d63, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.25 });
+  const conduitMat = new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.05, roughness: 0.25 });
+
+  const conduitMatB = spec.type === 'double_elbow'
+    ? new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.05, roughness: 0.25 })
+    : null;
+
+  const foldingLeaves = [];
 
   if (spec.type === 'double_elbow') {
     // 100% 90°-Rotation-Invariant Twin Non-Crossing Stepped L-Bridges!
-    // Bridge A (W <-> N): (-PORT_R, 0) -> (-0.048, 0) -> (-0.048, 0.048) -> (0, 0.048) -> (0, PORT_R)
+    // Bridge A (W <-> N)
     const D = 0.050;
-    addTurntableBeam(wheel, -PORT_R, 0, -D, 0, deckMat, conduitMat, isTop, idx);
-    addTurntableBeam(wheel, -D, 0, -D, D, deckMat, conduitMat, isTop, idx);
-    addTurntableBeam(wheel, -D, D, 0, D, deckMat, conduitMat, isTop, idx);
-    addTurntableBeam(wheel, 0, D, 0, PORT_R, deckMat, conduitMat, isTop, idx);
+    addTurntableBeam(wheel, -PORT_R, 0, -D, 0, deckMat, conduitMat, isTop, idx, foldingLeaves);
+    addTurntableBeam(wheel, -D, 0, -D, D, deckMat, conduitMat, isTop, idx, foldingLeaves);
+    addTurntableBeam(wheel, -D, D, 0, D, deckMat, conduitMat, isTop, idx, foldingLeaves);
+    addTurntableBeam(wheel, 0, D, 0, PORT_R, deckMat, conduitMat, isTop, idx, foldingLeaves);
 
-    // Bridge B (E <-> S): (+PORT_R, 0) -> (+D, 0) -> (+D, -D) -> (0, -D) -> (0, -PORT_R)
-    addTurntableBeam(wheel, PORT_R, 0, D, 0, deckMat, conduitMat, isTop, idx);
-    addTurntableBeam(wheel, D, 0, D, -D, deckMat, conduitMat, isTop, idx);
-    addTurntableBeam(wheel, D, -D, 0, -D, deckMat, conduitMat, isTop, idx);
-    addTurntableBeam(wheel, 0, -D, 0, -PORT_R, deckMat, conduitMat, isTop, idx);
+    // Bridge B (E <-> S)
+    addTurntableBeam(wheel, PORT_R, 0, D, 0, deckMat, conduitMatB, isTop, idx, foldingLeaves);
+    addTurntableBeam(wheel, D, 0, D, -D, deckMat, conduitMatB, isTop, idx, foldingLeaves);
+    addTurntableBeam(wheel, D, -D, 0, -D, deckMat, conduitMatB, isTop, idx, foldingLeaves);
+    addTurntableBeam(wheel, 0, -D, 0, -PORT_R, deckMat, conduitMatB, isTop, idx, foldingLeaves);
 
-    // Diagonal brass divider bar in center making it unmistakable that the two L-tracks are separate!
-    const divBar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.011, isTop ? 0.026 : 0.042), sharedMats.pipe);
+    // Slim diagonal brass divider bar flush with the ladder spine
+    const divBar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.010, isTop ? 0.024 : 0.018), sharedMats.pipe);
     divBar.rotation.z = Math.PI / 4;
-    divBar.position.z = isTop ? 0.014 : 0.022;
+    divBar.position.z = isTop ? 0.013 : 0.011;
     wheel.add(divBar);
   } else {
-    // Center protruding balcony hub
-    const hubH = isTop ? 0.018 : 0.058;
-    const centerPad = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, hubH, 16), deckMat);
+    // Slim wall-mounted center hub (mount z = 0..0.020 so it never blocks horizontal walking!)
+    const hubH = isTop ? 0.018 : 0.020;
+    const centerPad = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, hubH, 16), deckMat);
     centerPad.rotation.x = Math.PI / 2;
     centerPad.position.z = hubH / 2;
     centerPad.userData = { turntableIdx: idx };
     wheel.add(centerPad);
 
     if (spec.type === 'straight') {
-      addTurntableBeam(wheel, -PORT_R, 0, PORT_R, 0, deckMat, conduitMat, isTop, idx);
+      addTurntableBeam(wheel, -PORT_R, 0, PORT_R, 0, deckMat, conduitMat, isTop, idx, foldingLeaves);
     } else if (spec.type === 'elbow') {
-      addTurntableBeam(wheel, -PORT_R, 0, 0, 0, deckMat, conduitMat, isTop, idx);
-      addTurntableBeam(wheel, 0, 0, 0, PORT_R, deckMat, conduitMat, isTop, idx);
+      addTurntableBeam(wheel, -PORT_R, 0, 0, 0, deckMat, conduitMat, isTop, idx, foldingLeaves);
+      addTurntableBeam(wheel, 0, 0, 0, PORT_R, deckMat, conduitMat, isTop, idx, foldingLeaves);
     } else {
       // 'tee': W, E, N
-      addTurntableBeam(wheel, -PORT_R, 0, PORT_R, 0, deckMat, conduitMat, isTop, idx);
-      addTurntableBeam(wheel, 0, 0, 0, PORT_R, deckMat, conduitMat, isTop, idx);
+      addTurntableBeam(wheel, -PORT_R, 0, PORT_R, 0, deckMat, conduitMat, isTop, idx, foldingLeaves);
+      addTurntableBeam(wheel, 0, 0, 0, PORT_R, deckMat, conduitMat, isTop, idx, foldingLeaves);
     }
   }
 
@@ -1833,16 +1917,16 @@ function buildTurntable(spec, idx) {
   const crR = spec.type === 'double_elbow' ? 0.092 : 0.098;
   const cx = Math.cos(crankAngle) * crR;
   const cy = Math.sin(crankAngle) * crR;
-  const crankZ = isTop ? 0.036 : 0.068;
+  const crankZ = isTop ? 0.036 : 0.044;
   const crankStem = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, crankZ, 10), sharedMats.metal);
   crankStem.rotation.x = Math.PI / 2;
   crankStem.position.set(cx, cy, crankZ / 2);
   const crankKnob = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.017, 0.015, 0.024, 16),
+    new THREE.CylinderGeometry(0.016, 0.014, 0.016, 16),
     new THREE.MeshStandardMaterial({ color: 0xffe48f, metalness: 0.9, roughness: 0.2 })
   );
   crankKnob.rotation.x = Math.PI / 2;
-  crankKnob.position.set(cx, cy, crankZ + 0.012);
+  crankKnob.position.set(cx, cy, crankZ + 0.008);
   crankStem.userData = { turntableIdx: idx };
   crankKnob.userData = { turntableIdx: idx };
   wheel.add(crankStem, crankKnob);
@@ -1851,10 +1935,10 @@ function buildTurntable(spec, idx) {
   if (spec.couples.length > 0) {
     const isRev = spec.couples[0].delta < 0;
     const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.025, 0.0045, 8, 20),
+      new THREE.TorusGeometry(0.024, 0.0045, 8, 20),
       new THREE.MeshBasicMaterial({ color: isRev ? 0xff5d9e : 0x5ef2ff })
     );
-    halo.position.set(cx, cy, crankZ + 0.024);
+    halo.position.set(cx, cy, crankZ + 0.018);
     wheel.add(halo);
   }
 
@@ -1879,9 +1963,14 @@ function buildTurntable(spec, idx) {
 
   const startAngle = spec.startStep * (Math.PI / 2);
   wheel.rotation.z = startAngle;
+  foldingLeaves.forEach(leaf => {
+    const hFactor = Math.pow(Math.abs(Math.cos(startAngle + leaf.localAng)), 4);
+    leaf.mesh.visible = hFactor > 0.04;
+    leaf.mesh.scale.z = Math.max(0.01, hFactor);
+  });
 
   return {
-    idx, spec, mount, wheel, bezelMat, deckMat, conduitMat, portMats,
+    idx, spec, mount, wheel, bezelMat, deckMat, conduitMat, conduitMatB, portMats, foldingLeaves,
     arrowMat, hitMesh,
     angle: startAngle,
     targetAngle: startAngle,
@@ -1948,7 +2037,7 @@ function buildCrystalPylon(face, port) {
   } else if (port === 'E' || port === 'W') {
     pos = sideFacePt(face, u * 1.26, ARM_DECK_Y, WALK_OUT);
   } else {
-    pos = sideFacePt(face, 0, v, WALK_OUT + 0.026);
+    pos = sideFacePt(face, 0, v, CLIMB_OUT + 0.018);
   }
   g.position.copy(pos);
 
@@ -1987,11 +2076,11 @@ function buildCubeArchitecture() {
   cubeBodyMesh.userData = { isCubeBody: true };
   cubeRoot.add(cubeBodyMesh);
 
-  const cOff = HALF - 0.012;
+  const cOff = HALF - 0.010;
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       for (const sz of [-1, 1]) {
-        const corner = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.054, 0.054), sharedMats.metal);
+        const corner = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.040, 0.040), sharedMats.metal);
         corner.position.set(sx * cOff, sy * cOff, sz * cOff);
         cubeRoot.add(corner);
       }
@@ -2003,6 +2092,8 @@ function loadLevel(idx) {
   while (cubeRoot.children.length > 0) cubeRoot.remove(cubeRoot.children[0]);
   turntables = [];
   staticLinkVisuals = [];
+  startConduitMats = [];
+  startRingMat = null;
   crystalObjects = [];
   sideMeshingGears = [];
 
@@ -2024,23 +2115,93 @@ function loadLevel(idx) {
 
   buildCubeArchitecture();
 
-  // Start Veranda Balcony Platform (always upright horizontal deck for our human robot!)
+  // Exterior Start Veranda Porch (robot stands 100% OUTSIDE turntable wheels, beams, ladders & cranks!)
   const [sFace, sPort] = lvl.start;
-  const startFoot = portFootPos(sFace, sPort);
-  const startDeck = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.016, 0.072), sharedMats.walkway);
-  startDeck.position.copy(startFoot);
-  startDeck.position.y -= 0.008;
-  const startTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.030, 0.005, 16), sharedMats.metal);
-  startTrim.position.copy(startFoot);
-  startTrim.position.y += 0.002;
-  const startGlow = new THREE.Mesh(
-    new THREE.RingGeometry(0.018, 0.025, 18),
-    new THREE.MeshBasicMaterial({ color: 0xffe47a, side: THREE.DoubleSide })
-  );
-  startGlow.rotation.x = -Math.PI / 2;
-  startGlow.position.copy(startFoot);
-  startGlow.position.y += 0.005;
-  cubeRoot.add(startDeck, startTrim, startGlow);
+  const startPos = startBotPos(sFace, sPort);
+  const startPortPos = portFootPos(sFace, sPort);
+
+  function buildStartBalconyPorch(face, port, botStandPos) {
+    const g = new THREE.Group();
+    const b = FACE_BASIS[face];
+    const yaw = face === 'top' ? 0 : Math.atan2(b.n.x, b.n.z);
+
+    if (face !== 'top' && (port === 'S' || port === 'N')) {
+      // Deep protruding cantilevered balcony extending from cube wall (0) all the way past START_S_OUT!
+      const depth = START_S_OUT + 0.032; // 0.140m
+      const width = 0.076;
+      const yDeck = port === 'S' ? -PORT_R : PORT_R;
+      const wallAnchor = sideFacePt(face, 0, yDeck, 0);
+      g.position.copy(wallAnchor);
+      g.rotation.y = yaw;
+
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(width, 0.016, depth), sharedMats.walkway);
+      deck.position.set(0, -0.008, depth / 2);
+      deck.receiveShadow = true;
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(width + 0.006, 0.006, depth + 0.006), sharedMats.metal);
+      trim.position.set(0, -0.015, depth / 2);
+      // Underside support corbels
+      [-0.024, 0.024].forEach(cx => {
+        const corb = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.024, depth * 0.72), sharedMats.corbel);
+        corb.position.set(cx, -0.024, depth * 0.36);
+        g.add(corb);
+      });
+      // Glowing floor conduit leading from ladder foot to robot standing pad (Red -> Green)
+      const stripMat = new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.05 });
+      startConduitMats.push(stripMat);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.003, depth - 0.026), stripMat);
+      strip.position.set(0, 0.0015, depth / 2 - 0.004);
+      // Brass balustrade railing around left, right, and outer front edge of the start balcony!
+      const railH = 0.028;
+      [-width / 2 + 0.004, width / 2 - 0.004].forEach(rx => {
+        const sideRail = new THREE.Mesh(new THREE.BoxGeometry(0.0045, 0.0045, depth - 0.012), sharedMats.metal);
+        sideRail.position.set(rx, railH, depth / 2);
+        g.add(sideRail);
+        [0.025, depth * 0.58, depth - 0.006].forEach(rz => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0032, railH, 6), sharedMats.metal);
+          post.position.set(rx, railH / 2, rz);
+          g.add(post);
+        });
+      });
+      const frontRail = new THREE.Mesh(new THREE.BoxGeometry(width - 0.006, 0.0045, 0.0045), sharedMats.metal);
+      frontRail.position.set(0, railH, depth - 0.006);
+      g.add(deck, trim, strip, frontRail);
+    } else if (face !== 'top') {
+      // Side Veranda Start Porch extending outward past the turntable bezel (u from PORT_R to 0.218)
+      const uSign = port === 'E' ? 1 : -1;
+      const innerU = uSign * (PORT_R - 0.008);
+      const outerU = uSign * 0.218;
+      const pA = sideFacePt(face, innerU, ARM_DECK_Y, WALK_OUT);
+      const pB = sideFacePt(face, outerU, ARM_DECK_Y, WALK_OUT);
+      const ver = buildVerandaSegment(pA, pB, face, {});
+      if (ver.conduitMat) {
+        startConduitMats.push(ver.conduitMat);
+      }
+      // End rail closing the outer side of the start porch
+      const endPos = sideFacePt(face, outerU, ARM_DECK_Y, WALK_OUT);
+      g.position.copy(endPos);
+      g.rotation.y = yaw;
+      const endRail = new THREE.Mesh(new THREE.BoxGeometry(0.0045, 0.0045, 0.060), sharedMats.metal);
+      endRail.position.set(0, 0.030, 0);
+      [-0.026, 0.026].forEach(rz => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0032, 0.030, 6), sharedMats.metal);
+        post.position.set(0, 0.015, rz);
+        g.add(post);
+      });
+      g.add(endRail);
+    }
+
+    // Glowing golden brass standing pad directly beneath the robot's boots
+    const startTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.004, 16), sharedMats.metal);
+    startTrim.position.copy(botStandPos);
+    startTrim.position.y += 0.002;
+    startRingMat = new THREE.MeshBasicMaterial({ color: 0xff3b47, side: THREE.DoubleSide });
+    const startGlow = new THREE.Mesh(new THREE.RingGeometry(0.017, 0.024, 18), startRingMat);
+    startGlow.rotation.x = -Math.PI / 2;
+    startGlow.position.copy(botStandPos);
+    startGlow.position.y += 0.005;
+    cubeRoot.add(g, startTrim, startGlow);
+  }
+  buildStartBalconyPorch(sFace, sPort, startPos);
 
   // Turntables
   lvl.turntables.forEach((spec, tIdx) => {
@@ -2078,9 +2239,9 @@ function loadLevel(idx) {
   portalObj = buildPortalGateway(lvl.portal[0], lvl.portal[1], portalApproachDir);
   cubeRoot.add(portalObj.group);
 
-  // Humanoid Clockwork Bot standing upright on the Start Veranda!
+  // Humanoid Clockwork Bot standing upright OUTSIDE on the Start Veranda Porch!
   botObj = buildHumanoidClockworkBot();
-  botObj.root.position.copy(startFoot);
+  botObj.root.position.copy(startPos);
   if (sFace !== 'top') {
     const outN = FACE_BASIS[sFace].n;
     botObj.root.rotation.y = Math.atan2(outN.x, outN.z);
@@ -2172,32 +2333,26 @@ function buildTurntableTraversalSegments(tt, pA, pB) {
   }
 
   // Standard Straight / Elbow / Tee side turntable
+  // Slim vertical ladders sit at wall offset 0.026; horizontal verandas carry the robot at WALK_OUT (0.054),
+  // so the robot walks cleanly in front of vertical arms with zero wall pass-through!
   const segs = [];
   const centerWalk  = sideFacePt(face, 0, ARM_DECK_Y, WALK_OUT);
   const centerClimb = sideFacePt(face, 0, ARM_DECK_Y, CLIMB_OUT);
 
   if (isHorizA && isHorizB) {
-    // Pure horizontal veranda walk straight across!
+    // Pure horizontal veranda walk cleanly in front of any upward/downward ladder arm!
     segs.push({ kind: 'walk', from: posA, to: posB });
   } else if (!isHorizA && !isHorizB) {
-    // Pure vertical ladder climb straight up or down!
-    const cA = sideFacePt(face, 0, posA.y, CLIMB_OUT);
-    const cB = sideFacePt(face, 0, posB.y, CLIMB_OUT);
-    segs.push({ kind: 'walk',  from: posA, to: cA });
-    segs.push({ kind: 'climb', from: cA,   to: cB, wallNormal: n });
-    segs.push({ kind: 'walk',  from: cB,   to: posB });
+    // Pure vertical ladder climb straight up or down at CLIMB_OUT!
+    segs.push({ kind: 'climb', from: posA, to: posB, wallNormal: n });
   } else if (isHorizA && !isHorizB) {
-    // Horizontal veranda walk to center -> turn & climb vertical ladder to N or S!
-    const cB = sideFacePt(face, 0, posB.y, CLIMB_OUT);
+    // Walk horizontally along veranda to center -> face wall ladder at CLIMB_OUT -> climb!
     segs.push({ kind: 'walk',  from: posA,        to: centerWalk });
     segs.push({ kind: 'walk',  from: centerWalk,  to: centerClimb });
-    segs.push({ kind: 'climb', from: centerClimb, to: cB, wallNormal: n });
-    segs.push({ kind: 'walk',  from: cB,          to: posB });
+    segs.push({ kind: 'climb', from: centerClimb, to: posB, wallNormal: n });
   } else {
-    // Vertical ladder climb from N or S to center -> step onto horizontal veranda & walk to E or W!
-    const cA = sideFacePt(face, 0, posA.y, CLIMB_OUT);
-    segs.push({ kind: 'walk',  from: posA,        to: cA });
-    segs.push({ kind: 'climb', from: cA,          to: centerClimb, wallNormal: n });
+    // Climb wall ladder to center -> step onto horizontal veranda deck -> walk to E or W!
+    segs.push({ kind: 'climb', from: posA,        to: centerClimb, wallNormal: n });
     segs.push({ kind: 'walk',  from: centerClimb, to: centerWalk });
     segs.push({ kind: 'walk',  from: centerWalk,  to: posB });
   }
@@ -2215,6 +2370,13 @@ function buildFullHumanRoute(startK, portalK, parent) {
   chain.reverse();
 
   const allSegs = [];
+  // Step cleanly from exterior Start Porch onto the first port!
+  const [stFace, stPort] = LEVELS[currentLevelIdx].start;
+  const stOuter = startBotPos(stFace, stPort);
+  const stPortPt = portFootPos(stFace, stPort);
+  if (stOuter.distanceTo(stPortPt) > 0.003) {
+    allSegs.push({ kind: 'walk', from: stOuter, to: stPortPt });
+  }
   for (let i = 0; i < chain.length - 1; i++) {
     const [fA, pA] = chain[i].split(':');
     const [fB, pB] = chain[i + 1].split(':');
@@ -2257,33 +2419,52 @@ function evaluateCircuit(silent = false) {
     }
   }
 
+  const setPathMat = (mat, isGreen) => {
+    if (!mat) return;
+    mat.color.setHex(isGreen ? 0x36ff7a : 0xff3b47);
+    mat.emissive.setHex(isGreen ? 0x00d94b : 0xd61824);
+    mat.emissiveIntensity = isGreen ? 1.55 : 1.05;
+  };
+
+  const startConnected = visited.size > 1;
+  startConduitMats.forEach(m => setPathMat(m, startConnected));
+  if (startRingMat) startRingMat.color.setHex(startConnected ? 0x36ff7a : 0xff3b47);
+
   turntables.forEach(tt => {
     const f = tt.spec.face;
-    let ttPowered = false;
+    const activeEdges = getTurntablePortEdges(tt.spec.type, tt.step);
+    const activePorts = new Set();
+    activeEdges.forEach(([a, b]) => { activePorts.add(a); activePorts.add(b); });
+
     PORT_ORDER.forEach(p => {
-      const isLit = visited.has(nodeKey(f, p));
-      if (isLit) ttPowered = true;
-      tt.portMats[p].color.setHex(isLit ? 0xffe47a : 0x5c6878);
-      tt.portMats[p].emissive.setHex(isLit ? 0xe59c18 : 0x000000);
-      tt.portMats[p].emissiveIntensity = isLit ? 1.4 : 0;
+      const isLit = visited.has(nodeKey(f, p)) && activePorts.has(p);
+      tt.portMats[p].color.setHex(isLit ? 0x4dff88 : 0xff4d58);
+      tt.portMats[p].emissive.setHex(isLit ? 0x00cc44 : 0xa8121c);
+      tt.portMats[p].emissiveIntensity = isLit ? 1.45 : 0.75;
     });
-    tt.powered = ttPowered;
-    tt.conduitMat.color.setHex(ttPowered ? 0x9cf8ff : 0x3b4d63);
-    tt.conduitMat.emissive.setHex(ttPowered ? 0x26d0ff : 0x000000);
-    tt.conduitMat.emissiveIntensity = ttPowered ? 1.5 : 0;
+
+    if (tt.spec.type === 'double_elbow') {
+      const [a1, b1] = activeEdges[0];
+      const [a2, b2] = activeEdges[1];
+      const litA = visited.has(nodeKey(f, a1)) && visited.has(nodeKey(f, b1));
+      const litB = visited.has(nodeKey(f, a2)) && visited.has(nodeKey(f, b2));
+      tt.powered = litA || litB;
+      setPathMat(tt.conduitMat, litA);
+      setPathMat(tt.conduitMatB, litB);
+    } else {
+      const ttPowered = activeEdges.some(([a, b]) => visited.has(nodeKey(f, a)) && visited.has(nodeKey(f, b)));
+      tt.powered = ttPowered;
+      setPathMat(tt.conduitMat, ttPowered);
+    }
   });
 
   staticLinkVisuals.forEach(sl => {
     const lit = visited.has(sl.keyA) && visited.has(sl.keyB);
-    sl.conduits.forEach(m => {
-      m.color.setHex(lit ? 0x9cf8ff : 0x3b4d63);
-      m.emissive.setHex(lit ? 0x26d0ff : 0x000000);
-      m.emissiveIntensity = lit ? 1.45 : 0;
-    });
+    sl.conduits.forEach(m => setPathMat(m, lit));
     sl.lanterns.forEach(m => {
-      m.color.setHex(lit ? 0xfff0a6 : 0x526478);
-      m.emissive.setHex(lit ? 0xffb833 : 0x000000);
-      m.emissiveIntensity = lit ? 1.8 : 0;
+      m.color.setHex(lit ? 0x7aff9c : 0xff5a66);
+      m.emissive.setHex(lit ? 0x16d956 : 0xb81822);
+      m.emissiveIntensity = lit ? 1.8 : 0.9;
     });
   });
 
@@ -2292,28 +2473,28 @@ function evaluateCircuit(silent = false) {
     const nowOn = visited.has(cr.key);
     if (nowOn && !cr.powered && !silent) {
       playCrystalChime(ci);
-      spawnMiniSparks(cr.gem.getWorldPosition(new THREE.Vector3()), 0xffe47a, 24);
+      spawnMiniSparks(cr.gem.getWorldPosition(new THREE.Vector3()), 0x4dff88, 24);
       if (activeGrab?.controller) pulseHaptics(activeGrab.controller, 0.55, 35);
     }
     cr.powered = nowOn;
     if (nowOn) cCount++;
-    cr.gemMat.color.setHex(nowOn ? 0x7ef9ff : 0x647891);
-    cr.gemMat.emissive.setHex(nowOn ? 0x00d9ff : 0x162436);
-    cr.gemMat.emissiveIntensity = nowOn ? 1.8 : 0.3;
+    cr.gemMat.color.setHex(nowOn ? 0x4dff88 : 0xff4d58);
+    cr.gemMat.emissive.setHex(nowOn ? 0x00d94b : 0xb51824);
+    cr.gemMat.emissiveIntensity = nowOn ? 1.85 : 0.75;
+    cr.halo.material.color.setHex(0x4dff88);
     cr.halo.material.opacity = nowOn ? 0.9 : 0;
-    if (cr.conduitMat) {
-      cr.conduitMat.color.setHex(nowOn ? 0xffe47a : 0x3b4d63);
-      cr.conduitMat.emissive.setHex(nowOn ? 0xffb833 : 0x000000);
-      cr.conduitMat.emissiveIntensity = nowOn ? 1.5 : 0;
-    }
+    setPathMat(cr.conduitMat, nowOn);
   });
   poweredCrystals = cCount;
 
   const allCrystalsLit = cCount === crystalObjects.length;
   const portalLit = visited.has(portalK);
   if (portalObj) {
-    portalObj.swirlMat.opacity = (allCrystalsLit && portalLit) ? 1.0 : (allCrystalsLit ? 0.72 : 0.35);
-    portalObj.keystone.material.emissiveIntensity = allCrystalsLit ? 1.6 : 0.3;
+    const unlocked = allCrystalsLit && portalLit;
+    portalObj.swirlMat.opacity = unlocked ? 1.0 : (allCrystalsLit ? 0.65 : 0.35);
+    portalObj.keystone.material.color.setHex(unlocked ? 0x4dff88 : 0xff4d58);
+    portalObj.keystone.material.emissive.setHex(unlocked ? 0x00d94b : 0xc81824);
+    portalObj.keystone.material.emissiveIntensity = unlocked ? 1.8 : 0.85;
   }
 
   const status = document.getElementById('status-bar');
@@ -2449,8 +2630,8 @@ for (let i = 0; i < 2; i++) {
   ));
 
   ctrl.addEventListener('connected', e => { ctrl.userData.inputSource = e.data; });
-  ctrl.addEventListener('selectstart', () => onVRStart(ctrl));
-  ctrl.addEventListener('squeezestart', () => onVRStart(ctrl));
+  ctrl.addEventListener('selectstart', () => onVRStart(ctrl, false));
+  ctrl.addEventListener('squeezestart', () => onVRStart(ctrl, true));
   ctrl.addEventListener('selectend', () => onVREnd(ctrl));
   ctrl.addEventListener('squeezeend', () => onVREnd(ctrl));
   controllers.push(ctrl);
@@ -2471,19 +2652,22 @@ function getCtrlRay(ctrl) {
   return raycaster;
 }
 
-function onVRStart(ctrl) {
+function onVRStart(ctrl, isGrip = false) {
   ensureAudio();
   const rc = getCtrlRay(ctrl);
 
-  const bHits = rc.intersectObjects(vrButtons, false);
-  if (bHits.length > 0) {
-    bHits[0].object.userData.onClick();
-    pulseHaptics(ctrl, 0.5, 25);
-    return;
+  if (!isGrip) {
+    const bHits = rc.intersectObjects(vrButtons, false);
+    if (bHits.length > 0) {
+      bHits[0].object.userData.onClick();
+      pulseHaptics(ctrl, 0.5, 25);
+      return;
+    }
   }
 
   const wPos = ctrl.getWorldPosition(new THREE.Vector3());
 
+  // Direct hand proximity on a turntable wheel/crank works with BOTH Trigger & Grip!
   if (!levelSolved) {
     for (let i = 0; i < turntables.length; i++) {
       const tt = turntables[i];
@@ -2499,6 +2683,18 @@ function onVRStart(ctrl) {
         return;
       }
     }
+  }
+
+  // Side Grip button (Squeeze) anywhere else lets the player freely drag/move the whole cube closer, farther, higher or lower!
+  if (isGrip) {
+    activeGrab = { type: 'vr', kind: 'move_cube', controller: ctrl, prevPos: wPos.clone() };
+    playGearClack(490, 0.12);
+    pulseHaptics(ctrl, 0.35, 18);
+    return;
+  }
+
+  // Trigger laser ray grab on turntables
+  if (!levelSolved) {
     const tHits = rc.intersectObjects(turntables.map(t => t.hitMesh), false);
     if (tHits.length > 0) {
       const tIdx = tHits[0].object.userData.turntableIdx;
@@ -2516,6 +2712,7 @@ function onVRStart(ctrl) {
     }
   }
 
+  // Trigger on cube body spins the cube orientation
   const cHits = rc.intersectObject(cubeBodyMesh, false);
   if (cHits.length > 0 || wPos.distanceTo(dioramaAnchor.position) < 0.48) {
     activeGrab = { type: 'vr', kind: 'cube', controller: ctrl, prevPos: wPos.clone() };
@@ -2644,6 +2841,8 @@ document.getElementById('btn-next').onclick = () => loadLevel((currentLevelIdx +
 document.getElementById('btn-reset').onclick = () => loadLevel(currentLevelIdx);
 document.getElementById('btn-spin-l').onclick = () => { targetCubeYaw -= Math.PI / 2; playGearClack(310); };
 document.getElementById('btn-spin-r').onclick = () => { targetCubeYaw += Math.PI / 2; playGearClack(310); };
+document.getElementById('btn-closer').onclick = () => adjustReach(-0.08);
+document.getElementById('btn-farther').onclick = () => adjustReach(0.08);
 document.getElementById('btn-view').onclick = () => resetCubeView();
 document.getElementById('btn-seated').onclick = () => setComfortMode('seated');
 document.getElementById('btn-standing').onclick = () => setComfortMode('standing');
@@ -2842,11 +3041,26 @@ renderer.setAnimationLoop(() => {
     camera.lookAt(dioramaAnchor.position);
   } else {
     controllers.forEach(c => {
-      const axes = c.userData?.inputSource?.gamepad?.axes;
-      if (axes && axes.length >= 4) {
-        if (Math.abs(axes[2]) > 0.2) targetCubeYaw += axes[2] * dt * 2.0;
-        if (Math.abs(axes[3]) > 0.2) targetCubePitch = THREE.MathUtils.clamp(targetCubePitch + axes[3] * dt * 1.5, -0.75, 0.95);
+      const src = c.userData?.inputSource;
+      const gp = src?.gamepad;
+      if (!gp) return;
+      const handed = src.handedness;
+      const axes = gp.axes || [];
+      if (axes.length >= 4) {
+        if (handed === 'left') {
+          // Left Stick: Up/Down moves cube Farther/Closer; Left/Right spins Yaw
+          if (Math.abs(axes[3]) > 0.18) adjustReach(-axes[3] * dt * 0.48, true);
+          if (Math.abs(axes[2]) > 0.2) targetCubeYaw += axes[2] * dt * 2.0;
+        } else {
+          // Right Stick: Left/Right spins Yaw; Up/Down tilts Pitch
+          if (Math.abs(axes[2]) > 0.2) targetCubeYaw += axes[2] * dt * 2.0;
+          if (Math.abs(axes[3]) > 0.2) targetCubePitch = THREE.MathUtils.clamp(targetCubePitch + axes[3] * dt * 1.5, -0.75, 0.95);
+        }
       }
+      // Face buttons A/X (buttons[4]) = Pull Closer; B/Y (buttons[5]) = Push Farther
+      const btns = gp.buttons || [];
+      if (btns[4]?.pressed) adjustReach(-dt * 0.45, true);
+      if (btns[5]?.pressed) adjustReach(dt * 0.45, true);
     });
     vrButtons.forEach(b => b.userData.draw(false, b.userData.label));
     controllers.forEach(c => {
@@ -2868,6 +3082,18 @@ renderer.setAnimationLoop(() => {
       activeGrab.prevAngle = curr;
       activeGrab.totalDrag += Math.abs(delta);
       rotateTurntableContinuous(activeGrab.tIdx, delta);
+    } else if (activeGrab.kind === 'move_cube') {
+      // Side Grip drag: freely move the entire floating diorama closer, farther, higher, or lower!
+      const wp = activeGrab.controller.getWorldPosition(tmpVec);
+      const moveDelta = wp.clone().sub(activeGrab.prevPos);
+      activeGrab.prevPos.copy(wp);
+      dioramaAnchor.position.add(moveDelta);
+      dioramaAnchor.position.y = THREE.MathUtils.clamp(dioramaAnchor.position.y, 0.68, 1.9);
+      const xrCam = renderer.xr.getCamera();
+      const camPos = xrCam.getWorldPosition(new THREE.Vector3());
+      const flatDist = Math.hypot(dioramaAnchor.position.x - camPos.x, dioramaAnchor.position.z - camPos.z);
+      vrReachDist = THREE.MathUtils.clamp(flatDist, 0.24, 1.15);
+      updateVRStatusCard();
     } else if (activeGrab.kind === 'cube') {
       const wp = activeGrab.controller.getWorldPosition(tmpVec);
       const dx = wp.x - activeGrab.prevPos.x;
@@ -2892,6 +3118,15 @@ renderer.setAnimationLoop(() => {
         });
       }
       tt.wheel.rotation.z = tt.angle;
+    }
+    // Smoothly unfold horizontal veranda leaves and fold vertical arms flat into slim wall ladders!
+    if (tt.foldingLeaves && tt.foldingLeaves.length > 0) {
+      tt.foldingLeaves.forEach(leaf => {
+        const worldAng = tt.angle + leaf.localAng;
+        const hFactor = Math.pow(Math.abs(Math.cos(worldAng)), 4);
+        leaf.mesh.visible = hFactor > 0.04;
+        leaf.mesh.scale.z = Math.max(0.01, hFactor);
+      });
     }
     const isHot = (activeGrab?.kind === 'turntable' && activeGrab.tIdx === idx) || hoveredTT === idx;
     tt.arrowMat.opacity += ((isHot && !levelSolved ? 0.85 : 0) - tt.arrowMat.opacity) * Math.min(1, dt * 12);
