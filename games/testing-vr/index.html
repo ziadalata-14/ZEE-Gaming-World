@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manhattan Block VR — NYC Fire-Escape Puzzle</title>
+<title>Manhattan Block VR — Grand NYC Fire-Escape Edition</title>
 <style>
   :root {
-    --panel: rgba(18, 20, 28, 0.90);
+    --panel: rgba(16, 19, 28, 0.90);
     --gold: #f0c36d;
     --cyan: #6ef3ff;
     --green: #38ff7a;
@@ -29,10 +29,10 @@
     border: 1px solid rgba(240, 195, 109, 0.5);
     border-radius: 16px;
     padding: 14px 16px;
-    width: 356px;
+    width: 358px;
     max-width: calc(100vw - 28px);
     backdrop-filter: blur(10px);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
   }
   #hud.collapsed { display: none; }
   .brand-row {
@@ -93,7 +93,7 @@
 
   #top-right {
     position: fixed; top: 14px; right: 14px; z-index: 25;
-    display: flex; gap: 7px;
+    display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end;
   }
 
   #controls-hint {
@@ -103,6 +103,17 @@
     padding: 7px 15px; border-radius: 999px; font-size: 12px; color: #e8e0cf;
     pointer-events: none; white-space: nowrap;
   }
+
+  #cinematic-pill {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 30;
+    display: none;
+    background: rgba(18, 28, 22, 0.90);
+    border: 1.5px solid #38ff7a;
+    color: #8affb2; padding: 7px 16px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.5px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  #cinematic-pill.show { display: block; }
 
   #level-modal {
     position: fixed; inset: 0; z-index: 40;
@@ -138,22 +149,22 @@
   .lvl-item-meta { font-size: 10.5px; color: #a8b1c4; margin-top: 3px; }
 
   #victory-banner {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
     z-index: 35; display: none;
-    background: rgba(18, 22, 32, 0.95);
+    background: rgba(18, 22, 32, 0.94);
     border: 2px solid var(--gold);
-    border-radius: 20px; padding: 24px 28px; text-align: center;
+    border-radius: 20px; padding: 18px 24px; text-align: center;
     width: 370px; max-width: calc(100vw - 32px);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
   }
-  #victory-banner.show { display: block; animation: popIn 0.35s ease; }
-  @keyframes popIn {
-    from { opacity: 0; transform: translate(-50%, -44%) scale(0.92); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #victory-banner.show { display: block; animation: popUp 0.35s ease; }
+  @keyframes popUp {
+    from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
   }
-  #victory-banner h2 { color: var(--gold); font-size: 24px; margin-bottom: 6px; }
-  #victory-stars { font-size: 32px; color: #ffd44d; letter-spacing: 6px; margin: 8px 0; }
-  #victory-stats { font-size: 13.5px; color: #d5d9e4; margin-bottom: 16px; line-height: 1.5; }
+  #victory-banner h2 { color: var(--gold); font-size: 22px; margin-bottom: 4px; }
+  #victory-stars { font-size: 30px; color: #ffd44d; letter-spacing: 6px; margin: 5px 0; }
+  #victory-stats { font-size: 13px; color: #d5d9e4; margin-bottom: 14px; line-height: 1.45; }
   .vic-actions { display: flex; gap: 10px; justify-content: center; }
 </style>
 <script type="importmap">
@@ -167,8 +178,11 @@
 </head>
 <body>
 
+<div id="cinematic-pill">🎥 FOLLOWING CHARACTER — HANDS-FREE SIDE VIEW</div>
+
 <div id="top-right">
   <button class="btn" id="btn-levels">☰ Stages (12)</button>
+  <button class="btn active" id="btn-follow">🎥 Auto-Follow: ON</button>
   <button class="btn" id="btn-mood">🌆 Twilight Loft</button>
   <button class="btn" id="btn-toggle-hud">Hide UI</button>
 </div>
@@ -178,12 +192,12 @@
     <h1>Manhattan Block VR</h1>
     <span class="stars-badge" id="hud-total-stars">★ 0/36</span>
   </div>
-  <div id="level-title">Stage 1 / 12 — First Fire Escape</div>
-  <div id="level-desc">Twist the brass fire-escape wheel to align the diagonal outside stairs and reach the rooftop water-tower portal.</div>
+  <div id="level-title">Stage 1 / 12 — Lower East Fire Escape</div>
+  <div id="level-desc">Twist the brass fire-escape wheels to connect the stairs and verandas up to the rooftop water-tower portal.</div>
   <div class="stats-grid">
     <div class="stat-box">
       <div class="stat-label">Moves</div>
-      <div class="stat-val" id="stat-moves">0 / 2</div>
+      <div class="stat-val" id="stat-moves">0 / 7</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">Power Boxes</div>
@@ -216,7 +230,7 @@
   </div>
 </div>
 
-<div id="controls-hint">Drag or tap any brass wheel/skybridge • VR: Left Stick / A-B / Grip moves block • Right Stick rotates</div>
+<div id="controls-hint">Drag or tap any brass wheel/skybridge • Camera auto-flies to follow your robot when solved!</div>
 
 <div id="level-modal">
   <div class="modal-card">
@@ -231,7 +245,7 @@
 <div id="victory-banner">
   <h2 id="vic-title">Block Powered!</h2>
   <div id="victory-stars">★★★</div>
-  <div id="victory-stats">Moves: 2 (Par 2) • Time: 0:11</div>
+  <div id="victory-stats">Moves: 6 (Par 7) • Time: 0:18</div>
   <div class="vic-actions">
     <button class="btn" id="vic-replay">↻ Replay</button>
     <button class="btn primary" id="vic-next">Next Stage ▶</button>
@@ -245,7 +259,7 @@ import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFa
 import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
 
 // =========================================================================
-// 1. PROCEDURAL WEB AUDIO (Iron clanks, stair treads, veranda boots, chimes)
+// 1. PROCEDURAL WEB AUDIO ENGINE
 // =========================================================================
 let audioCtx = null;
 function ensureAudio() {
@@ -296,16 +310,16 @@ function playPowerBoxChime(idx = 0) {
 function playPortalUnlock() {
   try {
     ensureAudio();
-    [440, 554.37, 659.25, 880].forEach((f, i) => {
-      const now = audioCtx.currentTime + i * 0.06;
+    [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
+      const now = audioCtx.currentTime + i * 0.065;
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(f, now);
       g.gain.setValueAtTime(0.15, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
       osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.48);
+      osc.start(now); osc.stop(now + 0.52);
     });
   } catch (e) {}
 }
@@ -322,7 +336,6 @@ function playStepSound(mode = 'walk', stepIdx = 0) {
       osc.frequency.exponentialRampToValueAtTime(420, now + 0.035);
       g.gain.setValueAtTime(0.09, now);
     } else if (mode === 'stair') {
-      // Crisp wrought-iron NYC fire-escape stair clang
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(stepIdx % 2 === 0 ? 520 : 580, now);
       osc.frequency.exponentialRampToValueAtTime(210, now + 0.042);
@@ -339,6 +352,36 @@ function playStepSound(mode = 'walk', stepIdx = 0) {
   } catch (e) {}
 }
 
+function playFireworkPop(pitch = 160) {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    // Crisp celebratory pop + sparkle shimmer
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+    g.gain.setValueAtTime(0.24, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.18);
+
+    // Shimmer noise burst
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.25);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.28));
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(0.14, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    src.connect(ng); ng.connect(audioCtx.destination);
+    src.start(now);
+  } catch (e) {}
+}
+
 function playVictoryFanfare() {
   try {
     ensureAudio();
@@ -349,9 +392,9 @@ function playVictoryFanfare() {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(f, now);
       g.gain.setValueAtTime(0.18, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
       osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.76);
+      osc.start(now); osc.stop(now + 0.82);
     });
   } catch (e) {}
 }
@@ -373,15 +416,15 @@ function fmtTime(sec) {
 }
 
 // =========================================================================
-// 2. HIGH-DETAIL PROCEDURAL NYC ARCHITECTURAL TEXTURES
+// 2. HIGH-RESOLUTION PROCEDURAL NYC ARCHITECTURAL TEXTURES (4 & 5 STORIES!)
 // =========================================================================
-function createNYCFacadeTexture(style = 'brick', floors = 3, seed = 1) {
-  const W = 512, H = floors === 2 ? 640 : 960;
+function createNYCFacadeTexture(style = 'brick', floors = 4, seed = 1) {
+  const storyCount = floors + 1; // 5 stories for tall (floors=4), 4 stories for mid (floors=3)
+  const W = 512, H = storyCount * 224;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
-  // Emissive map canvas so apartment windows glow warmly in Twilight!
   const ce = document.createElement('canvas');
   ce.width = W; ce.height = H;
   const ectx = ce.getContext('2d');
@@ -391,135 +434,146 @@ function createNYCFacadeTexture(style = 'brick', floors = 3, seed = 1) {
   const isLimestone = style === 'limestone';
   const isBrick2 = style === 'brick2';
 
-  // 1. Base Masonry Pattern
+  // 1. Rich Masonry Wall
   if (isLimestone) {
-    ctx.fillStyle = '#c8b699';
+    ctx.fillStyle = '#cbb99d';
     ctx.fillRect(0, 0, W, H);
-    const blockH = 32, blockW = 64;
+    const blockH = 28, blockW = 64;
     for (let r = 0; r < H / blockH; r++) {
       const ox = (r % 2) * (blockW / 2);
       for (let col = -1; col <= W / blockW + 1; col++) {
-        const shade = ((r * 17 + col * 31 + seed * 7) % 15) - 7;
-        ctx.fillStyle = `rgb(${202 + shade}, ${184 + shade}, ${156 + shade})`;
+        const shade = ((r * 17 + col * 31 + seed * 7) % 16) - 8;
+        ctx.fillStyle = `rgb(${205 + shade}, ${188 + shade}, ${160 + shade})`;
         ctx.fillRect(col * blockW + ox, r * blockH, blockW - 2, blockH - 2);
-        ctx.strokeStyle = 'rgba(95, 80, 62, 0.35)';
+        ctx.strokeStyle = 'rgba(85, 70, 52, 0.34)';
         ctx.lineWidth = 2;
         ctx.strokeRect(col * blockW + ox, r * blockH, blockW - 1, blockH - 1);
       }
     }
   } else {
-    // Classic NYC Red/Terracotta Brick Tenement
-    ctx.fillStyle = isBrick2 ? '#7c3f2e' : '#8a4030';
+    ctx.fillStyle = isBrick2 ? '#783c2b' : '#853c2c';
     ctx.fillRect(0, 0, W, H);
-    const bH = 14, bW = 32;
+    const bH = 12, bW = 28;
     for (let r = 0; r < H / bH; r++) {
       const ox = (r % 2) * (bW / 2);
       for (let col = -1; col <= W / bW + 1; col++) {
-        const hash = (r * 23 + col * 41 + seed * 13) % 24;
-        const dr = hash - 12;
-        const baseR = isBrick2 ? 142 : 154;
-        const baseG = isBrick2 ? 70 : 66;
-        const baseB = isBrick2 ? 52 : 48;
+        const hash = (r * 23 + col * 41 + seed * 13) % 26;
+        const dr = hash - 13;
+        const baseR = isBrick2 ? 140 : 156;
+        const baseG = isBrick2 ? 68 : 65;
+        const baseB = isBrick2 ? 50 : 47;
         ctx.fillStyle = `rgb(${baseR + dr}, ${baseG + Math.floor(dr * 0.5)}, ${baseB + Math.floor(dr * 0.4)})`;
         ctx.fillRect(col * bW + ox + 1, r * bH + 1, bW - 2, bH - 2);
       }
     }
   }
 
-  // Subtle grime & weathering gradient near base and cornice
+  // Stone corner quoins on left & right facade edges (signature Manhattan tenement detail!)
+  const quoinCol = isLimestone ? '#b49e7e' : '#b29e84';
+  for (let y = 0; y < H; y += 36) {
+    const qw = (Math.floor(y / 36) % 2 === 0) ? 26 : 16;
+    ctx.fillStyle = quoinCol;
+    ctx.fillRect(0, y, qw, 32);
+    ctx.fillRect(W - qw, y, qw, 32);
+    ctx.strokeStyle = 'rgba(40, 28, 18, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, y, qw, 32);
+    ctx.strokeRect(W - qw, y, qw, 32);
+  }
+
+  // Weathering gradient
   const grime = ctx.createLinearGradient(0, 0, 0, H);
-  grime.addColorStop(0, 'rgba(20, 14, 10, 0.25)');
-  grime.addColorStop(0.12, 'rgba(0,0,0,0)');
-  grime.addColorStop(0.82, 'rgba(0,0,0,0)');
-  grime.addColorStop(1, 'rgba(22, 16, 12, 0.38)');
+  grime.addColorStop(0, 'rgba(18, 12, 8, 0.30)');
+  grime.addColorStop(0.10, 'rgba(0,0,0,0)');
+  grime.addColorStop(0.84, 'rgba(0,0,0,0)');
+  grime.addColorStop(1, 'rgba(20, 15, 10, 0.42)');
   ctx.fillStyle = grime;
   ctx.fillRect(0, 0, W, H);
 
-  // Stone corner quoins & floor belt courses
-  ctx.fillStyle = isLimestone ? '#b39e80' : '#a8967d';
-  const storyCount = floors + 1; // ground + upper stories
+  // Horizontal stone string courses between stories
   for (let s = 1; s < storyCount; s++) {
     const by = Math.floor(H * (1 - s / storyCount));
+    ctx.fillStyle = isLimestone ? '#b59f80' : '#ab987d';
     ctx.fillRect(0, by - 5, W, 10);
-    ctx.fillStyle = 'rgba(30,22,15,0.35)';
+    ctx.fillStyle = 'rgba(25,18,12,0.4)';
     ctx.fillRect(0, by + 5, W, 4);
-    ctx.fillStyle = isLimestone ? '#b39e80' : '#a8967d';
   }
-  // Ground-floor stone base wainscoting
+
+  // Ground-floor dressed stone base
   const gfY = Math.floor(H * (1 - 1 / storyCount));
-  ctx.fillStyle = isLimestone ? 'rgba(130, 114, 92, 0.35)' : 'rgba(115, 102, 88, 0.45)';
+  ctx.fillStyle = isLimestone ? 'rgba(130, 114, 92, 0.32)' : 'rgba(122, 108, 92, 0.46)';
   ctx.fillRect(0, gfY, W, H - gfY);
 
-  // 2. Classic NYC Sash Apartment Windows (3 columns × storyCount rows)
-  const cols = [98, 256, 414];
+  // 2. Classic 4-Column NYC Sash Apartment Windows (matching concept images!)
+  const cols = [84, 198, 314, 428];
   for (let s = 0; s < storyCount; s++) {
     const rowTop = Math.floor(H * (1 - (s + 1) / storyCount));
     const rowH = Math.floor(H / storyCount);
-    const winW = 78, winH = Math.floor(rowH * 0.56);
-    const winY = rowTop + Math.floor((rowH - winH) * 0.48);
+    const winW = 66, winH = Math.floor(rowH * 0.58);
+    const winY = rowTop + Math.floor((rowH - winH) * 0.50);
 
     cols.forEach((cx, ci) => {
-      // Ground floor center = recessed arched apartment double-door entrance!
+      // Ground floor center two bays = recessed brownstone entrance doorway
       if (s === 0 && ci === 1) {
-        const dW = 92, dH = Math.floor(rowH * 0.78);
-        const dX = cx - dW / 2, dY = H - dH;
-        ctx.fillStyle = '#9e8d74';
-        ctx.fillRect(dX - 10, dY - 12, dW + 20, dH + 12);
-        ctx.fillStyle = '#25382f';
+        const dW = 86, dH = Math.floor(rowH * 0.80);
+        const dX = 256 - dW / 2, dY = H - dH;
+        ctx.fillStyle = '#9c8b72';
+        ctx.fillRect(dX - 10, dY - 14, dW + 20, dH + 14);
+        ctx.fillStyle = '#24352d';
         ctx.fillRect(dX, dY, dW, dH);
         ctx.fillStyle = '#3b2416';
-        ctx.fillRect(dX + 6, dY + 14, dW / 2 - 9, dH - 14);
-        ctx.fillRect(dX + dW / 2 + 3, dY + 14, dW / 2 - 9, dH - 14);
-        // Warm transom glass above door
-        ctx.fillStyle = '#ffcf78';
-        ctx.fillRect(dX + 8, dY + 4, dW - 16, 10);
-        ectx.fillStyle = '#ffba52';
-        ectx.fillRect(dX + 8, dY + 4, dW - 16, 10);
+        ctx.fillRect(dX + 6, dY + 18, dW / 2 - 9, dH - 18);
+        ctx.fillRect(dX + dW / 2 + 3, dY + 18, dW / 2 - 9, dH - 18);
+        // Glowing glass transom
+        ctx.fillStyle = '#ffd078';
+        ctx.fillRect(dX + 8, dY + 5, dW - 16, 11);
+        ectx.fillStyle = '#ffb84d';
+        ectx.fillRect(dX + 8, dY + 5, dW - 16, 11);
         return;
       }
+      if (s === 0 && ci === 2) return; // covered by wide center doorway
 
       const x = cx - winW / 2;
-      // Stone lintel & sill
-      ctx.fillStyle = isLimestone ? '#dfd0b8' : '#b8a58b';
-      ctx.fillRect(x - 10, winY - 14, winW + 20, 14);
-      ctx.fillRect(x - 8, winY + winH, winW + 16, 11);
-      ctx.fillStyle = 'rgba(20,15,10,0.4)';
-      ctx.fillRect(x - 8, winY + winH + 11, winW + 16, 5);
+      // Decorative stone lintel & bracketed sill
+      ctx.fillStyle = isLimestone ? '#e2d3bc' : '#baa78d';
+      ctx.fillRect(x - 8, winY - 14, winW + 16, 14);
+      ctx.fillRect(x - 6, winY + winH, winW + 12, 10);
+      ctx.fillStyle = 'rgba(20,14,10,0.42)';
+      ctx.fillRect(x - 6, winY + winH + 10, winW + 12, 4);
 
-      // Outer dark wooden sash frame
-      ctx.fillStyle = '#1f2622';
+      // Dark wood window casing
+      ctx.fillStyle = '#1e2521';
       ctx.fillRect(x, winY, winW, winH);
 
-      // Determine whether this apartment light is warm lit or cool dim
-      const litHash = (s * 7 + ci * 11 + seed * 5) % 5;
-      const isLit = litHash === 0 || litHash === 2 || (s === 1 && ci === 0);
+      const litHash = (s * 7 + ci * 13 + seed * 5) % 5;
+      const isLit = litHash === 0 || litHash === 2 || (s === 2 && ci === 0) || (s === 1 && ci === 3);
       if (isLit) {
         const wg = ctx.createLinearGradient(x, winY, x, winY + winH);
-        wg.addColorStop(0, '#ffd884');
-        wg.addColorStop(0.55, '#f2a94b');
-        wg.addColorStop(1, '#c9722a');
+        wg.addColorStop(0, '#ffdc8a');
+        wg.addColorStop(0.55, '#f0a648');
+        wg.addColorStop(1, '#c46c26');
         ctx.fillStyle = wg;
-        ctx.fillRect(x + 6, winY + 6, winW - 12, winH - 12);
+        ctx.fillRect(x + 5, winY + 5, winW - 10, winH - 10);
 
         const eg = ectx.createLinearGradient(x, winY, x, winY + winH);
-        eg.addColorStop(0, '#ffcb6b');
-        eg.addColorStop(1, '#a85a1c');
+        eg.addColorStop(0, '#ffcf70');
+        eg.addColorStop(1, '#9e5318');
         ectx.fillStyle = eg;
-        ectx.fillRect(x + 6, winY + 6, winW - 12, winH - 12);
+        ectx.fillRect(x + 5, winY + 5, winW - 10, winH - 10);
       } else {
         const dg = ctx.createLinearGradient(x, winY, x, winY + winH);
-        dg.addColorStop(0, '#2a3648');
-        dg.addColorStop(1, '#151c28');
+        dg.addColorStop(0, '#2c394d');
+        dg.addColorStop(1, '#141b26');
         ctx.fillStyle = dg;
-        ctx.fillRect(x + 6, winY + 6, winW - 12, winH - 12);
+        ctx.fillRect(x + 5, winY + 5, winW - 10, winH - 10);
       }
 
-      // Window muntin crossbars
+      // Sash divider bars
       ctx.fillStyle = '#1d221f';
-      ctx.fillRect(x + 4, winY + winH / 2 - 3, winW - 8, 6);
+      ctx.fillRect(x + 4, winY + winH / 2 - 2, winW - 8, 5);
       ctx.fillRect(x + winW / 2 - 2, winY + 4, 4, winH - 8);
       ectx.fillStyle = '#000000';
-      ectx.fillRect(x + 4, winY + winH / 2 - 3, winW - 8, 6);
+      ectx.fillRect(x + 4, winY + winH / 2 - 2, winW - 8, 5);
       ectx.fillRect(x + winW / 2 - 2, winY + 4, 4, winH - 8);
     });
   }
@@ -535,18 +589,16 @@ function createCobbleStreetTexture() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#484b52';
+  ctx.fillStyle = '#464a52';
   ctx.fillRect(0, 0, 512, 512);
-  // Subtle cobblestones
-  for (let y = 0; y < 512; y += 16) {
-    const ox = ((y / 16) % 2) * 12;
-    for (let x = -16; x < 528; x += 24) {
+  for (let y = 0; y < 512; y += 14) {
+    const ox = ((y / 14) % 2) * 11;
+    for (let x = -14; x < 528; x += 22) {
       const sh = ((x * 7 + y * 13) % 18) - 9;
-      ctx.fillStyle = `rgb(${78 + sh}, ${80 + sh}, ${85 + sh})`;
-      ctx.fillRect(x + ox + 1, y + 1, 22, 14);
+      ctx.fillStyle = `rgb(${76 + sh}, ${78 + sh}, ${84 + sh})`;
+      ctx.fillRect(x + ox + 1, y + 1, 20, 12);
     }
   }
-  // NYC street lane lines & crosswalk bars
   ctx.fillStyle = 'rgba(235, 200, 95, 0.55)';
   ctx.fillRect(250, 0, 4, 512);
   ctx.fillRect(258, 0, 4, 512);
@@ -585,7 +637,7 @@ function createPlaqueTexture(titleText) {
   ctx.lineWidth = 6;
   ctx.strokeRect(5, 5, 502, 86);
   ctx.fillStyle = '#241708';
-  ctx.font = 'bold 28px Georgia, serif';
+  ctx.font = 'bold 26px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(titleText, 256, 49);
@@ -620,14 +672,13 @@ function createPortalTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-// Cache facade materials
 const facadeCache = {};
 function getFacadeMaterial(style, floors, seed = 1) {
   const k = `${style}_${floors}_${seed}`;
   if (!facadeCache[k]) {
     const { map, emissiveMap } = createNYCFacadeTexture(style, floors, seed);
     facadeCache[k] = new THREE.MeshStandardMaterial({
-      map, emissiveMap, emissive: new THREE.Color(0xffbe6b), emissiveIntensity: 0.75,
+      map, emissiveMap, emissive: new THREE.Color(0xffbe6b), emissiveIntensity: 0.88,
       roughness: 0.78, metalness: 0.05
     });
   }
@@ -638,15 +689,15 @@ const mahoganyTex = createMahoganyTexture();
 const cobbleTex = createCobbleStreetTexture();
 
 const sharedMats = {
-  iron: new THREE.MeshStandardMaterial({ color: 0x262c32, roughness: 0.42, metalness: 0.82 }),
-  ironDeck: new THREE.MeshStandardMaterial({ color: 0x353c44, roughness: 0.52, metalness: 0.72 }),
+  iron: new THREE.MeshStandardMaterial({ color: 0x252b31, roughness: 0.42, metalness: 0.84 }),
+  ironDeck: new THREE.MeshStandardMaterial({ color: 0x363d46, roughness: 0.50, metalness: 0.72 }),
   brass: new THREE.MeshStandardMaterial({ color: 0xdca846, roughness: 0.25, metalness: 0.88 }),
-  copper: new THREE.MeshStandardMaterial({ color: 0xb0663b, roughness: 0.35, metalness: 0.8 }),
-  stoneTrim: new THREE.MeshStandardMaterial({ color: 0xb6a489, roughness: 0.84 }),
-  corniceGreen: new THREE.MeshStandardMaterial({ color: 0x455e54, roughness: 0.62, metalness: 0.35 }),
-  roofTar: new THREE.MeshStandardMaterial({ color: 0x3e4044, roughness: 0.92 }),
+  copper: new THREE.MeshStandardMaterial({ color: 0xb0663b, roughness: 0.35, metalness: 0.80 }),
+  stoneTrim: new THREE.MeshStandardMaterial({ color: 0xb8a68b, roughness: 0.84 }),
+  corniceGreen: new THREE.MeshStandardMaterial({ color: 0x456056, roughness: 0.62, metalness: 0.35 }),
+  roofTar: new THREE.MeshStandardMaterial({ color: 0x3b3d42, roughness: 0.92 }),
   woodTower: new THREE.MeshStandardMaterial({ map: mahoganyTex, color: 0xa97448, roughness: 0.76 }),
-  mahogany: new THREE.MeshStandardMaterial({ map: mahoganyTex, color: 0x6e3e22, roughness: 0.48, metalness: 0.12 }),
+  mahogany: new THREE.MeshStandardMaterial({ map: mahoganyTex, color: 0x6b3b20, roughness: 0.46, metalness: 0.12 }),
   sidewalk: new THREE.MeshStandardMaterial({ color: 0x9b968a, roughness: 0.88 }),
   street: new THREE.MeshStandardMaterial({ map: cobbleTex, roughness: 0.85 })
 };
@@ -656,10 +707,10 @@ const sharedMats = {
 // =========================================================================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x161b26);
-scene.fog = new THREE.Fog(0x161b26, 8, 28);
+scene.fog = new THREE.Fog(0x161b26, 9, 30);
 
-const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.04, 60);
-camera.position.set(0, 1.48, 1.15);
+const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.025, 65);
+camera.position.set(0, 1.48, 1.35);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -675,25 +726,25 @@ document.body.appendChild(XRButton.createButton(renderer, {
   optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
 }));
 
-const hemiLight = new THREE.HemisphereLight(0xc2d8ff, 0x4e3726, 1.05);
+const hemiLight = new THREE.HemisphereLight(0xc2d8ff, 0x4e3726, 1.08);
 scene.add(hemiLight);
-const keyLight = new THREE.DirectionalLight(0xffe6bf, 2.25);
-keyLight.position.set(2.2, 4.2, 2.4);
+const keyLight = new THREE.DirectionalLight(0xffe6bf, 2.3);
+keyLight.position.set(2.4, 4.6, 2.6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
 scene.add(keyLight);
 
-const deskLampL = new THREE.PointLight(0xffaa4c, 2.4, 7);
-deskLampL.position.set(-1.9, 1.9, -0.5);
+const deskLampL = new THREE.PointLight(0xffaa4c, 2.5, 7);
+deskLampL.position.set(-2.0, 2.0, -0.5);
 scene.add(deskLampL);
-const deskLampR = new THREE.PointLight(0x74b9ff, 1.3, 8);
-deskLampR.position.set(2.1, 2.2, -1.6);
+const deskLampR = new THREE.PointLight(0x74b9ff, 1.35, 8);
+deskLampR.position.set(2.2, 2.2, -1.6);
 scene.add(deskLampR);
 
 const MOODS = [
-  { name: 'Twilight Loft', bg: 0x181d28, hemiSky: 0x9ec0f0, hemiGnd: 0x4e3726, hemiI: 1.05, keyCol: 0xffe4bc, keyI: 2.25, winEmissive: 0.95 },
+  { name: 'Twilight Loft', bg: 0x181d28, hemiSky: 0x9ec0f0, hemiGnd: 0x4e3726, hemiI: 1.08, keyCol: 0xffe4bc, keyI: 2.30, winEmissive: 0.92 },
   { name: 'NYC Sunset',    bg: 0x3b2738, hemiSky: 0xffb380, hemiGnd: 0x4a2c3a, hemiI: 1.15, keyCol: 0xffb870, keyI: 2.55, winEmissive: 0.72 },
-  { name: 'Sunny Midtown', bg: 0x8ec3e8, hemiSky: 0xeaf6ff, hemiGnd: 0x6f5a46, hemiI: 1.30, keyCol: 0xfff5de, keyI: 2.45, winEmissive: 0.20 }
+  { name: 'Sunny Midtown', bg: 0x8ec3e8, hemiSky: 0xeaf6ff, hemiGnd: 0x6f5a46, hemiI: 1.30, keyCol: 0xfff5de, keyI: 2.45, winEmissive: 0.18 }
 ];
 let currentMoodIdx = 0;
 
@@ -715,39 +766,38 @@ function applyMood(idx) {
   }
 }
 
-// Cozy Brooklyn Architect's Loft Environment (matches Image 2!)
+// Architect's Loft & Workbench
 const floorPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(12, 12),
-  new THREE.MeshStandardMaterial({ map: mahoganyTex, color: 0x4e3220, roughness: 0.8 })
+  new THREE.PlaneGeometry(14, 14),
+  new THREE.MeshStandardMaterial({ map: mahoganyTex, color: 0x4c301e, roughness: 0.8 })
 );
 floorPlane.rotation.x = -Math.PI / 2;
 floorPlane.receiveShadow = true;
 scene.add(floorPlane);
 
-// Architect's wooden workbench below the diorama
 const workbench = new THREE.Mesh(
-  new THREE.BoxGeometry(2.6, 0.84, 1.5),
-  new THREE.MeshStandardMaterial({ map: mahoganyTex, color: 0x6a4128, roughness: 0.72 })
+  new THREE.BoxGeometry(3.0, 0.80, 1.8),
+  new THREE.MeshStandardMaterial({ map: mahoganyTex, color: 0x663e25, roughness: 0.72 })
 );
-workbench.position.set(0, 0.42, -0.58);
+workbench.position.set(0, 0.40, -0.60);
 workbench.receiveShadow = true;
 scene.add(workbench);
 
-// Distant glowing NYC skyline silhouettes visible outside the loft window!
+// Distant NYC Skyline
 const skylineGroup = new THREE.Group();
 const skyMat = new THREE.MeshStandardMaterial({ color: 0x1c2333, roughness: 0.9 });
 const winLitMat = new THREE.MeshBasicMaterial({ color: 0xffd17a });
 for (let i = 0; i < 18; i++) {
   const ang = -Math.PI * 0.78 + (i / 17) * Math.PI * 1.56;
-  const dist = 11.5 + (i % 3) * 1.8;
-  const h = 3.2 + ((i * 19) % 7) * 0.95;
+  const dist = 12.0 + (i % 3) * 1.8;
+  const h = 3.4 + ((i * 19) % 7) * 0.95;
   const w = 1.0 + (i % 3) * 0.35;
   const tower = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), skyMat);
   tower.position.set(Math.sin(ang) * dist, h / 2 - 0.5, -Math.cos(ang) * dist);
   skylineGroup.add(tower);
   for (let r = 0; r < 4; r++) {
     const lit = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.65, 0.14), winLitMat);
-    lit.position.set(Math.sin(ang) * (dist - w * 0.52), 1.2 + r * 0.65, -Math.cos(ang) * (dist - w * 0.52));
+    lit.position.set(Math.sin(ang) * (dist - w * 0.52), 1.3 + r * 0.68, -Math.cos(ang) * (dist - w * 0.52));
     lit.lookAt(0, lit.position.y, 0);
     skylineGroup.add(lit);
   }
@@ -758,23 +808,24 @@ scene.add(skylineGroup);
 // 4. DIORAMA ANCHOR, COMFORT REACH & FLOATING 3D VR CONTROL BOARD
 // =========================================================================
 let comfortMode = 'seated';
-let vrReachDist = 0.48;
+let vrReachDist = 0.50;
+let autoFollowEnabled = true;
 const anchorForwardDir = new THREE.Vector3(0, 0, -1);
 
 const dioramaAnchor = new THREE.Group();
-dioramaAnchor.position.set(0, 0.94, -vrReachDist);
+dioramaAnchor.position.set(0, 0.88, -vrReachDist);
 scene.add(dioramaAnchor);
 
 const blockRoot = new THREE.Group();
-blockRoot.scale.setScalar(0.86); // Comfortable tabletop scale for 1, 2, or 3 buildings in Quest 3!
+blockRoot.scale.setScalar(0.84);
 dioramaAnchor.add(blockRoot);
 
 let targetBlockYaw = -0.52;
-let targetBlockPitch = 0.22;
+let targetBlockPitch = 0.20;
 
 const vrPanelGroup = new THREE.Group();
-vrPanelGroup.position.set(0.58, 0.18, 0.06);
-vrPanelGroup.rotation.y = -0.44;
+vrPanelGroup.position.set(0.64, 0.22, 0.08);
+vrPanelGroup.rotation.y = -0.45;
 dioramaAnchor.add(vrPanelGroup);
 
 const vrStatusCanvas = document.createElement('canvas');
@@ -797,7 +848,7 @@ function updateVRStatusCard() {
   ctx.lineWidth = 6;
   ctx.strokeRect(4, 4, 504, 168);
   ctx.fillStyle = '#f0c36d';
-  ctx.font = 'bold 26px sans-serif';
+  ctx.font = 'bold 25px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(`Stage ${currentStageIdx + 1}/${STAGES.length}: ${lvl.name}`, 256, 44);
   ctx.fillStyle = '#8ef5ff';
@@ -806,7 +857,7 @@ function updateVRStatusCard() {
   ctx.fillStyle = stageSolved ? '#4dff88' : '#ffb4b8';
   ctx.font = 'bold 20px sans-serif';
   ctx.fillText(
-    stageSolved ? '★ PATH GREEN — STAGE COMPLETE! ★' : `Reach: ${vrReachDist.toFixed(2)}m • L-Stick / Grip moves block`,
+    stageSolved ? '★ PATH GREEN — AUTO-FOLLOW ACTIVE ★' : `Reach: ${vrReachDist.toFixed(2)}m • L-Stick / Grip moves block`,
     256, 140
   );
   vrStatusTex.needsUpdate = true;
@@ -852,13 +903,24 @@ makeVRButton('⟳ Block', 0.082, 0.025, 0.152, () => { targetBlockYaw += Math.PI
 const vrSeatedBtn = makeVRButton('Mode: Seated', -0.082, -0.04, 0.152, () => setComfortMode(comfortMode === 'seated' ? 'standing' : 'seated'));
 makeVRButton('Recenter', 0.082, -0.04, 0.152, () => recenterBlock());
 const vrMoodBtn = makeVRButton('Sky: Twilight', -0.082, -0.105, 0.152, () => { applyMood(currentMoodIdx + 1); playIronGearClack(500); });
-makeVRButton('↻ Reset', 0.082, -0.105, 0.152, () => loadStage(currentStageIdx));
+const vrFollowBtn = makeVRButton('Follow: ON', 0.082, -0.105, 0.152, () => toggleAutoFollow());
 makeVRButton('◀ Prev', -0.082, -0.17, 0.152, () => loadStage((currentStageIdx - 1 + STAGES.length) % STAGES.length));
 makeVRButton('Next ▶', 0.082, -0.17, 0.152, () => loadStage((currentStageIdx + 1) % STAGES.length));
 
+function toggleAutoFollow() {
+  autoFollowEnabled = !autoFollowEnabled;
+  const btn = document.getElementById('btn-follow');
+  btn.textContent = `🎥 Auto-Follow: ${autoFollowEnabled ? 'ON' : 'OFF'}`;
+  btn.classList.toggle('active', autoFollowEnabled);
+  vrFollowBtn.userData.label = `Follow: ${autoFollowEnabled ? 'ON' : 'OFF'}`;
+  vrFollowBtn.userData.draw(false, vrFollowBtn.userData.label);
+  if (!autoFollowEnabled) document.getElementById('cinematic-pill').classList.remove('show');
+  playIronGearClack(480);
+}
+
 function adjustReach(deltaMeters, silent = false) {
   const prev = vrReachDist;
-  vrReachDist = THREE.MathUtils.clamp(vrReachDist + deltaMeters, 0.28, 1.05);
+  vrReachDist = THREE.MathUtils.clamp(vrReachDist + deltaMeters, 0.28, 1.15);
   const actual = vrReachDist - prev;
   if (Math.abs(actual) < 0.0001) return;
   if (renderer.xr.isPresenting) {
@@ -871,14 +933,14 @@ function adjustReach(deltaMeters, silent = false) {
     dioramaAnchor.position.x = camPos.x + toBlock.x * vrReachDist;
     dioramaAnchor.position.z = camPos.z + toBlock.z * vrReachDist;
   } else {
-    camDist = THREE.MathUtils.clamp(camDist + actual * 1.4, 0.68, 2.3);
+    camDist = THREE.MathUtils.clamp(camDist + actual * 1.4, 0.72, 2.5);
   }
   updateVRStatusCard();
   if (!silent) playIronGearClack(actual < 0 ? 500 : 390, 0.14);
 }
 
 function adjustHeight(deltaMeters, silent = false) {
-  const ny = THREE.MathUtils.clamp(dioramaAnchor.position.y + deltaMeters, 0.62, 1.65);
+  const ny = THREE.MathUtils.clamp(dioramaAnchor.position.y + deltaMeters, 0.58, 1.65);
   if (Math.abs(ny - dioramaAnchor.position.y) < 0.0001) return;
   dioramaAnchor.position.y = ny;
   if (!silent) playIronGearClack(deltaMeters > 0 ? 520 : 390, 0.14);
@@ -890,7 +952,7 @@ function setComfortMode(mode) {
   document.getElementById('btn-standing').classList.toggle('active', mode === 'standing');
   vrSeatedBtn.userData.label = mode === 'seated' ? 'Mode: Seated' : 'Mode: Standing';
   vrSeatedBtn.userData.draw(false, vrSeatedBtn.userData.label);
-  dioramaAnchor.position.y = mode === 'seated' ? 0.90 : 1.20;
+  dioramaAnchor.position.y = mode === 'seated' ? 0.86 : 1.16;
 }
 
 function recenterBlock() {
@@ -902,13 +964,13 @@ function recenterBlock() {
     if (dir.lengthSq() < 0.001) dir.set(0, 0, -1);
     dir.normalize();
     anchorForwardDir.copy(dir);
-    const hOff = comfortMode === 'seated' ? -0.26 : -0.32;
-    dioramaAnchor.position.set(pos.x + dir.x * vrReachDist, Math.max(0.68, pos.y + hOff), pos.z + dir.z * vrReachDist);
+    const hOff = comfortMode === 'seated' ? -0.30 : -0.36;
+    dioramaAnchor.position.set(pos.x + dir.x * vrReachDist, Math.max(0.62, pos.y + hOff), pos.z + dir.z * vrReachDist);
     dioramaAnchor.lookAt(pos.x, dioramaAnchor.position.y, pos.z);
   } else {
-    vrReachDist = 0.48;
-    camDist = STAGES[currentStageIdx].layout === '3B' ? 1.25 : (STAGES[currentStageIdx].layout === '2B' ? 1.12 : 0.96);
-    dioramaAnchor.position.set(0, comfortMode === 'seated' ? 0.90 : 1.20, -vrReachDist);
+    vrReachDist = 0.50;
+    camDist = STAGES[currentStageIdx].layout === '3B' ? 1.48 : (STAGES[currentStageIdx].layout === '2B' ? 1.34 : 1.16);
+    dioramaAnchor.position.set(0, comfortMode === 'seated' ? 0.86 : 1.16, -vrReachDist);
     dioramaAnchor.rotation.set(0, 0, 0);
   }
   updateVRStatusCard();
@@ -927,63 +989,146 @@ function resetBlockView() {
 }
 
 // =========================================================================
-// 5. CELEBRATION CONFETTI & SPARKS
+// 5. SUPER COLORFUL MULTI-WAVE FIREWORKS & CONFETTI PARTICLE ENGINE (400+!)
 // =========================================================================
 const particles = [];
-function spawnCelebration(origin, burstCount = 95) {
-  const colors = [0x36ff7a, 0xffd166, 0x5ef2ff, 0xff595e, 0xc77dff, 0xffffff];
-  for (let i = 0; i < burstCount; i++) {
-    const isSpark = i % 3 === 0;
-    const geo = isSpark ? new THREE.SphereGeometry(0.007, 6, 6) : new THREE.PlaneGeometry(0.020, 0.011);
-    const mat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], side: THREE.DoubleSide, transparent: true });
+const shockwaves = [];
+const RAINBOW_PALETTE = [
+  0xff2e93, // hot magenta
+  0x00f5ff, // electric cyan
+  0xffd60a, // vivid gold
+  0x36ff7a, // emerald neon
+  0xff6d00, // tangerine
+  0xa855f7, // royal violet
+  0xff4757, // ruby coral
+  0x4cc9f0, // sky blue
+  0xc8ff00, // electric lime
+  0xff85c0, // sakura pink
+  0x72efdd, // mint aqua
+  0xffffff  // pure flash white
+];
+
+function spawnShockwaveRing(origin, colorHex, maxScale = 0.42) {
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.014, 0.026, 32),
+    new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
+  );
+  ring.position.copy(origin);
+  ring.rotation.x = -Math.PI / 2;
+  scene.add(ring);
+  shockwaves.push({ mesh: ring, age: 0, maxAge: 0.65, maxScale });
+
+  const ringV = ring.clone();
+  ringV.material = ring.material.clone();
+  ringV.rotation.set(0, Math.random() * Math.PI, 0);
+  scene.add(ringV);
+  shockwaves.push({ mesh: ringV, age: 0, maxAge: 0.65, maxScale: maxScale * 0.85 });
+}
+
+function spawnFireworkBurst(origin, count = 140, spread = 1.45, lift = 1.2) {
+  for (let i = 0; i < count; i++) {
+    const kind = i % 5;
+    let geo;
+    if (kind === 0 || kind === 1) {
+      // Fluttering metallic paper confetti rectangle
+      geo = new THREE.PlaneGeometry(0.022 + Math.random() * 0.012, 0.010 + Math.random() * 0.006);
+    } else if (kind === 2) {
+      // Star diamond confetti flake
+      geo = new THREE.OctahedronGeometry(0.0085, 0);
+    } else {
+      // Glowing firework starburst orb
+      geo = new THREE.SphereGeometry(0.006 + Math.random() * 0.0045, 6, 6);
+    }
+    const col = RAINBOW_PALETTE[(i + Math.floor(Math.random() * 5)) % RAINBOW_PALETTE.length];
+    const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 1 });
     const m = new THREE.Mesh(geo, mat);
     m.position.copy(origin);
-    const a = Math.random() * Math.PI * 2;
-    const spd = 0.55 + Math.random() * 1.45;
+
+    // Full spherical firework shell distribution + upward fountain lift
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const spd = (0.35 + Math.random() * 0.95) * spread;
+    const isConfetti = kind <= 1;
+    const vel = new THREE.Vector3(
+      Math.sin(phi) * Math.cos(theta) * spd,
+      Math.cos(phi) * spd * 0.85 + lift * (0.45 + Math.random() * 0.65),
+      Math.sin(phi) * Math.sin(theta) * spd
+    );
     scene.add(m);
     particles.push({
       mesh: m,
-      vel: new THREE.Vector3(Math.cos(a) * spd, 0.75 + Math.random() * 1.35, Math.sin(a) * spd),
-      rot: new THREE.Vector3((Math.random() - 0.5) * 11, (Math.random() - 0.5) * 11, (Math.random() - 0.5) * 11),
-      life: 2.1 + Math.random() * 1.1
+      vel,
+      drag: isConfetti ? 2.4 : 0.75,
+      gravity: isConfetti ? 0.95 : 2.1,
+      rot: new THREE.Vector3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14),
+      life: isConfetti ? (2.8 + Math.random() * 1.4) : (1.6 + Math.random() * 1.0),
+      maxLife: isConfetti ? 4.0 : 2.5
     });
   }
 }
 
-function spawnMiniSparks(origin, colorHex = 0x4dff88, count = 16) {
+// Grand 3-Wave Multi-Colored Finale Explosion (~450 particles + shockwave rings!)
+function spawnGrandExplosion(origin) {
+  playFireworkPop(220);
+  spawnShockwaveRing(origin, 0x36ff7a, 0.52);
+  spawnFireworkBurst(origin, 175, 1.55, 1.25);
+
+  setTimeout(() => {
+    const leftPt = origin.clone().add(new THREE.Vector3(-0.14, 0.14, 0.04));
+    const rightPt = origin.clone().add(new THREE.Vector3(0.14, 0.16, -0.04));
+    playFireworkPop(280);
+    spawnShockwaveRing(leftPt, 0xff2e93, 0.36);
+    spawnShockwaveRing(rightPt, 0x00f5ff, 0.36);
+    spawnFireworkBurst(leftPt, 105, 1.25, 0.95);
+    spawnFireworkBurst(rightPt, 105, 1.25, 0.95);
+  }, 320);
+
+  setTimeout(() => {
+    const highPt = origin.clone().add(new THREE.Vector3(0, 0.22, 0));
+    playFireworkPop(340);
+    spawnShockwaveRing(highPt, 0xffd60a, 0.45);
+    spawnFireworkBurst(highPt, 115, 1.4, 1.15);
+  }, 680);
+}
+
+function spawnMiniSparks(origin, colorHex = 0x4dff88, count = 28) {
   for (let i = 0; i < count; i++) {
+    const col = i % 2 === 0 ? colorHex : RAINBOW_PALETTE[i % RAINBOW_PALETTE.length];
     const m = new THREE.Mesh(
-      new THREE.SphereGeometry(0.0055, 6, 6),
-      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true })
+      i % 3 === 0 ? new THREE.PlaneGeometry(0.014, 0.008) : new THREE.SphereGeometry(0.0055, 6, 6),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true })
     );
     m.position.copy(origin);
     const a = Math.random() * Math.PI * 2;
-    const spd = 0.22 + Math.random() * 0.48;
+    const spd = 0.25 + Math.random() * 0.65;
     scene.add(m);
     particles.push({
       mesh: m,
-      vel: new THREE.Vector3(Math.cos(a) * spd, 0.22 + Math.random() * 0.52, Math.sin(a) * spd),
-      rot: new THREE.Vector3(0, 0, 0),
-      life: 0.5 + Math.random() * 0.3
+      vel: new THREE.Vector3(Math.cos(a) * spd, 0.30 + Math.random() * 0.65, Math.sin(a) * spd),
+      drag: 1.4,
+      gravity: 1.6,
+      rot: new THREE.Vector3((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10),
+      life: 0.75 + Math.random() * 0.45,
+      maxLife: 1.2
     });
   }
 }
 
 // =========================================================================
-// 6. MANHATTAN CITY GRID COORDINATE SYSTEM & 12 VERIFIED STAGES
+// 6. GRAND NYC ARCHITECTURAL SCALE & 12 VERIFIED MULTI-TIER STAGES
 // =========================================================================
-const B_HALF = 0.11;        // Building half-width/depth (0.22m x 0.22m footprint)
-const B_STEP = 0.38;        // Building center-to-center spacing (0.16m wide alley!)
-const WHEEL_R = 0.072;      // Fire-escape wheel radius
-const TIER_Y = { 1: 0.145, 2: 0.289 }; // Exact stacked story centers: Tier1.N (0.217) === Tier2.S (0.217)!
-const VERANDA_W = 0.044;    // Protruding wrought-iron veranda deck depth (wall 0.018 -> 0.062)
-const WALK_OUT = 0.042;     // Robot walking centerline on verandas & diagonal stairs
-const LADDER_OUT = 0.018;   // Slim wall-mounted brass drop-ladder rung offset (in mount space; +0.003 = 0.021 from wall)
-const WALL_LADDER_OUT = 0.021;
-const CLIMB_OUT = 0.036;    // Robot climbing centerline on vertical ladders (clears 0.021 rungs)
-const START_S_OUT = 0.078;  // Exterior lower start balcony stand offset (100% outside wheel & crank)
-const START_SIDE_U = 0.098; // Exterior side start porch U-offset (outside wheel bezel 0.079!)
-const DECK_H_HALF = 0.009;  // Half thickness of horizontal veranda arm
+const B_HALF = 0.14;        // Grand 0.28m x 0.28m NYC building footprint!
+const B_STEP = 0.44;        // 0.16m wide alleyways between buildings!
+const WHEEL_R = 0.068;      // Fire-escape wheel radius (3 full stacked tiers on tall 5-story buildings!)
+const TIER_Y = { 1: 0.140, 2: 0.276, 3: 0.412 }; // Exact seamless landings: T1.N===T2.S (0.208), T2.N===T3.S (0.344)!
+const VERANDA_W = 0.036;    // Authentic narrow NYC wrought-iron fire escape depth (wall 0.016 -> 0.052)
+const WALK_OUT = 0.034;     // Miniature robot walking centerline on verandas & 45° stairs
+const LADDER_OUT = 0.015;   // Slim wall-mounted brass drop-ladder rung offset (+0.003 mount = 0.018 from wall)
+const WALL_LADDER_OUT = 0.018;
+const CLIMB_OUT = 0.029;    // Robot climbing centerline on vertical ladders (chest 0.024 > 0.018 rungs!)
+const START_S_OUT = 0.064;  // Exterior bottom start balcony stand offset (100% outside wheel & crank!)
+const START_SIDE_U = 0.098; // Exterior side start porch U-offset (outside bezel!)
+const DECK_H_HALF = 0.0075; // Half thickness of horizontal veranda deck
 
 const PORT_ORDER = ['E', 'N', 'W', 'S'];
 const FACE_BASIS = {
@@ -994,12 +1139,13 @@ const FACE_BASIS = {
 };
 
 function buildingRoofY(floors) {
-  return floors === 2 ? 0.258 : 0.402;
+  if (floors >= 4) return 0.525; // Grand 5-story tenement (supports Tiers 1, 2, 3!)
+  if (floors === 3) return 0.388; // 4-story apartment (supports Tiers 1, 2!)
+  return 0.252;                   // 3-story brownstone (supports Tier 1)
 }
 function getBuildingCoords(layout, id) {
   if (layout === '1B') return { x: 0, z: 0 };
   if (layout === '2B') return id === 'A' ? { x: -B_STEP / 2, z: 0 } : { x: B_STEP / 2, z: 0 };
-  // 3B L-Shaped Manhattan Block (Courtyard at front-left (-0.19, +0.19))
   if (id === 'A') return { x: -B_STEP / 2, z: -B_STEP / 2 };
   if (id === 'B') return { x:  B_STEP / 2, z: -B_STEP / 2 };
   return { x: B_STEP / 2, z: B_STEP / 2 }; // C
@@ -1032,9 +1178,7 @@ function buildingFacePt(bId, face, u, y, outDist = WALK_OUT) {
 function nodeFootPos(nodeArr) {
   const [bId, face, tier, port] = nodeArr;
   const b = buildingMap[bId];
-  if (face === 'top') {
-    return new THREE.Vector3(b.x, b.roofY + 0.008, b.z);
-  }
+  if (face === 'top') return new THREE.Vector3(b.x, b.roofY + 0.008, b.z);
   const [u, dy] = portOffset2D(port);
   const yCenter = TIER_Y[tier];
   const footY = (port === 'E' || port === 'W') ? (yCenter + DECK_H_HALF) : (yCenter + dy);
@@ -1057,30 +1201,18 @@ function getWheelPortEdges(w, step) {
   if (w.type === 'straight') base = [['W', 'E']];
   else if (w.type === 'stair_elbow') base = [['W', 'N']];
   else if (w.type === 'stair_tee') base = [['W', 'E'], ['W', 'N']];
-  else base = [['W', 'N'], ['E', 'S']]; // 'double_stair'
+  else base = [['W', 'N'], ['E', 'S']];
   return base.map(([a, b]) => [
     [w.b, w.f, w.tier, rotPort(a, step)],
     [w.b, w.f, w.tier, rotPort(b, step)]
   ]);
 }
 
-// 12 Mathematically Verified NYC Manhattan Block Stages
+// 12 Mathematically Verified Grand Multi-Tier Manhattan Stages!
 const STAGES = [
   {
-    id: 1, name: "First Fire Escape", layout: "1B", par: 2, startYaw: -0.22, startPitch: 0.16,
-    desc: "Twist or click the brass fire-escape wheel to align the 45° diagonal stairs. Watch your character climb the outside stairs to the rooftop water-tower portal!",
-    buildings: [{ id: "A", style: "brick", floors: 2 }],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"], boxes: [],
-    wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] }
-    ],
-    links: [
-      { kind: "roof_access", a: ["A", "front", 1, "N"], b: ["A", "top", 0, "PORTAL"] }
-    ]
-  },
-  {
-    id: 2, name: "Stacked Tenement", layout: "1B", par: 7, startYaw: -0.58, startPitch: 0.18,
-    desc: "A 3-story red-brick tenement with TWO stacked fire-escape wheels on the front facade! Climb Floor 1 → Floor 2 → wrap around the corner veranda to the side stairs.",
+    id: 1, name: "Lower East Fire Escape", layout: "1B", par: 7, startYaw: -0.55, startPitch: 0.16,
+    desc: "Climb a 4-story red-brick tenement! Align both stacked front staircases and wrap around the corner veranda to reach the rooftop water-tower portal.",
     buildings: [{ id: "A", style: "brick", floors: 3 }],
     start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"], boxes: [],
     wheels: [
@@ -1094,87 +1226,114 @@ const STAGES = [
     ]
   },
   {
-    id: 3, name: "SoHo Power Boxes", layout: "1B", par: 6, startYaw: -0.58, startPitch: 0.18,
-    desc: "A classic limestone SoHo building! Use the Veranda + Diagonal Stair T-wheels to turn BOTH NYC Junction Boxes green before reaching the roof.",
-    buildings: [{ id: "A", style: "limestone", floors: 3 }],
+    id: 2, name: "Five-Story Tenement", layout: "1B", par: 11, startYaw: -0.58, startPitch: 0.16,
+    desc: "A grand 5-story Manhattan brick building with THREE stacked stories of rotatable fire escapes! Zig-zag around twin corner verandas and light the 2nd-floor Junction Box.",
+    buildings: [{ id: "A", style: "brick", floors: 4 }],
     start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["A", "front", 1, "E"], ["A", "right", 2, "E"]],
+    boxes: [["A", "front", 2, "W"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_tee",   startStep: 3, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "A", f: "right", tier: 2, type: "stair_tee",   startStep: 2, couples: [] }
+      { b: "A", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "A", f: "front", tier: 2, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "A", f: "right", tier: 2, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "A", f: "right", tier: 3, type: "stair_elbow", startStep: 3, couples: [] },
+      { b: "A", f: "front", tier: 3, type: "stair_elbow", startStep: 1, couples: [] }
     ],
     links: [
       { kind: "corner_veranda", a: ["A", "front", 2, "E"], b: ["A", "right", 2, "W"] },
-      { kind: "roof_access",    a: ["A", "right", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "corner_veranda", a: ["A", "right", 3, "W"], b: ["A", "front", 3, "E"] },
+      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 4, name: "Across the Alley", layout: "2B", par: 8, startYaw: -0.18, startPitch: 0.18,
-    desc: "Two connected NYC buildings! Walk across the lower steel alley skybridge to the Limestone building, climb its exterior stairs, then cross the upper skybridge back to the Water Tower!",
+    id: 3, name: "SoHo Cast-Iron Tower", layout: "1B", par: 6, startYaw: -0.58, startPitch: 0.16,
+    desc: "A tall 5-story SoHo limestone tower with a coupled cyan gear cable and two Power Boxes! Connect the 1st-floor veranda around the corner and climb all three tiers.",
+    buildings: [{ id: "A", style: "limestone", floors: 4 }],
+    start: ["A", "front", 1, "S"], portal: ["A", "top", 0, "PORTAL"],
+    boxes: [["A", "front", 1, "W"], ["A", "right", 3, "E"]],
+    wheels: [
+      { b: "A", f: "front", tier: 1, type: "stair_tee",   startStep: 0, couples: [{ idx: 1, delta: 1 }] },
+      { b: "A", f: "right", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "A", f: "right", tier: 2, type: "straight",    startStep: 0, couples: [] },
+      { b: "A", f: "right", tier: 3, type: "stair_tee",   startStep: 1, couples: [] }
+    ],
+    links: [
+      { kind: "corner_veranda", a: ["A", "front", 1, "E"], b: ["A", "right", 1, "W"] },
+      { kind: "roof_access",    a: ["A", "right", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+    ]
+  },
+  {
+    id: 4, name: "Twin-Tower Zig-Zag", layout: "2B", par: 9, startYaw: -0.18, startPitch: 0.16,
+    desc: "Classic 2-building Manhattan block! Walk across the lower alley skybridge to the Limestone tower, climb its stairs, and cross the upper bridge back to the 5-story Water Tower!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
+      { id: "A", style: "brick", floors: 4 },
       { id: "B", style: "limestone", floors: 3 }
     ],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"], boxes: [],
+    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
+    boxes: [["B", "front", 2, "E"]],
     wheels: [
       { b: "A", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [] },
       { b: "B", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "stair_elbow", startStep: 3, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 1, couples: [] }
+      { b: "B", f: "front", tier: 2, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 3, type: "straight",    startStep: 0, couples: [] }
     ],
     links: [
       { kind: "alley_bridge", a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
       { kind: "alley_bridge", a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",  a: ["A", "front", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "roof_access",  a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 5, name: "Swinging Catwalk", layout: "2B", par: 8, startYaw: -0.16, startPitch: 0.20,
-    desc: "Introduces the Swinging Alley Skybridge! Grab or tap the steel catwalk between the buildings to swing it into place, then climb Building B's exterior stairs!",
+    id: 5, name: "Double Catwalk Alley", layout: "2B", par: 12, startYaw: -0.16, startPitch: 0.18,
+    desc: "TWO Swinging Alley Skybridges stacked between twin 5-story towers! Pivot both steel catwalks into place to energize both Junction Boxes and reach Building B's roof.",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
-      { id: "B", style: "limestone", floors: 3 }
+      { id: "A", style: "brick", floors: 4 },
+      { id: "B", style: "limestone", floors: 4 }
     ],
     start: ["A", "front", 1, "S"], portal: ["B", "top", 0, "PORTAL"],
-    boxes: [["B", "front", 2, "E"]],
+    boxes: [["A", "front", 2, "W"], ["B", "front", 3, "E"]],
     wheels: [
       { b: "A", f: "front", tier: 1, type: "stair_elbow", startStep: 0, couples: [] },
       { type: "skybridge", alley: "AB", tier: 1, side: "front",
         nodeA: ["A", "front", 1, "E"], nodeB: ["B", "front", 1, "W"], startStep: 1, couples: [] },
       { b: "B", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "stair_tee",   startStep: 1, couples: [] }
+      { b: "B", f: "front", tier: 2, type: "stair_tee",   startStep: 3, couples: [] },
+      { type: "skybridge", alley: "AB", tier: 2, side: "front",
+        nodeA: ["A", "front", 2, "E"], nodeB: ["B", "front", 2, "W"], startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 2, type: "straight",    startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 3, type: "stair_tee",   startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "roof_access", a: ["B", "front", 2, "N"], b: ["B", "top", 0, "PORTAL"] }
+      { kind: "roof_access", a: ["B", "front", 3, "N"], b: ["B", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 6, name: "Cross-Alley Cables", layout: "2B", par: 7, startYaw: -0.18, startPitch: 0.18,
-    desc: "Overhead cyan (+90°) and ruby (-90°) cables link fire escapes across the alley! Align the driving wheels first, then fine-tune the linked building.",
+    id: 6, name: "Brooklyn Cable Works", layout: "2B", par: 7, startYaw: -0.18, startPitch: 0.16,
+    desc: "High-altitude 3rd-tier skybridge with cyan (+90°) and ruby (-90°) overhead cables linking the twin 5-story buildings across the alley!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
-      { id: "B", style: "limestone", floors: 3 }
+      { id: "A", style: "brick", floors: 4 },
+      { id: "B", style: "limestone", floors: 4 }
     ],
-    start: ["A", "front", 1, "S"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["B", "front", 1, "E"]],
+    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
+    boxes: [["B", "front", 1, "E"], ["B", "front", 3, "E"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_elbow", startStep: 0, couples: [{ idx: 1, delta: 1 }] },
-      { b: "B", f: "front", tier: 1, type: "stair_tee",   startStep: 1, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "stair_elbow", startStep: 3, couples: [{ idx: 3, delta: -1 }] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 0, couples: [] }
+      { b: "A", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [{ idx: 1, delta: 1 }] },
+      { b: "B", f: "front", tier: 1, type: "stair_tee",   startStep: 2, couples: [] },
+      { b: "B", f: "front", tier: 2, type: "straight",    startStep: 0, couples: [{ idx: 3, delta: -1 }] },
+      { b: "B", f: "front", tier: 3, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 3, type: "stair_elbow", startStep: 1, couples: [] }
     ],
     links: [
       { kind: "alley_bridge", a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
-      { kind: "alley_bridge", a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",  a: ["A", "front", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "alley_bridge", a: ["B", "front", 3, "W"], b: ["A", "front", 3, "E"] },
+      { kind: "roof_access",  a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 7, name: "Double Fire Escape", layout: "2B", par: 7, startYaw: -0.18, startPitch: 0.18,
-    desc: "Introduces Twin Parallel Diagonal Stairs! Both non-crossing staircases on Building A's upper wheel are needed—one for the power box and one for the rooftop portal.",
+    id: 7, name: "Double Fire Escape", layout: "2B", par: 8, startYaw: -0.18, startPitch: 0.16,
+    desc: "Twin Parallel 45° Diagonal Stairs on Building A's 2nd tier! Route one branch left to the power box and loop back from Building B to climb the second parallel stair to Tier 3!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
+      { id: "A", style: "brick", floors: 4 },
       { id: "B", style: "limestone", floors: 3 }
     ],
     start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
@@ -1183,143 +1342,150 @@ const STAGES = [
       { b: "A", f: "front", tier: 1, type: "stair_tee",    startStep: 3, couples: [] },
       { b: "A", f: "front", tier: 2, type: "double_stair", startStep: 0, couples: [] },
       { b: "B", f: "front", tier: 1, type: "stair_tee",    startStep: 2, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "stair_elbow",  startStep: 3, couples: [] }
+      { b: "B", f: "front", tier: 2, type: "stair_elbow",  startStep: 3, couples: [] },
+      { b: "A", f: "front", tier: 3, type: "straight",     startStep: 0, couples: [] }
     ],
     links: [
       { kind: "alley_bridge", a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
       { kind: "alley_bridge", a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",  a: ["A", "front", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "roof_access",  a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 8, name: "Back-Alley Wrap", layout: "2B", par: 10, startYaw: -0.45, startPitch: 0.20,
-    desc: "Spin the twin buildings 360°! Walk across the front skybridge, wrap around Building B's side and rear fire escapes, then cross the back skybridge onto Building A!",
+    id: 8, name: "Back-Alley Wrap", layout: "2B", par: 11, startYaw: -0.45, startPitch: 0.18,
+    desc: "Full 360° climb around twin 5-story towers! Cross the front skybridge, climb all three stories on Building B's side facade, wrap to the rear, and cross the high back skybridge!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
-      { id: "B", style: "limestone", floors: 3 }
+      { id: "A", style: "brick", floors: 4 },
+      { id: "B", style: "limestone", floors: 4 }
     ],
     start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["B", "right", 1, "S"], ["B", "back", 2, "N"]],
+    boxes: [["B", "right", 1, "S"], ["B", "back", 3, "N"]],
     wheels: [
       { b: "A", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [] },
       { b: "B", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [{ idx: 2, delta: 1 }] },
       { b: "B", f: "right", tier: 1, type: "stair_tee",   startStep: 3, couples: [] },
-      { b: "B", f: "right", tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "B", f: "back",  tier: 2, type: "stair_tee",   startStep: 2, couples: [] },
-      { b: "A", f: "back",  tier: 2, type: "stair_elbow", startStep: 2, couples: [] }
+      { b: "B", f: "right", tier: 2, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "right", tier: 3, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "B", f: "back",  tier: 3, type: "stair_tee",   startStep: 2, couples: [] },
+      { b: "A", f: "back",  tier: 3, type: "stair_elbow", startStep: 2, couples: [] }
     ],
     links: [
       { kind: "alley_bridge",   a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
       { kind: "corner_veranda", a: ["B", "front", 1, "E"], b: ["B", "right", 1, "W"] },
-      { kind: "corner_veranda", a: ["B", "right", 2, "E"], b: ["B", "back",  2, "W"] },
-      { kind: "alley_bridge",   a: ["B", "back",  2, "E"], b: ["A", "back",  2, "W"] },
-      { kind: "roof_access",    a: ["A", "back",  2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "corner_veranda", a: ["B", "right", 3, "E"], b: ["B", "back",  3, "W"] },
+      { kind: "alley_bridge",   a: ["B", "back",  3, "E"], b: ["A", "back",  3, "W"] },
+      { kind: "roof_access",    a: ["A", "back",  3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 9, name: "Midtown Courtyard", layout: "3B", par: 9, startYaw: -0.58, startPitch: 0.22,
-    desc: "Welcome to the 3-Building Manhattan Complex! Start on the Right Brick apartment, cross the courtyard alley to the Tall Limestone tower, climb up, and cross over to the Left Water Tower!",
+    id: 9, name: "Midtown Courtyard", layout: "3B", par: 11, startYaw: -0.58, startPitch: 0.20,
+    desc: "Enter the 3-Building Manhattan Complex! Seven fire-escape wheels across all 3 towers, twin alley skybridges, and two Junction Boxes leading up to the 5-story Water Tower!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
-      { id: "B", style: "limestone", floors: 3 },
-      { id: "C", style: "brick2", floors: 2 }
+      { id: "A", style: "brick", floors: 4 },
+      { id: "B", style: "limestone", floors: 4 },
+      { id: "C", style: "brick2", floors: 3 }
     ],
     start: ["C", "front", 1, "E"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["B", "left", 1, "W"]],
+    boxes: [["B", "left", 1, "W"], ["C", "left", 2, "E"]],
     wheels: [
       { b: "C", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [] },
-      { b: "C", f: "left",  tier: 1, type: "straight",    startStep: 1, couples: [] },
+      { b: "C", f: "left",  tier: 1, type: "stair_tee",   startStep: 3, couples: [] },
+      { b: "C", f: "left",  tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
       { b: "B", f: "left",  tier: 1, type: "stair_tee",   startStep: 1, couples: [] },
       { b: "B", f: "left",  tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 1, couples: [] }
+      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 3, type: "straight",    startStep: 0, couples: [] }
     ],
     links: [
       { kind: "corner_veranda", a: ["C", "front", 1, "W"], b: ["C", "left",  1, "E"] },
       { kind: "alley_bridge",   a: ["C", "left",  1, "W"], b: ["B", "left",  1, "E"] },
       { kind: "corner_veranda", a: ["B", "left",  2, "E"], b: ["B", "front", 2, "W"] },
       { kind: "alley_bridge",   a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",    a: ["A", "front", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 10, name: "Three-Tower Circuit", layout: "3B", par: 11, startYaw: -0.58, startPitch: 0.22,
-    desc: "All three towers linked with a Swinging Courtyard Skybridge and two Junction Boxes! Pivot the alley catwalk and connect every fire escape all the way to the Water Tower.",
+    id: 10, name: "Three-Tower Circuit", layout: "3B", par: 13, startYaw: -0.58, startPitch: 0.20,
+    desc: "Climb all 3 stories of the central Limestone tower via a Swinging Courtyard Skybridge, then cross the high 3rd-tier catwalk over to Building A's rooftop portal!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
-      { id: "B", style: "limestone", floors: 3 },
-      { id: "C", style: "brick2", floors: 2 }
+      { id: "A", style: "brick", floors: 4 },
+      { id: "B", style: "limestone", floors: 4 },
+      { id: "C", style: "brick2", floors: 3 }
     ],
     start: ["C", "front", 1, "S"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["C", "front", 1, "E"], ["B", "left", 1, "W"]],
+    boxes: [["C", "front", 1, "E"], ["B", "left", 2, "W"]],
     wheels: [
       { b: "C", f: "front", tier: 1, type: "stair_tee",   startStep: 0, couples: [] },
       { b: "C", f: "left",  tier: 1, type: "straight",    startStep: 1, couples: [] },
       { type: "skybridge", alley: "BC", tier: 1, side: "left",
         nodeA: ["C", "left", 1, "W"], nodeB: ["B", "left", 1, "E"], startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 1, type: "stair_tee",   startStep: 2, couples: [] },
-      { b: "B", f: "left",  tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 1, couples: [] }
+      { b: "B", f: "left",  tier: 1, type: "stair_elbow", startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 2, type: "stair_tee",   startStep: 3, couples: [] },
+      { b: "B", f: "left",  tier: 3, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 3, type: "stair_elbow", startStep: 1, couples: [] }
     ],
     links: [
       { kind: "corner_veranda", a: ["C", "front", 1, "W"], b: ["C", "left",  1, "E"] },
-      { kind: "corner_veranda", a: ["B", "left",  2, "E"], b: ["B", "front", 2, "W"] },
-      { kind: "alley_bridge",   a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",    a: ["A", "front", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "corner_veranda", a: ["B", "left",  3, "E"], b: ["B", "front", 3, "W"] },
+      { kind: "alley_bridge",   a: ["B", "front", 3, "W"], b: ["A", "front", 3, "E"] },
+      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 11, name: "Uptown Cable Relay", layout: "3B", par: 5, startYaw: -0.52, startPitch: 0.22,
-    desc: "Start on Building A! Route power simultaneously up to A's upper box, across the front skybridge into Building B, and over the courtyard alley to light Building C's power box!",
+    id: 11, name: "Uptown Cable Relay", layout: "3B", par: 8, startYaw: -0.52, startPitch: 0.20,
+    desc: "Start on Building A! Energize THREE Power Boxes across all three Manhattan towers with cyan & ruby cables, then climb all 3 tiers of the Limestone tower to the roof!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
-      { id: "B", style: "limestone", floors: 3 },
-      { id: "C", style: "brick2", floors: 2 }
+      { id: "A", style: "brick", floors: 4 },
+      { id: "B", style: "limestone", floors: 4 },
+      { id: "C", style: "brick2", floors: 3 }
     ],
     start: ["A", "front", 1, "W"], portal: ["B", "top", 0, "PORTAL"],
-    boxes: [["C", "left", 1, "E"], ["A", "front", 2, "W"]],
+    boxes: [["A", "front", 2, "W"], ["C", "left", 1, "E"], ["B", "left", 3, "W"]],
     wheels: [
       { b: "A", f: "front", tier: 1, type: "stair_tee",   startStep: 3, couples: [{ idx: 1, delta: 1 }] },
       { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 3, couples: [] },
-      { b: "B", f: "left",  tier: 1, type: "stair_tee",   startStep: 2, couples: [{ idx: 3, delta: -1 }] },
+      { b: "B", f: "left",  tier: 1, type: "stair_elbow", startStep: 1, couples: [{ idx: 3, delta: -1 }] },
       { b: "C", f: "left",  tier: 1, type: "straight",    startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 2, type: "straight",    startStep: 0, couples: [] }
+      { b: "B", f: "left",  tier: 2, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "left",  tier: 3, type: "stair_tee",   startStep: 2, couples: [] }
     ],
     links: [
       { kind: "alley_bridge",   a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
       { kind: "corner_veranda", a: ["B", "front", 1, "W"], b: ["B", "left",  1, "E"] },
       { kind: "alley_bridge",   a: ["B", "left",  1, "E"], b: ["C", "left",  1, "W"] },
-      { kind: "roof_access",    a: ["B", "left",  2, "N"], b: ["B", "top", 0, "PORTAL"] }
+      { kind: "roof_access",    a: ["B", "left",  3, "N"], b: ["B", "top", 0, "PORTAL"] }
     ]
   },
   {
-    id: 12, name: "Grand Manhattan Block", layout: "3B", par: 8, startYaw: -0.58, startPitch: 0.24,
-    desc: "The Master Finale! All 3 buildings, 6 rotatable wheels & swinging catwalk, cascading cyan & ruby cables, and 3 NYC Power Boxes lighting up the entire Manhattan skyline in green!",
+    id: 12, name: "Grand Manhattan Block", layout: "3B", par: 8, startYaw: -0.58, startPitch: 0.22,
+    desc: "The Grand Finale! 3 tall NYC towers, 7 rotatable fire escapes & high swinging catwalk, cascading cyan & ruby cables, and 3 Power Boxes. Sit back as the camera flies alongside your robot!",
     buildings: [
-      { id: "A", style: "brick", floors: 3 },
-      { id: "B", style: "limestone", floors: 3 },
-      { id: "C", style: "brick2", floors: 2 }
+      { id: "A", style: "brick", floors: 4 },
+      { id: "B", style: "limestone", floors: 4 },
+      { id: "C", style: "brick2", floors: 3 }
     ],
     start: ["C", "front", 1, "S"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["C", "front", 1, "E"], ["B", "left", 1, "W"], ["A", "front", 2, "W"]],
+    boxes: [["C", "front", 2, "E"], ["B", "left", 2, "W"], ["A", "front", 3, "W"]],
     wheels: [
-      { b: "C", f: "front", tier: 1, type: "stair_tee",   startStep: 0, couples: [{ idx: 1, delta: 1 }] },
-      { b: "C", f: "left",  tier: 1, type: "straight",    startStep: 1, couples: [] },
-      { type: "skybridge", alley: "BC", tier: 1, side: "left",
-        nodeA: ["C", "left", 1, "W"], nodeB: ["B", "left", 1, "E"], startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 1, type: "stair_tee",   startStep: 2, couples: [{ idx: 4, delta: -1 }] },
-      { b: "B", f: "left",  tier: 2, type: "stair_elbow", startStep: 0, couples: [{ idx: 5, delta: 1 }] },
-      { b: "A", f: "front", tier: 2, type: "stair_tee",   startStep: 1, couples: [] }
+      { b: "C", f: "front", tier: 1, type: "straight",    startStep: 0, couples: [{ idx: 1, delta: 1 }] },
+      { b: "C", f: "front", tier: 2, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "C", f: "left",  tier: 2, type: "straight",    startStep: 1, couples: [] },
+      { type: "skybridge", alley: "BC", tier: 2, side: "left",
+        nodeA: ["C", "left", 2, "W"], nodeB: ["B", "left", 2, "E"], startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 2, type: "stair_tee",   startStep: 2, couples: [{ idx: 5, delta: -1 }] },
+      { b: "B", f: "left",  tier: 3, type: "stair_elbow", startStep: 0, couples: [{ idx: 6, delta: 1 }] },
+      { b: "A", f: "front", tier: 3, type: "stair_tee",   startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "corner_veranda", a: ["C", "front", 1, "W"], b: ["C", "left",  1, "E"] },
-      { kind: "corner_veranda", a: ["B", "left",  2, "E"], b: ["B", "front", 2, "W"] },
-      { kind: "alley_bridge",   a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",    a: ["A", "front", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "corner_veranda", a: ["C", "front", 2, "W"], b: ["C", "left",  2, "E"] },
+      { kind: "corner_veranda", a: ["B", "left",  3, "E"], b: ["B", "front", 3, "W"] },
+      { kind: "alley_bridge",   a: ["B", "front", 3, "W"], b: ["A", "front", 3, "E"] },
+      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
     ]
   }
 ];
 
-const SAVE_KEY = 'manhattan_block_fire_escape_vr_v1';
+const SAVE_KEY = 'manhattan_block_fire_escape_vr_v2';
 let savedStars = {};
 try { savedStars = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) {}
 function saveStarScore(lvlId, stars) {
@@ -1335,11 +1501,11 @@ function updateTotalStarsUI() {
 }
 
 // =========================================================================
-// 7. HUMAN-LIKE ARTICULATED CLOCKWORK ROBOT (Scaled for NYC Fire Escapes!)
+// 7. PROPORTIONAL MINIATURE HUMAN-LIKE ROBOT (~1 WINDOW TALL!)
 // =========================================================================
 function buildHumanoidBot() {
   const root = new THREE.Group();
-  const s = 0.80; // Refined 6.8cm NYC architectural miniature scale!
+  const s = 0.50; // Authentic miniature NYC architectural proportion (~4.4cm vs 52.5cm tall building!)
   const inner = new THREE.Group();
   inner.scale.setScalar(s);
   root.add(inner);
@@ -1358,7 +1524,7 @@ function buildHumanoidBot() {
   hips.add(torso);
   const chest = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.030, 0.018), sharedMats.brass);
   chest.position.y = 0.016;
-  const chestCore = new THREE.Mesh(new THREE.SphereGeometry(0.006, 10, 10), new THREE.MeshBasicMaterial({ color: 0x6ef3ff }));
+  const chestCore = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 10, 10), new THREE.MeshBasicMaterial({ color: 0x7ef9ff }));
   chestCore.position.set(0, 0.019, 0.011);
   torso.add(chest, chestCore);
 
@@ -1375,17 +1541,19 @@ function buildHumanoidBot() {
   const head = new THREE.Group();
   head.position.y = 0.034;
   torso.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 14, 14), sharedMats.brass);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.0148, 14, 14), sharedMats.brass);
   skull.position.y = 0.014;
   const visor = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.008, 0.007), new THREE.MeshStandardMaterial({ color: 0x111a26, roughness: 0.2 }));
   visor.position.set(0, 0.015, 0.012);
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x7ef9ff });
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 8, 8), eyeMat);
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.0034, 8, 8), eyeMat);
   eyeL.position.set(-0.005, 0.015, 0.0155);
   const eyeR = eyeL.clone(); eyeR.position.x = 0.005;
-  const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.0038, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffdf70 }));
-  antTip.position.y = 0.036;
-  head.add(skull, visor, eyeL, eyeR, antTip);
+  const antStem = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.010, 6), sharedMats.brass);
+  antStem.position.y = 0.031;
+  const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffdf70 }));
+  antTip.position.y = 0.037;
+  head.add(skull, visor, eyeL, eyeR, antStem, antTip);
 
   function makeArm(sideX) {
     const shoulder = new THREE.Group();
@@ -1429,7 +1597,7 @@ function buildHumanoidBot() {
 }
 
 // =========================================================================
-// 8. NYC DIORAMA BASE, BUILDINGS, WATER TOWERS, TAXI & STREET DETAILS
+// 8. GRAND NYC DIORAMA BASE, 5-STORY BUILDINGS, STREET & ROOF DETAILS
 // =========================================================================
 let currentStageIdx = 0;
 let wheels = [];
@@ -1447,12 +1615,19 @@ let stageElapsed = 0;
 let poweredBoxes = 0;
 let stageSolved = false;
 let botWalking = false;
+let botFlyInDelay = 0;
 let botSegments = [];
 let botCurrentSeg = 0;
 let botSegDist = 0;
 let botTotalAnimDist = 0;
 let botStepTick = 0;
 let hoveredWheel = null;
+
+// Cinematic Auto-Follow Camera State
+let followCamActive = false;
+let followPortalFinale = false;
+const camCurrentLook = new THREE.Vector3();
+const smoothSideNormal = new THREE.Vector3(0, 0, 1);
 
 function buildDecorativeGear(radius, teeth = 10, mat = sharedMats.brass) {
   const g = new THREE.Group();
@@ -1470,29 +1645,29 @@ function buildDecorativeGear(radius, teeth = 10, mat = sharedMats.brass) {
   return g;
 }
 
-// Builds the Octagonal Mahogany & Brass NYC Diorama Base (with exposed gears, taxi, streetlamps & hydrant!)
+// Builds the Octagonal Mahogany & Brass NYC Diorama Base (matching Image 2!)
 function buildManhattanBase(layout) {
   const g = new THREE.Group();
-  const baseR = layout === '3B' ? 0.455 : (layout === '2B' ? 0.415 : 0.275);
+  const baseR = layout === '3B' ? 0.54 : (layout === '2B' ? 0.49 : 0.32);
 
-  // Octagonal Mahogany Pedestal Frame
-  const outerOct = new THREE.Mesh(new THREE.CylinderGeometry(baseR, baseR + 0.025, 0.046, 8), sharedMats.mahogany);
-  outerOct.position.y = -0.023;
+  // Octagonal Mahogany Frame
+  const outerOct = new THREE.Mesh(new THREE.CylinderGeometry(baseR, baseR + 0.028, 0.052, 8), sharedMats.mahogany);
+  outerOct.position.y = -0.026;
   outerOct.rotation.y = Math.PI / 8;
   outerOct.receiveShadow = true;
   outerOct.userData = { isBaseBody: true };
   g.add(outerOct);
   streetBaseMeshes.push(outerOct);
 
-  // Brass upper lip trim around octagon
-  const brassRim = new THREE.Mesh(new THREE.TorusGeometry(baseR - 0.015, 0.008, 8, 8), sharedMats.brass);
+  // Brass upper trim lip + 4 decorative brass medallions on chamfered corners
+  const brassRim = new THREE.Mesh(new THREE.TorusGeometry(baseR - 0.016, 0.0085, 8, 8), sharedMats.brass);
   brassRim.rotation.x = Math.PI / 2;
   brassRim.rotation.z = Math.PI / 8;
   brassRim.position.y = 0.001;
   g.add(brassRim);
 
   // Cobblestone Street Surface
-  const streetDeck = new THREE.Mesh(new THREE.CylinderGeometry(baseR - 0.022, baseR - 0.022, 0.008, 8), sharedMats.street);
+  const streetDeck = new THREE.Mesh(new THREE.CylinderGeometry(baseR - 0.024, baseR - 0.024, 0.008, 8), sharedMats.street);
   streetDeck.position.y = 0.001;
   streetDeck.rotation.y = Math.PI / 8;
   streetDeck.receiveShadow = true;
@@ -1500,135 +1675,160 @@ function buildManhattanBase(layout) {
   g.add(streetDeck);
   streetBaseMeshes.push(streetDeck);
 
-  // Engraved Brass Front Nameplate Plaque (just like Image 2!)
+  // Engraved Brass Front Nameplate Plaque
   const plaqueTxt = layout === '3B'
     ? 'MANHATTAN BLOCK • 3-BUILDING COMPLEX'
-    : (layout === '2B' ? 'NYC FIRE-ESCAPE DIORAMA • TWIN TOWERS' : 'NYC BROWNSTONE • FIRE-ESCAPE DIORAMA');
+    : (layout === '2B' ? 'NYC FIRE-ESCAPE DIORAMA • TWIN TOWERS' : 'NYC TENEMENT • FIRE-ESCAPE DIORAMA');
   const plaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(baseR * 0.72, 0.036),
+    new THREE.PlaneGeometry(baseR * 0.72, 0.040),
     new THREE.MeshBasicMaterial({ map: createPlaqueTexture(plaqueTxt) })
   );
-  plaque.position.set(0, -0.022, (baseR + 0.012) * Math.cos(Math.PI / 8) + 0.003);
+  plaque.position.set(0, -0.025, (baseR + 0.014) * Math.cos(Math.PI / 8) + 0.003);
   g.add(plaque);
 
-  // Inset Exposed Brass Clockwork Gear Pit in Front Street (for 3B & 2B!)
+  // Exposed Brass Clockwork Gear Cutout in Front Street!
   if (layout !== '1B') {
-    const pitPos = layout === '3B' ? new THREE.Vector3(-0.15, 0.003, 0.24) : new THREE.Vector3(0, 0.003, 0.25);
-    const pitRim = new THREE.Mesh(new THREE.RingGeometry(0.056, 0.068, 16), sharedMats.brass);
+    const pitPos = layout === '3B' ? new THREE.Vector3(-0.18, 0.003, 0.28) : new THREE.Vector3(0, 0.003, 0.29);
+    const pitRim = new THREE.Mesh(new THREE.RingGeometry(0.064, 0.078, 16), sharedMats.brass);
     pitRim.rotation.x = -Math.PI / 2;
     pitRim.position.copy(pitPos).setY(0.007);
-    const pitFloor = new THREE.Mesh(new THREE.CircleGeometry(0.056, 16), new THREE.MeshStandardMaterial({ color: 0x16120e }));
+    const pitFloor = new THREE.Mesh(new THREE.CircleGeometry(0.064, 16), new THREE.MeshStandardMaterial({ color: 0x15110d }));
     pitFloor.rotation.x = -Math.PI / 2;
     pitFloor.position.copy(pitPos).setY(0.006);
-    const g1 = buildDecorativeGear(0.034, 10, sharedMats.brass);
+    const g1 = buildDecorativeGear(0.040, 12, sharedMats.brass);
     g1.rotation.x = Math.PI / 2;
-    g1.position.set(pitPos.x - 0.018, 0.009, pitPos.z);
-    const g2 = buildDecorativeGear(0.024, 8, sharedMats.copper);
+    g1.position.set(pitPos.x - 0.020, 0.009, pitPos.z);
+    const g2 = buildDecorativeGear(0.028, 8, sharedMats.copper);
     g2.rotation.x = Math.PI / 2;
-    g2.position.set(pitPos.x + 0.026, 0.009, pitPos.z + 0.012);
+    g2.position.set(pitPos.x + 0.030, 0.009, pitPos.z + 0.014);
     g.add(pitRim, pitFloor, g1, g2);
     baseInsetGears.push({ mesh: g1, speed: 0.45 }, { mesh: g2, speed: -0.68 });
   }
 
-  // Iconic Miniature Yellow NYC Taxi Cab in the Courtyard / Street!
+  // Yellow NYC Taxi Cab (proportionally scaled to the grand buildings!)
   if (layout !== '1B') {
     const taxi = new THREE.Group();
-    const cabMat = new THREE.MeshStandardMaterial({ color: 0xf4c425, roughness: 0.32, metalness: 0.25 });
+    const cabMat = new THREE.MeshStandardMaterial({ color: 0xf4c425, roughness: 0.30, metalness: 0.25 });
     const glassMat = new THREE.MeshStandardMaterial({ color: 0x1c2838, roughness: 0.15, metalness: 0.4 });
     const wheelMat = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.85 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.014, 0.068), cabMat);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.014, 0.072), cabMat);
     body.position.y = 0.011;
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.013, 0.034), glassMat);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.013, 0.036), glassMat);
     cabin.position.set(0, 0.023, -0.002);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(0.029, 0.004, 0.032), cabMat);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(0.031, 0.004, 0.034), cabMat);
     roof.position.set(0, 0.030, -0.002);
     const sign = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.005, 0.006), new THREE.MeshBasicMaterial({ color: 0xfff08a }));
     sign.position.set(0, 0.034, -0.002);
-    // Headlights & Taillights
-    [-0.010, 0.010].forEach(lx => {
-      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfff6c2 }));
-      hl.position.set(lx, 0.012, 0.035);
-      const tl = new THREE.Mesh(new THREE.SphereGeometry(0.003, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff3030 }));
-      tl.position.set(lx, 0.012, -0.035);
+    [-0.011, 0.011].forEach(lx => {
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.0034, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfff6c2 }));
+      hl.position.set(lx, 0.012, 0.037);
+      const tl = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff3030 }));
+      tl.position.set(lx, 0.012, -0.037);
       taxi.add(hl, tl);
     });
-    [[-0.016, 0.020], [0.016, 0.020], [-0.016, -0.020], [0.016, -0.020]].forEach(([wx, wz]) => {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.005, 10), wheelMat);
+    [[-0.017, 0.022], [0.017, 0.022], [-0.017, -0.022], [0.017, -0.022]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0068, 0.0068, 0.005, 10), wheelMat);
       w.rotation.z = Math.PI / 2;
-      w.position.set(wx, 0.0065, wz);
+      w.position.set(wx, 0.0068, wz);
       taxi.add(w);
     });
     taxi.add(body, cabin, roof, sign);
     if (layout === '3B') {
-      taxi.position.set(-0.06, 0.005, 0.14);
-      taxi.rotation.y = 0.55;
+      taxi.position.set(-0.07, 0.005, 0.14);
+      taxi.rotation.y = 0.62;
     } else {
-      taxi.position.set(0.0, 0.005, 0.14);
+      taxi.position.set(0.0, 0.005, 0.15);
       taxi.rotation.y = 0.35;
     }
     g.add(taxi);
+
+    // Alleyway Green Dumpster & Silver NYC Trash Cans (just like Image 1 & 2!)
+    const dumpMat = new THREE.MeshStandardMaterial({ color: 0x2a523c, roughness: 0.72, metalness: 0.3 });
+    const dump = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.026, 0.044), dumpMat);
+    dump.position.set(layout === '3B' ? 0.045 : 0.042, 0.019, layout === '3B' ? -0.18 : 0.02);
+    g.add(dump);
+    const canMat = new THREE.MeshStandardMaterial({ color: 0x8a929a, roughness: 0.45, metalness: 0.75 });
+    [0, 0.016].forEach(dz => {
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.0065, 0.018, 10), canMat);
+      can.position.set(layout === '3B' ? 0.045 : 0.042, 0.015, (layout === '3B' ? -0.14 : 0.06) + dz);
+      g.add(can);
+    });
   }
 
-  // Victorian Glowing NYC Streetlamps + Red Fire Hydrant + Blue Mailbox
+  // Victorian Streetlamps, Fire Hydrants & Green NYC Street Sign
   function addStreetLamp(x, z) {
     const lg = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.005, 0.095, 8), sharedMats.iron);
-    pole.position.y = 0.048;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0048, 0.105, 8), sharedMats.iron);
+    pole.position.y = 0.052;
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe494 }));
-    bulb.position.y = 0.098;
+    bulb.position.y = 0.108;
     const cap = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.010, 6), sharedMats.iron);
-    cap.position.y = 0.108;
+    cap.position.y = 0.118;
     lg.add(pole, bulb, cap);
     lg.position.set(x, 0.012, z);
     g.add(lg);
   }
   function addFireHydrant(x, z) {
     const hg = new THREE.Group();
-    const redMat = new THREE.MeshStandardMaterial({ color: 0xb82622, roughness: 0.45 });
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0075, 0.022, 8), redMat);
-    cyl.position.y = 0.011;
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.007, 8, 8), sharedMats.brass);
-    cap.position.y = 0.022;
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0065, 0.019, 8), new THREE.MeshStandardMaterial({ color: 0xb82622, roughness: 0.45 }));
+    cyl.position.y = 0.0095;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 8), sharedMats.brass);
+    cap.position.y = 0.019;
     hg.add(cyl, cap);
     hg.position.set(x, 0.012, z);
     g.add(hg);
   }
+  function addStreetSign(x, z) {
+    const sg = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.0024, 0.088, 6), sharedMats.iron);
+    pole.position.y = 0.044;
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x1e6b3e, roughness: 0.5 });
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.008, 0.002), greenMat);
+    b1.position.y = 0.084;
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.008, 0.032), greenMat);
+    b2.position.y = 0.078;
+    sg.add(pole, b1, b2);
+    sg.position.set(x, 0.012, z);
+    g.add(sg);
+  }
 
   if (layout === '3B') {
-    addStreetLamp(-0.31, -0.04);
-    addStreetLamp(0.04, 0.31);
-    addStreetLamp(0.32, 0.02);
+    addStreetLamp(-0.37, -0.04);
+    addStreetLamp(0.03, 0.37);
+    addStreetLamp(0.38, 0.03);
     addFireHydrant(-0.07, -0.04);
-    addFireHydrant(0.04, 0.16);
+    addFireHydrant(0.04, 0.22);
+    addStreetSign(-0.06, 0.05);
   } else if (layout === '2B') {
-    addStreetLamp(-0.32, 0.14);
-    addStreetLamp(0.32, 0.14);
-    addFireHydrant(-0.07, 0.13);
+    addStreetLamp(-0.38, 0.17);
+    addStreetLamp(0.38, 0.17);
+    addFireHydrant(-0.07, 0.17);
+    addStreetSign(0.07, 0.17);
   } else {
-    addStreetLamp(-0.15, 0.15);
-    addStreetLamp(0.15, 0.15);
-    addFireHydrant(0.12, 0.14);
+    addStreetLamp(-0.18, 0.18);
+    addStreetLamp(0.18, 0.18);
+    addFireHydrant(0.15, 0.17);
   }
 
   blockRoot.add(g);
 }
 
-// Builds a Rich Detailed NYC Building (Brick or Limestone + Cornice + Chimneys + Water Tower / Clothesline!)
+// Builds a Grand 4- or 5-Story NYC Building (with Stoops, Iron Fences, Cornice Dentils, Water Tower / Clothesline!)
 function buildNYCBuilding(spec, layout, isWaterTowerBuilding, seed) {
   const { x, z } = getBuildingCoords(layout, spec.id);
   const roofY = buildingRoofY(spec.floors);
   const g = new THREE.Group();
   g.position.set(x, 0, z);
 
-  // Raised concrete sidewalk apron around the building
-  const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2 + 0.046, 0.012, B_HALF * 2 + 0.046), sharedMats.sidewalk);
+  // Sidewalk slab
+  const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2 + 0.052, 0.012, B_HALF * 2 + 0.052), sharedMats.sidewalk);
   sidewalk.position.y = 0.006;
   sidewalk.receiveShadow = true;
   sidewalk.userData = { isBaseBody: true };
   g.add(sidewalk);
   streetBaseMeshes.push(sidewalk);
 
-  // Main Building Mass with High-Detail Window & Brick/Limestone Facade Material
+  // Main 4- or 5-Story Masonry Body
   const wallMat = getFacadeMaterial(spec.style, spec.floors, seed);
   const mats = [wallMat, wallMat, sharedMats.roofTar, sharedMats.stoneTrim, wallMat, wallMat];
   const body = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2, roofY, B_HALF * 2), mats);
@@ -1639,95 +1839,120 @@ function buildNYCBuilding(spec, layout, isWaterTowerBuilding, seed) {
   g.add(body);
   streetBaseMeshes.push(body);
 
-  // Stepped Stone Base Plinth
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2 + 0.008, 0.020, B_HALF * 2 + 0.008), sharedMats.stoneTrim);
-  plinth.position.y = 0.018;
+  // Stepped Stone Base Plinth + Front Entrance Brownstone Stoop & Iron Front Fence!
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2 + 0.008, 0.022, B_HALF * 2 + 0.008), sharedMats.stoneTrim);
+  plinth.position.y = 0.019;
   g.add(plinth);
 
-  // Ornate Overhanging NYC Rooftop Cornice + Parapet Walls
-  const corniceMat = spec.style === 'limestone' ? sharedMats.stoneTrim : sharedMats.corniceGreen;
-  const cornice = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2 + 0.022, 0.016, B_HALF * 2 + 0.022), corniceMat);
-  cornice.position.y = roofY + 0.002;
-  g.add(cornice);
+  // Miniature Front Entrance Stoop Steps (3 stone steps)
+  for (let stp = 0; stp < 3; stp++) {
+    const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.006, 0.012), sharedMats.stoneTrim);
+    stepMesh.position.set(0, 0.015 + stp * 0.006, B_HALF + 0.018 - stp * 0.006);
+    g.add(stepMesh);
+  }
+  // Low wrought-iron sidewalk fence flanking the front stoop
+  [-0.085, 0.085].forEach(fx => {
+    const fBar = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.003, 0.003), sharedMats.iron);
+    fBar.position.set(fx, 0.028, B_HALF + 0.020);
+    g.add(fBar);
+    for (let p = -2; p <= 2; p++) {
+      const fp = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0014, 0.018, 5), sharedMats.iron);
+      fp.position.set(fx + p * 0.018, 0.020, B_HALF + 0.020);
+      g.add(fp);
+    }
+  });
 
-  // Low Parapet Wall along all 4 roof edges with clean gate openings at midpoints for roof ladders!
+  // Ornate Overhanging NYC Rooftop Cornice + Dentil Molding Blocks
+  const corniceMat = spec.style === 'limestone' ? sharedMats.stoneTrim : sharedMats.corniceGreen;
+  const cornice = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2 + 0.026, 0.018, B_HALF * 2 + 0.026), corniceMat);
+  cornice.position.y = roofY + 0.003;
+  g.add(cornice);
+  for (let d = -4; d <= 4; d++) {
+    const dentF = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.008), corniceMat);
+    dentF.position.set(d * 0.028, roofY - 0.009, B_HALF + 0.005);
+    const dentB = dentF.clone(); dentB.position.z = -(B_HALF + 0.005);
+    const dentR = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.010, 0.010), corniceMat);
+    dentR.position.set(B_HALF + 0.005, roofY - 0.009, d * 0.028);
+    const dentL = dentR.clone(); dentL.position.x = -(B_HALF + 0.005);
+    g.add(dentF, dentB, dentR, dentL);
+  }
+
+  // Parapet Walls with Clean Ladder Gate Openings at Midpoints
   const parMat = spec.style === 'limestone' ? sharedMats.stoneTrim : sharedMats.woodTower;
   const segLen = B_HALF - 0.024;
   const off = B_HALF - segLen / 2;
   [-off, off].forEach(s => {
-    // Left & Right edge parapet segments (gap at z = 0)
-    [-B_HALF + 0.005, B_HALF - 0.005].forEach(ex => {
-      const pw = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.014, segLen), parMat);
-      pw.position.set(ex, roofY + 0.013, s);
+    [-B_HALF + 0.006, B_HALF - 0.006].forEach(ex => {
+      const pw = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.016, segLen), parMat);
+      pw.position.set(ex, roofY + 0.015, s);
       g.add(pw);
     });
-    // Front & Back edge parapet segments (gap at x = 0)
-    [-B_HALF + 0.005, B_HALF - 0.005].forEach(ez => {
-      const pw = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.014, 0.010), parMat);
-      pw.position.set(s, roofY + 0.013, ez);
+    [-B_HALF + 0.006, B_HALF - 0.006].forEach(ez => {
+      const pw = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.016, 0.012), parMat);
+      pw.position.set(s, roofY + 0.015, ez);
       g.add(pw);
     });
   });
 
-  // Brick Rooftop Chimneys
+  // Brick Chimneys with Terra-Cotta Flue Pots
   const chimMat = new THREE.MeshStandardMaterial({ color: spec.style === 'limestone' ? 0xa38e73 : 0x7e3c2c, roughness: 0.85 });
-  [[-0.082, -0.075], [0.082, -0.078]].forEach(([cx, cz], ci) => {
-    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.036 + ci * 0.008, 0.024), chimMat);
-    ch.position.set(cx, roofY + 0.022, cz);
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.012, 8), sharedMats.stoneTrim);
-    pot.position.set(cx, roofY + 0.044 + ci * 0.008, cz);
-    g.add(ch, pot);
+  [[-0.106, -0.095], [0.106, -0.100]].forEach(([cx, cz], ci) => {
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.042 + ci * 0.010, 0.028), chimMat);
+    ch.position.set(cx, roofY + 0.026, cz);
+    [-0.006, 0.006].forEach(px => {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.006, 0.014, 8), sharedMats.stoneTrim);
+      pot.position.set(cx + px, roofY + 0.052 + ci * 0.010, cz);
+      g.add(pot);
+    });
+    g.add(ch);
   });
 
-  // Iconic NYC Wooden Rooftop Water Tower (on the tall portal building or Building A!)
+  // Iconic Wooden Rooftop Water Tower (with cross-braced steel stilts!)
   if (isWaterTowerBuilding) {
     const wt = new THREE.Group();
-    wt.position.set(-0.062, roofY + 0.008, -0.056);
-    // 4 steel truss stilts
-    [[-0.018, -0.018], [0.018, -0.018], [-0.018, 0.018], [0.018, 0.018]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0032, 0.054, 6), sharedMats.iron);
-      leg.position.set(lx, 0.027, lz);
+    wt.position.set(-0.072, roofY + 0.008, -0.068);
+    [[-0.022, -0.022], [0.022, -0.022], [-0.022, 0.022], [0.022, 0.022]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.0035, 0.064, 6), sharedMats.iron);
+      leg.position.set(lx, 0.032, lz);
       wt.add(leg);
     });
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.030, 0.062, 16), sharedMats.woodTower);
-    barrel.position.y = 0.082;
-    [0.062, 0.082, 0.102].forEach(hy => {
-      const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.0295, 0.0018, 6, 18), sharedMats.iron);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.037, 0.076, 18), sharedMats.woodTower);
+    barrel.position.y = 0.098;
+    [0.074, 0.098, 0.122].forEach(hy => {
+      const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0022, 6, 20), sharedMats.iron);
       hoop.rotation.x = Math.PI / 2;
       hoop.position.y = hy;
       wt.add(hoop);
     });
-    const coneRoof = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.026, 16), sharedMats.ironDeck);
-    coneRoof.position.y = 0.125;
+    const coneRoof = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.032, 18), sharedMats.ironDeck);
+    coneRoof.position.y = 0.150;
     wt.add(barrel, coneRoof);
     g.add(wt);
-  } else if (spec.floors === 2) {
-    // Shorter Right Apartment: Rooftop Skylight + Miniature NYC Clothesline! (like Image 2!)
-    const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.026, 0.040), sharedMats.stoneTrim);
-    hatch.position.set(0.055, roofY + 0.018, -0.052);
-    const sky = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.014, 0.036), new THREE.MeshStandardMaterial({ color: 0x3b4d5e, roughness: 0.25 }));
-    sky.position.set(-0.045, roofY + 0.012, -0.045);
+  } else if (spec.floors === 3 && spec.id === 'C') {
+    // Shorter Front-Right Building: Rooftop Bulkhead + Glass Skylight + NYC Clothesline!
+    const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.032, 0.046), sharedMats.stoneTrim);
+    hatch.position.set(0.068, roofY + 0.022, -0.062);
+    const sky = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.016, 0.042), new THREE.MeshStandardMaterial({ color: 0x3b4d5e, roughness: 0.22 }));
+    sky.position.set(-0.052, roofY + 0.014, -0.052);
     g.add(hatch, sky);
-    // Miniature clothesline poles & tiny hanging laundry shirts
-    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.042, 6), sharedMats.iron);
-    p1.position.set(-0.068, roofY + 0.024, 0.045);
-    const p2 = p1.clone(); p2.position.set(0.035, roofY + 0.024, 0.045);
-    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.001, 0.001, 0.105, 4), sharedMats.stoneTrim);
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.048, 6), sharedMats.iron);
+    p1.position.set(-0.082, roofY + 0.028, 0.056);
+    const p2 = p1.clone(); p2.position.set(0.052, roofY + 0.028, 0.056);
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.001, 0.001, 0.136, 4), sharedMats.stoneTrim);
     line.rotation.z = Math.PI / 2;
-    line.position.set(-0.016, roofY + 0.040, 0.045);
+    line.position.set(-0.015, roofY + 0.046, 0.056);
     g.add(p1, p2, line);
-    const shirtCols = [0xeae2d0, 0xc86452, 0x6288a8];
-    shirtCols.forEach((sc, si) => {
-      const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.016, 0.018), new THREE.MeshStandardMaterial({ color: sc, side: THREE.DoubleSide }));
-      cloth.position.set(-0.048 + si * 0.032, roofY + 0.030, 0.045);
+    [0xf0e8d8, 0xd4604c, 0x5c8ab5, 0xf2c94c].forEach((sc, si) => {
+      const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.018, 0.022), new THREE.MeshStandardMaterial({ color: sc, side: THREE.DoubleSide }));
+      cloth.position.set(-0.062 + si * 0.032, roofY + 0.035, 0.056);
       g.add(cloth);
     });
   } else {
-    // Limestone Corner Building: Rooftop Bulkhead + Twin Glass Skylights
-    const bulk = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.038, 0.046), sharedMats.stoneTrim);
-    bulk.position.set(-0.052, roofY + 0.024, -0.055);
-    const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.012, 0.032), new THREE.MeshStandardMaterial({ color: 0x3b4e64, roughness: 0.2 }));
-    s1.position.set(0.055, roofY + 0.012, 0.045);
+    // Limestone Tower Roof: Stairwell Bulkhead + Twin Skylights + Vent Pipe
+    const bulk = new THREE.Mesh(new THREE.BoxGeometry(0.060, 0.044, 0.054), sharedMats.stoneTrim);
+    bulk.position.set(-0.064, roofY + 0.028, -0.068);
+    const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.014, 0.038), new THREE.MeshStandardMaterial({ color: 0x3b4e64, roughness: 0.2 }));
+    s1.position.set(0.064, roofY + 0.014, 0.054);
     g.add(bulk, s1);
   }
 
@@ -1736,13 +1961,12 @@ function buildNYCBuilding(spec, layout, isWaterTowerBuilding, seed) {
 }
 
 // =========================================================================
-// 9. WROUGHT-IRON VERANDAS, 45° DIAGONAL OUTSIDE STAIRS & ALLEY SKYBRIDGES
+// 9. WROUGHT-IRON VERANDAS, 45° STAIRS, SWINGING SKYBRIDGES & CABLES
 // =========================================================================
 function makeRedGreenConduitMat() {
-  return new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.1, roughness: 0.25 });
+  return new THREE.MeshStandardMaterial({ color: 0xff3b47, emissive: 0xd61824, emissiveIntensity: 1.15, roughness: 0.25 });
 }
 
-// Builds a Wrought-Iron NYC Veranda Balcony Segment
 function buildNYCVeranda(pA, pB, wallFace, options = {}) {
   const g = new THREE.Group();
   const len = pA.distanceTo(pB);
@@ -1751,47 +1975,45 @@ function buildNYCVeranda(pA, pB, wallFace, options = {}) {
   const mid = pA.clone().add(pB).multiplyScalar(0.5);
   const dir = pB.clone().sub(pA).normalize();
   const isRoof = wallFace === 'top';
-  const deckW = isRoof ? 0.046 : VERANDA_W;
-  const deckT = 0.010;
+  const deckW = isRoof ? 0.040 : VERANDA_W;
+  const deckT = 0.009;
   const yaw = Math.atan2(dir.x, dir.z);
   g.position.copy(mid);
   g.rotation.y = yaw;
 
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(deckW, deckT, len + 0.010), sharedMats.ironDeck);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(deckW, deckT, len + 0.009), sharedMats.ironDeck);
   deck.position.y = -deckT / 2;
   g.add(deck);
 
   const conduitMat = makeRedGreenConduitMat();
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.0085, 0.003, len + 0.008), conduitMat);
-  strip.position.y = 0.0018;
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.0075, 0.0028, len + 0.008), conduitMat);
+  strip.position.y = 0.0016;
   g.add(strip);
 
-  // Wrought-iron balustrade railing along outer balcony edge (or both edges on steel alley skybridges!)
-  const railH = 0.024;
+  const railH = 0.020;
   function addIronRail(sideSign) {
-    const rx = sideSign * (deckW / 2 - 0.003);
-    const topR = new THREE.Mesh(new THREE.BoxGeometry(0.0038, 0.0038, len + 0.004), sharedMats.iron);
+    const rx = sideSign * (deckW / 2 - 0.0025);
+    const topR = new THREE.Mesh(new THREE.BoxGeometry(0.0032, 0.0032, len + 0.004), sharedMats.iron);
     topR.position.set(rx, railH, 0);
-    const midR = new THREE.Mesh(new THREE.BoxGeometry(0.0025, 0.0025, len + 0.002), sharedMats.iron);
+    const midR = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 0.0022, len + 0.002), sharedMats.iron);
     midR.position.set(rx, railH * 0.5, 0);
     g.add(topR, midR);
-    const cnt = Math.max(2, Math.floor(len / 0.026) + 1);
+    const cnt = Math.max(2, Math.floor(len / 0.022) + 1);
     for (let i = 0; i < cnt; i++) {
       const pz = (i / (cnt - 1) - 0.5) * len;
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.0022, railH, 6), sharedMats.iron);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0018, railH, 6), sharedMats.iron);
       post.position.set(rx, railH / 2, pz);
       g.add(post);
     }
   }
 
   if (options.isBridge) {
-    // Riveted steel-truss alley skybridge: railings on BOTH sides + underside diagonal iron truss!
     addIronRail(-1);
     addIronRail(1);
-    const trussBar = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.9, 0.012, len), sharedMats.iron);
-    trussBar.position.y = -deckT - 0.006;
+    const trussBar = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.88, 0.011, len), sharedMats.iron);
+    trussBar.position.y = -deckT - 0.0055;
     g.add(trussBar);
-    const sideLedL = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.004, len), conduitMat);
+    const sideLedL = new THREE.Mesh(new THREE.BoxGeometry(0.0026, 0.0036, len), conduitMat);
     sideLedL.position.set(-deckW / 2 - 0.001, -0.002, 0);
     const sideLedR = sideLedL.clone(); sideLedR.position.x = deckW / 2 + 0.001;
     g.add(sideLedL, sideLedR);
@@ -1800,16 +2022,15 @@ function buildNYCVeranda(pA, pB, wallFace, options = {}) {
     const wallN = FACE_BASIS[wallFace].n;
     const outSign = localRight.dot(wallN) >= 0 ? 1 : -1;
     addIronRail(outSign);
-    // Iron corbel brackets beneath balcony
-    if (len > 0.03) {
-      const cb = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.7, 0.016, 0.008), sharedMats.iron);
-      cb.position.set(0, -deckT - 0.008, 0);
+    if (len > 0.025) {
+      const cb = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.72, 0.014, 0.007), sharedMats.iron);
+      cb.position.set(0, -deckT - 0.007, 0);
       g.add(cb);
     }
-  } else if (isRoof && !options.micro && len > 0.03) {
+  } else if (isRoof && !options.micro && len > 0.025) {
     [-1, 1].forEach(s => {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.007, len), sharedMats.brass);
-      curb.position.set(s * (deckW / 2 - 0.002), 0.0035, 0);
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.0035, 0.006, len), sharedMats.brass);
+      curb.position.set(s * (deckW / 2 - 0.002), 0.003, 0);
       g.add(curb);
     });
   }
@@ -1818,43 +2039,41 @@ function buildNYCVeranda(pA, pB, wallFace, options = {}) {
   return { group: g, conduitMat };
 }
 
-// Extended Corner Fire-Escape Terrace (keeps character 100% outside building corners!)
 function buildNYCCornerTerrace(cornerCenter, faceA, faceB) {
   const g = new THREE.Group();
   g.position.copy(cornerCenter);
-  const size = 0.052;
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(size, 0.010, size), sharedMats.ironDeck);
-  deck.position.y = -0.005;
+  const size = 0.044;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(size, 0.009, size), sharedMats.ironDeck);
+  deck.position.y = -0.0045;
   g.add(deck);
 
   const nA = FACE_BASIS[faceA].n;
   const nB = FACE_BASIS[faceB].n;
-  const outerOff = nA.clone().add(nB).multiplyScalar(size / 2 - 0.004);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0034, 0.0038, 0.034, 8), sharedMats.iron);
-  post.position.set(outerOff.x, 0.017, outerOff.z);
+  const outerOff = nA.clone().add(nB).multiplyScalar(size / 2 - 0.0035);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0032, 0.028, 8), sharedMats.iron);
+  post.position.set(outerOff.x, 0.014, outerOff.z);
   const orbMat = new THREE.MeshStandardMaterial({ color: 0xff5a66, emissive: 0xb81822, emissiveIntensity: 0.9 });
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 8), orbMat);
-  orb.position.set(outerOff.x, 0.038, outerOff.z);
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 8, 8), orbMat);
+  orb.position.set(outerOff.x, 0.032, outerOff.z);
   g.add(post, orb);
 
   [nA, nB].forEach(nDir => {
     const other = nDir === nA ? nB : nA;
-    const rPos = nDir.clone().multiplyScalar(size / 2 - 0.004);
+    const rPos = nDir.clone().multiplyScalar(size / 2 - 0.0035);
     const alongX = Math.abs(other.x) > 0.5;
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(alongX ? size : 0.0038, 0.0038, alongX ? 0.0038 : size), sharedMats.iron);
-    rail.position.set(rPos.x, 0.024, rPos.z);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(alongX ? size : 0.0032, 0.0032, alongX ? 0.0032 : size), sharedMats.iron);
+    rail.position.set(rPos.x, 0.020, rPos.z);
     g.add(rail);
   });
 
   const padMat = makeRedGreenConduitMat();
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.003, 12), padMat);
-  pad.position.y = 0.002;
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.003, 12), padMat);
+  pad.position.y = 0.0018;
   g.add(pad);
   blockRoot.add(g);
   return { group: g, orbMat, padMat };
 }
 
-// Vertical Brass Fire-Escape Roof Access Ladder
 function buildNYCRoofLadder(pBot, pTop, wallFace) {
   const g = new THREE.Group();
   const n = FACE_BASIS[wallFace].n;
@@ -1864,32 +2083,28 @@ function buildNYCRoofLadder(pBot, pTop, wallFace) {
   g.position.copy(mid);
   g.rotation.y = Math.atan2(n.x, n.z);
 
-  const ladW = 0.030;
+  const ladW = 0.024;
   [-ladW / 2, ladW / 2].forEach(rx => {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, height + 0.024, 6), sharedMats.brass);
-    rail.position.set(rx, 0.010, 0);
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, height + 0.020, 6), sharedMats.brass);
+    rail.position.set(rx, 0.009, 0);
     g.add(rail);
   });
-  const rungCnt = Math.max(3, Math.floor(height / 0.018));
+  const rungCnt = Math.max(3, Math.floor(height / 0.015));
   for (let i = 0; i <= rungCnt; i++) {
     const ry = -height / 2 + (i / rungCnt) * height;
-    const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.0021, 0.0021, ladW, 6), sharedMats.brass);
+    const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, ladW, 6), sharedMats.brass);
     rung.rotation.z = Math.PI / 2;
     rung.position.set(0, ry, 0);
     g.add(rung);
   }
   const conduitMat = makeRedGreenConduitMat();
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.006, height, 0.004), conduitMat);
-  spine.position.z = -0.005;
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.005, height, 0.0035), conduitMat);
+  spine.position.z = -0.004;
   g.add(spine);
   blockRoot.add(g);
   return { group: g, conduitMat };
 }
 
-// =========================================================================
-// 10. ROTATABLE FIRE-ESCAPE WHEELS (DIAGONAL STAIRS + VERANDAS + SKYBRIDGES)
-// =========================================================================
-// Builds a TRUE 45° Diagonal NYC Fire-Escape Staircase with SELF-LEVELING Horizontal Treads!
 function addDiagonalStairChord(parent, x1, y1, x2, y2, conduitMat, ttIdx, levelTreads) {
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy);
@@ -1900,35 +2115,31 @@ function addDiagonalStairChord(parent, x1, y1, x2, y2, conduitMat, ttIdx, levelT
   g.position.set(mx, my, 0);
   g.rotation.z = ang;
 
-  const stairDepth = VERANDA_W; // 0.044m deep (wall 0.018 -> 0.062)
-  const zInner = 0.015;         // in mount space (+0.003 = 0.018 from wall)
+  const stairDepth = VERANDA_W;
+  const zInner = 0.013;
   const zCenter = zInner + stairDepth / 2;
   const zOuter = zInner + stairDepth;
 
-  // Twin Sloped Wrought-Iron Stair Stringers (inner & outer)
   [zInner + 0.002, zOuter - 0.002].forEach(sz => {
-    const stringer = new THREE.Mesh(new THREE.BoxGeometry(len + 0.012, 0.011, 0.004), sharedMats.iron);
+    const stringer = new THREE.Mesh(new THREE.BoxGeometry(len + 0.010, 0.0095, 0.0035), sharedMats.iron);
     stringer.position.z = sz;
     stringer.userData = { wheelIdx: ttIdx };
     g.add(stringer);
   });
 
-  // Glowing Red->Green LED Conduit Rail along the outer stair stringer!
-  const led = new THREE.Mesh(new THREE.BoxGeometry(len + 0.008, 0.005, 0.004), conduitMat);
+  const led = new THREE.Mesh(new THREE.BoxGeometry(len + 0.006, 0.0042, 0.0035), conduitMat);
   led.position.set(0, 0, zOuter + 0.001);
   g.add(led);
 
-  // Wide invisible grab collider along the stair
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(len + 0.016, 0.034, stairDepth + 0.016), new THREE.MeshBasicMaterial({ visible: false }));
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(len + 0.014, 0.030, stairDepth + 0.014), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.z = zCenter;
   hit.userData = { wheelIdx: ttIdx };
   g.add(hit);
   parent.add(g);
 
-  // 7 Individual Self-Leveling Horizontal Iron Stair Treads + Upright Wrought-Iron Balusters!
-  // Because each tread counter-rotates (-wheel.angle), both the treads AND the railing posts ALWAYS stay upright!
+  // 7 Self-Leveling Horizontal Iron Stair Treads + Always-Upright Wrought-Iron Balusters!
   const treadCnt = 7;
-  const postH = 0.021;
+  const postH = 0.017;
   for (let i = 0; i < treadCnt; i++) {
     const f = (i + 0.5) / treadCnt;
     const tx = x1 + dx * f;
@@ -1936,22 +2147,20 @@ function addDiagonalStairChord(parent, x1, y1, x2, y2, conduitMat, ttIdx, levelT
     const tPivot = new THREE.Group();
     tPivot.position.set(tx, ty, zCenter);
 
-    const tread = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.0045, stairDepth - 0.004), sharedMats.ironDeck);
+    const tread = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.0038, stairDepth - 0.003), sharedMats.ironDeck);
     tread.userData = { wheelIdx: ttIdx };
-    const tStrip = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.0025, 0.007), conduitMat);
-    tStrip.position.y = 0.003;
-    // Upright outer wrought-iron stair baluster + brass finial cap
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0020, postH, 5), sharedMats.iron);
-    post.position.set(0, postH / 2, stairDepth / 2 - 0.003);
-    const railSeg = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.0032, 0.0035), sharedMats.iron);
-    railSeg.position.set(0, postH, stairDepth / 2 - 0.003);
+    const tStrip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.0022, 0.006), conduitMat);
+    tStrip.position.y = 0.0025;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0016, postH, 5), sharedMats.iron);
+    post.position.set(0, postH / 2, stairDepth / 2 - 0.0025);
+    const railSeg = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.0026, 0.003), sharedMats.iron);
+    railSeg.position.set(0, postH, stairDepth / 2 - 0.0025);
     tPivot.add(tread, tStrip, post, railSeg);
     parent.add(tPivot);
     levelTreads.push(tPivot);
   }
 }
 
-// Builds a Straight Horizontal Veranda / Folding Vertical Drop-Ladder Beam inside a Facade Wheel
 function addStraightVerandaChord(parent, x1, y1, x2, y2, conduitMat, ttIdx, foldingLeaves) {
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy);
@@ -1962,38 +2171,36 @@ function addStraightVerandaChord(parent, x1, y1, x2, y2, conduitMat, ttIdx, fold
   g.position.set(mx, my, 0);
   g.rotation.z = ang;
 
-  const thick = DECK_H_HALF * 2; // 0.018m
-  // Slim Wall-Mounted Brass Drop-Ladder Spine (mount z = 0.002 -> 0.018)
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(len + 0.012, thick, 0.012), sharedMats.ironDeck);
-  spine.position.z = 0.008;
+  const thick = DECK_H_HALF * 2;
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(len + 0.010, thick, 0.010), sharedMats.ironDeck);
+  spine.position.z = 0.007;
   spine.userData = { wheelIdx: ttIdx };
-  const fStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.008, 0.006, 0.003), conduitMat);
-  fStrip.position.z = 0.015;
+  const fStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.006, 0.005, 0.0028), conduitMat);
+  fStrip.position.z = 0.013;
   g.add(spine, fStrip);
 
-  [-thick / 2 + 0.002, thick / 2 - 0.002].forEach(ry => {
-    const stile = new THREE.Mesh(new THREE.BoxGeometry(len + 0.008, 0.0032, 0.0035), sharedMats.brass);
+  [-thick / 2 + 0.0018, thick / 2 - 0.0018].forEach(ry => {
+    const stile = new THREE.Mesh(new THREE.BoxGeometry(len + 0.006, 0.0028, 0.003), sharedMats.brass);
     stile.position.set(0, ry, LADDER_OUT);
     g.add(stile);
   });
-  const rCnt = Math.max(3, Math.floor(len / 0.018));
+  const rCnt = Math.max(3, Math.floor(len / 0.016));
   for (let i = 0; i <= rCnt; i++) {
     const rx = -len / 2 + (i / rCnt) * len;
-    const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, thick + 0.002, 6), sharedMats.brass);
+    const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.0017, 0.0017, thick + 0.002, 6), sharedMats.brass);
     rung.position.set(rx, 0, LADDER_OUT);
     g.add(rung);
   }
 
-  // Folding Horizontal Wrought-Iron Veranda Leaf (unfolds outward when horizontal!)
   const leafPivot = new THREE.Group();
-  leafPivot.position.z = 0.015;
-  const leafDeck = new THREE.Mesh(new THREE.BoxGeometry(len + 0.018, thick, VERANDA_W), sharedMats.ironDeck);
+  leafPivot.position.z = 0.013;
+  const leafDeck = new THREE.Mesh(new THREE.BoxGeometry(len + 0.016, thick, VERANDA_W), sharedMats.ironDeck);
   leafDeck.position.z = VERANDA_W / 2;
   leafDeck.userData = { wheelIdx: ttIdx };
-  const leafTrim = new THREE.Mesh(new THREE.BoxGeometry(len + 0.020, thick + 0.002, 0.004), sharedMats.iron);
+  const leafTrim = new THREE.Mesh(new THREE.BoxGeometry(len + 0.018, thick + 0.002, 0.0035), sharedMats.iron);
   leafTrim.position.z = VERANDA_W - 0.001;
-  const stripZ = (WALK_OUT - 0.003) - 0.015;
-  const topStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.014, 0.003, 0.0085), conduitMat);
+  const stripZ = (WALK_OUT - 0.003) - 0.013;
+  const topStrip = new THREE.Mesh(new THREE.BoxGeometry(len + 0.012, 0.0025, 0.0075), conduitMat);
   topStrip.position.set(0, thick / 2 + 0.001, stripZ);
   const botStrip = topStrip.clone(); botStrip.position.y = -(thick / 2 + 0.001);
   leafPivot.add(leafDeck, leafTrim, topStrip, botStrip);
@@ -2003,10 +2210,8 @@ function addStraightVerandaChord(parent, x1, y1, x2, y2, conduitMat, ttIdx, fold
   parent.add(g);
 }
 
-// Builds either a Facade Fire-Escape Wheel OR a Swinging Alley Skybridge!
 function buildWheelUnit(spec, idx) {
   if (spec.type === 'skybridge') {
-    // SWINGING STEEL ALLEY SKYBRIDGE (pivots horizontally around Y in the center of the alley!)
     const posA = nodeFootPos(spec.nodeA);
     const posB = nodeFootPos(spec.nodeB);
     const mid = posA.clone().add(posB).multiplyScalar(0.5);
@@ -2016,62 +2221,57 @@ function buildWheelUnit(spec, idx) {
 
     const mount = new THREE.Group();
     mount.position.copy(mid);
-    mount.rotation.y = baseYaw; // local +Z spans from nodeA to nodeB!
+    mount.rotation.y = baseYaw;
 
-    // Brass Horizontal Gear Turntable Ring underneath the alley bridge
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.007, 10, 32), sharedMats.brass);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.006, 10, 32), sharedMats.brass);
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = -0.015;
+    ring.position.y = -0.014;
     mount.add(ring);
 
     const arrowMat = new THREE.MeshBasicMaterial({ color: 0xffe47a, transparent: true, opacity: 0, side: THREE.DoubleSide });
     [0, Math.PI].forEach(ba => {
-      const arc = new THREE.Mesh(new THREE.RingGeometry(0.062, 0.070, 18, 1, ba + 0.25, 0.95), arrowMat);
+      const arc = new THREE.Mesh(new THREE.RingGeometry(0.056, 0.064, 18, 1, ba + 0.25, 0.95), arrowMat);
       arc.rotation.x = -Math.PI / 2;
-      arc.position.y = -0.014;
+      arc.position.y = -0.013;
       mount.add(arc);
     });
 
     const wheel = new THREE.Group();
     const conduitMat = makeRedGreenConduitMat();
     const deckW = VERANDA_W;
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.010, span + 0.012), sharedMats.ironDeck);
-    deck.position.y = -0.005;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.009, span + 0.012), sharedMats.ironDeck);
+    deck.position.y = -0.0045;
     deck.userData = { wheelIdx: idx };
-    const truss = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.85, 0.012, span), sharedMats.iron);
-    truss.position.y = -0.016;
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.003, span + 0.008), conduitMat);
-    strip.position.y = 0.002;
+    const truss = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.85, 0.010, span), sharedMats.iron);
+    truss.position.y = -0.014;
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.0028, span + 0.008), conduitMat);
+    strip.position.y = 0.0018;
     wheel.add(deck, truss, strip);
 
-    // Side steel railings + grab handles on both sides of the swinging catwalk!
     [-1, 1].forEach(s => {
-      const rx = s * (deckW / 2 - 0.003);
-      const topR = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.004, span), sharedMats.iron);
-      topR.position.set(rx, 0.024, 0);
+      const rx = s * (deckW / 2 - 0.0025);
+      const topR = new THREE.Mesh(new THREE.BoxGeometry(0.0034, 0.0034, span), sharedMats.iron);
+      topR.position.set(rx, 0.020, 0);
       wheel.add(topR);
       for (let i = 0; i < 5; i++) {
         const pz = (i / 4 - 0.5) * (span - 0.01);
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.024, 6), sharedMats.iron);
-        post.position.set(rx, 0.012, pz);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.020, 6), sharedMats.iron);
+        post.position.set(rx, 0.010, pz);
         wheel.add(post);
       }
-      // Brass spin knob sticking out to grab easily in VR!
-      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.016, 12), sharedMats.brass);
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.014, 12), sharedMats.brass);
       knob.rotation.z = Math.PI / 2;
-      knob.position.set(s * (deckW / 2 + 0.010), 0.006, 0);
+      knob.position.set(s * (deckW / 2 + 0.009), 0.005, 0);
       knob.userData = { wheelIdx: idx };
       wheel.add(knob);
     });
 
-    // Wide invisible hit cylinder for effortless VR grab & quick-tap
-    const hitMesh = new THREE.Mesh(new THREE.CylinderGeometry(span * 0.55, span * 0.55, 0.075, 20), new THREE.MeshBasicMaterial({ visible: false }));
+    const hitMesh = new THREE.Mesh(new THREE.CylinderGeometry(span * 0.55, span * 0.55, 0.070, 20), new THREE.MeshBasicMaterial({ visible: false }));
     hitMesh.userData = { wheelIdx: idx };
     wheel.add(hitMesh);
 
     mount.add(wheel);
     blockRoot.add(mount);
-
     const startAngle = spec.startStep * (Math.PI / 2);
     wheel.rotation.y = startAngle;
 
@@ -2085,7 +2285,7 @@ function buildWheelUnit(spec, idx) {
     };
   }
 
-  // FACADE FIRE-ESCAPE BRASS WHEEL
+  // Facade Fire-Escape Brass Wheel
   const b = buildingMap[spec.b];
   const fb = FACE_BASIS[spec.f];
   const mount = new THREE.Group();
@@ -2095,37 +2295,34 @@ function buildWheelUnit(spec, idx) {
   else if (spec.f === 'back') mount.rotation.y = Math.PI;
 
   const bezelMat = sharedMats.brass.clone();
-  const bezel = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R + 0.004, 0.0065, 10, 40), bezelMat);
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R + 0.004, 0.006, 10, 40), bezelMat);
   mount.add(bezel);
 
-  // Cardinal glowing Port Sockets (Red -> Green)
   const portMats = {};
   PORT_ORDER.forEach(p => {
     const [u, v] = portOffset2D(p);
     const pm = new THREE.MeshStandardMaterial({ color: 0xff4d58, emissive: 0xa8121c, emissiveIntensity: 0.75, roughness: 0.3 });
-    const sock = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.015, 0.014), pm);
-    sock.position.set(u, v, 0.006);
+    const sock = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.013, 0.012), pm);
+    sock.position.set(u, v, 0.005);
     mount.add(sock);
     portMats[p] = pm;
   });
 
-  // Hover rotation arrows
   const arrowMat = new THREE.MeshBasicMaterial({ color: 0xffe47a, transparent: true, opacity: 0, side: THREE.DoubleSide });
   [0, Math.PI].forEach(ba => {
-    const arc = new THREE.Mesh(new THREE.RingGeometry(WHEEL_R + 0.012, WHEEL_R + 0.018, 18, 1, ba + 0.25, 0.95), arrowMat);
-    arc.position.z = 0.009;
+    const arc = new THREE.Mesh(new THREE.RingGeometry(WHEEL_R + 0.011, WHEEL_R + 0.017, 18, 1, ba + 0.25, 0.95), arrowMat);
+    arc.position.z = 0.008;
     mount.add(arc);
   });
 
   const wheel = new THREE.Group();
-  // Ornate Victorian Brass Gear Spokes (like Image 2!)
   const gearSpokes = buildDecorativeGear(WHEEL_R - 0.004, 14, sharedMats.brass);
-  gearSpokes.position.z = 0.003;
+  gearSpokes.position.z = 0.0025;
   wheel.add(gearSpokes);
   for (let s = 0; s < 4; s++) {
-    const spk = new THREE.Mesh(new THREE.BoxGeometry(WHEEL_R * 1.85, 0.0055, 0.008), sharedMats.brass);
+    const spk = new THREE.Mesh(new THREE.BoxGeometry(WHEEL_R * 1.85, 0.005, 0.007), sharedMats.brass);
     spk.rotation.z = (s / 4) * Math.PI;
-    spk.position.z = 0.003;
+    spk.position.z = 0.0025;
     spk.userData = { wheelIdx: idx };
     wheel.add(spk);
   }
@@ -2138,38 +2335,34 @@ function buildWheelUnit(spec, idx) {
   if (spec.type === 'straight') {
     addStraightVerandaChord(wheel, -WHEEL_R, 0, WHEEL_R, 0, conduitMat, idx, foldingLeaves);
   } else if (spec.type === 'stair_elbow') {
-    // True 45° Diagonal NYC Fire-Escape Staircase from W (-R, 0) to N (0, +R)!
     addDiagonalStairChord(wheel, -WHEEL_R, 0, 0, WHEEL_R, conduitMat, idx, levelTreads);
   } else if (spec.type === 'stair_tee') {
-    // Horizontal Veranda (W <-> E) + 45° Diagonal Fire-Escape Staircase (W <-> N) — ZERO crossing wall!
     addStraightVerandaChord(wheel, -WHEEL_R, 0, WHEEL_R, 0, conduitMat, idx, foldingLeaves);
     addDiagonalStairChord(wheel, -WHEEL_R, 0, 0, WHEEL_R, conduitMat, idx, levelTreads);
   } else if (spec.type === 'double_stair') {
-    // Twin Parallel Non-Crossing 45° Diagonal NYC Fire Escapes!
     addDiagonalStairChord(wheel, -WHEEL_R, 0, 0, WHEEL_R, conduitMat, idx, levelTreads);
     addDiagonalStairChord(wheel, WHEEL_R, 0, 0, -WHEEL_R, conduitMatB, idx, levelTreads);
-    const divBar = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.006, 0.010), sharedMats.copper);
+    const divBar = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.0055, 0.009), sharedMats.copper);
     divBar.rotation.z = Math.PI / 4;
-    divBar.position.z = 0.008;
+    divBar.position.z = 0.007;
     wheel.add(divBar);
   }
 
-  // Protruding Brass Hand-Crank Knob (placed in open bottom-right quadrant or center hub on double_stair)
   const isDouble = spec.type === 'double_stair';
   const crankAng = isDouble ? Math.PI * 0.25 : -Math.PI * 0.25;
   const crR = isDouble ? 0.0 : WHEEL_R * 0.65;
   const cx = Math.cos(crankAng) * crR;
   const cy = Math.sin(crankAng) * crR;
-  const crankZ = 0.042;
-  const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0055, crankZ, 8), sharedMats.brass);
+  const crankZ = 0.036;
+  const cStem = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.005, crankZ, 8), sharedMats.brass);
   cStem.rotation.x = Math.PI / 2;
   cStem.position.set(cx, cy, crankZ / 2);
   const cKnob = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.0115, 0.0105, 0.013, 14),
+    new THREE.CylinderGeometry(0.0105, 0.0095, 0.011, 14),
     new THREE.MeshStandardMaterial({ color: 0xffe48f, metalness: 0.9, roughness: 0.2 })
   );
   cKnob.rotation.x = Math.PI / 2;
-  cKnob.position.set(cx, cy, crankZ + 0.006);
+  cKnob.position.set(cx, cy, crankZ + 0.0055);
   cStem.userData = { wheelIdx: idx };
   cKnob.userData = { wheelIdx: idx };
   wheel.add(cStem, cKnob);
@@ -2177,20 +2370,19 @@ function buildWheelUnit(spec, idx) {
   if (spec.couples.length > 0) {
     const isRev = spec.couples[0].delta < 0;
     const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.016, 0.0032, 8, 18),
+      new THREE.TorusGeometry(0.015, 0.003, 8, 18),
       new THREE.MeshBasicMaterial({ color: isRev ? 0xff5d9e : 0x5ef2ff })
     );
-    halo.position.set(cx, cy, crankZ + 0.014);
+    halo.position.set(cx, cy, crankZ + 0.012);
     wheel.add(halo);
   }
 
-  // Wide invisible hit disk for effortless VR grabbing & quick-tap
   const hitMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(WHEEL_R + 0.014, WHEEL_R + 0.014, 0.085, 20),
+    new THREE.CylinderGeometry(WHEEL_R + 0.012, WHEEL_R + 0.012, 0.075, 20),
     new THREE.MeshBasicMaterial({ visible: false })
   );
   hitMesh.rotation.x = Math.PI / 2;
-  hitMesh.position.z = 0.030;
+  hitMesh.position.z = 0.025;
   hitMesh.userData = { wheelIdx: idx };
   wheel.add(hitMesh);
 
@@ -2199,7 +2391,6 @@ function buildWheelUnit(spec, idx) {
 
   const startAngle = spec.startStep * (Math.PI / 2);
   wheel.rotation.z = startAngle;
-  // Sync initial folding leaves & self-leveling stair treads!
   foldingLeaves.forEach(leaf => {
     const hf = Math.pow(Math.abs(Math.cos(startAngle + leaf.localAng)), 4);
     leaf.mesh.visible = hf > 0.04;
@@ -2216,7 +2407,6 @@ function buildWheelUnit(spec, idx) {
   };
 }
 
-// Builds Glowing Overhead Power Cables between Coupled Wheels (Cyan +90°, Ruby -90°)
 function buildCoupledPowerCables() {
   wheels.forEach(w => {
     if (!w.spec.couples || w.spec.couples.length === 0) return;
@@ -2226,77 +2416,82 @@ function buildCoupledPowerCables() {
       const pA = w.mount.position.clone();
       const pB = target.mount.position.clone();
       const mid = pA.clone().add(pB).multiplyScalar(0.5);
-      // Slight architectural sag / arch outward so the cable reads clearly across the alley!
-      mid.y += 0.032;
+      mid.y += 0.036;
       const curve = new THREE.QuadraticBezierCurve3(pA, mid, pB);
       const col = c.delta < 0 ? 0xff5d9e : 0x5ef2ff;
-      const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 18, 0.0026, 6, false),
+      blockRoot.add(new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 18, 0.0024, 6, false),
         new THREE.MeshBasicMaterial({ color: col })
-      );
-      blockRoot.add(tube);
+      ));
     });
   });
-}
-
-// Builds Static Links: Corner Verandas, Steel Alley Skybridges, and Roof Access Ladders
-function buildStaticLinkSegments(lk) {
-  const posA = nodeFootPos(lk.a);
-  const posB = nodeFootPos(lk.b);
-
-  if (lk.kind === 'corner_veranda') {
-    const [bId, fA, tier] = lk.a;
-    const fB = lk.b[1];
-    const b = buildingMap[bId];
-    const nA = FACE_BASIS[fA].n;
-    const nB = FACE_BASIS[fB].n;
-    const cornerPt = new THREE.Vector3(b.x, posA.y, b.z)
-      .addScaledVector(nA, B_HALF + WALK_OUT)
-      .addScaledVector(nB, B_HALF + WALK_OUT);
-    return [
-      { kind: 'walk', from: posA, to: cornerPt, wallFace: fA, cornerPt, faceA: fA, faceB: fB },
-      { kind: 'walk', from: cornerPt, to: posB, wallFace: fB, cornerPt, faceA: fA, faceB: fB }
-    ];
-  }
-
-  if (lk.kind === 'alley_bridge') {
-    return [{ kind: 'walk', from: posA, to: posB, isBridge: true }];
-  }
-
-  if (lk.kind === 'roof_access') {
-    const [bId, sFace, tier] = lk.a;
-    const b = buildingMap[bId];
-    const nS = FACE_BASIS[sFace].n;
-    const roofY = b.roofY + 0.008;
-    const ladBot = buildingFacePt(bId, sFace, 0, posA.y, CLIMB_OUT);
-    const ladTop = buildingFacePt(bId, sFace, 0, roofY, CLIMB_OUT);
-    const roofEdge = new THREE.Vector3(b.x, roofY, b.z).addScaledVector(nS, B_HALF - 0.010);
-    // Portal sits slightly off-center (away from water tower at -0.062, -0.056) at (+0.036, roofY, +0.024)
-    const portalPt = getPortalLocalPos(bId);
-    const segs = [
-      { kind: 'walk',  from: posA,     to: ladBot,   wallFace: sFace, micro: true },
-      { kind: 'climb', from: ladBot,   to: ladTop,   wallFace: sFace, wallNormal: nS.clone() },
-      { kind: 'walk',  from: ladTop,   to: roofEdge, wallFace: 'top', micro: true }
-    ];
-    // Clean orthogonal L-walk on roof into the portal
-    const alignPt = new THREE.Vector3(
-      Math.abs(nS.x) > 0.5 ? portalPt.x : roofEdge.x,
-      roofY,
-      Math.abs(nS.z) > 0.5 ? portalPt.z : roofEdge.z
-    );
-    if (roofEdge.distanceTo(alignPt) > 0.008) segs.push({ kind: 'walk', from: roofEdge, to: alignPt, wallFace: 'top' });
-    segs.push({ kind: 'walk', from: alignPt, to: portalPt, wallFace: 'top' });
-    return segs;
-  }
-  return [];
 }
 
 function getPortalLocalPos(bId) {
   const b = buildingMap[bId];
   const roofY = b.roofY + 0.008;
-  // Sit right beside the wooden water tower on Building A, or centered cleanly on Building B!
-  if (bId === 'A') return new THREE.Vector3(b.x + 0.032, roofY, b.z + 0.022);
-  return new THREE.Vector3(b.x + 0.018, roofY, b.z + 0.012);
+  if (bId === 'A') return new THREE.Vector3(b.x + 0.042, roofY, b.z + 0.028);
+  return new THREE.Vector3(b.x + 0.022, roofY, b.z + 0.016);
+}
+
+// Each segment includes `sideNormal` so the Cinematic Side-Follow Camera ALWAYS frames the robot walking sideways!
+function buildStaticLinkSegments(lk) {
+  const posA = nodeFootPos(lk.a);
+  const posB = nodeFootPos(lk.b);
+
+  if (lk.kind === 'corner_veranda') {
+    const [bId, fA] = lk.a;
+    const fB = lk.b[1];
+    const b = buildingMap[bId];
+    const nA = FACE_BASIS[fA].n.clone();
+    const nB = FACE_BASIS[fB].n.clone();
+    const cornerPt = new THREE.Vector3(b.x, posA.y, b.z)
+      .addScaledVector(nA, B_HALF + WALK_OUT)
+      .addScaledVector(nB, B_HALF + WALK_OUT);
+    return [
+      { kind: 'walk', from: posA, to: cornerPt, wallFace: fA, sideNormal: nA, cornerPt, faceA: fA, faceB: fB },
+      { kind: 'walk', from: cornerPt, to: posB, wallFace: fB, sideNormal: nB, cornerPt, faceA: fA, faceB: fB }
+    ];
+  }
+
+  if (lk.kind === 'alley_bridge') {
+    const fA = lk.a[1];
+    const sideN = FACE_BASIS[fA].n.clone();
+    return [{ kind: 'walk', from: posA, to: posB, isBridge: true, sideNormal: sideN }];
+  }
+
+  if (lk.kind === 'roof_access') {
+    const [bId, sFace] = lk.a;
+    const b = buildingMap[bId];
+    const nS = FACE_BASIS[sFace].n.clone();
+    const roofY = b.roofY + 0.008;
+    const ladBot = buildingFacePt(bId, sFace, 0, posA.y, CLIMB_OUT);
+    const ladTop = buildingFacePt(bId, sFace, 0, roofY, CLIMB_OUT);
+    const roofEdge = new THREE.Vector3(b.x, roofY, b.z).addScaledVector(nS, B_HALF - 0.012);
+    const portalPt = getPortalLocalPos(bId);
+    const segs = [
+      { kind: 'walk',  from: posA,     to: ladBot,   wallFace: sFace, sideNormal: nS, micro: true },
+      { kind: 'climb', from: ladBot,   to: ladTop,   wallFace: sFace, wallNormal: nS, sideNormal: nS },
+      { kind: 'walk',  from: ladTop,   to: roofEdge, wallFace: 'top', sideNormal: nS, micro: true }
+    ];
+    const alignPt = new THREE.Vector3(
+      Math.abs(nS.x) > 0.5 ? portalPt.x : roofEdge.x,
+      roofY,
+      Math.abs(nS.z) > 0.5 ? portalPt.z : roofEdge.z
+    );
+    if (roofEdge.distanceTo(alignPt) > 0.008) {
+      const dir1 = alignPt.clone().sub(roofEdge).normalize();
+      const perp1 = new THREE.Vector3(-dir1.z, 0, dir1.x);
+      if (perp1.dot(nS) < 0) perp1.negate();
+      segs.push({ kind: 'walk', from: roofEdge, to: alignPt, wallFace: 'top', sideNormal: perp1 });
+    }
+    const dir2 = portalPt.clone().sub(alignPt).normalize();
+    const perp2 = new THREE.Vector3(-dir2.z, 0, dir2.x);
+    if (perp2.dot(nS) < 0) perp2.negate();
+    segs.push({ kind: 'walk', from: alignPt, to: portalPt, wallFace: 'top', sideNormal: perp2.lengthSq() > 0.1 ? perp2 : nS });
+    return segs;
+  }
+  return [];
 }
 
 function buildStaticLinkVisual(lk) {
@@ -2327,66 +2522,61 @@ function buildStaticLinkVisual(lk) {
   return { keyA: nodeKey(lk.a), keyB: nodeKey(lk.b), segs, conduits, lanterns };
 }
 
-// Vintage NYC Electrical Power Box / Junction Box (Red -> Green)
 function buildNYCPowerBox(nodeArr) {
   const [bId, face, tier, port] = nodeArr;
   const fp = nodeFootPos(nodeArr);
-  const [u, dy] = portOffset2D(port);
+  const [u] = portOffset2D(port);
   let pos;
   if (port === 'E' || port === 'W') {
-    pos = buildingFacePt(bId, face, u + (port === 'E' ? 0.024 : -0.024), fp.y, WALK_OUT);
+    pos = buildingFacePt(bId, face, u + (port === 'E' ? 0.022 : -0.022), fp.y, WALK_OUT);
   } else {
-    pos = buildingFacePt(bId, face, 0, fp.y, WALK_OUT + 0.018);
+    pos = buildingFacePt(bId, face, 0, fp.y, WALK_OUT + 0.016);
   }
 
   const g = new THREE.Group();
   g.position.copy(pos);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.010, 0.042), sharedMats.ironDeck);
-  deck.position.y = -0.005;
-  const boxBody = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.032, 0.020), sharedMats.iron);
-  boxBody.position.y = 0.016;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.009, 0.036), sharedMats.ironDeck);
+  deck.position.y = -0.0045;
+  const boxBody = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.026, 0.018), sharedMats.iron);
+  boxBody.position.y = 0.013;
   const bulbMat = new THREE.MeshStandardMaterial({ color: 0xff424e, emissive: 0xc81622, emissiveIntensity: 1.0, roughness: 0.15 });
-  const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.015, 0), bulbMat);
-  bulb.position.y = 0.044;
+  const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.013, 0), bulbMat);
+  bulb.position.y = 0.038;
   const halo = new THREE.Mesh(
-    new THREE.TorusGeometry(0.021, 0.0028, 8, 20),
+    new THREE.TorusGeometry(0.018, 0.0024, 8, 20),
     new THREE.MeshBasicMaterial({ color: 0x4dff88, transparent: true, opacity: 0 })
   );
   halo.rotation.x = Math.PI / 2;
-  halo.position.y = 0.030;
+  halo.position.y = 0.026;
   g.add(deck, boxBody, bulb, halo);
 
   const ver = buildNYCVeranda(fp, pos, face, { micro: true });
   blockRoot.add(g);
 
-  return {
-    key: nodeKey(nodeArr), nodeArr, group: g, bulb, bulbMat, halo,
-    conduitMat: ver.conduitMat, powered: false
-  };
+  return { key: nodeKey(nodeArr), nodeArr, group: g, bulb, bulbMat, halo, conduitMat: ver.conduitMat, powered: false };
 }
 
-// Rooftop Portal Archway (Always Strictly Perpendicular to Incoming Rooftop Walkway!)
 function buildRooftopPortal(bId, approachDir) {
   const g = new THREE.Group();
   const basePos = getPortalLocalPos(bId);
   g.position.copy(basePos);
 
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.010, 16), sharedMats.brass);
-  plinth.position.y = 0.005;
-  const pL = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.068, 0.016), sharedMats.brass);
-  pL.position.set(-0.044, 0.039, 0);
-  const pR = pL.clone(); pR.position.x = 0.044;
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.009, 10, 24, Math.PI), sharedMats.brass);
-  arch.position.y = 0.070;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.009, 16), sharedMats.brass);
+  plinth.position.y = 0.0045;
+  const pL = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.062, 0.015), sharedMats.brass);
+  pL.position.set(-0.040, 0.035, 0);
+  const pR = pL.clone(); pR.position.x = 0.040;
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(0.040, 0.0085, 10, 24, Math.PI), sharedMats.brass);
+  arch.position.y = 0.064;
   const keystone = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.013, 0),
+    new THREE.OctahedronGeometry(0.012, 0),
     new THREE.MeshStandardMaterial({ color: 0xff424e, emissive: 0xc81622, emissiveIntensity: 0.9 })
   );
-  keystone.position.y = 0.124;
+  keystone.position.y = 0.114;
 
   const swirlMat = new THREE.MeshBasicMaterial({ map: createPortalTexture(), transparent: true, opacity: 0.45, side: THREE.DoubleSide });
-  const swirl = new THREE.Mesh(new THREE.CircleGeometry(0.040, 24), swirlMat);
-  swirl.position.y = 0.060;
+  const swirl = new THREE.Mesh(new THREE.CircleGeometry(0.036, 24), swirlMat);
+  swirl.position.y = 0.054;
 
   g.add(plinth, pL, pR, arch, keystone, swirl);
   if (approachDir && (approachDir.x * approachDir.x + approachDir.z * approachDir.z) > 1e-6) {
@@ -2397,7 +2587,7 @@ function buildRooftopPortal(bId, approachDir) {
 }
 
 // =========================================================================
-// 11. STAGE LOADER
+// 10. STAGE LOADER
 // =========================================================================
 function loadStage(idx) {
   while (blockRoot.children.length > 0) blockRoot.remove(blockRoot.children[0]);
@@ -2416,83 +2606,77 @@ function loadStage(idx) {
   poweredBoxes = 0;
   stageSolved = false;
   botWalking = false;
+  botFlyInDelay = 0;
+  followCamActive = false;
+  followPortalFinale = false;
   botSegments = [];
   botCurrentSeg = 0;
   botSegDist = 0;
   botTotalAnimDist = 0;
   document.getElementById('victory-banner').classList.remove('show');
+  document.getElementById('cinematic-pill').classList.remove('show');
 
   const st = STAGES[idx];
   targetBlockYaw = st.startYaw;
   targetBlockPitch = st.startPitch;
-  camDist = st.layout === '3B' ? 1.26 : (st.layout === '2B' ? 1.12 : 0.96);
+  camDist = st.layout === '3B' ? 1.50 : (st.layout === '2B' ? 1.36 : 1.18);
 
-  // 1. Octagonal Mahogany & Brass NYC Diorama Base
   buildManhattanBase(st.layout);
 
-  // 2. Detailed NYC Buildings
   st.buildings.forEach((bSpec, bi) => {
-    const hasWaterTower = bSpec.id === 'A';
-    buildingMap[bSpec.id] = buildNYCBuilding(bSpec, st.layout, hasWaterTower, bi + idx * 3 + 1);
+    buildingMap[bSpec.id] = buildNYCBuilding(bSpec, st.layout, bSpec.id === 'A', bi + idx * 3 + 1);
   });
 
-  // 3. Exterior Start Fire-Escape Porch (robot stands 100% OUTSIDE wheels & cranks!)
+  // Exterior Start Porch
   const [sB, sFace, sTier, sPort] = st.start;
   const startPos = startStandPos(st.start);
-  const startPortPt = nodeFootPos(st.start);
   {
     const g = new THREE.Group();
     const fb = FACE_BASIS[sFace];
     const yaw = Math.atan2(fb.n.x, fb.n.z);
     if (sPort === 'S' || sPort === 'N') {
-      const depth = START_S_OUT + 0.024;
-      const w = 0.056;
+      const depth = START_S_OUT + 0.020;
+      const w = 0.048;
       const yDeck = sPort === 'S' ? (TIER_Y[sTier] - WHEEL_R) : (TIER_Y[sTier] + WHEEL_R);
       g.position.copy(buildingFacePt(sB, sFace, 0, yDeck, 0));
       g.rotation.y = yaw;
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.011, depth), sharedMats.ironDeck);
-      deck.position.set(0, -0.0055, depth / 2);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.010, depth), sharedMats.ironDeck);
+      deck.position.set(0, -0.005, depth / 2);
       const stripMat = makeRedGreenConduitMat();
       startConduitMats.push(stripMat);
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.003, depth - 0.018), stripMat);
-      strip.position.set(0, 0.0018, depth / 2 - 0.004);
-      const railH = 0.022;
-      [-w / 2 + 0.003, w / 2 - 0.003].forEach(rx => {
-        const sr = new THREE.Mesh(new THREE.BoxGeometry(0.0035, 0.0035, depth - 0.008), sharedMats.iron);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.0075, 0.0028, depth - 0.014), stripMat);
+      strip.position.set(0, 0.0016, depth / 2 - 0.003);
+      const railH = 0.019;
+      [-w / 2 + 0.0025, w / 2 - 0.0025].forEach(rx => {
+        const sr = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.003, depth - 0.006), sharedMats.iron);
         sr.position.set(rx, railH, depth / 2);
         g.add(sr);
       });
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, 0.0035, 0.0035), sharedMats.iron);
-      fr.position.set(0, railH, depth - 0.004);
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, 0.003, 0.003), sharedMats.iron);
+      fr.position.set(0, railH, depth - 0.003);
       g.add(deck, strip, fr);
     } else {
       const uSign = sPort === 'E' ? 1 : -1;
       const pA = buildingFacePt(sB, sFace, uSign * (WHEEL_R - 0.004), startPos.y, WALK_OUT);
-      const pB = buildingFacePt(sB, sFace, uSign * (B_HALF + 0.004), startPos.y, WALK_OUT);
+      const pB = buildingFacePt(sB, sFace, uSign * (B_HALF - 0.014), startPos.y, WALK_OUT);
       const ver = buildNYCVeranda(pA, pB, sFace, {});
       if (ver.conduitMat) startConduitMats.push(ver.conduitMat);
     }
-    const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.022, 0.004, 14), sharedMats.brass);
-    trim.position.copy(startPos).setY(startPos.y + 0.002);
+    const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.0035, 14), sharedMats.brass);
+    trim.position.copy(startPos).setY(startPos.y + 0.0018);
     startRingMat = new THREE.MeshBasicMaterial({ color: 0xff3b47, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.019, 16), startRingMat);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.011, 0.015, 16), startRingMat);
     ring.rotation.x = -Math.PI / 2;
-    ring.position.copy(startPos).setY(startPos.y + 0.0045);
+    ring.position.copy(startPos).setY(startPos.y + 0.004);
     blockRoot.add(g, trim, ring);
   }
 
-  // 4. Rotatable Fire-Escape Wheels & Swinging Alley Skybridges
-  st.wheels.forEach((wSpec, wi) => {
-    wheels.push(buildWheelUnit(wSpec, wi));
-  });
+  st.wheels.forEach((wSpec, wi) => wheels.push(buildWheelUnit(wSpec, wi)));
   buildCoupledPowerCables();
 
-  // 5. Static Verandas, Extended Corner Terraces, Steel Alley Skybridges & Roof Ladders
-  st.links.forEach(lk => {
-    staticLinkVisuals.push(buildStaticLinkVisual(lk));
-  });
+  st.links.forEach(lk => staticLinkVisuals.push(buildStaticLinkVisual(lk)));
 
-  // 6. Stacked Wheel Shared Fire-Escape Landings (when Tier 1 & Tier 2 share a wall!)
+  // Shared Fire-Escape Landings between stacked tiers (Tier 1<->2 and Tier 2<->3!)
   const faceTiers = {};
   st.wheels.forEach(w => {
     if (w.type !== 'skybridge') {
@@ -2502,21 +2686,19 @@ function loadStage(idx) {
     }
   });
   Object.entries(faceTiers).forEach(([k, tSet]) => {
-    if (tSet.has(1) && tSet.has(2)) {
-      const [bId, face] = k.split(':');
-      const lp = buildingFacePt(bId, face, 0, TIER_Y[1] + WHEEL_R, WALK_OUT);
-      const landing = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.009, 0.044), sharedMats.ironDeck);
-      landing.position.copy(lp).setY(lp.y - 0.0045);
-      blockRoot.add(landing);
-    }
+    const [bId, face] = k.split(':');
+    [[1, 2], [2, 3]].forEach(([tLo, tHi]) => {
+      if (tSet.has(tLo) && tSet.has(tHi)) {
+        const lp = buildingFacePt(bId, face, 0, TIER_Y[tLo] + WHEEL_R, WALK_OUT);
+        const landing = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.008, 0.036), sharedMats.ironDeck);
+        landing.position.copy(lp).setY(lp.y - 0.004);
+        blockRoot.add(landing);
+      }
+    });
   });
 
-  // 7. NYC Power Junction Boxes
-  st.boxes.forEach(bx => {
-    powerBoxes.push(buildNYCPowerBox(bx));
-  });
+  st.boxes.forEach(bx => powerBoxes.push(buildNYCPowerBox(bx)));
 
-  // 8. Rooftop Portal (Strictly Perpendicular to Final Rooftop Walkway!)
   let portalApproach = null;
   const pKey = nodeKey(st.portal);
   for (const sl of staticLinkVisuals) {
@@ -2529,11 +2711,11 @@ function loadStage(idx) {
   }
   portalObj = buildRooftopPortal(st.portal[0], portalApproach);
 
-  // 9. Humanoid Character Standing Upright on the Exterior Start Balcony
   botObj = buildHumanoidBot();
   botObj.root.position.copy(startPos);
   const outN = FACE_BASIS[sFace].n;
   botObj.root.rotation.y = Math.atan2(outN.x, outN.z);
+  smoothSideNormal.copy(outN);
   blockRoot.add(botObj.root);
 
   document.getElementById('level-title').textContent = `Stage ${idx + 1} / ${STAGES.length} — ${st.name}`;
@@ -2544,7 +2726,7 @@ function loadStage(idx) {
 }
 
 // =========================================================================
-// 12. GRAPH PATHFINDER, RED->GREEN CIRCUIT & HUMAN VERANDA+STAIR ROUTE
+// 11. GRAPH PATHFINDER, RED->GREEN CIRCUIT & HUMAN WALK+STAIR ROUTE
 // =========================================================================
 function buildGraph() {
   const st = STAGES[currentStageIdx];
@@ -2555,10 +2737,8 @@ function buildGraph() {
     adj.get(u).push({ to: v, meta });
     adj.get(v).push({ to: u, meta });
   }
-  st.links.forEach((lk, li) => {
-    addE(nodeKey(lk.a), nodeKey(lk.b), { kind: 'static', idx: li, lk });
-  });
-  // Automatic shared landing between stacked wheels on same building wall: Tier 1 N === Tier 2 S
+  st.links.forEach((lk, li) => addE(nodeKey(lk.a), nodeKey(lk.b), { kind: 'static', idx: li, lk }));
+
   const ft = {};
   wheels.forEach(w => {
     if (!w.isSkybridge) {
@@ -2568,11 +2748,11 @@ function buildGraph() {
     }
   });
   Object.entries(ft).forEach(([k, set]) => {
-    if (set.has(1) && set.has(2)) {
-      const [bId, face] = k.split(':');
-      addE(nodeKey([bId, face, 1, 'N']), nodeKey([bId, face, 2, 'S']), { kind: 'stacked_landing' });
-    }
+    const [bId, face] = k.split(':');
+    if (set.has(1) && set.has(2)) addE(nodeKey([bId, face, 1, 'N']), nodeKey([bId, face, 2, 'S']), { kind: 'stacked_landing' });
+    if (set.has(2) && set.has(3)) addE(nodeKey([bId, face, 2, 'N']), nodeKey([bId, face, 3, 'S']), { kind: 'stacked_landing' });
   });
+
   wheels.forEach((w, wi) => {
     getWheelPortEdges(w.spec, w.step).forEach(([uArr, vArr]) => {
       addE(nodeKey(uArr), nodeKey(vArr), { kind: 'wheel', idx: wi });
@@ -2581,12 +2761,12 @@ function buildGraph() {
   return adj;
 }
 
-// Generates exact human WALK, DIAGONAL 45° STAIR, and VERTICAL LADDER segments across a wheel!
 function buildWheelTraversalSegments(w, uArr, vArr) {
   const posA = nodeFootPos(uArr);
   const posB = nodeFootPos(vArr);
   if (w.isSkybridge) {
-    return [{ kind: 'walk', from: posA, to: posB }];
+    const sideN = FACE_BASIS[w.spec.nodeA[1]].n.clone();
+    return [{ kind: 'walk', from: posA, to: posB, sideNormal: sideN }];
   }
   const pA = uArr[3], pB = vArr[3];
   const isHorizA = (pA === 'E' || pA === 'W');
@@ -2595,21 +2775,18 @@ function buildWheelTraversalSegments(w, uArr, vArr) {
   const wallN = FACE_BASIS[face].n.clone();
 
   if (isHorizA && isHorizB) {
-    // Pure horizontal wrought-iron veranda walk!
-    return [{ kind: 'walk', from: posA, to: posB }];
+    return [{ kind: 'walk', from: posA, to: posB, sideNormal: wallN }];
   }
   if (!isHorizA && !isHorizB) {
-    // Pure vertical drop-ladder climb!
     const cA = buildingFacePt(bId, face, 0, posA.y, CLIMB_OUT);
     const cB = buildingFacePt(bId, face, 0, posB.y, CLIMB_OUT);
     return [
-      { kind: 'walk',  from: posA, to: cA },
-      { kind: 'climb', from: cA,   to: cB, wallNormal: wallN },
-      { kind: 'walk',  from: cB,   to: posB }
+      { kind: 'walk',  from: posA, to: cA, sideNormal: wallN },
+      { kind: 'climb', from: cA,   to: cB, wallNormal: wallN, sideNormal: wallN },
+      { kind: 'walk',  from: cB,   to: posB, sideNormal: wallN }
     ];
   }
-  // One horizontal port & one vertical port -> TRUE 45° DIAGONAL OUTSIDE STAIRCASE WALK!
-  return [{ kind: 'stair', from: posA, to: posB, wallNormal: wallN }];
+  return [{ kind: 'stair', from: posA, to: posB, wallNormal: wallN, sideNormal: wallN }];
 }
 
 function buildHumanRoute(startK, portalK, parent) {
@@ -2626,14 +2803,14 @@ function buildHumanRoute(startK, portalK, parent) {
   const st = STAGES[currentStageIdx];
   const stOuter = startStandPos(st.start);
   const stPort = nodeFootPos(st.start);
+  const stSideN = FACE_BASIS[st.start[1]].n.clone();
   if (stOuter.distanceTo(stPort) > 0.003) {
-    allSegs.push({ kind: 'walk', from: stOuter, to: stPort });
+    allSegs.push({ kind: 'walk', from: stOuter, to: stPort, sideNormal: stSideN });
   }
 
   for (let i = 0; i < chain.length - 1; i++) {
     const kA = chain[i], kB = chain[i + 1];
-    const pInfo = parent.get(kB);
-    const meta = pInfo?.meta;
+    const meta = parent.get(kB)?.meta;
     const uArr = kA.split(':').map((v, idx) => idx === 2 ? Number(v) : v);
     const vArr = kB.split(':').map((v, idx) => idx === 2 ? Number(v) : v);
 
@@ -2646,9 +2823,7 @@ function buildHumanRoute(startK, portalK, parent) {
       if (forward) allSegs.push(...segs);
       else allSegs.push(...segs.reverse().map(s => ({ ...s, from: s.to, to: s.from })));
     }
-    // 'stacked_landing' is zero-distance shared landing!
   }
-
   return allSegs.map(s => ({ ...s, dist: s.from.distanceTo(s.to) })).filter(s => s.dist > 0.003);
 }
 
@@ -2730,7 +2905,7 @@ function evaluateCircuit(silent = false) {
     const on = visited.has(bx.key);
     if (on && !bx.powered && !silent) {
       playPowerBoxChime(bi);
-      spawnMiniSparks(bx.bulb.getWorldPosition(new THREE.Vector3()), 0x4dff88, 22);
+      spawnMiniSparks(bx.bulb.getWorldPosition(new THREE.Vector3()), 0x4dff88, 34);
       if (activeGrab?.controller) pulseHaptics(activeGrab.controller, 0.55, 35);
     }
     bx.powered = on;
@@ -2757,11 +2932,17 @@ function evaluateCircuit(silent = false) {
   if (allBoxesLit && portalLit && !stageSolved) {
     stageSolved = true;
     botWalking = true;
+    botFlyInDelay = 0.78; // Smooth camera swoop beat down to the robot before his first step!
+    followCamActive = true;
+    followPortalFinale = false;
     botSegments = buildHumanRoute(startK, portalK, parent);
     botCurrentSeg = 0;
     botSegDist = 0;
     botTotalAnimDist = 0;
-    status.textContent = '★ FIRE ESCAPE GREEN! Watch your character climb to the roof...';
+    if (autoFollowEnabled && !renderer.xr.isPresenting) {
+      document.getElementById('cinematic-pill').classList.add('show');
+    }
+    status.textContent = '★ FIRE ESCAPE GREEN! Flying camera to follow your robot...';
     status.style.color = '#7affaa';
     status.style.background = 'rgba(54, 255, 122, 0.14)';
     status.style.borderColor = '#36ff7a';
@@ -2791,7 +2972,7 @@ function updateStatsUI() {
 }
 
 // =========================================================================
-// 13. WHEEL & SKYBRIDGE ROTATION, GEAR COUPLING & INTERACTION
+// 12. WHEEL & SKYBRIDGE ROTATION, GEAR COUPLING & INTERACTION
 // =========================================================================
 function applyWheelRotationVisual(w) {
   if (w.isSkybridge) {
@@ -2819,7 +3000,7 @@ function rotateWheelContinuous(wIdx, delta) {
     w.lastDetentStep = currDetent;
     w.step = ((currDetent % 4) + 4) % 4;
     driveCoupledWheels(w, diff);
-    playIronGearClack(380 + wIdx * 45);
+    playIronGearClack(380 + wIdx * 40);
     if (activeGrab?.controller) pulseHaptics(activeGrab.controller, 0.42, 20);
   }
 }
@@ -2832,7 +3013,7 @@ function driveCoupledWheels(w, stepDiff) {
     tgt.step = ((tgt.lastDetentStep % 4) + 4) % 4;
     tgt.targetAngle = tgt.lastDetentStep * (Math.PI / 2);
     tgt.animating = true;
-    spawnMiniSparks(tgt.mount.getWorldPosition(new THREE.Vector3()), c.delta < 0 ? 0xff5d9e : 0x5ef2ff, 12);
+    spawnMiniSparks(tgt.mount.getWorldPosition(new THREE.Vector3()), c.delta < 0 ? 0xff5d9e : 0x5ef2ff, 14);
   });
 }
 
@@ -2859,11 +3040,10 @@ function quickTapWheel(wIdx) {
   w.animating = true;
   driveCoupledWheels(w, -1);
   moveCount++;
-  playIronGearClack(430 + wIdx * 40, 0.24);
+  playIronGearClack(430 + wIdx * 35, 0.24);
   evaluateCircuit(false);
 }
 
-// Raycast & Plane Helpers for Both Facade Wheels (Z-axis) and Swinging Skybridges (Y-axis)!
 let activeGrab = null;
 const raycaster = new THREE.Raycaster();
 const tempMat = new THREE.Matrix4();
@@ -2933,7 +3113,6 @@ function onVRStart(ctrl, isGrip = false) {
 
   const wPos = ctrl.getWorldPosition(new THREE.Vector3());
 
-  // Direct hand proximity on any fire-escape wheel or swinging skybridge
   if (!stageSolved) {
     for (let i = 0; i < wheels.length; i++) {
       const w = wheels[i];
@@ -2954,7 +3133,6 @@ function onVRStart(ctrl, isGrip = false) {
     }
   }
 
-  // Side Grip (Squeeze) anywhere else moves the entire floating Manhattan Block freely in 3D!
   if (isGrip) {
     activeGrab = { type: 'vr', kind: 'move_block', controller: ctrl, prevPos: wPos.clone() };
     playIronGearClack(470, 0.12);
@@ -2962,7 +3140,6 @@ function onVRStart(ctrl, isGrip = false) {
     return;
   }
 
-  // Trigger laser ray grab on any wheel or skybridge
   if (!stageSolved) {
     const hits = rc.intersectObjects(wheels.map(w => w.hitMesh), false);
     if (hits.length > 0) {
@@ -2981,9 +3158,8 @@ function onVRStart(ctrl, isGrip = false) {
     }
   }
 
-  // Trigger on buildings/base spins the entire block
   const baseHits = rc.intersectObjects(streetBaseMeshes, false);
-  if (baseHits.length > 0 || wPos.distanceTo(dioramaAnchor.position) < 0.52) {
+  if (baseHits.length > 0 || wPos.distanceTo(dioramaAnchor.position) < 0.56) {
     activeGrab = { type: 'vr', kind: 'spin_block', controller: ctrl, prevPos: wPos.clone() };
     pulseHaptics(ctrl, 0.25, 14);
   }
@@ -3002,7 +3178,7 @@ function onVREnd(ctrl) {
 
 // Desktop Mouse / Touch Controls
 let lastPtr = { x: 0, y: 0 };
-let camDist = 1.05;
+let camDist = 1.24;
 
 function setMouseRay(e) {
   const rect = renderer.domElement.getBoundingClientRect();
@@ -3051,7 +3227,7 @@ window.addEventListener('pointermove', (e) => {
         activeGrab.totalDrag += Math.abs(delta);
         rotateWheelContinuous(activeGrab.wIdx, delta);
       }
-    } else if (activeGrab.kind === 'spin_block') {
+    } else if (activeGrab.kind === 'spin_block' && !(followCamActive && autoFollowEnabled)) {
       const dx = e.clientX - lastPtr.x;
       const dy = e.clientY - lastPtr.y;
       lastPtr = { x: e.clientX, y: e.clientY };
@@ -3079,11 +3255,11 @@ window.addEventListener('pointerup', () => {
 
 renderer.domElement.addEventListener('wheel', (e) => {
   if (renderer.xr.isPresenting) return;
-  camDist = THREE.MathUtils.clamp(camDist + e.deltaY * 0.001, 0.65, 2.25);
+  camDist = THREE.MathUtils.clamp(camDist + e.deltaY * 0.001, 0.65, 2.55);
 }, { passive: true });
 
 // =========================================================================
-// 14. UI WIRING & STAGE SELECT MODAL
+// 13. UI WIRING & STAGE SELECT MODAL
 // =========================================================================
 function renderLevelModal() {
   const grid = document.getElementById('lvl-grid');
@@ -3119,6 +3295,7 @@ document.getElementById('btn-seated').onclick = () => setComfortMode('seated');
 document.getElementById('btn-standing').onclick = () => setComfortMode('standing');
 document.getElementById('btn-recenter').onclick = () => recenterBlock();
 document.getElementById('btn-mood').onclick = () => { applyMood(currentMoodIdx + 1); playIronGearClack(500); };
+document.getElementById('btn-follow').onclick = () => toggleAutoFollow();
 document.getElementById('btn-levels').onclick = () => { renderLevelModal(); document.getElementById('level-modal').classList.add('open'); };
 document.getElementById('btn-close-levels').onclick = () => document.getElementById('level-modal').classList.remove('open');
 document.getElementById('btn-toggle-hud').onclick = () => {
@@ -3135,15 +3312,19 @@ window.addEventListener('resize', () => {
 });
 
 // =========================================================================
-// 15. MAIN LOOP & 3-GAIT HUMAN ANIMATION (WALK + 45° STAIRS + LADDER)
+// 14. MAIN LOOP, 3-GAIT HUMAN ANIMATION & AUTOMATIC SIDE-FOLLOW CAMERA
 // =========================================================================
 const clock = new THREE.Clock();
 updateTotalStarsUI();
 loadStage(0);
 setComfortMode('seated');
+camCurrentLook.set(0, dioramaAnchor.position.y + 0.24, dioramaAnchor.position.z);
 
 let uiTimerAccum = 0;
 const tmpVec = new THREE.Vector3();
+const tmpWorldBot = new THREE.Vector3();
+const tmpSideWorld = new THREE.Vector3();
+const tmpQuat = new THREE.Quaternion();
 
 function animateHumanCharacter(dt, t) {
   if (!botObj) return;
@@ -3164,8 +3345,17 @@ function animateHumanCharacter(dt, t) {
     return;
   }
 
+  // Dramatic 0.78s camera fly-in pause before first step so player watches the whole walk up close!
+  if (botFlyInDelay > 0) {
+    botFlyInDelay -= dt;
+    botObj.hips.position.y = 0.044 + Math.sin(t * 10) * 0.003;
+    botObj.armL.shoulder.rotation.set(-0.35, 0, 0.25);
+    botObj.armR.shoulder.rotation.set(-0.35, 0, -0.25);
+    return;
+  }
+
   const seg = botSegments[botCurrentSeg];
-  const speed = seg.kind === 'climb' ? 0.145 : (seg.kind === 'stair' ? 0.175 : 0.215);
+  const speed = seg.kind === 'climb' ? 0.13 : (seg.kind === 'stair' ? 0.155 : 0.19);
   const stepDist = speed * dt;
   botSegDist += stepDist;
   botTotalAnimDist += stepDist;
@@ -3175,6 +3365,7 @@ function animateHumanCharacter(dt, t) {
     botCurrentSeg++;
     if (botCurrentSeg >= botSegments.length) {
       botWalking = false;
+      followPortalFinale = true;
       botObj.root.visible = false;
       const st = STAGES[currentStageIdx];
       const stars = moveCount <= st.par ? 3 : (moveCount <= st.par + 3 ? 2 : 1);
@@ -3184,12 +3375,12 @@ function animateHumanCharacter(dt, t) {
       document.getElementById('victory-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
       document.getElementById('victory-stats').textContent = `Moves: ${moveCount} (Par ${st.par})  •  Time: ${fmtTime(stageElapsed)}`;
       document.getElementById('vic-next').textContent = currentStageIdx === STAGES.length - 1 ? 'Play Stage 1 ▶' : 'Next Stage ▶';
+      document.getElementById('cinematic-pill').classList.remove('show');
       if (!renderer.xr.isPresenting) document.getElementById('victory-banner').classList.add('show');
       updateVRStatusCard();
       playVictoryFanfare();
       const wp = portalObj.swirl.getWorldPosition(new THREE.Vector3());
-      spawnCelebration(wp, 105);
-      setTimeout(() => spawnCelebration(wp.clone().add(new THREE.Vector3(0, 0.14, 0)), 80), 480);
+      spawnGrandExplosion(wp);
       return;
     }
   }
@@ -3198,14 +3389,16 @@ function animateHumanCharacter(dt, t) {
   const frac = Math.min(1, botSegDist / cur.dist);
   botObj.root.position.lerpVectors(cur.from, cur.to, frac);
 
+  if (cur.sideNormal) {
+    smoothSideNormal.lerp(cur.sideNormal, Math.min(1, dt * 4.5)).normalize();
+  }
+
   if (cur.kind === 'climb') {
-    // 1. VERTICAL DROP-LADDER CLIMBING GAIT
     const faceIn = cur.wallNormal.clone().negate();
     const targetYaw = Math.atan2(faceIn.x, faceIn.z);
     botObj.root.rotation.y += wrapAngle(targetYaw - botObj.root.rotation.y) * Math.min(1, dt * 16);
-
     const up = cur.to.y >= cur.from.y;
-    const phase = botTotalAnimDist * 82 * (up ? 1 : -1);
+    const phase = botTotalAnimDist * 110 * (up ? 1 : -1);
     const s = Math.sin(phase), c = Math.cos(phase);
     botObj.armL.shoulder.rotation.set(-2.25 + s * 0.62, 0, 0.12);
     botObj.armL.elbow.rotation.x = -0.65 - c * 0.35;
@@ -3221,7 +3414,6 @@ function animateHumanCharacter(dt, t) {
     botObj.head.rotation.set(up ? -0.32 : 0.32, 0, 0);
     if (t - botStepTick > 0.17) { botStepTick = t; playStepSound('climb', Math.floor(t * 6)); }
   } else if (cur.kind === 'stair') {
-    // 2. HUMAN 45° DIAGONAL EXTERIOR STAIRCASE CLIMBING / DESCENDING GAIT!
     const moveDir = cur.to.clone().sub(cur.from);
     moveDir.y = 0;
     if (moveDir.lengthSq() > 0.00001) {
@@ -3229,36 +3421,29 @@ function animateHumanCharacter(dt, t) {
       botObj.root.rotation.y += wrapAngle(targetYaw - botObj.root.rotation.y) * Math.min(1, dt * 16);
     }
     const goingUp = cur.to.y >= cur.from.y;
-    const phase = botTotalAnimDist * 88;
+    const phase = botTotalAnimDist * 115;
     const s = Math.sin(phase), c = Math.cos(phase);
-
-    // Distinct high-knee human stair stepping!
     botObj.legL.hip.rotation.x = -0.34 - s * 0.68;
     botObj.legL.knee.rotation.x = 0.42 + Math.max(0, c) * 0.85;
     botObj.legR.hip.rotation.x = -0.34 + s * 0.68;
     botObj.legR.knee.rotation.x = 0.42 + Math.max(0, -c) * 0.85;
-
-    // Rhythmic stair-climbing arm pump
     botObj.armL.shoulder.rotation.set(s * 0.62 - 0.18, 0, 0.10);
     botObj.armL.elbow.rotation.x = -0.62;
     botObj.armR.shoulder.rotation.set(-s * 0.62 - 0.18, 0, -0.10);
     botObj.armR.elbow.rotation.x = -0.62;
-
-    // Natural human torso pitch leaning forward uphill / slightly upright downhill
     botObj.hips.position.y = 0.044 + Math.abs(s) * 0.007;
     botObj.hips.rotation.set(0, -s * 0.09, s * 0.05);
     botObj.torso.rotation.set(goingUp ? 0.22 : -0.08, s * 0.12, 0);
     botObj.head.rotation.set(goingUp ? -0.16 : 0.18, 0, 0);
     if (t - botStepTick > 0.16) { botStepTick = t; playStepSound('stair', Math.floor(t * 7)); }
   } else {
-    // 3. HUMAN HORIZONTAL VERANDA & SKYBRIDGE WALKING GAIT
     const moveDir = cur.to.clone().sub(cur.from);
     moveDir.y = 0;
     if (moveDir.lengthSq() > 0.00001) {
       const targetYaw = Math.atan2(moveDir.x, moveDir.z);
       botObj.root.rotation.y += wrapAngle(targetYaw - botObj.root.rotation.y) * Math.min(1, dt * 16);
     }
-    const phase = botTotalAnimDist * 68;
+    const phase = botTotalAnimDist * 96;
     const s = Math.sin(phase), c = Math.cos(phase);
     botObj.legL.hip.rotation.x = -s * 0.56;
     botObj.legL.knee.rotation.x = Math.max(0, c) * 0.72;
@@ -3272,7 +3457,7 @@ function animateHumanCharacter(dt, t) {
     botObj.hips.rotation.set(0, -s * 0.08, s * 0.04);
     botObj.torso.rotation.set(0.06, s * 0.12, 0);
     botObj.head.rotation.set(0, 0, 0);
-    if (t - botStepTick > 0.20) { botStepTick = t; playStepSound('walk', Math.floor(t * 5)); }
+    if (t - botStepTick > 0.19) { botStepTick = t; playStepSound('walk', Math.floor(t * 5)); }
   }
 }
 
@@ -3280,7 +3465,6 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
-  // Slowly spin exposed brass clockwork gears in the street base!
   baseInsetGears.forEach(g => { g.mesh.rotation.z += dt * g.speed; });
 
   if (!stageSolved) {
@@ -3292,29 +3476,100 @@ renderer.setAnimationLoop(() => {
     }
   }
 
+  // Update robot animation FIRST so follow camera tracks the freshest position!
+  animateHumanCharacter(dt, t);
+
   if (!renderer.xr.isPresenting) {
-    const focusY = dioramaAnchor.position.y + 0.18;
-    camera.position.set(0, focusY + 0.24, dioramaAnchor.position.z + camDist);
-    camera.lookAt(dioramaAnchor.position.x, focusY, dioramaAnchor.position.z);
-  } else {
-    controllers.forEach(c => {
-      const src = c.userData?.inputSource;
-      const gp = src?.gamepad;
-      if (!gp) return;
-      const axes = gp.axes || [];
-      if (axes.length >= 4) {
-        if (src.handedness === 'left') {
-          if (Math.abs(axes[3]) > 0.18) adjustReach(-axes[3] * dt * 0.48, true);
-          if (Math.abs(axes[2]) > 0.2) targetBlockYaw += axes[2] * dt * 2.0;
-        } else {
-          if (Math.abs(axes[2]) > 0.2) targetBlockYaw += axes[2] * dt * 2.0;
-          if (Math.abs(axes[3]) > 0.2) targetBlockPitch = THREE.MathUtils.clamp(targetBlockPitch + axes[3] * dt * 1.4, -0.35, 0.85);
-        }
+    if (followCamActive && autoFollowEnabled && botObj) {
+      // ===== DESKTOP CINEMATIC FLY-IN & SIDE-PROFILE FOLLOW CAMERA =====
+      blockRoot.updateMatrixWorld(true);
+      blockRoot.getWorldQuaternion(tmpQuat);
+      tmpSideWorld.copy(smoothSideNormal).applyQuaternion(tmpQuat);
+      tmpSideWorld.y = 0;
+      if (tmpSideWorld.lengthSq() < 0.001) tmpSideWorld.set(0, 0, 1);
+      tmpSideWorld.normalize();
+
+      if (followPortalFinale && portalObj) {
+        // Pull back smoothly to frame the rooftop portal & giant colorful fireworks!
+        const portalW = portalObj.swirl.getWorldPosition(tmpWorldBot);
+        const desiredPos = portalW.clone()
+          .addScaledVector(tmpSideWorld, 0.50)
+          .add(new THREE.Vector3(0, 0.16, 0));
+        camera.position.lerp(desiredPos, Math.min(1, dt * 2.8));
+        camCurrentLook.lerp(portalW.clone().add(new THREE.Vector3(0, 0.08, 0)), Math.min(1, dt * 4.0));
+        camera.lookAt(camCurrentLook);
+      } else {
+        // Swoop close to the robot and follow him SIDEWAYS showing his human walk & stair climb!
+        botObj.root.getWorldPosition(tmpWorldBot);
+        const focusPt = tmpWorldBot.clone().add(new THREE.Vector3(0, 0.025, 0));
+        // Slight angle along travel direction for a cinematic side-profile view
+        const desiredPos = focusPt.clone()
+          .addScaledVector(tmpSideWorld, 0.25)
+          .add(new THREE.Vector3(0, 0.055, 0));
+        camera.position.lerp(desiredPos, Math.min(1, dt * 4.2));
+        camCurrentLook.lerp(focusPt, Math.min(1, dt * 6.0));
+        camera.lookAt(camCurrentLook);
       }
-      const btns = gp.buttons || [];
-      if (btns[4]?.pressed) adjustReach(-dt * 0.45, true);
-      if (btns[5]?.pressed) adjustReach(dt * 0.45, true);
-    });
+    } else {
+      // Standard puzzle-solving overview camera
+      const focusY = dioramaAnchor.position.y + 0.23;
+      const desiredPos = new THREE.Vector3(0, focusY + 0.26, dioramaAnchor.position.z + camDist);
+      const desiredLook = new THREE.Vector3(dioramaAnchor.position.x, focusY, dioramaAnchor.position.z);
+      camera.position.lerp(desiredPos, Math.min(1, dt * 8));
+      camCurrentLook.lerp(desiredLook, Math.min(1, dt * 8));
+      camera.lookAt(camCurrentLook);
+    }
+  } else {
+    // ===== VR MODE: HANDS-FREE CINEMATIC SIDE-FOLLOW (ZERO MOTION SICKNESS!) =====
+    if (followCamActive && autoFollowEnabled && botObj) {
+      // Gently turn the city block so the robot's current building facade faces straight toward the player!
+      const desiredLocalYaw = -Math.atan2(smoothSideNormal.x, smoothSideNormal.z);
+      const diffY = wrapAngle(desiredLocalYaw - targetBlockYaw);
+      targetBlockYaw += diffY * Math.min(1, dt * 3.2);
+      targetBlockPitch += ((followPortalFinale ? 0.22 : 0.06) - targetBlockPitch) * Math.min(1, dt * 3.2);
+
+      // Smoothly glide dioramaAnchor so the robot stays right at comfortable close-up eye level in front of the headset!
+      const xrCam = renderer.xr.getCamera();
+      const headPos = xrCam.getWorldPosition(new THREE.Vector3());
+      const headFwd = xrCam.getWorldDirection(new THREE.Vector3());
+      headFwd.y = 0;
+      if (headFwd.lengthSq() < 0.001) headFwd.set(0, 0, -1);
+      headFwd.normalize();
+
+      const followDist = followPortalFinale ? 0.56 : 0.36;
+      const desiredTargetWorld = headPos.clone()
+        .addScaledVector(headFwd, followDist)
+        .add(new THREE.Vector3(0, followPortalFinale ? -0.10 : -0.04, 0));
+
+      const focusObjWorld = (followPortalFinale && portalObj)
+        ? portalObj.swirl.getWorldPosition(tmpWorldBot)
+        : botObj.root.getWorldPosition(tmpWorldBot).add(new THREE.Vector3(0, 0.025, 0));
+
+      const shift = desiredTargetWorld.sub(focusObjWorld);
+      dioramaAnchor.position.addScaledVector(shift, Math.min(1, dt * 2.6));
+      dioramaAnchor.position.y = THREE.MathUtils.clamp(dioramaAnchor.position.y, 0.45, 1.85);
+    } else {
+      // Standard VR Controller Input
+      controllers.forEach(c => {
+        const src = c.userData?.inputSource;
+        const gp = src?.gamepad;
+        if (!gp) return;
+        const axes = gp.axes || [];
+        if (axes.length >= 4) {
+          if (src.handedness === 'left') {
+            if (Math.abs(axes[3]) > 0.18) adjustReach(-axes[3] * dt * 0.48, true);
+            if (Math.abs(axes[2]) > 0.2) targetBlockYaw += axes[2] * dt * 2.0;
+          } else {
+            if (Math.abs(axes[2]) > 0.2) targetBlockYaw += axes[2] * dt * 2.0;
+            if (Math.abs(axes[3]) > 0.2) targetBlockPitch = THREE.MathUtils.clamp(targetBlockPitch + axes[3] * dt * 1.4, -0.35, 0.85);
+          }
+        }
+        const btns = gp.buttons || [];
+        if (btns[4]?.pressed) adjustReach(-dt * 0.45, true);
+        if (btns[5]?.pressed) adjustReach(dt * 0.45, true);
+      });
+    }
+
     vrButtons.forEach(b => b.userData.draw(false, b.userData.label));
     controllers.forEach(c => {
       const hits = getCtrlRay(c).intersectObjects(vrButtons, false);
@@ -3342,9 +3597,9 @@ renderer.setAnimationLoop(() => {
       const md = wp.clone().sub(activeGrab.prevPos);
       activeGrab.prevPos.copy(wp);
       dioramaAnchor.position.add(md);
-      dioramaAnchor.position.y = THREE.MathUtils.clamp(dioramaAnchor.position.y, 0.60, 1.75);
+      dioramaAnchor.position.y = THREE.MathUtils.clamp(dioramaAnchor.position.y, 0.55, 1.75);
       const camPos = renderer.xr.getCamera().getWorldPosition(new THREE.Vector3());
-      vrReachDist = THREE.MathUtils.clamp(Math.hypot(dioramaAnchor.position.x - camPos.x, dioramaAnchor.position.z - camPos.z), 0.25, 1.15);
+      vrReachDist = THREE.MathUtils.clamp(Math.hypot(dioramaAnchor.position.x - camPos.x, dioramaAnchor.position.z - camPos.z), 0.25, 1.25);
       updateVRStatusCard();
     } else if (activeGrab.kind === 'spin_block') {
       const wp = activeGrab.controller.getWorldPosition(tmpVec);
@@ -3372,29 +3627,42 @@ renderer.setAnimationLoop(() => {
     w.bezelMat.emissive.setHex(isHot && !stageSolved ? 0x52390c : 0x000000);
   });
 
-  blockRoot.rotation.y += (targetBlockYaw - blockRoot.rotation.y) * Math.min(1, dt * 8.5);
-  blockRoot.rotation.x += (targetBlockPitch - blockRoot.rotation.x) * Math.min(1, dt * 8.5);
+  blockRoot.rotation.y += (targetBlockYaw - blockRoot.rotation.y) * Math.min(1, dt * 8.0);
+  blockRoot.rotation.x += (targetBlockPitch - blockRoot.rotation.x) * Math.min(1, dt * 8.0);
 
   powerBoxes.forEach((bx, i) => {
     bx.bulb.rotation.y += dt * (bx.powered ? 2.6 : 0.7);
-    bx.bulb.position.y = 0.044 + Math.sin(t * 3 + i) * 0.003;
+    bx.bulb.position.y = 0.038 + Math.sin(t * 3 + i) * 0.003;
   });
   if (portalObj) {
-    portalObj.swirl.rotation.z -= dt * (stageSolved ? 4.5 : 2.1);
-    portalObj.keystone.rotation.y += dt * 1.4;
+    portalObj.swirl.rotation.z -= dt * (stageSolved ? 4.8 : 2.1);
+    portalObj.keystone.rotation.y += dt * 1.6;
   }
 
-  animateHumanCharacter(dt, t);
+  // Update Shockwave Rings
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.age += dt;
+    if (sw.age >= sw.maxAge) { scene.remove(sw.mesh); shockwaves.splice(i, 1); continue; }
+    const p = sw.age / sw.maxAge;
+    sw.mesh.scale.setScalar(1 + p * (sw.maxScale / 0.024));
+    sw.mesh.material.opacity = (1 - p) * 0.9;
+  }
 
+  // Update 400+ Colorful Firework & Confetti Particles
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.life -= dt;
     if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); continue; }
-    p.vel.y -= 2.2 * dt;
+    const damp = Math.max(0, 1 - (p.drag || 1.0) * dt);
+    p.vel.x *= damp;
+    p.vel.z *= damp;
+    p.vel.y = p.vel.y * damp - (p.gravity || 2.0) * dt;
     p.mesh.position.addScaledVector(p.vel, dt);
     p.mesh.rotation.x += p.rot.x * dt;
     p.mesh.rotation.y += p.rot.y * dt;
-    p.mesh.material.opacity = Math.min(1, p.life);
+    p.mesh.rotation.z += p.rot.z * dt;
+    p.mesh.material.opacity = Math.min(1, p.life / 0.7);
   }
 
   renderer.render(scene, camera);
