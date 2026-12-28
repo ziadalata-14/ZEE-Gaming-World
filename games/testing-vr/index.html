@@ -388,7 +388,7 @@
       </div>
       <div class="hud-value" id="hud-speed-txt">46 km/h</div>
       <div class="hud-label" style="justify-content:flex-end; margin-top:4px; color:#8ceeff;">
-        <span id="hud-cam-txt">CAM: BEHIND PLAYER (LOCKED)</span>
+        <span id="hud-cam-txt">CAM: BEHIND CHASE (LOCKED)</span>
       </div>
     </div>
   </div>
@@ -773,31 +773,165 @@ function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
 
 const TEX = {};
 function initProceduralTextures() {
-  // 1. Canyon Dirt & Hoof-Rut Trail
-  TEX.canyonTrail = makeCanvasTex(512, 512, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, '#9a673e');
-    g.addColorStop(0.18, '#b57d4d');
-    g.addColorStop(0.5, '#c6915c');
-    g.addColorStop(0.82, '#b27b4b');
-    g.addColorStop(1, '#925e37');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // Subtle rut lines
-    ctx.strokeStyle = 'rgba(72,42,20,0.22)';
-    ctx.lineWidth = 14;
-    [w * 0.32, w * 0.68].forEach(x => {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    });
-    // Pebbles & grit
-    for (let i = 0; i < 1600; i++) {
-      const x = Math.random() * w, y = Math.random() * h;
-      const r = 1 + Math.random() * 3.2;
-      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(68,38,18,0.28)' : 'rgba(235,198,145,0.26)';
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    }
-  }, 1, 24);
+  // Helper for transparent-edge textures (no hard plastic border on dirt road!)
+  const makeAlphaTex = (w, h, drawFn, repeatX = 1, repeatY = 1) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
 
-  // 2. Stratified Sandstone Cliff
+  // Shared Dirt Road Generator (Compacted Earth, Twin Ruts, Pebbles, Feathered Edges)
+  const buildDirtRoadTex = (palette) => makeAlphaTex(1024, 1024, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+
+    // Base soil gradient across road width with soft feathered alpha verges
+    const g = ctx.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0.00, 'rgba(0,0,0,0)');
+    g.addColorStop(0.06, palette.verge);
+    g.addColorStop(0.14, palette.edge);
+    g.addColorStop(0.30, palette.rut);
+    g.addColorStop(0.50, palette.center);
+    g.addColorStop(0.70, palette.rut);
+    g.addColorStop(0.86, palette.edge);
+    g.addColorStop(0.94, palette.verge);
+    g.addColorStop(1.00, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle organic horizontal dirt mottling & soil patches
+    for (let i = 0; i < 420; i++) {
+      const x = w * (0.08 + Math.random() * 0.84);
+      const y = Math.random() * h;
+      const rx = 14 + Math.random() * 44;
+      const ry = 20 + Math.random() * 70;
+      ctx.fillStyle = Math.random() > 0.5 ? palette.patchDark : palette.patchLight;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, (Math.random() - 0.5) * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Worn dirt tracks / wheel & hoof ruts running naturally along the trail
+    [0.30, 0.70].forEach(frac => {
+      const rx = w * frac;
+      const rg = ctx.createLinearGradient(rx - 95, 0, rx + 95, 0);
+      rg.addColorStop(0, 'rgba(0,0,0,0)');
+      rg.addColorStop(0.5, palette.rutShadow);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(rx - 95, 0, 190, h);
+    });
+
+    // Fine longitudinal dust streaks
+    for (let i = 0; i < 180; i++) {
+      const x = w * (0.10 + Math.random() * 0.80);
+      ctx.strokeStyle = Math.random() > 0.5 ? palette.streakDark : palette.streakLight;
+      ctx.lineWidth = 2 + Math.random() * 5;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + (Math.random() - 0.5) * 18, h);
+      ctx.stroke();
+    }
+
+    // Scattered dirt grit, pebbles, and small rocks
+    for (let i = 0; i < 4200; i++) {
+      const x = w * (0.07 + Math.random() * 0.86);
+      const y = Math.random() * h;
+      const r = 1.0 + Math.random() * 3.8;
+      ctx.fillStyle = Math.random() > 0.48 ? palette.pebbleDark : palette.pebbleLight;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Slightly larger flat stones & dry grass flecks near edges
+    for (let i = 0; i < 240; i++) {
+      const onEdge = Math.random() > 0.35;
+      const x = onEdge
+        ? (Math.random() > 0.5 ? w * (0.06 + Math.random() * 0.14) : w * (0.80 + Math.random() * 0.14))
+        : w * (0.15 + Math.random() * 0.70);
+      const y = Math.random() * h;
+      ctx.fillStyle = Math.random() > 0.4 ? palette.stone : palette.dryGrass;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 3 + Math.random() * 6, 2 + Math.random() * 4, Math.random() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Re-feather outer alpha edges cleanly so the dirt road melts into the terrain
+    ctx.globalCompositeOperation = 'destination-in';
+    const mask = ctx.createLinearGradient(0, 0, w, 0);
+    mask.addColorStop(0.00, 'rgba(0,0,0,0)');
+    mask.addColorStop(0.09, 'rgba(0,0,0,0.85)');
+    mask.addColorStop(0.16, 'rgba(0,0,0,1)');
+    mask.addColorStop(0.84, 'rgba(0,0,0,1)');
+    mask.addColorStop(0.91, 'rgba(0,0,0,0.85)');
+    mask.addColorStop(1.00, 'rgba(0,0,0,0)');
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }, 1, 1);
+
+  // 1. Canyon Red-Brown Dirt Road
+  TEX.canyonTrail = buildDirtRoadTex({
+    verge: 'rgba(138, 92, 54, 0.7)',
+    edge: '#9b673c',
+    rut: '#8a5832',
+    center: '#b7814e',
+    patchDark: 'rgba(92, 52, 24, 0.16)',
+    patchLight: 'rgba(218, 174, 122, 0.14)',
+    rutShadow: 'rgba(68, 36, 15, 0.28)',
+    streakDark: 'rgba(78, 44, 20, 0.12)',
+    streakLight: 'rgba(225, 185, 134, 0.11)',
+    pebbleDark: 'rgba(65, 36, 18, 0.34)',
+    pebbleLight: 'rgba(228, 192, 148, 0.30)',
+    stone: 'rgba(128, 108, 88, 0.55)',
+    dryGrass: 'rgba(148, 126, 58, 0.42)'
+  });
+
+  // 2. Forest Earthy Brown Dirt Road
+  TEX.forestTrail = buildDirtRoadTex({
+    verge: 'rgba(84, 68, 46, 0.75)',
+    edge: '#6d573d',
+    rut: '#5c4730',
+    center: '#846b4c',
+    patchDark: 'rgba(54, 38, 22, 0.20)',
+    patchLight: 'rgba(168, 142, 106, 0.15)',
+    rutShadow: 'rgba(42, 30, 18, 0.32)',
+    streakDark: 'rgba(46, 34, 22, 0.14)',
+    streakLight: 'rgba(176, 152, 118, 0.12)',
+    pebbleDark: 'rgba(44, 34, 24, 0.38)',
+    pebbleLight: 'rgba(182, 166, 140, 0.32)',
+    stone: 'rgba(116, 112, 104, 0.55)',
+    dryGrass: 'rgba(72, 96, 42, 0.42)'
+  });
+
+  // Dirt Bump Map (adds crisp soil grain & rut relief under sunlight)
+  TEX.dirtBump = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    [0.30, 0.70].forEach(frac => {
+      const rg = ctx.createLinearGradient(w * frac - 50, 0, w * frac + 50, 0);
+      rg.addColorStop(0, 'rgba(128,128,128,0)');
+      rg.addColorStop(0.5, 'rgba(60,60,60,0.65)');
+      rg.addColorStop(1, 'rgba(128,128,128,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(w * frac - 50, 0, 100, h);
+    });
+    for (let i = 0; i < 3500; i++) {
+      const v = Math.floor(70 + Math.random() * 140);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.beginPath();
+      ctx.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }, 1, 1);
+
+  // 3. Stratified Sandstone Cliff
   TEX.sandstone = makeCanvasTex(512, 512, (ctx, w, h) => {
     const bands = ['#9b4e2d', '#b8643a', '#c97b49', '#894025', '#d08d57', '#a65432', '#7a3820'];
     let y = 0;
@@ -805,12 +939,10 @@ function initProceduralTextures() {
       const bh = 16 + Math.random() * 34;
       ctx.fillStyle = bands[Math.floor(Math.random() * bands.length)];
       ctx.fillRect(0, y, w, bh + 2);
-      // Dark fissure seam
       ctx.fillStyle = 'rgba(42,16,8,0.34)';
       ctx.fillRect(0, y, w, 2 + Math.random() * 3);
       y += bh;
     }
-    // Vertical cracks & grain
     ctx.strokeStyle = 'rgba(45,18,8,0.26)';
     for (let i = 0; i < 28; i++) {
       ctx.lineWidth = 1 + Math.random() * 2;
@@ -828,38 +960,13 @@ function initProceduralTextures() {
     }
   }, 2, 1);
 
-  // 3. Forest Mossy Dirt & Pebble Trail
-  TEX.forestTrail = makeCanvasTex(512, 512, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, '#3e542a');
-    g.addColorStop(0.14, '#6b5a42');
-    g.addColorStop(0.5, '#7e6b52');
-    g.addColorStop(0.86, '#655640');
-    g.addColorStop(1, '#394f26');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // Moss patches near edges
-    for (let i = 0; i < 180; i++) {
-      const edge = Math.random() > 0.5 ? Math.random() * 85 : w - Math.random() * 85;
-      ctx.fillStyle = 'rgba(58, 98, 36, 0.35)';
-      ctx.beginPath(); ctx.arc(edge, Math.random() * h, 6 + Math.random() * 14, 0, Math.PI * 2); ctx.fill();
-    }
-    // Stones & twigs
-    for (let i = 0; i < 1400; i++) {
-      const x = Math.random() * w, y = Math.random() * h;
-      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(42,34,24,0.32)' : 'rgba(175,165,148,0.28)';
-      ctx.beginPath(); ctx.arc(x, y, 1 + Math.random() * 3.5, 0, Math.PI * 2); ctx.fill();
-    }
-  }, 1, 24);
-
   // 4. White Birch Bark
   TEX.birchBark = makeCanvasTex(256, 512, (ctx, w, h) => {
     ctx.fillStyle = '#e8e4dc'; ctx.fillRect(0, 0, w, h);
-    // Soft grey patches
     for (let i = 0; i < 45; i++) {
       ctx.fillStyle = 'rgba(155,148,138,0.25)';
       ctx.fillRect(0, Math.random() * h, w, 6 + Math.random() * 18);
     }
-    // Characteristic black horizontal birch lenticels
     for (let i = 0; i < 120; i++) {
       const x = Math.random() * w, y = Math.random() * h;
       const lw = 12 + Math.random() * 52;
@@ -869,12 +976,92 @@ function initProceduralTextures() {
     }
   }, 1, 2);
 
-  // 5. Rough Bark (Logs, Acacia, Pine)
-  TEX.darkBark = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#533b28'; ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 160; i++) {
-      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(32,20,12,0.5)' : 'rgba(120,90,64,0.32)';
-      ctx.fillRect(Math.random() * w, Math.random() * h, 5 + Math.random() * 10, 25 + Math.random() * 55);
+  // 5. Realistic Deep-Furrowed Bark (Tree Trunks & Fallen Logs)
+  TEX.darkBark = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#4e3724'; ctx.fillRect(0, 0, w, h);
+    // Longitudinal bark ridges & deep fissures
+    for (let x = 0; x < w; x += 10) {
+      const shade = Math.random();
+      ctx.fillStyle = shade > 0.55 ? '#664a32' : (shade > 0.25 ? '#3d2a1b' : '#291b10');
+      ctx.fillRect(x, 0, 5 + Math.random() * 8, h);
+    }
+    // Organic crooked vertical cracks
+    for (let i = 0; i < 64; i++) {
+      let cx = Math.random() * w;
+      ctx.strokeStyle = Math.random() > 0.35 ? 'rgba(22, 13, 7, 0.72)' : 'rgba(130, 98, 68, 0.38)';
+      ctx.lineWidth = 1.5 + Math.random() * 3.5;
+      ctx.beginPath(); ctx.moveTo(cx, 0);
+      for (let cy = 0; cy <= h; cy += 32) {
+        cx += (Math.random() - 0.5) * 8;
+        ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+    }
+    // Bark knots & weathered lichen / moss flecks
+    for (let i = 0; i < 24; i++) {
+      const kx = Math.random() * w, ky = Math.random() * h;
+      ctx.fillStyle = 'rgba(28, 17, 9, 0.65)';
+      ctx.beginPath(); ctx.ellipse(kx, ky, 6 + Math.random() * 8, 12 + Math.random() * 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(120, 88, 58, 0.45)';
+      ctx.lineWidth = 2; ctx.stroke();
+    }
+    for (let i = 0; i < 90; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(84, 108, 54, 0.24)' : 'rgba(155, 146, 128, 0.18)';
+      ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * 9, 0, Math.PI * 2); ctx.fill();
+    }
+  }, 2, 2);
+
+  // 5b. Cut Log End-Grain Texture (Concentric Tree Growth Rings + Heartwood + Cracks)
+  TEX.woodEndGrain = makeCanvasTex(256, 256, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2, maxR = w * 0.49;
+    // Outer bark rim
+    ctx.fillStyle = '#3b2818';
+    ctx.fillRect(0, 0, w, h);
+    // Sapwood base
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 0.9);
+    grad.addColorStop(0.0, '#7d4f28');
+    grad.addColorStop(0.45, '#b68049');
+    grad.addColorStop(0.85, '#d8b07a');
+    grad.addColorStop(1.0, '#c29860');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, maxR * 0.91, 0, Math.PI * 2); ctx.fill();
+    // Growth rings
+    for (let r = 8; r < maxR * 0.89; r += 6 + Math.random() * 4) {
+      ctx.strokeStyle = `rgba(74, 42, 18, ${0.26 + Math.random() * 0.26})`;
+      ctx.lineWidth = 1.2 + Math.random() * 1.4;
+      ctx.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.2) {
+        const wob = r + Math.sin(a * 3 + r) * 1.8 + Math.cos(a * 5) * 1.1;
+        const px = cx + Math.cos(a) * wob;
+        const py = cy + Math.sin(a) * wob;
+        if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    // Natural radial drying cracks
+    ctx.strokeStyle = 'rgba(42, 22, 10, 0.72)';
+    for (let i = 0; i < 4; i++) {
+      const a = Math.random() * Math.PI * 2;
+      ctx.lineWidth = 1.6 + Math.random() * 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * maxR * (0.45 + Math.random() * 0.42), cy + Math.sin(a) * maxR * (0.45 + Math.random() * 0.42));
+      ctx.stroke();
+    }
+  }, 1, 1);
+
+  // 5c. Leafy Tree Canopy Texture (Dense Overlapping Organic Foliage)
+  TEX.leafCanopy = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#25421b'; ctx.fillRect(0, 0, w, h);
+    const leafColors = ['#2d5420', '#3a6b28', '#4a8031', '#5a9139', '#234217', '#6a9e42'];
+    for (let i = 0; i < 2400; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      const rx = 5 + Math.random() * 10;
+      const ry = 3 + Math.random() * 5;
+      ctx.fillStyle = leafColors[Math.floor(Math.random() * leafColors.length)];
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, Math.random() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
     }
   }, 2, 2);
 
@@ -895,7 +1082,6 @@ function initProceduralTextures() {
     g.addColorStop(0.75, '#f29f38');
     g.addColorStop(1, '#f4ebd9');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // Curved organic stripes
     ctx.fillStyle = '#151210';
     for (let i = 0; i < 20; i++) {
       const sx = (i / 20) * w + (Math.random() - 0.5) * 14;
@@ -908,7 +1094,6 @@ function initProceduralTextures() {
       ctx.closePath();
       ctx.fill();
     }
-    // Fine fur strokes
     ctx.strokeStyle = 'rgba(255,215,160,0.12)';
     for (let i = 0; i < 600; i++) {
       const x = Math.random() * w, y = Math.random() * h;
@@ -921,9 +1106,9 @@ function initProceduralTextures() {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#a67442');
     g.addColorStop(0.50, '#c89258');
-    g.addColorStop(0.56, '#231912'); // Signature black flank stripe
+    g.addColorStop(0.56, '#231912');
     g.addColorStop(0.66, '#281d15');
-    g.addColorStop(0.71, '#f3ebdd'); // White belly
+    g.addColorStop(0.71, '#f3ebdd');
     g.addColorStop(1, '#f6efe4');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 500; i++) {
@@ -970,8 +1155,9 @@ function trailSlopeDXDZ(z) {
   return Math.cos(z * 0.017) * 3.6 * 0.017 + Math.cos(z * 0.0075) * 2.1 * 0.0075;
 }
 function trailYaw(z) {
-  // Forward is -Z, so tangent vector is (-dxdz, 0, -1)
-  return Math.atan2(-trailSlopeDXDZ(z), -1) - Math.PI;
+  // Forward is -Z; rotating local (0,0,-1) by yaw around Y gives (-sin(yaw), 0, -cos(yaw)).
+  // Matching tangent (-dxdz, 0, -1) yields yaw = atan2(dxdz, 1), continuous with zero flipping!
+  return Math.atan2(trailSlopeDXDZ(z), 1);
 }
 
 /* ============================================================================
@@ -1746,9 +1932,14 @@ function buildRunner() {
   skull.scale.set(0.92, 1.08, 1.0);
   skull.castShadow = true;
   head.add(skull);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
-  hair.position.set(0, 0.015, 0.01);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.121, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+  hair.position.set(0, 0.015, 0.012);
   head.add(hair);
+  // Full hair covering back of head so from behind it unmistakably reads as the back of his head
+  const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 8), hairMat);
+  backHair.position.set(0, -0.01, 0.028);
+  backHair.scale.set(0.92, 0.85, 0.85);
+  head.add(backHair);
 
   // Arms
   const arms = [];
@@ -1817,13 +2008,15 @@ function buildRunner() {
     calf.castShadow = true;
     knee.add(calf);
 
-    // Running Sneaker
+    // Running Sneaker (pointing cleanly forward toward -Z)
     const shoe = new THREE.Group();
-    shoe.position.set(0, -0.44, -0.04);
-    const upperS = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.075, 0.22), shoeMat);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.028, 0.235), soleMat);
+    shoe.position.set(0, -0.44, -0.05);
+    const upperS = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.075, 0.23), shoeMat);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.028, 0.245), soleMat);
     sole.position.y = -0.04;
-    shoe.add(upperS, sole);
+    const heelTab = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.045, 0.03), makeMat({ color: 0x38e8ff, roughness: 0.4 }));
+    heelTab.position.set(0, 0.01, 0.11);
+    shoe.add(upperS, sole, heelTab);
     knee.add(shoe);
 
     legs.push({ hip, knee, side: s });
@@ -1956,21 +2149,23 @@ function animateQuadruped(model, phase, isJumping, jumpVel, proximityBoost = 0) 
   const s = Math.sin(phase);
   const c = Math.cos(phase);
 
+  // NOTE: Forward is -Z. For downward limb (0,-L,0), +rx swings FORWARD (-Z), -rx swings BACKWARD (+Z).
   if (isJumping) {
-    // Graceful mid-air leap pose (front legs tucked, hind legs extended)
-    u.bodyPivot.rotation.x = THREE.MathUtils.clamp(jumpVel * 0.06, -0.35, 0.35);
-    u.bodyPivot.position.y = 0.96;
+    // Graceful mid-air forward leap pose (front legs reach forward with hooves tucked back; hind legs extend back)
+    u.bodyPivot.rotation.x = THREE.MathUtils.clamp(jumpVel * 0.055, -0.32, 0.32);
+    const baseH = u.type === 'gazelle' ? 0.96 : (u.type === 'tiger' ? 0.88 : 0.62);
+    u.bodyPivot.position.y = baseH;
     u.legs.forEach(l => {
       if (l.front) {
-        l.hip.rotation.x = -0.95;
-        l.knee.rotation.x = 1.15;
+        l.hip.rotation.x = 0.95;
+        l.knee.rotation.x = -1.18;
       } else {
-        l.hip.rotation.x = 0.85;
-        l.knee.rotation.x = 0.25;
+        l.hip.rotation.x = -0.88;
+        l.knee.rotation.x = -0.28;
       }
     });
   } else {
-    u.bodyPivot.rotation.x = c * 0.14;
+    u.bodyPivot.rotation.x = c * 0.13;
     const baseH = u.type === 'gazelle' ? 0.96 : (u.type === 'tiger' ? 0.88 : 0.62);
     u.bodyPivot.position.y = baseH + Math.abs(s) * (u.type === 'gazelle' ? 0.16 : 0.11);
 
@@ -1978,8 +2173,9 @@ function animateQuadruped(model, phase, isJumping, jumpVel, proximityBoost = 0) 
       const pOffset = l.front ? (idx % 2 === 0 ? 0 : 0.32) : (Math.PI + (idx % 2 === 0 ? 0 : 0.32));
       const lp = phase + pOffset;
       const swing = Math.sin(lp);
-      l.hip.rotation.x = swing * 0.95;
-      l.knee.rotation.x = Math.max(0, -Math.cos(lp)) * (l.front ? 1.1 : 0.85);
+      const recover = Math.cos(lp); // >0 while leg swings forward in air
+      l.hip.rotation.x = swing * 0.92;
+      l.knee.rotation.x = -(0.12 + Math.max(0, recover) * (l.front ? 1.05 : 0.78));
     });
   }
 
@@ -2008,31 +2204,50 @@ function animateRunner(model, phase, isJumping, jumpVel) {
   const s = Math.sin(phase);
   const c = Math.cos(phase);
 
+  // NOTE: Runner faces -Z (forward).
+  // For downward limbs (0, -L, 0): +rotation.x swings FORWARD (-Z), -rotation.x swings BACKWARD (+Z).
+  // Therefore:
+  //   - Knees MUST bend NEGATIVE (calves fold backward toward +Z behind thighs).
+  //   - Elbows MUST bend POSITIVE (forearms fold forward toward -Z in front of runner).
+  //   - Torso extends upward (+Y), so -rotation.x leans chest FORWARD toward -Z.
   if (isJumping) {
     u.pelvis.position.y = 0.98;
-    u.torso.rotation.x = -0.32;
-    u.legs[0].hip.rotation.x = -1.05;
-    u.legs[0].knee.rotation.x = 1.1;
-    u.legs[1].hip.rotation.x = 0.55;
-    u.legs[1].knee.rotation.x = 0.95;
-    u.arms[0].sh.rotation.x = -0.85;
-    u.arms[1].sh.rotation.x = 0.75;
-    u.arms[0].elbow.rotation.x = -0.9;
-    u.arms[1].elbow.rotation.x = -0.9;
+    u.torso.rotation.x = -0.28;
+    u.torso.rotation.y = 0;
+    // Lead leg drives high forward, knee tucked cleanly backward
+    u.legs[0].hip.rotation.x = 1.08;
+    u.legs[0].knee.rotation.x = -1.25;
+    // Trailing leg extends behind with backward knee bend
+    u.legs[1].hip.rotation.x = -0.68;
+    u.legs[1].knee.rotation.x = -0.95;
+    // Arms balance with forward-bent elbows
+    u.arms[0].sh.rotation.x = -0.72;
+    u.arms[1].sh.rotation.x = 0.88;
+    u.arms[0].elbow.rotation.x = 1.25;
+    u.arms[1].elbow.rotation.x = 1.35;
   } else {
-    u.pelvis.position.y = 0.94 + Math.abs(c) * 0.09;
-    u.torso.rotation.x = -0.22 - Math.abs(s) * 0.04;
-    u.torso.rotation.y = s * 0.16;
+    u.pelvis.position.y = 0.94 + Math.abs(c) * 0.085;
+    u.torso.rotation.x = -0.20 - Math.abs(s) * 0.04;
+    u.torso.rotation.y = -s * 0.14;
 
     u.legs.forEach((l, i) => {
       const lp = phase + i * Math.PI;
-      l.hip.rotation.x = Math.sin(lp) * 0.98;
-      l.knee.rotation.x = Math.max(0.08, Math.cos(lp) * 1.25 + 0.35);
+      const swing = Math.sin(lp);
+      const forwardVel = Math.cos(lp); // >0 during swing recovery (moving back->front), <0 during ground push (front->back)
+      l.hip.rotation.x = swing * 0.92;
+      // Knee bends sharply BACKWARD (-1.45 rad) as heel lifts during forward swing, straightens (-0.14 rad) on ground push!
+      const swingBend = Math.max(0, forwardVel) * 1.32;
+      const pushOffBend = Math.max(0, -swing) * 0.28;
+      l.knee.rotation.x = -(0.14 + swingBend + pushOffBend);
     });
+
     u.arms.forEach((a, i) => {
+      // Opposite arm swings forward with opposite leg
       const ap = phase + (1 - i) * Math.PI;
-      a.sh.rotation.x = Math.sin(ap) * 0.95;
-      a.elbow.rotation.x = -1.15 - Math.max(0, Math.sin(ap)) * 0.35;
+      const armSwing = Math.sin(ap);
+      a.sh.rotation.x = armSwing * 0.88;
+      // Forearm bends FORWARD (+1.15 to +1.65 rad) like a true sprinter
+      a.elbow.rotation.x = 1.18 + Math.max(0, armSwing) * 0.48;
     });
   }
 }
@@ -2100,7 +2315,7 @@ function createLeapHologram(isCanyon) {
   return sp;
 }
 
-// Build Curved Trail Surface + Glowing Guide Ribbon
+// Build Realistic Curved Dirt Road (No artificial glowing stripe!)
 function buildCurvedTrail(length, isCanyon) {
   const segs = Math.ceil((length + 120) / 2.5);
   const startZ = 35;
@@ -2131,93 +2346,143 @@ function buildCurvedTrail(length, isCanyon) {
     return m;
   };
 
-  // Wide background ground
+  // Wide background terrain
   const bgMat = makeMat({
     map: isCanyon ? TEX.canyonGround : TEX.forestGround,
-    roughness: 0.95
+    roughness: 0.96
   });
-  worldGroup.add(makeRibbon(65, -0.05, bgMat, 0.28));
+  worldGroup.add(makeRibbon(68, -0.04, bgMat, 0.28));
 
-  // Main running trail
-  const trailMat = makeMat({
+  // Main Dirt Road with alpha-feathered grassy/sandy verges & tactile dirt bump relief
+  const trailMat = new THREE.MeshStandardMaterial({
     map: isCanyon ? TEX.canyonTrail : TEX.forestTrail,
-    roughness: 0.88
+    bumpMap: TEX.dirtBump,
+    bumpScale: 0.12,
+    roughness: 0.94,
+    metalness: 0.0,
+    transparent: true,
+    depthWrite: true,
+    alphaTest: 0.02
   });
-  worldGroup.add(makeRibbon(4.8, 0.01, trailMat, 0.55));
-
-  // Glowing Holographic Guide Line (Cyan-Gold)
-  const guideMat = new THREE.MeshBasicMaterial({
-    color: isCanyon ? 0x62f5ff : 0x45e8ff,
-    transparent: true, opacity: 0.42,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  });
-  worldGroup.add(makeRibbon(0.22, 0.05, guideMat, 1));
+  worldGroup.add(makeRibbon(5.35, 0.015, trailMat, 0.58));
 }
 
-// Build Acacia Tree (Canyon)
-function makeAcaciaTree() {
-  const g = new THREE.Group();
-  const trunkMat = makeMat({ map: TEX.darkBark, roughness: 0.9 });
-  const leafMat = makeMat({ color: 0x566b2d, roughness: 0.85 });
+// Shared Materials for Realistic Normal Trees
+function getTreeMats(isCanyon) {
+  return {
+    bark: makeMat({ map: TEX.darkBark, roughness: 0.93 }),
+    birch: makeMat({ map: TEX.birchBark, roughness: 0.8 }),
+    canopyDark: makeMat({ map: TEX.leafCanopy, color: isCanyon ? 0x6f7f3c : 0x3b6928, roughness: 0.88 }),
+    canopyMid: makeMat({ map: TEX.leafCanopy, color: isCanyon ? 0x869648 : 0x4f8432, roughness: 0.85 }),
+    canopyLight: makeMat({ map: TEX.leafCanopy, color: isCanyon ? 0x99a654 : 0x689e3f, roughness: 0.82 }),
+    pine: makeMat({ map: TEX.leafCanopy, color: 0x2a5425, roughness: 0.90 })
+  };
+}
 
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 3.8, 7), trunkMat);
-  trunk.position.y = 1.9;
-  trunk.rotation.z = (Math.random() - 0.5) * 0.14;
+// Build Realistic Normal Broadleaf Tree (Oak / Maple / Dryland Tree — natural trunk, limbs & layered leafy crown)
+function makeNormalBroadleafTree(mats, isBirch = false, isDryland = false) {
+  const g = new THREE.Group();
+  const trunkMat = isBirch ? mats.birch : mats.bark;
+  const trunkH = isBirch ? 5.6 : (isDryland ? 3.8 : 4.6);
+  const baseR = isBirch ? 0.22 : (isDryland ? 0.34 : 0.38);
+  const topR = isBirch ? 0.12 : 0.20;
+
+  // Root flare at base
+  const rootFlare = new THREE.Mesh(new THREE.CylinderGeometry(baseR * 0.95, baseR * 1.48, 0.85, 8), trunkMat);
+  rootFlare.position.y = 0.42;
+  rootFlare.castShadow = true;
+  g.add(rootFlare);
+
+  // Main tapered trunk with slight natural lean
+  const leanX = (Math.random() - 0.5) * 0.12;
+  const leanZ = (Math.random() - 0.5) * 0.12;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(topR, baseR, trunkH, 9), trunkMat);
+  trunk.position.set(leanX * 1.2, trunkH * 0.5, leanZ * 1.2);
+  trunk.rotation.set(leanZ * 0.5, 0, -leanX * 0.5);
   trunk.castShadow = true;
+  trunk.receiveShadow = true;
   g.add(trunk);
 
-  // Branching fork + flat-topped umbrella canopy
-  for (let i = 0; i < 3; i++) {
-    const ang = (i / 3) * Math.PI * 2 + Math.random() * 0.5;
-    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 2.2, 6), trunkMat);
-    br.position.set(Math.cos(ang) * 0.75, 4.1, Math.sin(ang) * 0.75);
-    br.rotation.set(Math.sin(ang) * 0.6, 0, -Math.cos(ang) * 0.6);
+  // 4 Natural Main Branches splitting outward into the crown
+  const crownBaseY = trunkH * 0.86;
+  const canopyPalette = [mats.canopyDark, mats.canopyMid, mats.canopyLight];
+  const branchCount = 4;
+
+  for (let i = 0; i < branchCount; i++) {
+    const ang = (i / branchCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
+    const spread = (isDryland ? 1.55 : 1.25) + Math.random() * 0.45;
+    const brLen = 1.9 + Math.random() * 0.7;
+
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(topR * 0.42, topR * 0.78, brLen, 7), trunkMat);
+    br.position.set(
+      leanX * 1.8 + Math.cos(ang) * spread * 0.45,
+      crownBaseY + brLen * 0.36,
+      leanZ * 1.8 + Math.sin(ang) * spread * 0.45
+    );
+    br.rotation.set(Math.sin(ang) * 0.62, 0, -Math.cos(ang) * 0.62);
+    br.castShadow = true;
     g.add(br);
 
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.0 + Math.random() * 0.8, 1.3, 0.55, 9), leafMat);
-    pad.position.set(Math.cos(ang) * 1.4, 5.0 + Math.random() * 0.4, Math.sin(ang) * 1.4);
-    pad.castShadow = true;
-    g.add(pad);
+    // Organic leafy foliage cluster at each limb tip (2 overlapping irregular puffs per limb)
+    for (let k = 0; k < 2; k++) {
+      const r = (isBirch ? 1.25 : 1.55) + Math.random() * 0.55;
+      const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), canopyPalette[(i + k) % 3]);
+      puff.scale.set(1.1 + Math.random() * 0.25, 0.78 + Math.random() * 0.22, 1.05 + Math.random() * 0.25);
+      puff.position.set(
+        leanX * 2.0 + Math.cos(ang + k * 0.35) * (spread * (0.75 + k * 0.32)),
+        crownBaseY + 1.35 + k * 0.7 + Math.random() * 0.4,
+        leanZ * 2.0 + Math.sin(ang + k * 0.35) * (spread * (0.75 + k * 0.32))
+      );
+      puff.rotation.set(Math.random(), Math.random(), Math.random());
+      puff.castShadow = true;
+      puff.receiveShadow = true;
+      g.add(puff);
+    }
   }
+
+  // Full top crown cap so the silhouette reads as a natural rounded leafy tree
+  const topCrown = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(isBirch ? 1.65 : 2.05, 1),
+    mats.canopyLight
+  );
+  topCrown.scale.set(1.12, 0.85, 1.12);
+  topCrown.position.set(leanX * 2.0, crownBaseY + 2.55, leanZ * 2.0);
+  topCrown.castShadow = true;
+  g.add(topCrown);
+
   return g;
 }
 
-// Build Birch or Pine Tree (Forest)
-function makeForestTree(isBirch) {
+// Build Natural Evergreen Pine Tree (Multi-branch layered boughs, not a smooth cone!)
+function makeNormalPineTree(mats) {
   const g = new THREE.Group();
-  if (isBirch) {
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.26, 9.5, 8),
-      makeMat({ map: TEX.birchBark, roughness: 0.75 })
-    );
-    trunk.position.y = 4.75;
-    trunk.castShadow = true;
-    g.add(trunk);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.30, 8.2, 8), mats.bark);
+  trunk.position.y = 4.1;
+  trunk.castShadow = true;
+  g.add(trunk);
 
-    const foliageMat = makeMat({ color: 0x4c7c2e, roughness: 0.82 });
-    for (let i = 0; i < 4; i++) {
-      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5 + Math.random() * 0.6, 1), foliageMat);
-      puff.position.set((Math.random() - 0.5) * 1.6, 7.2 + i * 0.9, (Math.random() - 0.5) * 1.6);
-      puff.castShadow = true;
-      g.add(puff);
-    }
-  } else {
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.34, 4.0, 7),
-      makeMat({ map: TEX.darkBark, roughness: 0.92 })
-    );
-    trunk.position.y = 2.0;
-    trunk.castShadow = true;
-    g.add(trunk);
-
-    const pineMat = makeMat({ color: 0x264b24, roughness: 0.88 });
-    for (let i = 0; i < 3; i++) {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(2.3 - i * 0.45, 3.6, 8), pineMat);
-      cone.position.y = 4.4 + i * 2.1;
-      cone.castShadow = true;
-      g.add(cone);
+  // 5 Layered organic bough whorls made of clustered branches + needles
+  for (let tier = 0; tier < 5; tier++) {
+    const t = tier / 4;
+    const y = 2.6 + tier * 1.45;
+    const radius = THREE.MathUtils.lerp(2.15, 0.68, t);
+    const boughs = tier < 3 ? 6 : 5;
+    const mat = tier >= 3 ? mats.canopyDark : mats.pine;
+    for (let b = 0; b < boughs; b++) {
+      const ang = (b / boughs) * Math.PI * 2 + tier * 0.65;
+      const cluster = new THREE.Mesh(new THREE.IcosahedronGeometry(radius * 0.56, 1), mat);
+      cluster.scale.set(1.35, 0.58, 1.0);
+      cluster.position.set(Math.cos(ang) * radius * 0.58, y, Math.sin(ang) * radius * 0.58);
+      cluster.rotation.set(0, -ang, -0.25);
+      cluster.castShadow = true;
+      g.add(cluster);
     }
   }
+  const spire = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), mats.canopyDark);
+  spire.scale.set(0.8, 1.45, 0.8);
+  spire.position.y = 9.2;
+  g.add(spire);
+
   return g;
 }
 
@@ -2230,7 +2495,7 @@ function buildForestFences(length) {
   for (let z = 20; z > -(length + 40); z -= 4.2) {
     const cx = trailCenterX(z);
     const yaw = trailYaw(z);
-    [-5.3, 5.3].forEach(side => {
+    [-5.6, 5.6].forEach(side => {
       const sec = new THREE.Group();
       sec.position.set(cx + side, 0, z);
       sec.rotation.y = yaw;
@@ -2251,11 +2516,12 @@ function buildForestFences(length) {
   }
 }
 
-// Build Stratified Canyon Cliffs & Scenery
+// Build Canyon Cliffs, Natural Trees & Roadside Details
 function buildScenery(length, isCanyon) {
   const rockMat = makeMat({ map: TEX.sandstone, roughness: 0.88 });
   const boulderMat = makeMat({ color: isCanyon ? 0x9b6b46 : 0x676b64, roughness: 0.9 });
-  const grassMat = makeMat({ color: isCanyon ? 0xb59546 : 0x3b6e28, roughness: 0.9 });
+  const grassMat = makeMat({ color: isCanyon ? 0x8f823d : 0x3b6e28, roughness: 0.92 });
+  const treeMats = getTreeMats(isCanyon);
 
   if (isCanyon) {
     // Stratified canyon walls flanking both sides
@@ -2266,55 +2532,59 @@ function buildScenery(length, isCanyon) {
         const hScale = 0.75 + Math.random() * 1.15;
         const cliff = new THREE.Mesh(cliffGeo, rockMat);
         cliff.scale.set(0.85 + Math.random() * 0.5, hScale, 1.05);
-        cliff.position.set(cx + side * (16 + Math.random() * 5.5), 7.2 * hScale - 0.5, z);
+        cliff.position.set(cx + side * (17 + Math.random() * 5.5), 7.2 * hScale - 0.5, z);
         cliff.rotation.y = (Math.random() - 0.5) * 0.35;
         cliff.receiveShadow = true;
         worldGroup.add(cliff);
 
         // Tiered rock ledge
-        const ledge = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2 + Math.random() * 2.0, 0), rockMat);
-        ledge.scale.set(1.5, 0.7, 1.3);
-        ledge.position.set(cx + side * (8.5 + Math.random() * 2.8), 1.4, z + (Math.random() - 0.5) * 7);
+        const ledge = new THREE.Mesh(new THREE.DodecahedronGeometry(3.0 + Math.random() * 1.8, 0), rockMat);
+        ledge.scale.set(1.45, 0.68, 1.25);
+        ledge.position.set(cx + side * (9.2 + Math.random() * 2.8), 1.3, z + (Math.random() - 0.5) * 7);
         worldGroup.add(ledge);
       });
 
-      // Acacia trees
-      if (Math.random() > 0.25) {
+      // Normal realistic dryland broadleaf trees along canyon floor
+      if (Math.random() > 0.22) {
         const side = Math.random() > 0.5 ? 1 : -1;
-        const tree = makeAcaciaTree();
-        tree.position.set(cx + side * (7.2 + Math.random() * 4.5), 0, z - 4);
-        tree.scale.setScalar(0.85 + Math.random() * 0.45);
+        const tree = makeNormalBroadleafTree(treeMats, false, true);
+        tree.position.set(cx + side * (7.6 + Math.random() * 4.2), 0, z - 4);
+        tree.scale.setScalar(0.85 + Math.random() * 0.42);
         worldGroup.add(tree);
       }
     }
   } else {
     buildForestFences(length);
-    for (let z = 22; z > -(length + 70); z -= 6.5) {
+    for (let z = 22; z > -(length + 70); z -= 7.0) {
       const cx = trailCenterX(z);
       [-1, 1].forEach(side => {
-        const t = makeForestTree(Math.random() > 0.38);
-        t.position.set(cx + side * (7.2 + Math.random() * 11), 0, z + (Math.random() - 0.5) * 4);
-        t.scale.setScalar(0.85 + Math.random() * 0.55);
+        const roll = Math.random();
+        let t;
+        if (roll < 0.45) t = makeNormalBroadleafTree(treeMats, false, false);      // Normal Oak/Maple
+        else if (roll < 0.72) t = makeNormalBroadleafTree(treeMats, true, false);  // Normal Birch
+        else t = makeNormalPineTree(treeMats);                                     // Natural Pine
+        t.position.set(cx + side * (7.8 + Math.random() * 10.5), 0, z + (Math.random() - 0.5) * 4);
+        t.scale.setScalar(0.85 + Math.random() * 0.5);
         worldGroup.add(t);
       });
     }
   }
 
-  // Roadside Grass Tufts / Ferns & Accent Boulders
-  const tuftGeo = new THREE.ConeGeometry(0.45, 0.95, 5);
-  const rockGeo = new THREE.DodecahedronGeometry(0.85, 0);
-  for (let z = 12; z > -(length + 25); z -= 3.5) {
+  // Natural Roadside Grass & Shrubs + Accent Rocks
+  const shrubGeo = new THREE.IcosahedronGeometry(0.52, 0);
+  const rockGeo = new THREE.DodecahedronGeometry(0.8, 0);
+  for (let z = 12; z > -(length + 25); z -= 3.8) {
     const cx = trailCenterX(z);
     [-1, 1].forEach(side => {
-      const tuft = new THREE.Mesh(tuftGeo, grassMat);
-      tuft.position.set(cx + side * (4.9 + Math.random() * 2.5), 0.35, z);
-      tuft.scale.set(1 + Math.random() * 0.6, 0.6 + Math.random() * 0.8, 1);
-      worldGroup.add(tuft);
+      const shrub = new THREE.Mesh(shrubGeo, grassMat);
+      shrub.position.set(cx + side * (5.3 + Math.random() * 2.5), 0.28, z);
+      shrub.scale.set(1.2 + Math.random() * 0.5, 0.55 + Math.random() * 0.5, 1.1);
+      worldGroup.add(shrub);
 
       if (Math.random() > 0.65) {
         const rk = new THREE.Mesh(rockGeo, boulderMat);
-        rk.position.set(cx + side * (5.6 + Math.random() * 3.0), 0.45, z);
-        rk.scale.set(1.2, 0.75, 1.0);
+        rk.position.set(cx + side * (5.9 + Math.random() * 3.0), 0.4, z);
+        rk.scale.set(1.2, 0.72, 1.0);
         rk.rotation.set(Math.random(), Math.random(), 0);
         worldGroup.add(rk);
       }
@@ -2322,13 +2592,83 @@ function buildScenery(length, isCanyon) {
   }
 }
 
-// Build Jumpable Fallen Logs, Dodgeable Boulders, Mud Patches & Stamina Orbs
+// Build Realistic Real-Life Fallen Log (Furrowed Bark + Concentric Wood End-Grain Rings + Organic Knot Stubs + Dirt Contact)
+function buildRealisticFallenLog(logLen, radius, barkMat, endGrainMat, mossMat, isCanyon) {
+  const g = new THREE.Group();
+
+  // Slightly organically curved & furrowed log geometry (vertex-perturbed cylinder!)
+  const topR = radius * 0.84;
+  const botR = radius * 1.06;
+  const geo = new THREE.CylinderGeometry(topR, botR, logLen, 14, 8);
+  const posAttr = geo.attributes.position;
+  for (let i = 0; i < posAttr.count; i++) {
+    const vx = posAttr.getX(i);
+    const vy = posAttr.getY(i);
+    const vz = posAttr.getZ(i);
+    const rDist = Math.hypot(vx, vz);
+    if (rDist > 0.02) {
+      // Natural bark roughness & subtle organic trunk bend along length
+      const ang = Math.atan2(vz, vx);
+      const ridge = 1 + Math.sin(ang * 7 + vy * 1.4) * 0.045 + Math.cos(ang * 11 - vy * 2.2) * 0.025;
+      const bowZ = Math.sin((vy / logLen) * Math.PI) * 0.08;
+      posAttr.setX(i, vx * ridge);
+      posAttr.setZ(i, vz * ridge + bowZ);
+    }
+  }
+  geo.computeVertexNormals();
+
+  // Cylinder material groups: [side bark, top cut-ring cap, bottom cut-ring cap]
+  const trunk = new THREE.Mesh(geo, [barkMat, endGrainMat, endGrainMat]);
+  trunk.rotation.z = Math.PI / 2;
+  trunk.position.y = radius * 0.82;
+  trunk.castShadow = true;
+  trunk.receiveShadow = true;
+  g.add(trunk);
+
+  // Subtle dark dirt shadow cushion resting directly under the log
+  const dirtBed = new THREE.Mesh(
+    new THREE.PlaneGeometry(logLen * 1.04, radius * 2.5),
+    new THREE.MeshBasicMaterial({ color: 0x1b120a, transparent: true, opacity: 0.34, depthWrite: false })
+  );
+  dirtBed.rotation.x = -Math.PI / 2;
+  dirtBed.position.y = 0.025;
+  g.add(dirtBed);
+
+  // 2 Realistic short sawn/broken branch stubs with end-grain tips
+  const stubPositions = [-logLen * 0.28, logLen * 0.22];
+  stubPositions.forEach((bx, idx) => {
+    const stubLen = 0.34 + Math.random() * 0.24;
+    const stubGeo = new THREE.CylinderGeometry(radius * 0.24, radius * 0.36, stubLen, 8);
+    const stub = new THREE.Mesh(stubGeo, [barkMat, endGrainMat, endGrainMat]);
+    const dir = idx === 0 ? 1 : -1;
+    stub.position.set(bx, radius * 1.05, dir * radius * 0.52);
+    stub.rotation.set(dir * 0.85, 0, (Math.random() - 0.5) * 0.5);
+    stub.castShadow = true;
+    g.add(stub);
+  });
+
+  // Forest logs get subtle organic moss patches on top
+  if (!isCanyon) {
+    for (let m = 0; m < 2; m++) {
+      const moss = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.55, 7, 5), mossMat);
+      moss.scale.set(1.8, 0.28, 0.9);
+      moss.position.set((m === 0 ? -0.22 : 0.25) * logLen, radius * 1.62, 0.02);
+      g.add(moss);
+    }
+  }
+
+  return g;
+}
+
+// Build Jumpable Shorter Fallen Logs, Dodgeable Boulders, Mud Patches & Stamina Orbs
 function populateTrailChallenges(stageObj, isCanyon) {
   obstacles = [];
   staminaOrbs = [];
   mudPatches = [];
 
-  const logMat = makeMat({ map: TEX.darkBark, roughness: 0.92 });
+  const barkMat = makeMat({ map: TEX.darkBark, roughness: 0.94 });
+  const endGrainMat = makeMat({ map: TEX.woodEndGrain, roughness: 0.84 });
+  const mossMat = makeMat({ color: 0x456b29, roughness: 0.95 });
   const rockMat = makeMat({ color: isCanyon ? 0x8d5232 : 0x5c6358, roughness: 0.88 });
   const mudMat = makeMat({ color: isCanyon ? 0x563922 : 0x3b2d1f, roughness: 0.28, metalness: 0.15 });
   const orbMat = new THREE.MeshStandardMaterial({
@@ -2343,54 +2683,44 @@ function populateTrailChallenges(stageObj, isCanyon) {
     const yaw = trailYaw(z);
     const roll = Math.random();
 
-    if (idx % 2 === 0 || roll < 0.58) {
-      // FALLEN LOG / BRANCH (Jump / Vault across full or wide trail)
-      const g = new THREE.Group();
-      g.position.set(cx, 0, z);
-      g.rotation.y = yaw + (Math.random() - 0.5) * 0.14;
+    if (idx % 2 === 0 || roll < 0.62) {
+      // SHORTER REAL-LIFE FALLEN LOG ON THE DIRT ROAD (2.8m–3.6m wide, natural lower height)
+      const logLen = 2.8 + Math.random() * 0.8;
+      const radius = 0.21 + Math.random() * 0.05;
+      // Place centered or slightly left/right on the dirt road
+      const laneChoices = [-1.4, 0, 1.4];
+      const lx = laneChoices[idx % 3];
 
-      const logLen = 7.4;
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, logLen, 10), logMat);
-      trunk.rotation.z = Math.PI / 2;
-      trunk.position.y = 0.34;
-      trunk.castShadow = true;
-      trunk.receiveShadow = true;
-      g.add(trunk);
-
-      // Gnarly side branches sticking off the fallen log
-      [-2.2, 0.6, 2.4].forEach(bx => {
-        const br = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.13, 1.35, 6), logMat);
-        br.position.set(bx, 0.56, (Math.random() - 0.5) * 0.5);
-        br.rotation.set((Math.random() - 0.5) * 0.9, 0, (Math.random() - 0.5) * 0.8);
-        g.add(br);
-      });
+      const g = buildRealisticFallenLog(logLen, radius, barkMat, endGrainMat, mossMat, isCanyon);
+      g.position.set(cx + lx, 0, z);
+      g.rotation.y = yaw + (Math.random() - 0.5) * 0.22;
 
       worldGroup.add(g);
       obstacles.push({
         type: 'log',
         z,
-        laneX: 0,
-        halfW: 3.8,
-        height: 0.82,
+        laneX: lx,
+        halfW: logLen * 0.5,
+        height: radius * 1.9,
         mesh: g,
         hit: false,
         cleared: false
       });
     } else {
       // DODGEABLE BOULDER / ROCK CLUSTER
-      const laneChoices = [-2.2, 0, 2.2];
+      const laneChoices = [-2.1, 0, 2.1];
       const lx = laneChoices[Math.floor(Math.random() * laneChoices.length)];
       const g = new THREE.Group();
       g.position.set(cx + lx, 0, z);
 
-      const mainR = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), rockMat);
-      mainR.scale.set(1.25, 1.05, 1.0);
-      mainR.position.y = 0.82;
+      const mainR = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), rockMat);
+      mainR.scale.set(1.2, 0.95, 1.0);
+      mainR.position.y = 0.68;
       mainR.castShadow = true;
       g.add(mainR);
 
-      const sideR = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), rockMat);
-      sideR.position.set(0.75, 0.45, 0.35);
+      const sideR = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), rockMat);
+      sideR.position.set(0.65, 0.38, 0.3);
       g.add(sideR);
 
       worldGroup.add(g);
@@ -2398,8 +2728,8 @@ function populateTrailChallenges(stageObj, isCanyon) {
         type: 'boulder',
         z,
         laneX: lx,
-        halfW: 1.25,
-        height: 1.85,
+        halfW: 1.08,
+        height: 1.55,
         mesh: g,
         hit: false,
         cleared: false
@@ -2409,7 +2739,7 @@ function populateTrailChallenges(stageObj, isCanyon) {
     // Stamina Orb Pickup between obstacles
     if (idx % 2 === 1) {
       const oz = z - stageObj.obsGap * 0.48;
-      const olx = (Math.floor(Math.random() * 3) - 1) * 2.1;
+      const olx = (Math.floor(Math.random() * 3) - 1) * 2.0;
       const orbG = new THREE.Group();
       orbG.position.set(trailCenterX(oz) + olx, 1.15, oz);
       const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), orbMat);
@@ -2425,12 +2755,12 @@ function populateTrailChallenges(stageObj, isCanyon) {
     // Occasional Mud Patch (slows heavy predator if predator runs through it!)
     if (idx % 3 === 2) {
       const mz = z - stageObj.obsGap * 0.5;
-      const mlx = (Math.random() > 0.5 ? 1 : -1) * 1.6;
-      const patch = new THREE.Mesh(new THREE.CircleGeometry(1.75, 16), mudMat);
+      const mlx = (Math.random() > 0.5 ? 1 : -1) * 1.5;
+      const patch = new THREE.Mesh(new THREE.CircleGeometry(1.65, 16), mudMat);
       patch.rotation.x = -Math.PI / 2;
       patch.position.set(trailCenterX(mz) + mlx, 0.03, mz);
       worldGroup.add(patch);
-      mudPatches.push({ z: mz, laneX: mlx, radius: 1.7, usedPred: false });
+      mudPatches.push({ z: mz, laneX: mlx, radius: 1.65, usedPred: false });
     }
 
     z -= stageObj.obsGap * (0.86 + Math.random() * 0.3);
@@ -2999,34 +3329,38 @@ function updateEntitiesAndCamera(dt, snap = false) {
   sunDisc.position.set(worldX + 45, 58, STATE.playerZ - 170);
   sunDisc.lookAt(cameraRig.position);
 
-  // LOCKED BEHIND-PLAYER FOLLOW CAMERA (Always follows cleanly directly behind the player's back!)
+  // LOCKED BEHIND-BOTH FOLLOW CAMERA: Always stays behind BOTH the player AND the pursuing followers!
   const comfortLift = STATE.inVR ? (STATE.comfort === 'seated' ? 0.35 : -0.35) : 0;
+  // Track behind the predator while capping max lag during the head-start sprint so the player stays clearly visible
+  const visiblePredZ = Math.min(STATE.predZ, STATE.playerZ + 10.5);
+  const camZ = Math.max(STATE.playerZ + 7.6, visiblePredZ + 4.3);
+  const camCX = trailCenterX(camZ);
 
   camPosTarget.set(
-    cx + STATE.laneX * 0.78,
-    2.38 + comfortLift + STATE.playerY * 0.28,
-    STATE.playerZ + 6.15
+    camCX + STATE.laneX * 0.62,
+    3.15 + comfortLift + STATE.playerY * 0.24,
+    camZ
   );
   camLookTarget.set(
     cx + STATE.laneX * 0.65,
-    1.28 + STATE.playerY * 0.22,
-    STATE.playerZ - 11.5
+    1.30 + STATE.playerY * 0.20,
+    STATE.playerZ - 10.5
   );
 
   if (snap) {
     cameraRig.position.copy(camPosTarget);
     smoothLook.copy(camLookTarget);
   } else {
-    cameraRig.position.lerp(camPosTarget, Math.min(1, dt * 8.0));
-    smoothLook.lerp(camLookTarget, Math.min(1, dt * 9.5));
+    cameraRig.position.lerp(camPosTarget, Math.min(1, dt * 7.5));
+    smoothLook.lerp(camLookTarget, Math.min(1, dt * 9.0));
   }
 
-  // Always face strictly forward behind the player (no sideways twisting or mode switching!)
+  // Always face strictly forward down the trail (continuous yaw = zero flipping!)
   if (!STATE.inVR) {
     camera.position.set(0, 0, 0);
     cameraRig.lookAt(smoothLook);
   } else {
-    cameraRig.rotation.set(0, yaw * 0.55, 0);
+    cameraRig.rotation.set(0, yaw * 0.45, 0);
   }
 
   // Position Live Rearview / PiP Camera looking directly back at the charging predator(s)!
@@ -3057,8 +3391,8 @@ function updateEntitiesAndCamera(dt, snap = false) {
       leapHologram.visible = true;
       const pulse = 1 + Math.sin(STATE.elapsed * 9) * 0.08;
       leapHologram.position.set(
-        trailCenterX(nextLog.z) + (isCanyon ? 0.6 : 0.9),
-        1.85 + Math.sin(STATE.elapsed * 6) * 0.14,
+        trailCenterX(nextLog.z) + nextLog.laneX,
+        1.55 + Math.sin(STATE.elapsed * 6) * 0.12,
         nextLog.z
       );
       leapHologram.scale.set(3.2 * pulse, 1.6 * pulse, 1);
@@ -3194,7 +3528,7 @@ function updateGameplay(dt) {
     if (!ob.hit && dz < 0.85) {
       const inX = Math.abs(STATE.laneX - ob.laneX) < ob.halfW;
       if (inX) {
-        if (ob.type === 'log' && STATE.playerY > 0.56) {
+        if (ob.type === 'log' && STATE.playerY > 0.40) {
           if (!ob.cleared) {
             ob.cleared = true;
             STATE.leapsCleared++;
@@ -3377,7 +3711,7 @@ function updateHudLabels() {
   document.getElementById('hud-pred-label').textContent = isCanyon ? 'PREDATOR DISTANCE:' : 'DOGS DISTANCE:';
   document.getElementById('hud-stage-txt').textContent = stageObj.name;
 
-  document.getElementById('hud-cam-txt').textContent = 'CAM: BEHIND PLAYER (LOCKED)';
+  document.getElementById('hud-cam-txt').textContent = 'CAM: BEHIND CHASE (LOCKED)';
 
   const gBtn = document.getElementById('btn-ghost');
   gBtn.textContent = STATE.showGhostHands ? 'VR Hands: ON (G)' : 'VR Hands: OFF (G)';
