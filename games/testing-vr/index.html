@@ -836,7 +836,7 @@ dioramaAnchor.position.set(0, 0.96, -vrReachDist);
 scene.add(dioramaAnchor);
 
 const blockRoot = new THREE.Group();
-blockRoot.scale.setScalar(0.64);
+blockRoot.scale.setScalar(0.72);
 dioramaAnchor.add(blockRoot);
 
 // Buildings ALWAYS stay 100% plumb & upright (rotation.x = 0, rotation.z = 0)!
@@ -895,7 +895,11 @@ function makeVRButton(label, x, y, w, onClick) {
   c.width = 256; c.height = 68;
   const ctx = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c);
+  let lastDrawKey = '';
   function draw(hover = false, txt = label, highlightGreen = false) {
+    const key = `${hover ? 1 : 0}|${txt}|${highlightGreen ? 1 : 0}`;
+    if (key === lastDrawKey) return;
+    lastDrawKey = key;
     ctx.fillStyle = hover ? '#f0c36d' : (highlightGreen ? '#1e6e3a' : '#201b16');
     ctx.fillRect(0, 0, 256, 68);
     ctx.strokeStyle = highlightGreen ? '#4dff88' : '#f0c36d';
@@ -1009,14 +1013,14 @@ function recenterBlock() {
     // Place the INDEPENDENT VR Control Menu rock-solid to the player's right (never moves with the buildings!)
     const menuY = Math.max(0.95, pos.y - 0.04);
     vrMenuAnchor.position.set(
-      pos.x + dir.x * 0.58 + rightVec.x * 0.48,
+      pos.x + dir.x * 0.58 + rightVec.x * 0.54,
       menuY,
-      pos.z + dir.z * 0.58 + rightVec.z * 0.48
+      pos.z + dir.z * 0.58 + rightVec.z * 0.54
     );
     vrMenuAnchor.lookAt(pos.x, menuY, pos.z);
   } else {
     vrReachDist = 0.52;
-    camDist = STAGES[currentStageIdx].layout === '3B' ? 1.62 : (STAGES[currentStageIdx].layout === '2B' ? 1.46 : 1.18);
+    camDist = STAGES[currentStageIdx].layout === '3B' ? 1.54 : (STAGES[currentStageIdx].layout === '2B' ? 1.38 : 1.12);
     desktopCamPitch = 0.28;
     const baseY = comfortMode === 'seated' ? 0.94 : 1.24;
     dioramaAnchor.position.set(0, baseY, -vrReachDist);
@@ -1044,128 +1048,230 @@ function resetBlockView() {
 }
 
 // =========================================================================
-// 5. SUPER COLORFUL MULTI-WAVE FIREWORKS & CONFETTI PARTICLE ENGINE (400+!)
+// 5. ZERO-LAG INSTANCED CONFETTI & SPARK POOL (ZERO MEMORY LEAK, 2 DRAW CALLS!)
 // =========================================================================
-const particles = [];
-const shockwaves = [];
 const RAINBOW_PALETTE = [
-  0xff2e93, // hot magenta
-  0x00f5ff, // electric cyan
-  0xffd60a, // vivid gold
-  0x36ff7a, // emerald neon
-  0xff6d00, // tangerine
-  0xa855f7, // royal violet
-  0xff4757, // ruby coral
-  0x4cc9f0, // sky blue
-  0xc8ff00, // electric lime
-  0xff85c0, // sakura pink
-  0x72efdd, // mint aqua
-  0xffffff  // pure flash white
+  0xff4757, 0xffd60a, 0x36ff7a, 0x00f5ff, 0xc77dff,
+  0xff6d00, 0xff2e93, 0x4cc9f0, 0xc8ff00, 0xffffff
 ];
 
-function spawnShockwaveRing(origin, colorHex, maxScale = 0.42) {
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.014, 0.026, 32),
-    new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
-  );
-  ring.position.copy(origin);
-  ring.rotation.x = -Math.PI / 2;
-  scene.add(ring);
-  shockwaves.push({ mesh: ring, age: 0, maxAge: 0.65, maxScale });
+const MAX_CONFETTI = 110;
+const MAX_SPARKS = 80;
+const pDummy = new THREE.Object3D();
+const pColor = new THREE.Color();
 
-  const ringV = ring.clone();
-  ringV.material = ring.material.clone();
-  ringV.rotation.set(0, Math.random() * Math.PI, 0);
-  scene.add(ringV);
-  shockwaves.push({ mesh: ringV, age: 0, maxAge: 0.65, maxScale: maxScale * 0.85 });
+// Pre-allocated InstancedMesh pools (created ONCE, zero runtime GPU allocations!)
+const confettiMesh = new THREE.InstancedMesh(
+  new THREE.PlaneGeometry(0.017, 0.0095),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }),
+  MAX_CONFETTI
+);
+confettiMesh.frustumCulled = false;
+confettiMesh.count = MAX_CONFETTI;
+
+const sparkMesh = new THREE.InstancedMesh(
+  new THREE.SphereGeometry(0.0055, 6, 6),
+  new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  MAX_SPARKS
+);
+sparkMesh.frustumCulled = false;
+sparkMesh.count = MAX_SPARKS;
+
+scene.add(confettiMesh, sparkMesh);
+
+const confettiSlots = [];
+for (let i = 0; i < MAX_CONFETTI; i++) {
+  confettiSlots.push({
+    active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(),
+    rot: new THREE.Euler(), rVel: new THREE.Vector3(), life: 0, maxLife: 1
+  });
+  pDummy.scale.setScalar(0); pDummy.updateMatrix();
+  confettiMesh.setMatrixAt(i, pDummy.matrix);
+  confettiMesh.setColorAt(i, pColor.setHex(0xffffff));
+}
+confettiMesh.instanceMatrix.needsUpdate = true;
+if (confettiMesh.instanceColor) confettiMesh.instanceColor.needsUpdate = true;
+
+const sparkSlots = [];
+for (let i = 0; i < MAX_SPARKS; i++) {
+  sparkSlots.push({
+    active: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(),
+    life: 0, maxLife: 1
+  });
+  pDummy.scale.setScalar(0); pDummy.updateMatrix();
+  sparkMesh.setMatrixAt(i, pDummy.matrix);
+  sparkMesh.setColorAt(i, pColor.setHex(0xffffff));
+}
+sparkMesh.instanceMatrix.needsUpdate = true;
+if (sparkMesh.instanceColor) sparkMesh.instanceColor.needsUpdate = true;
+
+// Single reusable shockwave ring (zero geometry/material leaks!)
+const shockwaveRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.014, 0.023, 28),
+  new THREE.MeshBasicMaterial({ color: 0x36ff7a, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+);
+shockwaveRing.rotation.x = -Math.PI / 2;
+shockwaveRing.visible = false;
+scene.add(shockwaveRing);
+const shockwaveState = { active: false, age: 0, maxAge: 0.55, maxScale: 0.28 };
+
+let confettiCursor = 0;
+let sparkCursor = 0;
+let pendingBurstTimers = [];
+
+function clearAllParticles() {
+  pendingBurstTimers.forEach(id => clearTimeout(id));
+  pendingBurstTimers = [];
+  pDummy.scale.setScalar(0); pDummy.updateMatrix();
+  for (let i = 0; i < MAX_CONFETTI; i++) {
+    confettiSlots[i].active = false;
+    confettiMesh.setMatrixAt(i, pDummy.matrix);
+  }
+  confettiMesh.instanceMatrix.needsUpdate = true;
+  for (let i = 0; i < MAX_SPARKS; i++) {
+    sparkSlots[i].active = false;
+    sparkMesh.setMatrixAt(i, pDummy.matrix);
+  }
+  sparkMesh.instanceMatrix.needsUpdate = true;
+  shockwaveState.active = false;
+  shockwaveRing.visible = false;
 }
 
-function spawnFireworkBurst(origin, count = 140, spread = 1.45, lift = 1.2) {
-  for (let i = 0; i < count; i++) {
-    const kind = i % 5;
-    let geo;
-    if (kind === 0 || kind === 1) {
-      // Fluttering metallic paper confetti rectangle
-      geo = new THREE.PlaneGeometry(0.022 + Math.random() * 0.012, 0.010 + Math.random() * 0.006);
-    } else if (kind === 2) {
-      // Star diamond confetti flake
-      geo = new THREE.OctahedronGeometry(0.0085, 0);
-    } else {
-      // Glowing firework starburst orb
-      geo = new THREE.SphereGeometry(0.006 + Math.random() * 0.0045, 6, 6);
-    }
-    const col = RAINBOW_PALETTE[(i + Math.floor(Math.random() * 5)) % RAINBOW_PALETTE.length];
-    const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 1 });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.copy(origin);
+function triggerShockwave(origin, colorHex = 0x36ff7a, maxScale = 0.28) {
+  shockwaveRing.position.copy(origin);
+  shockwaveRing.material.color.setHex(colorHex);
+  shockwaveRing.material.opacity = 0.85;
+  shockwaveRing.scale.setScalar(1);
+  shockwaveRing.visible = true;
+  shockwaveState.active = true;
+  shockwaveState.age = 0;
+  shockwaveState.maxAge = 0.52;
+  shockwaveState.maxScale = maxScale;
+}
 
-    // Full spherical firework shell distribution + upward fountain lift
+function emitParticles(origin, confCount = 45, sparkCount = 28, spread = 0.92, lift = 0.90, forceColor = null) {
+  for (let i = 0; i < confCount; i++) {
+    const idx = confettiCursor;
+    confettiCursor = (confettiCursor + 1) % MAX_CONFETTI;
+    const s = confettiSlots[idx];
+    s.active = true;
+    s.pos.copy(origin);
+    const a = Math.random() * Math.PI * 2;
+    const spd = (0.30 + Math.random() * 0.72) * spread;
+    s.vel.set(Math.cos(a) * spd, lift * (0.45 + Math.random() * 0.65), Math.sin(a) * spd);
+    s.rot.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    s.rVel.set((Math.random() - 0.5) * 11, (Math.random() - 0.5) * 11, (Math.random() - 0.5) * 11);
+    s.maxLife = 1.9 + Math.random() * 0.9;
+    s.life = s.maxLife;
+    const hex = forceColor !== null && i % 2 === 0 ? forceColor : RAINBOW_PALETTE[(idx + i) % RAINBOW_PALETTE.length];
+    confettiMesh.setColorAt(idx, pColor.setHex(hex));
+  }
+  if (confettiMesh.instanceColor) confettiMesh.instanceColor.needsUpdate = true;
+
+  for (let i = 0; i < sparkCount; i++) {
+    const idx = sparkCursor;
+    sparkCursor = (sparkCursor + 1) % MAX_SPARKS;
+    const s = sparkSlots[idx];
+    s.active = true;
+    s.pos.copy(origin);
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
-    const spd = (0.35 + Math.random() * 0.95) * spread;
-    const isConfetti = kind <= 1;
-    const vel = new THREE.Vector3(
-      Math.sin(phi) * Math.cos(theta) * spd,
-      Math.cos(phi) * spd * 0.85 + lift * (0.45 + Math.random() * 0.65),
-      Math.sin(phi) * Math.sin(theta) * spd
-    );
-    scene.add(m);
-    particles.push({
-      mesh: m,
-      vel,
-      drag: isConfetti ? 2.4 : 0.75,
-      gravity: isConfetti ? 0.95 : 2.1,
-      rot: new THREE.Vector3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14),
-      life: isConfetti ? (2.8 + Math.random() * 1.4) : (1.6 + Math.random() * 1.0),
-      maxLife: isConfetti ? 4.0 : 2.5
-    });
+    const spd = (0.35 + Math.random() * 0.75) * spread;
+    s.vel.set(Math.sin(phi) * Math.cos(theta) * spd, Math.cos(phi) * spd * 0.7 + lift * 0.55, Math.sin(phi) * Math.sin(theta) * spd);
+    s.maxLife = 1.05 + Math.random() * 0.55;
+    s.life = s.maxLife;
+    const hex = forceColor !== null && i % 2 === 0 ? forceColor : RAINBOW_PALETTE[(idx + i * 3) % RAINBOW_PALETTE.length];
+    sparkMesh.setColorAt(idx, pColor.setHex(hex));
   }
+  if (sparkMesh.instanceColor) sparkMesh.instanceColor.needsUpdate = true;
 }
 
-// Grand 3-Wave Multi-Colored Finale Explosion (~450 particles + shockwave rings!)
+// Clean, well-proportioned celebratory burst (like before, colorful, zero lag!)
 function spawnGrandExplosion(origin) {
   playFireworkPop(220);
-  spawnShockwaveRing(origin, 0x36ff7a, 0.52);
-  spawnFireworkBurst(origin, 175, 1.55, 1.25);
+  triggerShockwave(origin, 0x36ff7a, 0.28);
+  emitParticles(origin, 48, 30, 0.92, 0.92);
 
-  setTimeout(() => {
-    const leftPt = origin.clone().add(new THREE.Vector3(-0.14, 0.14, 0.04));
-    const rightPt = origin.clone().add(new THREE.Vector3(0.14, 0.16, -0.04));
-    playFireworkPop(280);
-    spawnShockwaveRing(leftPt, 0xff2e93, 0.36);
-    spawnShockwaveRing(rightPt, 0x00f5ff, 0.36);
-    spawnFireworkBurst(leftPt, 105, 1.25, 0.95);
-    spawnFireworkBurst(rightPt, 105, 1.25, 0.95);
-  }, 320);
-
-  setTimeout(() => {
-    const highPt = origin.clone().add(new THREE.Vector3(0, 0.22, 0));
-    playFireworkPop(340);
-    spawnShockwaveRing(highPt, 0xffd60a, 0.45);
-    spawnFireworkBurst(highPt, 115, 1.4, 1.15);
-  }, 680);
+  const t1 = setTimeout(() => {
+    const highPt = origin.clone().add(new THREE.Vector3(0, 0.12, 0));
+    playFireworkPop(290);
+    emitParticles(highPt, 32, 20, 0.80, 0.78);
+  }, 420);
+  pendingBurstTimers.push(t1);
 }
 
-function spawnMiniSparks(origin, colorHex = 0x4dff88, count = 28) {
-  for (let i = 0; i < count; i++) {
-    const col = i % 2 === 0 ? colorHex : RAINBOW_PALETTE[i % RAINBOW_PALETTE.length];
-    const m = new THREE.Mesh(
-      i % 3 === 0 ? new THREE.PlaneGeometry(0.014, 0.008) : new THREE.SphereGeometry(0.0055, 6, 6),
-      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true })
-    );
-    m.position.copy(origin);
-    const a = Math.random() * Math.PI * 2;
-    const spd = 0.25 + Math.random() * 0.65;
-    scene.add(m);
-    particles.push({
-      mesh: m,
-      vel: new THREE.Vector3(Math.cos(a) * spd, 0.30 + Math.random() * 0.65, Math.sin(a) * spd),
-      drag: 1.4,
-      gravity: 1.6,
-      rot: new THREE.Vector3((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10),
-      life: 0.75 + Math.random() * 0.45,
-      maxLife: 1.2
-    });
+function spawnMiniSparks(origin, colorHex = 0x4dff88, count = 16) {
+  emitParticles(origin, Math.floor(count * 0.4), Math.ceil(count * 0.6), 0.50, 0.48, colorHex);
+}
+
+function updateParticlePools(dt) {
+  let confDirty = false;
+  for (let i = 0; i < MAX_CONFETTI; i++) {
+    const s = confettiSlots[i];
+    if (!s.active) continue;
+    confDirty = true;
+    s.life -= dt;
+    if (s.life <= 0) {
+      s.active = false;
+      pDummy.scale.setScalar(0);
+      pDummy.updateMatrix();
+      confettiMesh.setMatrixAt(i, pDummy.matrix);
+      continue;
+    }
+    const damp = Math.max(0, 1 - 1.9 * dt);
+    s.vel.x *= damp;
+    s.vel.z *= damp;
+    s.vel.y = s.vel.y * damp - 1.15 * dt;
+    s.pos.addScaledVector(s.vel, dt);
+    s.rot.x += s.rVel.x * dt;
+    s.rot.y += s.rVel.y * dt;
+    s.rot.z += s.rVel.z * dt;
+    const sc = Math.min(1, s.life / 0.45);
+    pDummy.position.copy(s.pos);
+    pDummy.rotation.copy(s.rot);
+    pDummy.scale.setScalar(sc);
+    pDummy.updateMatrix();
+    confettiMesh.setMatrixAt(i, pDummy.matrix);
+  }
+  if (confDirty) confettiMesh.instanceMatrix.needsUpdate = true;
+
+  let sparkDirty = false;
+  for (let i = 0; i < MAX_SPARKS; i++) {
+    const s = sparkSlots[i];
+    if (!s.active) continue;
+    sparkDirty = true;
+    s.life -= dt;
+    if (s.life <= 0) {
+      s.active = false;
+      pDummy.scale.setScalar(0);
+      pDummy.updateMatrix();
+      sparkMesh.setMatrixAt(i, pDummy.matrix);
+      continue;
+    }
+    const damp = Math.max(0, 1 - 0.85 * dt);
+    s.vel.x *= damp;
+    s.vel.z *= damp;
+    s.vel.y = s.vel.y * damp - 1.85 * dt;
+    s.pos.addScaledVector(s.vel, dt);
+    const sc = Math.min(1, s.life / 0.35);
+    pDummy.position.copy(s.pos);
+    pDummy.rotation.set(0, 0, 0);
+    pDummy.scale.setScalar(sc);
+    pDummy.updateMatrix();
+    sparkMesh.setMatrixAt(i, pDummy.matrix);
+  }
+  if (sparkDirty) sparkMesh.instanceMatrix.needsUpdate = true;
+
+  if (shockwaveState.active) {
+    shockwaveState.age += dt;
+    if (shockwaveState.age >= shockwaveState.maxAge) {
+      shockwaveState.active = false;
+      shockwaveRing.visible = false;
+    } else {
+      const p = shockwaveState.age / shockwaveState.maxAge;
+      shockwaveRing.scale.setScalar(1 + p * (shockwaveState.maxScale / 0.022));
+      shockwaveRing.material.opacity = (1 - p) * 0.8;
+    }
   }
 }
 
@@ -1604,7 +1710,7 @@ function updateTotalStarsUI() {
 // =========================================================================
 function buildHumanoidBot() {
   const root = new THREE.Group();
-  const s = 0.40; // Authentic 10-story NYC human-to-building scale (~3.5cm vs 66cm 10-floor skyscraper!)
+  const s = 0.50; // Crisp, clear proportion on the wider 10-floor buildings (+25% larger robot + 12.5% larger building!)
   const inner = new THREE.Group();
   inner.scale.setScalar(s);
   root.add(inner);
@@ -1623,9 +1729,12 @@ function buildHumanoidBot() {
   hips.add(torso);
   const chest = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.030, 0.018), sharedMats.brass);
   chest.position.y = 0.016;
+  const chestTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.004, 12), darkMat);
+  chestTrim.rotation.x = Math.PI / 2;
+  chestTrim.position.set(0, 0.019, 0.009);
   const chestCore = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 10, 10), new THREE.MeshBasicMaterial({ color: 0x7ef9ff }));
   chestCore.position.set(0, 0.019, 0.011);
-  torso.add(chest, chestCore);
+  torso.add(chest, chestTrim, chestCore);
 
   const windKey = new THREE.Group();
   windKey.position.set(0, 0.018, -0.011);
@@ -1640,6 +1749,8 @@ function buildHumanoidBot() {
   const head = new THREE.Group();
   head.position.y = 0.034;
   torso.add(head);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0062, 0.006, 8), darkMat);
+  neck.position.y = 0.002;
   const skull = new THREE.Mesh(new THREE.SphereGeometry(0.0148, 14, 14), sharedMats.brass);
   skull.position.y = 0.014;
   const visor = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.008, 0.007), new THREE.MeshStandardMaterial({ color: 0x111a26, roughness: 0.2 }));
@@ -1652,21 +1763,23 @@ function buildHumanoidBot() {
   antStem.position.y = 0.031;
   const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffdf70 }));
   antTip.position.y = 0.037;
-  head.add(skull, visor, eyeL, eyeR, antStem, antTip);
+  head.add(neck, skull, visor, eyeL, eyeR, antStem, antTip);
 
   function makeArm(sideX) {
     const shoulder = new THREE.Group();
     shoulder.position.set(sideX * 0.019, 0.027, 0);
+    const sBall = new THREE.Mesh(new THREE.SphereGeometry(0.0052, 8, 8), darkMat);
     const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0038, 0.018, 8), sharedMats.brass);
     upper.position.y = -0.009;
     const elbow = new THREE.Group();
     elbow.position.y = -0.018;
+    const eBall = new THREE.Mesh(new THREE.SphereGeometry(0.0038, 8, 8), darkMat);
     const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0034, 0.017, 8), sharedMats.brass);
     fore.position.y = -0.0085;
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.0046, 8, 8), bootMat);
     hand.position.y = -0.018;
-    elbow.add(fore, hand);
-    shoulder.add(upper, elbow);
+    elbow.add(eBall, fore, hand);
+    shoulder.add(sBall, upper, elbow);
     torso.add(shoulder);
     return { shoulder, elbow };
   }
@@ -1676,16 +1789,18 @@ function buildHumanoidBot() {
   function makeLeg(sideX) {
     const hip = new THREE.Group();
     hip.position.set(sideX * 0.008, -0.003, 0);
+    const hBall = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 8), darkMat);
     const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.0044, 0.019, 8), sharedMats.brass);
     thigh.position.y = -0.0095;
     const knee = new THREE.Group();
     knee.position.y = -0.019;
+    const kBall = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 8), darkMat);
     const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0038, 0.018, 8), sharedMats.brass);
     shin.position.y = -0.009;
     const boot = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.007, 0.015), bootMat);
     boot.position.set(0, -0.019, 0.003);
-    knee.add(shin, boot);
-    hip.add(thigh, knee);
+    knee.add(kBall, shin, boot);
+    hip.add(hBall, thigh, knee);
     hips.add(hip);
     return { hip, knee };
   }
@@ -2713,6 +2828,15 @@ function buildRooftopPortal(bId, approachDir) {
 // 10. STAGE LOADER
 // =========================================================================
 function loadStage(idx) {
+  clearAllParticles();
+  const sharedSet = new Set([...Object.values(sharedMats), ...Object.values(facadeCache)]);
+  blockRoot.traverse(obj => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach(m => { if (m && !sharedSet.has(m)) m.dispose(); });
+    }
+  });
   while (blockRoot.children.length > 0) blockRoot.remove(blockRoot.children[0]);
   wheels = [];
   staticLinkVisuals = [];
@@ -2742,7 +2866,7 @@ function loadStage(idx) {
   const st = STAGES[idx];
   targetBlockYaw = st.startYaw;
   desktopCamPitch = 0.28;
-  camDist = st.layout === '3B' ? 1.62 : (st.layout === '2B' ? 1.46 : 1.18);
+  camDist = st.layout === '3B' ? 1.54 : (st.layout === '2B' ? 1.38 : 1.12);
   // Always restore diorama to its clean home height & position when loading any stage!
   dioramaAnchor.position.copy(savedHomeAnchorPos);
   blockRoot.rotation.set(0, targetBlockYaw, 0);
@@ -3630,17 +3754,17 @@ renderer.setAnimationLoop(() => {
       if (followPortalFinale && portalObj) {
         const portalW = portalObj.swirl.getWorldPosition(tmpWorldBot);
         const desiredPos = portalW.clone()
-          .addScaledVector(tmpSideWorld, 0.54)
-          .add(new THREE.Vector3(0, 0.16, 0));
+          .addScaledVector(tmpSideWorld, 0.42)
+          .add(new THREE.Vector3(0, 0.13, 0));
         camera.position.lerp(desiredPos, Math.min(1, dt * 2.8));
-        camCurrentLook.lerp(portalW.clone().add(new THREE.Vector3(0, 0.08, 0)), Math.min(1, dt * 4.0));
+        camCurrentLook.lerp(portalW.clone().add(new THREE.Vector3(0, 0.06, 0)), Math.min(1, dt * 4.0));
         camera.lookAt(camCurrentLook);
       } else {
         botObj.root.getWorldPosition(tmpWorldBot);
-        const focusPt = tmpWorldBot.clone().add(new THREE.Vector3(0, 0.020, 0));
+        const focusPt = tmpWorldBot.clone().add(new THREE.Vector3(0, 0.024, 0));
         const desiredPos = focusPt.clone()
-          .addScaledVector(tmpSideWorld, 0.22)
-          .add(new THREE.Vector3(0, 0.040, 0));
+          .addScaledVector(tmpSideWorld, 0.19)
+          .add(new THREE.Vector3(0, 0.036, 0));
         camera.position.lerp(desiredPos, Math.min(1, dt * 4.2));
         camCurrentLook.lerp(focusPt, Math.min(1, dt * 6.0));
         camera.lookAt(camCurrentLook);
@@ -3693,13 +3817,15 @@ renderer.setAnimationLoop(() => {
       const diffY = wrapAngle(desiredLocalYaw - targetBlockYaw);
       targetBlockYaw += diffY * Math.min(1, dt * 2.6);
 
-      // Keep X & Z anchored at savedHomeAnchorPos (buildings NEVER drift away!)
-      // Only glide Y vertically like a smooth elevator so the climbing robot stays comfortably near eye level!
+      // Bring the upright block ~6cm closer along the fixed forward direction (NEVER chases head gaze!)
+      // and glide Y vertically like a smooth elevator so the robot looks crisp & larger right at eye level!
       const botLocalY = botObj.root.position.y * blockRoot.scale.y;
       const eyeTargetY = comfortMode === 'seated' ? 1.12 : 1.42;
       const desiredAnchorY = THREE.MathUtils.clamp(eyeTargetY - botLocalY, 0.72, 1.38);
-      dioramaAnchor.position.x += (savedHomeAnchorPos.x - dioramaAnchor.position.x) * Math.min(1, dt * 3.0);
-      dioramaAnchor.position.z += (savedHomeAnchorPos.z - dioramaAnchor.position.z) * Math.min(1, dt * 3.0);
+      const closeX = savedHomeAnchorPos.x - anchorForwardDir.x * 0.06;
+      const closeZ = savedHomeAnchorPos.z - anchorForwardDir.z * 0.06;
+      dioramaAnchor.position.x += (closeX - dioramaAnchor.position.x) * Math.min(1, dt * 2.8);
+      dioramaAnchor.position.z += (closeZ - dioramaAnchor.position.z) * Math.min(1, dt * 2.8);
       dioramaAnchor.position.y += (desiredAnchorY - dioramaAnchor.position.y) * Math.min(1, dt * 2.2);
     }
 
@@ -3780,31 +3906,7 @@ renderer.setAnimationLoop(() => {
     portalObj.keystone.rotation.y += dt * 1.6;
   }
 
-  // Update Shockwave Rings
-  for (let i = shockwaves.length - 1; i >= 0; i--) {
-    const sw = shockwaves[i];
-    sw.age += dt;
-    if (sw.age >= sw.maxAge) { scene.remove(sw.mesh); shockwaves.splice(i, 1); continue; }
-    const p = sw.age / sw.maxAge;
-    sw.mesh.scale.setScalar(1 + p * (sw.maxScale / 0.024));
-    sw.mesh.material.opacity = (1 - p) * 0.9;
-  }
-
-  // Update 400+ Colorful Firework & Confetti Particles
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.life -= dt;
-    if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); continue; }
-    const damp = Math.max(0, 1 - (p.drag || 1.0) * dt);
-    p.vel.x *= damp;
-    p.vel.z *= damp;
-    p.vel.y = p.vel.y * damp - (p.gravity || 2.0) * dt;
-    p.mesh.position.addScaledVector(p.vel, dt);
-    p.mesh.rotation.x += p.rot.x * dt;
-    p.mesh.rotation.y += p.rot.y * dt;
-    p.mesh.rotation.z += p.rot.z * dt;
-    p.mesh.material.opacity = Math.min(1, p.life / 0.7);
-  }
+  updateParticlePools(dt);
 
   renderer.render(scene, camera);
 });
