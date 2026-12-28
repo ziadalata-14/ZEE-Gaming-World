@@ -928,8 +928,8 @@ makeVRButton('« Closer', -0.082, 0.155, 0.152, () => adjustReach(-0.06));
 makeVRButton('Farther »', 0.082, 0.155, 0.152, () => adjustReach(0.06));
 makeVRButton('▼ Lower', -0.082, 0.09, 0.152, () => adjustHeight(-0.06));
 makeVRButton('▲ Higher', 0.082, 0.09, 0.152, () => adjustHeight(0.06));
-makeVRButton('⟲ Block', -0.082, 0.025, 0.152, () => { targetBlockYaw -= Math.PI / 2; playIronGearClack(300); });
-makeVRButton('⟳ Block', 0.082, 0.025, 0.152, () => { targetBlockYaw += Math.PI / 2; playIronGearClack(300); });
+makeVRButton('⟲ 45°', -0.082, 0.025, 0.152, () => { targetBlockYaw = Math.round(targetBlockYaw / (Math.PI / 4)) * (Math.PI / 4) - Math.PI / 4; playIronGearClack(290); });
+makeVRButton('⟳ 45°', 0.082, 0.025, 0.152, () => { targetBlockYaw = Math.round(targetBlockYaw / (Math.PI / 4)) * (Math.PI / 4) + Math.PI / 4; playIronGearClack(290); });
 const vrSeatedBtn = makeVRButton('Mode: Seated', -0.082, -0.04, 0.152, () => setComfortMode(comfortMode === 'seated' ? 'standing' : 'seated'));
 makeVRButton('Recenter', 0.082, -0.04, 0.152, () => recenterBlock());
 const vrMoodBtn = makeVRButton('Sky: Twilight', -0.082, -0.105, 0.152, () => { applyMood(currentMoodIdx + 1); playIronGearClack(500); });
@@ -2040,7 +2040,6 @@ function buildNYCBuilding(spec, layout, isWaterTowerBuilding, seed) {
   sidewalk.receiveShadow = true;
   sidewalk.userData = { isBaseBody: true };
   g.add(sidewalk);
-  streetBaseMeshes.push(sidewalk);
 
   // Main 4- or 5-Story Masonry Body
   const wallMat = getFacadeMaterial(spec.style, spec.floors, seed);
@@ -2051,7 +2050,6 @@ function buildNYCBuilding(spec, layout, isWaterTowerBuilding, seed) {
   body.receiveShadow = true;
   body.userData = { isBaseBody: true };
   g.add(body);
-  streetBaseMeshes.push(body);
 
   // Stepped Stone Base Plinth + Front Entrance Brownstone Stoop & Iron Front Fence!
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(B_HALF * 2 + 0.008, 0.022, B_HALF * 2 + 0.008), sharedMats.stoneTrim);
@@ -3247,7 +3245,9 @@ function applyWheelRotationVisual(w) {
 function rotateWheelContinuous(wIdx, delta) {
   const w = wheels[wIdx];
   if (!w || w.animating) return;
-  w.angle += delta;
+  // Rigid mechanical gear damping: cap single-frame twist so wheels never whip wildly!
+  const safeDelta = THREE.MathUtils.clamp(delta * 0.72, -0.18, 0.18);
+  w.angle += safeDelta;
   applyWheelRotationVisual(w);
 
   const currDetent = Math.round(w.angle / (Math.PI / 2));
@@ -3314,6 +3314,9 @@ function getWheelPlane(w) {
 }
 function getWheelAngle(w, worldPt) {
   const local = w.mount.worldToLocal(worldPt.clone());
+  const r = w.isSkybridge ? Math.hypot(local.x, local.z) : Math.hypot(local.x, local.y);
+  // Ignore unstable atan2 flips near the center pivot
+  if (r < 0.016) return null;
   return w.isSkybridge ? Math.atan2(local.x, local.z) : Math.atan2(local.y, local.x);
 }
 
@@ -3377,9 +3380,10 @@ function onVRStart(ctrl, isGrip = false) {
         ? (Math.hypot(local.x, local.z) < 0.095 && Math.abs(local.y) < 0.065)
         : (Math.hypot(local.x, local.y) < WHEEL_R + 0.025 && Math.abs(local.z) < 0.095);
       if (hitDist) {
+        const dRad = w.isSkybridge ? Math.hypot(local.x, local.z) : Math.hypot(local.x, local.y);
         activeGrab = {
           type: 'vr', kind: 'wheel', mode: 'direct', controller: ctrl, wIdx: i,
-          prevAngle: w.isSkybridge ? Math.atan2(local.x, local.z) : Math.atan2(local.y, local.x),
+          prevAngle: dRad >= 0.016 ? (w.isSkybridge ? Math.atan2(local.x, local.z) : Math.atan2(local.y, local.x)) : null,
           totalDrag: 0, startTime: performance.now(), startStep: w.lastDetentStep
         };
         playIronGearClack(540, 0.15);
@@ -3402,9 +3406,10 @@ function onVRStart(ctrl, isGrip = false) {
       const wIdx = hits[0].object.userData.wheelIdx;
       const pt = new THREE.Vector3();
       if (rc.ray.intersectPlane(getWheelPlane(wheels[wIdx]), pt)) {
+        const initAng = getWheelAngle(wheels[wIdx], pt);
         activeGrab = {
           type: 'vr', kind: 'wheel', mode: 'ray', controller: ctrl, wIdx,
-          prevAngle: getWheelAngle(wheels[wIdx], pt), totalDrag: 0,
+          prevAngle: initAng, totalDrag: 0,
           startTime: performance.now(), startStep: wheels[wIdx].lastDetentStep
         };
         playIronGearClack(540, 0.15);
@@ -3414,19 +3419,30 @@ function onVRStart(ctrl, isGrip = false) {
     }
   }
 
+  // Only deliberate ray hits on the Mahogany Pedestal Base spin the turntable (missing a wheel never spins the building!)
   const baseHits = rc.intersectObjects(streetBaseMeshes, false);
-  if (baseHits.length > 0 || wPos.distanceTo(dioramaAnchor.position) < 0.56) {
-    activeGrab = { type: 'vr', kind: 'spin_block', controller: ctrl, prevPos: wPos.clone() };
-    pulseHaptics(ctrl, 0.25, 14);
+  if (baseHits.length > 0) {
+    activeGrab = {
+      type: 'vr', kind: 'spin_block', controller: ctrl,
+      startPos: wPos.clone(), prevPos: wPos.clone(), moved: false
+    };
+    pulseHaptics(ctrl, 0.22, 14);
   }
+}
+
+function snapBlockYawToDetent(stepRad = Math.PI / 12) {
+  targetBlockYaw = Math.round(targetBlockYaw / stepRad) * stepRad;
 }
 
 function onVREnd(ctrl) {
   if (activeGrab && activeGrab.type === 'vr' && activeGrab.controller === ctrl) {
     if (activeGrab.kind === 'wheel') {
       const elapsed = performance.now() - activeGrab.startTime;
-      if (elapsed < 260 && activeGrab.totalDrag < 0.15) quickTapWheel(activeGrab.wIdx);
+      if (elapsed < 300 && activeGrab.totalDrag < 0.18) quickTapWheel(activeGrab.wIdx);
       else snapWheelAfterDrag(activeGrab.wIdx, activeGrab.startStep);
+    } else if (activeGrab.kind === 'spin_block' && activeGrab.moved) {
+      snapBlockYawToDetent(Math.PI / 12); // Rigid 15° mechanical stop on release
+      playIronGearClack(260, 0.12);
     }
     activeGrab = null;
   }
@@ -3478,13 +3494,18 @@ window.addEventListener('pointermove', (e) => {
       const pt = new THREE.Vector3();
       if (raycaster.ray.intersectPlane(getWheelPlane(w), pt)) {
         const curr = getWheelAngle(w, pt);
-        const delta = wrapAngle(curr - activeGrab.prevAngle);
-        activeGrab.prevAngle = curr;
-        activeGrab.totalDrag += Math.abs(delta);
-        rotateWheelContinuous(activeGrab.wIdx, delta);
+        if (curr !== null) {
+          if (activeGrab.prevAngle === null) {
+            activeGrab.prevAngle = curr;
+          } else {
+            const delta = wrapAngle(curr - activeGrab.prevAngle);
+            activeGrab.prevAngle = curr;
+            activeGrab.totalDrag += Math.abs(delta);
+            rotateWheelContinuous(activeGrab.wIdx, delta);
+          }
+        }
       }
     } else if (activeGrab.kind === 'spin_block') {
-      // Allow manual orbit anytime — cancels follow mode immediately if user drags!
       if (followCamActive) {
         followCamActive = false;
         followPortalFinale = false;
@@ -3493,8 +3514,10 @@ window.addEventListener('pointermove', (e) => {
       const dx = e.clientX - lastPtr.x;
       const dy = e.clientY - lastPtr.y;
       lastPtr = { x: e.clientX, y: e.clientY };
-      targetBlockYaw += dx * 0.008;
-      desktopCamPitch = THREE.MathUtils.clamp(desktopCamPitch + dy * 0.006, 0.05, 0.88);
+      const yawStep = THREE.MathUtils.clamp(dx * 0.0045, -0.055, 0.055);
+      if (Math.abs(yawStep) > 0.0005) activeGrab.moved = true;
+      targetBlockYaw += yawStep;
+      desktopCamPitch = THREE.MathUtils.clamp(desktopCamPitch + dy * 0.0042, 0.05, 0.88);
     }
     return;
   }
@@ -3508,8 +3531,10 @@ window.addEventListener('pointerup', () => {
   if (activeGrab && activeGrab.type === 'mouse') {
     if (activeGrab.kind === 'wheel') {
       const elapsed = performance.now() - activeGrab.startTime;
-      if (elapsed < 260 && activeGrab.totalDrag < 0.15) quickTapWheel(activeGrab.wIdx);
+      if (elapsed < 300 && activeGrab.totalDrag < 0.18) quickTapWheel(activeGrab.wIdx);
       else snapWheelAfterDrag(activeGrab.wIdx, activeGrab.startStep);
+    } else if (activeGrab.kind === 'spin_block' && activeGrab.moved) {
+      snapBlockYawToDetent(Math.PI / 12); // Rigid 15° mechanical stop on release
     }
     activeGrab = null;
   }
@@ -3583,6 +3608,7 @@ setComfortMode('seated');
 camCurrentLook.set(0, dioramaAnchor.position.y + 0.24, dioramaAnchor.position.z);
 
 let uiTimerAccum = 0;
+let snapTurnCooldown = 0;
 const tmpVec = new THREE.Vector3();
 const tmpWorldBot = new THREE.Vector3();
 const tmpSideWorld = new THREE.Vector3();
@@ -3782,8 +3808,9 @@ renderer.setAnimationLoop(() => {
     }
   } else {
     // ===== VR MODE: ROCK-SOLID UPRIGHT BUILDINGS + STATIONARY SIDE MENU =====
-    // Always allow VR controller sticks/buttons anytime — touching them gently overrides auto-follow!
+    // Rigid, precision VR thumbstick controls (never spins wildly!)
     let userTouchedStick = false;
+    if (snapTurnCooldown > 0) snapTurnCooldown = Math.max(0, snapTurnCooldown - dt);
     controllers.forEach(c => {
       const src = c.userData?.inputSource;
       const gp = src?.gamepad;
@@ -3791,17 +3818,33 @@ renderer.setAnimationLoop(() => {
       const axes = gp.axes || [];
       if (axes.length >= 4) {
         if (src.handedness === 'left') {
-          if (Math.abs(axes[3]) > 0.20) { adjustReach(-axes[3] * dt * 0.45, true); userTouchedStick = true; }
-          if (Math.abs(axes[2]) > 0.22) { targetBlockYaw += axes[2] * dt * 2.0; userTouchedStick = true; }
+          // Left Stick: ONLY Closer / Farther (no accidental sideways spin!)
+          if (Math.abs(axes[3]) > 0.30) { adjustReach(-axes[3] * dt * 0.36, true); userTouchedStick = true; }
         } else {
-          // Right Stick: Left/Right spins turntable horizontally; Up/Down smoothly raises/lowers building (NEVER tilts!)
-          if (Math.abs(axes[2]) > 0.22) { targetBlockYaw += axes[2] * dt * 2.0; userTouchedStick = true; }
-          if (Math.abs(axes[3]) > 0.22) { adjustHeight(-axes[3] * dt * 0.42, true); userTouchedStick = true; }
+          // Right Stick Left/Right: Crisp rigid 45° mechanical click-steps (never overshoots!)
+          if (Math.abs(axes[2]) > 0.55) {
+            if (snapTurnCooldown <= 0) {
+              const dirStep = axes[2] > 0 ? 1 : -1;
+              targetBlockYaw = Math.round(targetBlockYaw / (Math.PI / 4)) * (Math.PI / 4) + dirStep * (Math.PI / 4);
+              snapTurnCooldown = 0.36;
+              playIronGearClack(290, 0.16);
+              pulseHaptics(c, 0.35, 16);
+              userTouchedStick = true;
+            }
+          } else if (Math.abs(axes[2]) < 0.22) {
+            // Re-centering stick resets cooldown immediately for crisp rapid clicks!
+            snapTurnCooldown = 0;
+          }
+          // Right Stick Up/Down: Calm elevator height (high deadzone so clicks never bob height!)
+          if (Math.abs(axes[3]) > 0.38 && Math.abs(axes[2]) < 0.45) {
+            adjustHeight(-axes[3] * dt * 0.30, true);
+            userTouchedStick = true;
+          }
         }
       }
       const btns = gp.buttons || [];
-      if (btns[4]?.pressed) { adjustReach(-dt * 0.45, true); userTouchedStick = true; }
-      if (btns[5]?.pressed) { adjustReach(dt * 0.45, true); userTouchedStick = true; }
+      if (btns[4]?.pressed) { adjustReach(-dt * 0.38, true); userTouchedStick = true; }
+      if (btns[5]?.pressed) { adjustReach(dt * 0.38, true); userTouchedStick = true; }
     });
     if (userTouchedStick && followCamActive) {
       followCamActive = false;
@@ -3843,36 +3886,50 @@ renderer.setAnimationLoop(() => {
   if (activeGrab && activeGrab.type === 'vr') {
     if (activeGrab.kind === 'wheel') {
       const w = wheels[activeGrab.wIdx];
-      let curr = activeGrab.prevAngle;
+      let curr = null;
       if (activeGrab.mode === 'direct') {
         const local = w.mount.worldToLocal(activeGrab.controller.getWorldPosition(tmpVec).clone());
-        curr = w.isSkybridge ? Math.atan2(local.x, local.z) : Math.atan2(local.y, local.x);
+        const r = w.isSkybridge ? Math.hypot(local.x, local.z) : Math.hypot(local.x, local.y);
+        if (r >= 0.016) curr = w.isSkybridge ? Math.atan2(local.x, local.z) : Math.atan2(local.y, local.x);
       } else {
         const pt = new THREE.Vector3();
         if (getCtrlRay(activeGrab.controller).ray.intersectPlane(getWheelPlane(w), pt)) curr = getWheelAngle(w, pt);
       }
-      const delta = wrapAngle(curr - activeGrab.prevAngle);
-      activeGrab.prevAngle = curr;
-      activeGrab.totalDrag += Math.abs(delta);
-      rotateWheelContinuous(activeGrab.wIdx, delta);
+      if (curr !== null) {
+        if (activeGrab.prevAngle === null) {
+          activeGrab.prevAngle = curr;
+        } else {
+          const delta = wrapAngle(curr - activeGrab.prevAngle);
+          activeGrab.prevAngle = curr;
+          activeGrab.totalDrag += Math.abs(delta);
+          rotateWheelContinuous(activeGrab.wIdx, delta);
+        }
+      }
     } else if (activeGrab.kind === 'move_block') {
       const wp = activeGrab.controller.getWorldPosition(tmpVec);
       const md = wp.clone().sub(activeGrab.prevPos);
       activeGrab.prevPos.copy(wp);
-      dioramaAnchor.position.add(md);
+      // Calm, controlled 3D move with subtle damping
+      dioramaAnchor.position.addScaledVector(md, 0.85);
       dioramaAnchor.position.y = THREE.MathUtils.clamp(dioramaAnchor.position.y, 0.68, 1.55);
       savedHomeAnchorPos.copy(dioramaAnchor.position);
       const camPos = renderer.xr.getCamera().getWorldPosition(new THREE.Vector3());
       vrReachDist = THREE.MathUtils.clamp(Math.hypot(dioramaAnchor.position.x - camPos.x, dioramaAnchor.position.z - camPos.z), 0.34, 1.25);
       updateVRStatusCard();
     } else if (activeGrab.kind === 'spin_block') {
-      // Trigger drag spins the upright turntable horizontally & raises/lowers vertically (NEVER tilts!)
+      // Rigid, heavy mahogany turntable drag: 2.5cm deadzone, camera-relative right axis, low calm sensitivity!
       const wp = activeGrab.controller.getWorldPosition(tmpVec);
-      const dx = wp.x - activeGrab.prevPos.x;
-      const dy = wp.y - activeGrab.prevPos.y;
-      activeGrab.prevPos.copy(wp);
-      targetBlockYaw += dx * 4.2;
-      adjustHeight(dy * 0.85, true);
+      if (!activeGrab.moved && wp.distanceTo(activeGrab.startPos) < 0.025) {
+        activeGrab.prevPos.copy(wp);
+      } else {
+        activeGrab.moved = true;
+        const moveVec = wp.clone().sub(activeGrab.prevPos);
+        activeGrab.prevPos.copy(wp);
+        const rightAxis = new THREE.Vector3(-anchorForwardDir.z, 0, anchorForwardDir.x).normalize();
+        const lateral = moveVec.dot(rightAxis);
+        const yawStep = THREE.MathUtils.clamp(lateral * 1.35, -0.045, 0.045);
+        targetBlockYaw += yawStep;
+      }
     }
   }
 
@@ -3892,8 +3949,11 @@ renderer.setAnimationLoop(() => {
     w.bezelMat.emissive.setHex(isHot && !stageSolved ? 0x52390c : 0x000000);
   });
 
-  // Strictly vertical turntable spin ONLY — buildings stay 100% plumb & upright forever!
-  blockRoot.rotation.y += (targetBlockYaw - blockRoot.rotation.y) * Math.min(1, dt * 8.0);
+  // Heavy, rigid brass turntable slew — strictly vertical spin with capped angular speed (never whips wildly!)
+  const yawDiff = targetBlockYaw - blockRoot.rotation.y;
+  const maxTurnStep = 2.6 * dt;
+  const smoothTurn = yawDiff * Math.min(1, dt * 6.5);
+  blockRoot.rotation.y += THREE.MathUtils.clamp(smoothTurn, -maxTurnStep, maxTurnStep);
   blockRoot.rotation.x = 0;
   blockRoot.rotation.z = 0;
 
