@@ -177,6 +177,30 @@
   }
   #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
+  /* Countdown & Head-Start Banner (Desktop / Mobile) */
+  #countdown-banner {
+    position: fixed; top: 44%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 16; pointer-events: none; text-align: center;
+    display: none;
+  }
+  #countdown-banner.active { display: block; }
+  #countdown-num {
+    font-size: clamp(54px, 10vw, 104px);
+    font-weight: 900; line-height: 1;
+    color: #ffd56b;
+    text-shadow: 0 6px 28px rgba(0,0,0,0.85), 0 0 32px rgba(255, 184, 48, 0.55);
+    letter-spacing: 2px;
+  }
+  #countdown-sub {
+    margin-top: 8px;
+    display: inline-block;
+    padding: 6px 18px; border-radius: 99px;
+    background: rgba(10, 16, 26, 0.84);
+    border: 1px solid rgba(56, 232, 255, 0.55);
+    color: #8bf3ff; font-size: 15px; font-weight: 800; letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
   /* Modal Overlay (Title / Pause / Victory / Caught) */
   .overlay {
     position: fixed; inset: 0; z-index: 25;
@@ -325,6 +349,10 @@
 <div id="vignette"></div>
 <div id="danger-overlay"></div>
 <div id="toast"></div>
+<div id="countdown-banner">
+  <div id="countdown-num">3</div>
+  <div id="countdown-sub">GET READY TO RUN!</div>
+</div>
 
 <!-- Desktop / Mobile In-Game HUD -->
 <div id="hud">
@@ -360,7 +388,7 @@
       </div>
       <div class="hud-value" id="hud-speed-txt">46 km/h</div>
       <div class="hud-label" style="justify-content:flex-end; margin-top:4px; color:#8ceeff;">
-        <span id="hud-cam-txt">CAM: 3/4 HERO ACTION</span>
+        <span id="hud-cam-txt">CAM: BEHIND PLAYER (LOCKED)</span>
       </div>
     </div>
   </div>
@@ -368,7 +396,6 @@
   <div id="rear-label">REAR CAM LIVE</div>
 
   <div class="hud-controls-bar">
-    <button class="hud-btn" id="btn-cam" title="Shortcut: C">Cam: 3/4 Hero (C)</button>
     <button class="hud-btn active" id="btn-ghost" title="Shortcut: G">VR Hands (G)</button>
     <button class="hud-btn" id="btn-comfort" title="Seated or Standing">Mode: Seated</button>
     <button class="hud-btn" id="btn-mute" title="Shortcut: M">Sound: ON (M)</button>
@@ -400,12 +427,12 @@
       <div class="mode-card selected" id="card-canyon" data-mode="canyon">
         <div class="mode-title">🦌 Canyon Run: Gazelle vs. Tiger</div>
         <div class="mode-desc">Sprint as a nimble Thomson's Gazelle through red sandstone canyons &amp; Acacia trails while a snarling Bengal Tiger lunges right behind you.</div>
-        <span class="mode-badge">Default: 3/4 Hero Action Cam • Top-Center Rearview Mirror</span>
+        <span class="mode-badge">Behind-Player Follow Cam • Live Top-Center Rearview Mirror</span>
       </div>
       <div class="mode-card forest" id="card-forest" data-mode="forest">
         <div class="mode-title">🏃 Forest Trail: Runner vs. Dogs</div>
         <div class="mode-desc">Dash down a sun-dappled birch woodland trail lined with split-rail fences as a relentless pack of 3 hunting dogs snaps at your heels.</div>
-        <span class="mode-badge" style="color:#8cf4ff;">Default: Close Chase Cam • Top-Left Rear PiP Feed</span>
+        <span class="mode-badge" style="color:#8cf4ff;">Behind-Player Follow Cam • Live Top-Left Rear PiP Feed</span>
       </div>
     </div>
 
@@ -414,17 +441,12 @@
         <button class="pill-opt active" data-comfort="seated">Seated Mode</button>
         <button class="pill-opt" data-comfort="standing">Standing (Swing to Leap)</button>
       </div>
-      <div class="pill-group" id="cam-pills">
-        <button class="pill-opt active" data-cam="auto">Auto Concept Cam</button>
-        <button class="pill-opt" data-cam="hero">3/4 Hero Cam</button>
-        <button class="pill-opt" data-cam="chase">Close Chase Cam</button>
-      </div>
       <select class="stage-select" id="stage-select">
-        <option value="0">Stage 1 (320m)</option>
-        <option value="1">Stage 2 (450m)</option>
-        <option value="2">Stage 3 (580m)</option>
-        <option value="3">Stage 4 (720m)</option>
-        <option value="4">Stage 5 (880m)</option>
+        <option value="0">Level 1 (320m)</option>
+        <option value="1">Level 2 (450m)</option>
+        <option value="2">Level 3 (580m)</option>
+        <option value="3">Level 4 (720m)</option>
+        <option value="4">Level 5 (880m)</option>
       </select>
     </div>
 
@@ -434,8 +456,8 @@
     </div>
 
     <div class="controls-hint">
-      <strong>Desktop:</strong> <strong>A / D</strong> or <strong>← / →</strong> Steer &nbsp;|&nbsp; <strong>Space / W / ↑</strong> Leap &amp; Vault &nbsp;|&nbsp; <strong>Shift</strong> Sprint Burst &nbsp;|&nbsp; <strong>C</strong> Camera &nbsp;|&nbsp; <strong>G</strong> VR Ghost Hands<br />
-      <strong>Meta Quest VR:</strong> Left Stick Steer &nbsp;|&nbsp; <strong>Trigger / A</strong> or <strong>Swing Controllers Up</strong> to Leap &nbsp;|&nbsp; <strong>Grip / B</strong> Sprint &nbsp;|&nbsp; <strong>X</strong> Camera
+      <strong>Desktop:</strong> <strong>A / D</strong> or <strong>← / →</strong> Steer &nbsp;|&nbsp; <strong>Space / W / ↑</strong> Leap &amp; Vault &nbsp;|&nbsp; <strong>Shift</strong> Sprint Burst &nbsp;|&nbsp; <strong>G</strong> VR Ghost Hands<br />
+      <strong>Meta Quest VR:</strong> Left Stick Steer &nbsp;|&nbsp; <strong>Trigger / A</strong> or <strong>Swing Controllers Up</strong> to Leap &nbsp;|&nbsp; <strong>Grip / B</strong> Sprint &nbsp;|&nbsp; <strong>End Screen:</strong> Right Trigger / A to Continue or Play Again
     </div>
   </div>
 </div>
@@ -454,8 +476,8 @@
     </div>
 
     <div class="cta-row">
-      <button class="btn-primary" id="btn-next">▶ NEXT STAGE</button>
-      <button class="btn-secondary" id="btn-retry">↻ RETRY STAGE</button>
+      <button class="btn-primary" id="btn-next">▶ CONTINUE TO LEVEL 2</button>
+      <button class="btn-secondary" id="btn-retry">↻ PLAY AGAIN</button>
       <button class="btn-secondary" id="btn-end-menu">MAIN MENU</button>
     </div>
   </div>
@@ -469,18 +491,18 @@ import * as THREE from 'three';
 ============================================================================ */
 const STAGES = {
   canyon: [
-    { name: 'STAGE 1 - CANYON RUN',     length: 320, baseSpeed: 13.8, predSpeed: 13.55, gapStart: 9.8, obsGap: 25 },
-    { name: 'STAGE 2 - RED MESA GORGE', length: 450, baseSpeed: 14.8, predSpeed: 14.65, gapStart: 9.0, obsGap: 22 },
-    { name: 'STAGE 3 - ACACIA VALLEY',  length: 580, baseSpeed: 15.8, predSpeed: 15.72, gapStart: 8.4, obsGap: 20 },
-    { name: 'STAGE 4 - SUNBAKED RAVINE',length: 720, baseSpeed: 16.7, predSpeed: 16.68, gapStart: 7.8, obsGap: 18.5 },
-    { name: 'STAGE 5 - SANCTUARY RIDGE',length: 880, baseSpeed: 17.6, predSpeed: 17.62, gapStart: 7.2, obsGap: 17 }
+    { name: 'LEVEL 1 - CANYON RUN',     length: 320, baseSpeed: 13.8, predSpeed: 13.55, gapStart: 5.2, obsGap: 25 },
+    { name: 'LEVEL 2 - RED MESA GORGE', length: 450, baseSpeed: 14.8, predSpeed: 14.65, gapStart: 5.0, obsGap: 22 },
+    { name: 'LEVEL 3 - ACACIA VALLEY',  length: 580, baseSpeed: 15.8, predSpeed: 15.72, gapStart: 4.8, obsGap: 20 },
+    { name: 'LEVEL 4 - SUNBAKED RAVINE',length: 720, baseSpeed: 16.7, predSpeed: 16.68, gapStart: 4.6, obsGap: 18.5 },
+    { name: 'LEVEL 5 - SANCTUARY RIDGE',length: 880, baseSpeed: 17.6, predSpeed: 17.62, gapStart: 4.5, obsGap: 17 }
   ],
   forest: [
-    { name: 'STAGE 1 - PINE RIDGE TRAIL',   length: 320, baseSpeed: 13.2, predSpeed: 12.98, gapStart: 8.5, obsGap: 24 },
-    { name: 'STAGE 2 - BIRCH CREEK RUN',    length: 450, baseSpeed: 14.2, predSpeed: 14.08, gapStart: 7.8, obsGap: 21.5 },
-    { name: 'STAGE 3 - TIMBER FENCE DASH',  length: 580, baseSpeed: 15.2, predSpeed: 15.14, gapStart: 7.2, obsGap: 19.5 },
-    { name: 'STAGE 4 - HOLLOW LOG RAVINE',  length: 720, baseSpeed: 16.1, predSpeed: 16.08, gapStart: 6.7, obsGap: 18 },
-    { name: 'STAGE 5 - SAFE HOUSE SPRINT',  length: 880, baseSpeed: 17.0, predSpeed: 17.02, gapStart: 6.2, obsGap: 16.5 }
+    { name: 'LEVEL 1 - PINE RIDGE TRAIL',   length: 320, baseSpeed: 13.2, predSpeed: 12.98, gapStart: 5.0, obsGap: 24 },
+    { name: 'LEVEL 2 - BIRCH CREEK RUN',    length: 450, baseSpeed: 14.2, predSpeed: 14.08, gapStart: 4.8, obsGap: 21.5 },
+    { name: 'LEVEL 3 - TIMBER FENCE DASH',  length: 580, baseSpeed: 15.2, predSpeed: 15.14, gapStart: 4.6, obsGap: 19.5 },
+    { name: 'LEVEL 4 - HOLLOW LOG RAVINE',  length: 720, baseSpeed: 16.1, predSpeed: 16.08, gapStart: 4.5, obsGap: 18 },
+    { name: 'LEVEL 5 - SAFE HOUSE SPRINT',  length: 880, baseSpeed: 17.0, predSpeed: 17.02, gapStart: 4.4, obsGap: 16.5 }
   ]
 };
 
@@ -488,12 +510,18 @@ const STATE = {
   mode: 'canyon',      // 'canyon' | 'forest'
   stageIdx: 0,
   comfort: 'seated',   // 'seated' | 'standing'
-  camPref: 'auto',     // 'auto' | 'hero' | 'chase'
-  camMode: 0,          // 0 = 3/4 Hero Action, 1 = Close Chase, 2 = Over-Shoulder
   showGhostHands: true,
   muted: false,
-  phase: 'title',      // 'title' | 'playing' | 'victory' | 'caught'
+  phase: 'title',      // 'title' | 'countdown' | 'playing' | 'victory' | 'caught'
   inVR: false,
+
+  // Countdown & Head-Start timers
+  readyCountdown: 0,       // 3..2..1 before player takes off
+  readyLastInt: 0,
+  followerCountdown: 0,    // 3..2..1 head start: player runs while followers wait!
+  followerLastInt: 0,
+  followersReleased: false,
+  endInputLock: 0,         // short debounce on end screen so held trigger won't auto-click
 
   // Physics & gameplay
   playerZ: 0,
@@ -504,12 +532,13 @@ const STATE = {
   velY: 0,
   grounded: true,
   stamina: 100,
-  speed: 13.8,
+  speed: 0,
   stumbleTimer: 0,
   boostTimer: 0,
   armPumpBoost: 0,
 
-  predGap: 9.5,        // meters behind player
+  predZ: 5.0,          // predator world Z (always >= playerZ)
+  predGap: 5.0,        // meters behind player (predZ - playerZ)
   predLatOffset: 0,
   predStumble: 0,
   elapsed: 0,
@@ -695,6 +724,19 @@ class SoundEngine {
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
     src.connect(bp); bp.connect(g); g.connect(this.master);
     src.start(t); src.stop(t + 0.3);
+  }
+  playCountdownBeep(isGo = false) {
+    if (!this.ctx || STATE.muted) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = isGo ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(isGo ? 880 : 520, t);
+    if (isGo) osc.frequency.exponentialRampToValueAtTime(1174.6, t + 0.22);
+    g.gain.setValueAtTime(0.24, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + (isGo ? 0.34 : 0.16));
+    osc.connect(g); g.connect(this.master);
+    osc.start(t); osc.stop(t + (isGo ? 0.36 : 0.18));
   }
   playCaught() {
     if (!this.ctx || STATE.muted) return;
@@ -1062,12 +1104,21 @@ function updateVRHudTexture(stageObj, distRem, kmh) {
   ctx.beginPath(); ctx.roundRect(344, 14, 336, 148, 16); ctx.fill(); ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = crit ? '#ff6a7b' : '#ffd166';
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(crit ? '⚠ THREAT: CRITICAL' : 'THREAT LEVEL: ACTIVE', 512, 48);
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif';
   const pLabel = STATE.mode === 'canyon' ? 'TIGER' : 'DOGS';
-  ctx.fillText(`${pLabel}: ${STATE.predGap.toFixed(1)}m`, 512, 94);
+  if (!STATE.followersReleased) {
+    ctx.fillStyle = '#62f5ff';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('HEAD START ACTIVE!', 512, 48);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif';
+    const secLeft = Math.max(1, Math.ceil(STATE.followerCountdown));
+    ctx.fillText(STATE.phase === 'countdown' ? `${pLabel} WAITING` : `${pLabel} IN ${secLeft}...`, 512, 94);
+  } else {
+    ctx.fillStyle = crit ? '#ff6a7b' : '#ffd166';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(crit ? '⚠ THREAT: CRITICAL' : 'THREAT LEVEL: ACTIVE', 512, 48);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(`${pLabel}: ${STATE.predGap.toFixed(1)}m`, 512, 94);
+  }
 
   const dangerFrac = Math.max(0.06, Math.min(1, 1 - (STATE.predGap / 14)));
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
@@ -1091,6 +1142,162 @@ function updateVRHudTexture(stageObj, distRem, kmh) {
 
   ctx.textAlign = 'left';
   vrHudTex.needsUpdate = true;
+}
+
+// 3D VR Countdown / Head-Start Banner (shown inside VR during countdown & follower head start)
+const vrBannerCanvas = document.createElement('canvas');
+vrBannerCanvas.width = 768; vrBannerCanvas.height = 256;
+const vrBannerCtx = vrBannerCanvas.getContext('2d');
+const vrBannerTex = new THREE.CanvasTexture(vrBannerCanvas);
+vrBannerTex.colorSpace = THREE.SRGBColorSpace;
+const vrBannerMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.92, 0.31),
+  new THREE.MeshBasicMaterial({ map: vrBannerTex, transparent: true, depthTest: false })
+);
+vrBannerMesh.position.set(0, 0.02, -1.36);
+vrBannerMesh.renderOrder = 915;
+vrBannerMesh.visible = false;
+visorGroup.add(vrBannerMesh);
+
+function updateCountdownVisuals(bigText, subText, accentColor = '#ffd56b', show = true) {
+  const domWrap = document.getElementById('countdown-banner');
+  const domNum = document.getElementById('countdown-num');
+  const domSub = document.getElementById('countdown-sub');
+
+  if (!show) {
+    domWrap.classList.remove('active');
+    vrBannerMesh.visible = false;
+    return;
+  }
+
+  if (!STATE.inVR) {
+    domNum.textContent = bigText;
+    domNum.style.color = accentColor;
+    domSub.textContent = subText;
+    domWrap.classList.add('active');
+    vrBannerMesh.visible = false;
+  } else {
+    domWrap.classList.remove('active');
+    vrBannerMesh.visible = true;
+    const ctx = vrBannerCtx;
+    ctx.clearRect(0, 0, 768, 256);
+    ctx.fillStyle = 'rgba(8, 14, 24, 0.80)';
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(24, 18, 720, 220, 28); ctx.fill(); ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accentColor;
+    ctx.font = '900 108px sans-serif';
+    ctx.fillText(bigText, 384, 136);
+
+    ctx.fillStyle = '#e8faff';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(subText, 384, 206);
+    ctx.textAlign = 'left';
+    vrBannerTex.needsUpdate = true;
+  }
+}
+
+// 3D VR End-of-Level Dialog Panel (Visible inside Meta Quest 3 on Win or Loss!)
+const vrEndCanvas = document.createElement('canvas');
+vrEndCanvas.width = 1024; vrEndCanvas.height = 640;
+const vrEndCtx = vrEndCanvas.getContext('2d');
+const vrEndTex = new THREE.CanvasTexture(vrEndCanvas);
+vrEndTex.colorSpace = THREE.SRGBColorSpace;
+const vrEndMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.18, 0.74),
+  new THREE.MeshBasicMaterial({ map: vrEndTex, transparent: true, depthTest: false })
+);
+vrEndMesh.position.set(0, 0.02, -1.34);
+vrEndMesh.renderOrder = 925;
+vrEndMesh.visible = false;
+visorGroup.add(vrEndMesh);
+
+function drawVREndPanel(won, bestTime) {
+  const ctx = vrEndCtx;
+  ctx.clearRect(0, 0, 1024, 640);
+
+  const lvlNum = STATE.stageIdx + 1;
+  const hasNext = STATE.stageIdx < STAGES[STATE.mode].length - 1;
+  const nextLvl = lvlNum + 1;
+  const accent = won ? '#39e58c' : '#ff445c';
+
+  // Panel background
+  ctx.fillStyle = 'rgba(9, 14, 24, 0.92)';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.roundRect(22, 22, 980, 596, 32); ctx.fill(); ctx.stroke();
+
+  ctx.textAlign = 'center';
+
+  // Badge
+  ctx.fillStyle = won ? 'rgba(57, 229, 140, 0.20)' : 'rgba(255, 68, 92, 0.22)';
+  ctx.beginPath(); ctx.roundRect(280, 52, 464, 48, 24); ctx.fill();
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 24px sans-serif';
+  const badgeText = won
+    ? (STATE.mode === 'canyon' ? 'SANCTUARY REACHED!' : 'SAFE HOUSE REACHED!')
+    : 'PREDATOR CAUGHT UP!';
+  ctx.fillText(badgeText, 512, 85);
+
+  // Title
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 66px sans-serif';
+  ctx.fillText(won ? (hasNext ? `LEVEL ${lvlNum} COMPLETE!` : 'ALL LEVELS COMPLETE!') : 'YOU WERE CAUGHT!', 512, 174);
+
+  // Prompt question
+  ctx.fillStyle = '#ffd56b';
+  ctx.font = 'bold 30px sans-serif';
+  const promptQ = won
+    ? (hasNext ? `Ready to continue to Level ${nextLvl}?` : 'You conquered all 5 levels! Play again from Level 1?')
+    : 'Would you like to play again?';
+  ctx.fillText(promptQ, 512, 232);
+
+  // Stats Row
+  const stats = [
+    { k: 'TIME', v: `${STATE.elapsed.toFixed(1)}s` },
+    { k: 'BEST TIME', v: bestTime ? `${bestTime.toFixed(1)}s` : '--' },
+    { k: 'LEAPS / ORBS', v: `${STATE.leapsCleared} / ${STATE.orbsCollected}` }
+  ];
+  stats.forEach((st, i) => {
+    const bx = 92 + i * 290;
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(bx, 274, 260, 108, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#a8bed4';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(st.k, bx + 130, 310);
+    ctx.fillStyle = '#ffd56b';
+    ctx.font = '900 36px sans-serif';
+    ctx.fillText(st.v, bx + 130, 360);
+  });
+
+  // Action Button 1 (Primary - Right Trigger / A)
+  ctx.fillStyle = won ? '#39e58c' : '#ffb830';
+  ctx.beginPath(); ctx.roundRect(92, 426, 840, 74, 18); ctx.fill();
+  ctx.fillStyle = '#091118';
+  ctx.font = '900 30px sans-serif';
+  const primaryTxt = won
+    ? (hasNext ? `▶  PRESS RIGHT TRIGGER / A  —  CONTINUE TO LEVEL ${nextLvl}` : '▶  PRESS RIGHT TRIGGER / A  —  PLAY AGAIN (LEVEL 1)')
+    : '▶  PRESS RIGHT TRIGGER / A  —  PLAY AGAIN';
+  ctx.fillText(primaryTxt, 512, 474);
+
+  // Action Button 2 (Secondary - Left Trigger / X)
+  ctx.fillStyle = 'rgba(56, 232, 255, 0.16)';
+  ctx.strokeStyle = '#38e8ff';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(92, 518, 840, 66, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#9bf3ff';
+  ctx.font = 'bold 26px sans-serif';
+  const secondaryTxt = won
+    ? `↻  PRESS LEFT TRIGGER / X  —  REPLAY LEVEL ${lvlNum}`
+    : (STATE.mode === 'canyon' ? '⇄  PRESS LEFT TRIGGER / X  —  SWITCH TO FOREST TRAIL' : '⇄  PRESS LEFT TRIGGER / X  —  SWITCH TO CANYON RUN');
+  ctx.fillText(secondaryTxt, 512, 560);
+
+  ctx.textAlign = 'left';
+  vrEndTex.needsUpdate = true;
 }
 
 // Sculpted Translucent Holographic Quest Ghost Controller
@@ -1154,8 +1361,13 @@ function layoutVisorElements() {
   const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * Math.abs(zDist);
   const halfW = halfH * aspect;
 
+  const isActiveRun = (STATE.phase === 'playing' || STATE.phase === 'countdown');
+  const isEndScreen = (STATE.phase === 'victory' || STATE.phase === 'caught');
+
   if (STATE.inVR) {
-    vrHudMesh.visible = true;
+    vrHudMesh.visible = isActiveRun;
+    vrEndMesh.visible = isEndScreen;
+    mirrorGroup.visible = isActiveRun;
     desktopGhostLeft.visible = false;
     desktopGhostRight.visible = false;
     if (STATE.mode === 'canyon') {
@@ -1169,7 +1381,8 @@ function layoutVisorElements() {
     }
   } else {
     vrHudMesh.visible = false;
-    const showG = STATE.showGhostHands && STATE.phase === 'playing';
+    vrEndMesh.visible = false;
+    const showG = STATE.showGhostHands && isActiveRun;
     desktopGhostLeft.visible = showG;
     desktopGhostRight.visible = showG;
     desktopGhostLeft.userData.baseY = -halfH * 0.72;
@@ -1179,24 +1392,22 @@ function layoutVisorElements() {
     desktopGhostRight.position.set(halfW * 0.62, desktopGhostRight.userData.baseY, zDist);
     desktopGhostRight.rotation.set(-0.35, -0.35, 0.22);
 
-    mirrorGroup.visible = (STATE.phase === 'playing');
+    mirrorGroup.visible = isActiveRun;
     const rearBadge = document.getElementById('rear-label');
     if (STATE.mode === 'canyon') {
-      // Top-Center Rearview Mirror (matches Image 1)
       mirrorGroup.position.set(0, halfH * 0.44, zDist);
       mirrorGroup.scale.setScalar(Math.min(1.05, halfW * 0.72));
       mirrorBorderMat.color.setHex(0xff8e3c);
-      rearBadge.style.display = STATE.phase === 'playing' ? 'block' : 'none';
+      rearBadge.style.display = isActiveRun ? 'block' : 'none';
       rearBadge.style.left = '50%';
       rearBadge.style.transform = 'translateX(-50%)';
       rearBadge.style.top = '96px';
       rearBadge.textContent = 'REARVIEW MIRROR • TIGER CAM';
     } else {
-      // Top-Left PiP Monitor (matches Image 2)
       mirrorGroup.position.set(-halfW * 0.64, halfH * 0.34, zDist);
       mirrorGroup.scale.setScalar(Math.min(1.15, halfW * 0.78));
       mirrorBorderMat.color.setHex(0x38e8ff);
-      rearBadge.style.display = STATE.phase === 'playing' ? 'block' : 'none';
+      rearBadge.style.display = isActiveRun ? 'block' : 'none';
       rearBadge.style.left = '18px';
       rearBadge.style.transform = 'none';
       rearBadge.style.top = '112px';
@@ -2444,14 +2655,7 @@ function setupStage() {
     sunLight.intensity = 2.05;
   }
 
-  // Camera default from preference
-  if (STATE.camPref === 'auto') {
-    STATE.camMode = isCanyon ? 0 : 1; // Canyon = 3/4 Hero Action, Forest = Close Chase
-  } else if (STATE.camPref === 'hero') {
-    STATE.camMode = 0;
-  } else {
-    STATE.camMode = 1;
-  }
+  // Camera stays strictly locked behind the player's back across all modes & levels
 
   buildCurvedTrail(stageObj.length, isCanyon);
   buildScenery(stageObj.length, isCanyon);
@@ -2502,13 +2706,20 @@ function setupStage() {
   STATE.velY = 0;
   STATE.grounded = true;
   STATE.stamina = 100;
-  STATE.speed = stageObj.baseSpeed;
+  STATE.speed = 0;
   STATE.stumbleTimer = 0;
   STATE.boostTimer = 0;
   STATE.armPumpBoost = 0;
+  STATE.predZ = stageObj.gapStart;
   STATE.predGap = stageObj.gapStart;
   STATE.predLatOffset = 0;
   STATE.predStumble = 0;
+  STATE.readyCountdown = 0;
+  STATE.readyLastInt = 0;
+  STATE.followerCountdown = 3.0;
+  STATE.followerLastInt = 0;
+  STATE.followersReleased = false;
+  STATE.endInputLock = 0;
   STATE.elapsed = 0;
   STATE.leapsCleared = 0;
   STATE.orbsCollected = 0;
@@ -2544,14 +2755,43 @@ function showToast(msg, color = '#ffd56b') {
   showToast._t = setTimeout(() => el.classList.remove('show'), 900);
 }
 
-function cycleCamera() {
-  STATE.camMode = (STATE.camMode + 1) % 3;
-  const names = ['3/4 Hero Action', 'Close Chase', 'Tight Sprint'];
-  showToast(`CAM: ${names[STATE.camMode]}`, '#62f5ff');
-  updateHudLabels();
+function handleEndPrimaryAction() {
+  if (STATE.phase === 'victory') {
+    const hasNext = STATE.stageIdx < STAGES[STATE.mode].length - 1;
+    if (hasNext) {
+      STATE.stageIdx += 1;
+    } else {
+      STATE.stageIdx = 0;
+    }
+    document.getElementById('stage-select').value = String(STATE.stageIdx);
+    startRun();
+  } else if (STATE.phase === 'caught') {
+    startRun();
+  }
+}
+
+function handleEndSecondaryAction() {
+  if (STATE.phase === 'victory') {
+    startRun();
+  } else if (STATE.phase === 'caught') {
+    STATE.mode = STATE.mode === 'canyon' ? 'forest' : 'canyon';
+    document.querySelectorAll('.mode-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.mode === STATE.mode);
+    });
+    STATE.stageIdx = 0;
+    document.getElementById('stage-select').value = '0';
+    startRun();
+  }
 }
 
 window.addEventListener('keydown', e => {
+  if (STATE.phase === 'victory' || STATE.phase === 'caught') {
+    if ((e.code === 'Enter' || e.code === 'Space') && STATE.endInputLock <= 0) {
+      e.preventDefault();
+      handleEndPrimaryAction();
+    }
+    return;
+  }
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
   if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.sprint = true;
@@ -2559,7 +2799,6 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     triggerJump();
   }
-  if (e.code === 'KeyC') cycleCamera();
   if (e.code === 'KeyG') {
     STATE.showGhostHands = !STATE.showGhostHands;
     updateHudLabels();
@@ -2601,8 +2840,37 @@ document.getElementById('t-jump').addEventListener('touchstart', e => { e.preven
 document.getElementById('t-jump').addEventListener('mousedown', e => { e.preventDefault(); triggerJump(); });
 
 // WebXR Controller Polling (Thumbstick Steer + Trigger/A Jump + Grip/B Sprint + Standing Swing Up!)
-let prevBtnX = false;
 let prevBtnJump = false;
+let prevEndPrimary = false;
+let prevEndSecondary = false;
+
+function pollXREndInputs() {
+  const session = renderer.xr.getSession();
+  if (!session) return;
+  let primaryDown = false;
+  let secondaryDown = false;
+
+  for (const src of session.inputSources) {
+    const gp = src.gamepad;
+    if (!gp) continue;
+    const trig = !!gp.buttons[0]?.pressed;
+    const btnMain = !!gp.buttons[4]?.pressed; // A on right, X on left
+    if (src.handedness === 'right' && (trig || btnMain)) primaryDown = true;
+    if (src.handedness === 'left' && (trig || btnMain)) secondaryDown = true;
+    // Fallback for single/unassigned controller
+    if (src.handedness !== 'left' && src.handedness !== 'right' && (trig || btnMain)) primaryDown = true;
+  }
+
+  if (STATE.endInputLock <= 0) {
+    if (primaryDown && !prevEndPrimary) {
+      handleEndPrimaryAction();
+    } else if (secondaryDown && !prevEndSecondary) {
+      handleEndSecondaryAction();
+    }
+  }
+  prevEndPrimary = primaryDown;
+  prevEndSecondary = secondaryDown;
+}
 
 function pollXRInputs(dt) {
   const session = renderer.xr.getSession();
@@ -2611,7 +2879,6 @@ function pollXRInputs(dt) {
   let steer = 0;
   let sprint = false;
   let jumpPressed = false;
-  let camPressed = false;
 
   for (const src of session.inputSources) {
     const gp = src.gamepad;
@@ -2620,20 +2887,15 @@ function pollXRInputs(dt) {
     const axX = Math.abs(gp.axes[2] || 0) > 0.08 ? gp.axes[2] : (gp.axes[0] || 0);
     if (Math.abs(axX) > 0.14) steer += axX;
 
-    // Trigger (0) or A/X (4) -> Jump
+    // Trigger (0) or A (4 on right) -> Jump
     if (gp.buttons[0]?.pressed) jumpPressed = true;
     if (src.handedness === 'right' && gp.buttons[4]?.pressed) jumpPressed = true;
     // Grip (1) or B (5) -> Sprint
     if (gp.buttons[1]?.pressed || gp.buttons[5]?.pressed) sprint = true;
-    // Left X button (4) -> Cycle Camera
-    if (src.handedness === 'left' && gp.buttons[4]?.pressed) camPressed = true;
   }
 
   if (jumpPressed && !prevBtnJump) triggerJump();
   prevBtnJump = jumpPressed;
-
-  if (camPressed && !prevBtnX) cycleCamera();
-  prevBtnX = camPressed;
 
   // Standing Mode: Swing Controllers Up to LEAP/VAULT + Arm Pumping Speed Boost!
   if (leapSwingCooldown > 0) leapSwingCooldown -= dt;
@@ -2692,31 +2954,41 @@ function updateEntitiesAndCamera(dt, snap = false) {
     }
   }
 
-  // Update Predator(s) Transform
-  const predZ = STATE.playerZ + STATE.predGap;
+  // Update Predator(s) Transform (using exact world predZ so followers stay at start during head-start!)
+  const predZ = STATE.predZ;
+  STATE.predGap = Math.max(0, predZ - STATE.playerZ);
   const predCX = trailCenterX(predZ);
   const predYaw = trailYaw(predZ);
   const proximity01 = THREE.MathUtils.clamp(1 - (STATE.predGap - 1.5) / 10.5, 0, 1);
+  const followersWaiting = !STATE.followersReleased && (STATE.phase === 'countdown' || STATE.phase === 'playing');
 
   predatorModels.forEach((pm, idx) => {
-    const weave = Math.sin(STATE.elapsed * 2.4 + idx * 2.1) * (isCanyon ? 0.55 : 0.45);
-    const px = predCX + THREE.MathUtils.lerp(STATE.laneX, pm.offsetX, isCanyon ? 0.25 : 0.55) + weave;
+    const weave = followersWaiting ? 0 : Math.sin(STATE.elapsed * 2.4 + idx * 2.1) * (isCanyon ? 0.55 : 0.45);
+    const px = predCX + THREE.MathUtils.lerp(STATE.laneX, pm.offsetX, isCanyon ? 0.3 : 0.65) + weave;
     const pz = predZ + pm.offsetZ * (0.45 + (1 - proximity01) * 0.55);
 
-    // Predator hops slightly over fallen logs
+    // Predator hops slightly over fallen logs once released
     let py = 0;
-    for (const ob of obstacles) {
-      if (ob.type === 'log' && Math.abs(pz - ob.z) < 2.2) {
-        const t = 1 - Math.abs(pz - ob.z) / 2.2;
-        py = Math.max(py, Math.sin(t * Math.PI) * 1.15);
+    if (!followersWaiting) {
+      for (const ob of obstacles) {
+        if (ob.type === 'log' && Math.abs(pz - ob.z) < 2.2) {
+          const t = 1 - Math.abs(pz - ob.z) / 2.2;
+          py = Math.max(py, Math.sin(t * Math.PI) * 1.15);
+        }
       }
     }
 
     pm.mesh.position.set(px, py, pz);
     pm.mesh.rotation.y = predYaw + (worldX - px) * 0.07;
-    animateQuadruped(pm.mesh, STATE.predPhase + pm.phaseOff, py > 0.25, 2.5, proximity01);
 
-    if (py < 0.1 && Math.random() < 0.25 && STATE.phase === 'playing') {
+    if (followersWaiting) {
+      // Crouched, restless snarling/barking idle pose waiting for countdown release
+      animateQuadruped(pm.mesh, Math.sin(STATE.elapsed * 5 + pm.phaseOff) * 0.25, false, 0, 0.85);
+    } else {
+      animateQuadruped(pm.mesh, STATE.predPhase + pm.phaseOff, py > 0.25, 2.5, proximity01);
+    }
+
+    if (!followersWaiting && py < 0.1 && Math.random() < 0.25 && STATE.phase === 'playing') {
       spawnDust(px, 0, pz + 0.5);
     }
   });
@@ -2727,62 +2999,34 @@ function updateEntitiesAndCamera(dt, snap = false) {
   sunDisc.position.set(worldX + 45, 58, STATE.playerZ - 170);
   sunDisc.lookAt(cameraRig.position);
 
-  // Camera Rig Positioning (Exact Concept Presets!)
+  // LOCKED BEHIND-PLAYER FOLLOW CAMERA (Always follows cleanly directly behind the player's back!)
   const comfortLift = STATE.inVR ? (STATE.comfort === 'seated' ? 0.35 : -0.35) : 0;
 
-  if (STATE.camMode === 0) {
-    // PRESET 0: 3/4 HERO ACTION CAM (Matches Image 1 — Gazelle leaping left-center, Tiger charging right-rear!)
-    camPosTarget.set(
-      cx + STATE.laneX * 0.55 + 4.35,
-      2.35 + comfortLift + STATE.playerY * 0.22,
-      STATE.playerZ + 5.65
-    );
-    camLookTarget.set(
-      cx + STATE.laneX * 0.45 - 0.55,
-      1.12 + STATE.playerY * 0.25,
-      STATE.playerZ - 4.8
-    );
-  } else if (STATE.camMode === 1) {
-    // PRESET 1: CLOSE CHASE CAM (Matches Image 2 — Runner centered ahead, 3 Dogs lunging close behind!)
-    camPosTarget.set(
-      cx + STATE.laneX * 0.65 - 0.45,
-      2.18 + comfortLift + STATE.playerY * 0.25,
-      STATE.playerZ + 5.75
-    );
-    camLookTarget.set(
-      cx + STATE.laneX * 0.5 + 0.1,
-      1.22 + STATE.playerY * 0.2,
-      STATE.playerZ - 9.0
-    );
-  } else {
-    // PRESET 2: TIGHT OVER-SHOULDER SPRINT CAM
-    camPosTarget.set(
-      cx + STATE.laneX * 0.85,
-      1.95 + comfortLift + STATE.playerY * 0.4,
-      STATE.playerZ + 3.2
-    );
-    camLookTarget.set(
-      cx + STATE.laneX * 0.75,
-      1.25 + STATE.playerY * 0.3,
-      STATE.playerZ - 14.0
-    );
-  }
+  camPosTarget.set(
+    cx + STATE.laneX * 0.78,
+    2.38 + comfortLift + STATE.playerY * 0.28,
+    STATE.playerZ + 6.15
+  );
+  camLookTarget.set(
+    cx + STATE.laneX * 0.65,
+    1.28 + STATE.playerY * 0.22,
+    STATE.playerZ - 11.5
+  );
 
   if (snap) {
     cameraRig.position.copy(camPosTarget);
     smoothLook.copy(camLookTarget);
   } else {
-    cameraRig.position.lerp(camPosTarget, Math.min(1, dt * 6.5));
-    smoothLook.lerp(camLookTarget, Math.min(1, dt * 8.5));
+    cameraRig.position.lerp(camPosTarget, Math.min(1, dt * 8.0));
+    smoothLook.lerp(camLookTarget, Math.min(1, dt * 9.5));
   }
 
-  // Only orient camera directly on desktop; in VR, orient cameraRig smoothly along trail
+  // Always face strictly forward behind the player (no sideways twisting or mode switching!)
   if (!STATE.inVR) {
     camera.position.set(0, 0, 0);
     cameraRig.lookAt(smoothLook);
   } else {
-    const heroYaw = STATE.camMode === 0 ? 0.38 : (STATE.camMode === 1 ? -0.05 : 0);
-    cameraRig.rotation.set(0, yaw * 0.55 + heroYaw, 0);
+    cameraRig.rotation.set(0, yaw * 0.55, 0);
   }
 
   // Position Live Rearview / PiP Camera looking directly back at the charging predator(s)!
@@ -2885,18 +3129,47 @@ function updateGameplay(dt) {
     spawnDust(wx, 0, STATE.playerZ + 0.45);
   }
 
-  // Predator Pursuit AI
-  if (STATE.predStumble > 0) STATE.predStumble = Math.max(0, STATE.predStumble - dt);
-  let predSpeed = stageObj.predSpeed;
-  // Rubber-band slightly so chase always feels tense and exciting
-  if (STATE.predGap > 11.5) predSpeed += 1.6;
-  else if (STATE.predGap < 3.6) predSpeed -= 0.45;
-  if (STATE.predStumble > 0) predSpeed *= 0.64;
+  // Predator Head-Start Countdown & Pursuit AI
+  const predLabel = isCanyon ? 'TIGER' : 'DOGS';
+  if (!STATE.followersReleased) {
+    STATE.followerCountdown -= dt;
+    const secInt = Math.ceil(STATE.followerCountdown);
+    if (secInt > 0 && secInt !== STATE.followerLastInt) {
+      STATE.followerLastInt = secInt;
+      sfx.playCountdownBeep(false);
+    }
+    if (STATE.followerCountdown > 0) {
+      updateCountdownVisuals(
+        String(Math.max(1, secInt)),
+        `RUN! ${predLabel} RELEASED IN ${Math.max(1, secInt)}...`,
+        '#62f5ff',
+        true
+      );
+      // Followers stay held at the start line while player runs ahead!
+      STATE.predGap = STATE.predZ - STATE.playerZ;
+    } else {
+      STATE.followersReleased = true;
+      updateCountdownVisuals('', '', '#ffd56b', false);
+      sfx.playPredatorCue(isCanyon, 1.0, 0);
+      showToast(isCanyon ? 'TIGER UNLEASHED! RUN!' : 'DOGS UNLEASHED! RUN!', '#ff4d6d');
+    }
+  }
 
-  const predZBefore = STATE.playerZ + STATE.predGap;
-  STATE.predGap += (STATE.speed - predSpeed) * dt;
-  STATE.predGap = Math.min(15.5, STATE.predGap);
-  STATE.predPhase += dt * predSpeed * 0.92;
+  let predSpeed = 0;
+  const predZBefore = STATE.predZ;
+  if (STATE.followersReleased) {
+    if (STATE.predStumble > 0) STATE.predStumble = Math.max(0, STATE.predStumble - dt);
+    predSpeed = stageObj.predSpeed;
+    // Catch-up surge from the start line so the chase stays thrilling without erasing your head start instantly
+    if (STATE.predGap > 18) predSpeed = STATE.speed + 6.5;
+    else if (STATE.predGap > 12) predSpeed += 2.6;
+    else if (STATE.predGap < 3.6) predSpeed -= 0.45;
+    if (STATE.predStumble > 0) predSpeed *= 0.64;
+
+    STATE.predZ -= predSpeed * dt;
+    STATE.predGap = Math.max(0, STATE.predZ - STATE.playerZ);
+    STATE.predPhase += dt * predSpeed * 0.92;
+  }
 
   // Predator Audio Proximity Cues
   const proximity01 = THREE.MathUtils.clamp(1 - (STATE.predGap - 1.5) / 10.5, 0, 1);
@@ -2934,7 +3207,10 @@ function updateGameplay(dt) {
           // Stumble!
           ob.hit = true;
           STATE.stumbleTimer = 0.85;
-          STATE.predGap = Math.max(1.2, STATE.predGap - 2.3);
+          if (STATE.followersReleased) {
+            STATE.predZ = Math.max(STATE.playerZ + 1.2, STATE.predZ - 2.3);
+            STATE.predGap = STATE.predZ - STATE.playerZ;
+          }
           sfx.playStumble();
           showToast('STUMBLED! WATCH OUT!', '#ff4d6d');
         }
@@ -2959,11 +3235,12 @@ function updateGameplay(dt) {
   }
 
   // Check Win / Lose Conditions
-  if (STATE.predGap <= 1.25) {
+  if (STATE.followersReleased && STATE.predGap <= 1.25) {
     triggerEndGame(false);
     return;
   }
   if (STATE.playerZ <= finishZ) {
+    STATE.playerZ = finishZ;
     triggerEndGame(true);
     return;
   }
@@ -2987,7 +3264,12 @@ function updateGameplay(dt) {
   const tBadge = document.getElementById('threat-badge');
   const dangerOverlay = document.getElementById('danger-overlay');
 
-  if (STATE.predGap < 4.8) {
+  if (!STATE.followersReleased) {
+    tPanel.classList.remove('critical');
+    tBadge.classList.remove('critical');
+    tBadge.textContent = `HEAD START: ${Math.max(1, Math.ceil(STATE.followerCountdown))}s`;
+    dangerOverlay.style.boxShadow = 'inset 0 0 0px rgba(255, 22, 48, 0)';
+  } else if (STATE.predGap < 4.8) {
     tPanel.classList.add('critical');
     tBadge.classList.add('critical');
     tBadge.textContent = 'THREAT LEVEL: CRITICAL';
@@ -3013,9 +3295,10 @@ function updateGameplay(dt) {
 let fireworkTimer = 0;
 function triggerEndGame(won) {
   STATE.phase = won ? 'victory' : 'caught';
+  STATE.endInputLock = 0.75; // Brief guard so a jump button press doesn't accidentally dismiss the prompt
+  updateCountdownVisuals('', '', '#ffd56b', false);
   document.getElementById('danger-overlay').style.boxShadow = 'none';
   document.getElementById('hud').classList.remove('active');
-  layoutVisorElements();
 
   const key = `wildchase_best_${STATE.mode}_${STATE.stageIdx}`;
   let best = parseFloat(localStorage.getItem(key) || '0');
@@ -3035,27 +3318,53 @@ function triggerEndGame(won) {
     sfx.playCaught();
   }
 
+  const lvlNum = STATE.stageIdx + 1;
+  const hasNext = STATE.stageIdx < STAGES[STATE.mode].length - 1;
+  const nextLvl = lvlNum + 1;
+
+  // Render 3D VR End Prompt Panel (shown inside Meta Quest 3)
+  drawVREndPanel(won, best);
+  layoutVisorElements();
+
+  // Populate Desktop / Mobile End Prompt Modal
   const endOverlay = document.getElementById('end-overlay');
   document.getElementById('end-tag').textContent = won
     ? (STATE.mode === 'canyon' ? 'SANCTUARY REACHED!' : 'SAFE HOUSE REACHED!')
     : 'PREDATOR CAUGHT UP!';
-  document.getElementById('end-title').textContent = won ? 'YOU ESCAPED!' : 'CAUGHT!';
+
+  document.getElementById('end-title').textContent = won
+    ? (hasNext ? `LEVEL ${lvlNum} COMPLETE!` : 'ALL 5 LEVELS COMPLETE!')
+    : 'YOU WERE CAUGHT!';
+
   document.getElementById('end-sub').textContent = won
-    ? (STATE.mode === 'canyon'
-        ? 'You outran the Bengal Tiger across the canyon!'
-        : 'You outpaced the hunting pack and reached the Safe House!')
+    ? (hasNext
+        ? `You escaped to safety! Would you like to continue to Level ${nextLvl}?`
+        : 'You conquered every level! Would you like to play again from Level 1?')
     : (STATE.mode === 'canyon'
-        ? 'The Bengal Tiger closed the gap — time your leaps and grab stamina orbs!'
-        : 'The dogs caught your heels — vault fallen branches and use sprint bursts!');
+        ? 'The Bengal Tiger caught up to you — would you like to play again?'
+        : 'The hunting dogs caught up to you — would you like to play again?');
 
   document.getElementById('stat-time').textContent = `${STATE.elapsed.toFixed(1)}s`;
   document.getElementById('stat-best').textContent = best ? `${best.toFixed(1)}s` : '--';
   document.getElementById('stat-orbs').textContent = `${STATE.leapsCleared} / ${STATE.orbsCollected}`;
 
   const nextBtn = document.getElementById('btn-next');
-  const hasNext = STATE.stageIdx < STAGES[STATE.mode].length - 1;
-  nextBtn.style.display = (won && hasNext) ? 'inline-block' : 'none';
-  endOverlay.classList.remove('hidden');
+  const retryBtn = document.getElementById('btn-retry');
+
+  if (won) {
+    nextBtn.style.display = 'inline-block';
+    nextBtn.textContent = hasNext ? `▶ CONTINUE TO LEVEL ${nextLvl}` : '▶ PLAY AGAIN (LEVEL 1)';
+    retryBtn.className = 'btn-secondary';
+    retryBtn.textContent = `↻ REPLAY LEVEL ${lvlNum}`;
+  } else {
+    nextBtn.style.display = 'none';
+    retryBtn.className = 'btn-primary';
+    retryBtn.textContent = '▶ PLAY AGAIN';
+  }
+
+  if (!STATE.inVR) {
+    endOverlay.classList.remove('hidden');
+  }
 }
 
 /* ============================================================================
@@ -3068,9 +3377,7 @@ function updateHudLabels() {
   document.getElementById('hud-pred-label').textContent = isCanyon ? 'PREDATOR DISTANCE:' : 'DOGS DISTANCE:';
   document.getElementById('hud-stage-txt').textContent = stageObj.name;
 
-  const camNames = ['3/4 HERO ACTION', 'CLOSE CHASE', 'TIGHT SPRINT'];
-  document.getElementById('hud-cam-txt').textContent = `CAM: ${camNames[STATE.camMode]}`;
-  document.getElementById('btn-cam').textContent = `Cam: ${camNames[STATE.camMode]} (C)`;
+  document.getElementById('hud-cam-txt').textContent = 'CAM: BEHIND PLAYER (LOCKED)';
 
   const gBtn = document.getElementById('btn-ghost');
   gBtn.textContent = STATE.showGhostHands ? 'VR Hands: ON (G)' : 'VR Hands: OFF (G)';
@@ -3100,15 +3407,7 @@ document.querySelectorAll('#comfort-pills .pill-opt').forEach(btn => {
   });
 });
 
-// Camera Pills
-document.querySelectorAll('#cam-pills .pill-opt').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#cam-pills .pill-opt').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    STATE.camPref = btn.dataset.cam;
-    setupStage();
-  });
-});
+// Camera is locked behind the player
 
 // Stage Selector
 document.getElementById('stage-select').addEventListener('change', e => {
@@ -3119,35 +3418,42 @@ document.getElementById('stage-select').addEventListener('change', e => {
 function startRun() {
   sfx.init();
   setupStage();
-  STATE.phase = 'playing';
+  STATE.phase = 'countdown';
+  STATE.readyCountdown = 2.4;      // Quick 3 - 2 - 1 Get Ready countdown
+  STATE.readyLastInt = 0;
+  STATE.followerCountdown = 3.0;   // 3-second head start so player runs before followers!
+  STATE.followerLastInt = 0;
+  STATE.followersReleased = false;
+
   document.getElementById('title-overlay').classList.add('hidden');
   document.getElementById('end-overlay').classList.add('hidden');
   if (!STATE.inVR) document.getElementById('hud').classList.add('active');
   layoutVisorElements();
-  showToast('RUN FOR YOUR LIFE!', '#ffd56b');
+  updateCountdownVisuals('3', 'GET READY TO RUN!', '#ffd56b', true);
 }
 
 document.getElementById('btn-start').addEventListener('click', startRun);
 document.getElementById('btn-retry').addEventListener('click', startRun);
 document.getElementById('btn-next').addEventListener('click', () => {
-  STATE.stageIdx = Math.min(STAGES[STATE.mode].length - 1, STATE.stageIdx + 1);
+  const hasNext = STATE.stageIdx < STAGES[STATE.mode].length - 1;
+  STATE.stageIdx = hasNext ? STATE.stageIdx + 1 : 0;
   document.getElementById('stage-select').value = String(STATE.stageIdx);
   startRun();
 });
 document.getElementById('btn-menu').addEventListener('click', () => {
   STATE.phase = 'title';
+  updateCountdownVisuals('', '', '#ffd56b', false);
   document.getElementById('hud').classList.remove('active');
   document.getElementById('title-overlay').classList.remove('hidden');
   layoutVisorElements();
 });
 document.getElementById('btn-end-menu').addEventListener('click', () => {
   STATE.phase = 'title';
+  updateCountdownVisuals('', '', '#ffd56b', false);
   document.getElementById('end-overlay').classList.add('hidden');
   document.getElementById('title-overlay').classList.remove('hidden');
   layoutVisorElements();
 });
-
-document.getElementById('btn-cam').addEventListener('click', cycleCamera);
 document.getElementById('btn-ghost').addEventListener('click', () => {
   STATE.showGhostHands = !STATE.showGhostHands;
   updateHudLabels();
@@ -3190,7 +3496,11 @@ async function launchWebXR() {
 
     session.addEventListener('end', () => {
       STATE.inVR = false;
-      if (STATE.phase === 'playing') document.getElementById('hud').classList.add('active');
+      if (STATE.phase === 'playing' || STATE.phase === 'countdown') {
+        document.getElementById('hud').classList.add('active');
+      } else if (STATE.phase === 'victory' || STATE.phase === 'caught') {
+        document.getElementById('end-overlay').classList.remove('hidden');
+      }
       layoutVisorElements();
     });
   } catch (err) {
@@ -3213,7 +3523,32 @@ renderer.setAnimationLoop(now => {
   lastTime = now;
   STATE.frameCount++;
 
-  if (STATE.phase === 'playing') {
+  if (STATE.phase === 'countdown') {
+    STATE.elapsed += dt;
+    STATE.readyCountdown -= dt;
+    const countNum = Math.ceil(STATE.readyCountdown / 0.8);
+    if (countNum > 0 && countNum !== STATE.readyLastInt) {
+      STATE.readyLastInt = countNum;
+      sfx.playCountdownBeep(false);
+      updateCountdownVisuals(
+        String(countNum),
+        'GET READY — HEAD START COMING!',
+        countNum === 1 ? '#39e58c' : '#ffd56b',
+        true
+      );
+    }
+    if (STATE.readyCountdown <= 0) {
+      STATE.phase = 'playing';
+      sfx.playCountdownBeep(true);
+      const pName = STATE.mode === 'canyon' ? 'TIGER' : 'DOGS';
+      updateCountdownVisuals('GO!', `RUN! ${pName} RELEASED IN 3...`, '#39e58c', true);
+    }
+    if (STATE.inVR && STATE.frameCount % 3 === 0) {
+      const stageObj = STAGES[STATE.mode][STATE.stageIdx];
+      updateVRHudTexture(stageObj, stageObj.length, 0);
+    }
+    updateEntitiesAndCamera(dt, false);
+  } else if (STATE.phase === 'playing') {
     updateGameplay(dt);
     updateEntitiesAndCamera(dt, false);
     updateDust(dt);
@@ -3225,6 +3560,8 @@ renderer.setAnimationLoop(now => {
     updateEntitiesAndCamera(dt, false);
   } else if (STATE.phase === 'victory') {
     STATE.elapsed += dt;
+    if (STATE.endInputLock > 0) STATE.endInputLock -= dt;
+    if (STATE.inVR) pollXREndInputs();
     updateFireworks(dt);
     fireworkTimer -= dt;
     if (fireworkTimer <= 0 && fireworkParticles.length < 6) {
@@ -3233,11 +3570,13 @@ renderer.setAnimationLoop(now => {
       fireworkTimer = 0.7 + Math.random() * 0.5;
     }
   } else if (STATE.phase === 'caught') {
+    if (STATE.endInputLock > 0) STATE.endInputLock -= dt;
+    if (STATE.inVR) pollXREndInputs();
     updateDust(dt);
   }
 
   // Render Live Rearview Mirror / PiP every 2nd frame (WebXR-safe!)
-  if (STATE.phase === 'playing' && STATE.frameCount % 2 === 0) {
+  if ((STATE.phase === 'playing' || STATE.phase === 'countdown') && STATE.frameCount % 2 === 0) {
     const prevXr = renderer.xr.enabled;
     renderer.xr.enabled = false;
     const prevTarget = renderer.getRenderTarget();
