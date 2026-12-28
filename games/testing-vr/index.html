@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manhattan Block VR — Grand NYC Fire-Escape Edition</title>
+<title>Manhattan Block VR — Wide 10-Floor NYC Edition</title>
 <style>
   :root {
     --panel: rgba(16, 19, 28, 0.90);
@@ -192,7 +192,7 @@
     <h1>Manhattan Block VR</h1>
     <span class="stars-badge" id="hud-total-stars">★ 0/36</span>
   </div>
-  <div id="level-title">Stage 1 / 12 — Lower East Fire Escape</div>
+  <div id="level-title">Stage 1 / 12 — Ten-Story Tenement</div>
   <div id="level-desc">Twist the brass fire-escape wheels to connect the stairs and verandas up to the rooftop water-tower portal.</div>
   <div class="stats-grid">
     <div class="stat-box">
@@ -418,9 +418,9 @@ function fmtTime(sec) {
 // =========================================================================
 // 2. HIGH-RESOLUTION PROCEDURAL NYC ARCHITECTURAL TEXTURES (4 & 5 STORIES!)
 // =========================================================================
-function createNYCFacadeTexture(style = 'brick', floors = 4, seed = 1) {
-  const storyCount = floors + 1; // 5 stories for tall (floors=4), 4 stories for mid (floors=3)
-  const W = 512, H = storyCount * 224;
+function createNYCFacadeTexture(style = 'brick', floors = 10, seed = 1) {
+  const storyCount = floors; // Exact 10 full floors (or 8 floors)
+  const W = 768, H = storyCount * 156;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -436,16 +436,16 @@ function createNYCFacadeTexture(style = 'brick', floors = 4, seed = 1) {
 
   // 1. Rich Masonry Wall
   if (isLimestone) {
-    ctx.fillStyle = '#cbb99d';
+    ctx.fillStyle = '#ccbba0';
     ctx.fillRect(0, 0, W, H);
-    const blockH = 28, blockW = 64;
+    const blockH = 26, blockW = 64;
     for (let r = 0; r < H / blockH; r++) {
       const ox = (r % 2) * (blockW / 2);
       for (let col = -1; col <= W / blockW + 1; col++) {
         const shade = ((r * 17 + col * 31 + seed * 7) % 16) - 8;
-        ctx.fillStyle = `rgb(${205 + shade}, ${188 + shade}, ${160 + shade})`;
+        ctx.fillStyle = `rgb(${204 + shade}, ${188 + shade}, ${160 + shade})`;
         ctx.fillRect(col * blockW + ox, r * blockH, blockW - 2, blockH - 2);
-        ctx.strokeStyle = 'rgba(85, 70, 52, 0.34)';
+        ctx.strokeStyle = 'rgba(82, 68, 50, 0.34)';
         ctx.lineWidth = 2;
         ctx.strokeRect(col * blockW + ox, r * blockH, blockW - 1, blockH - 1);
       }
@@ -468,85 +468,104 @@ function createNYCFacadeTexture(style = 'brick', floors = 4, seed = 1) {
     }
   }
 
-  // Stone corner quoins on left & right facade edges (signature Manhattan tenement detail!)
+  // Stone corner quoins on left & right facade edges
   const quoinCol = isLimestone ? '#b49e7e' : '#b29e84';
-  for (let y = 0; y < H; y += 36) {
-    const qw = (Math.floor(y / 36) % 2 === 0) ? 26 : 16;
+  for (let y = 0; y < H; y += 34) {
+    const qw = (Math.floor(y / 34) % 2 === 0) ? 28 : 17;
     ctx.fillStyle = quoinCol;
-    ctx.fillRect(0, y, qw, 32);
-    ctx.fillRect(W - qw, y, qw, 32);
-    ctx.strokeStyle = 'rgba(40, 28, 18, 0.35)';
+    ctx.fillRect(0, y, qw, 30);
+    ctx.fillRect(W - qw, y, qw, 30);
+    ctx.strokeStyle = 'rgba(38, 26, 16, 0.35)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(0, y, qw, 32);
-    ctx.strokeRect(W - qw, y, qw, 32);
+    ctx.strokeRect(0, y, qw, 30);
+    ctx.strokeRect(W - qw, y, qw, 30);
   }
 
-  // Weathering gradient
+  // Subtle grime & weathering
   const grime = ctx.createLinearGradient(0, 0, 0, H);
-  grime.addColorStop(0, 'rgba(18, 12, 8, 0.30)');
-  grime.addColorStop(0.10, 'rgba(0,0,0,0)');
-  grime.addColorStop(0.84, 'rgba(0,0,0,0)');
-  grime.addColorStop(1, 'rgba(20, 15, 10, 0.42)');
+  grime.addColorStop(0, 'rgba(18, 12, 8, 0.32)');
+  grime.addColorStop(0.08, 'rgba(0,0,0,0)');
+  grime.addColorStop(0.86, 'rgba(0,0,0,0)');
+  grime.addColorStop(1, 'rgba(20, 14, 10, 0.44)');
   ctx.fillStyle = grime;
   ctx.fillRect(0, 0, W, H);
 
-  // Horizontal stone string courses between stories
+  // Stone string courses between every 2 floors + ground floor cornice
   for (let s = 1; s < storyCount; s++) {
     const by = Math.floor(H * (1 - s / storyCount));
+    const heavy = (s === 1 || s % 2 === 1);
     ctx.fillStyle = isLimestone ? '#b59f80' : '#ab987d';
-    ctx.fillRect(0, by - 5, W, 10);
-    ctx.fillStyle = 'rgba(25,18,12,0.4)';
-    ctx.fillRect(0, by + 5, W, 4);
+    ctx.fillRect(0, by - (heavy ? 5 : 2), W, heavy ? 10 : 4);
+    ctx.fillStyle = 'rgba(22,16,10,0.4)';
+    ctx.fillRect(0, by + (heavy ? 5 : 2), W, heavy ? 4 : 2);
   }
 
-  // Ground-floor dressed stone base
+  // Ground-floor stone storefront masonry base
   const gfY = Math.floor(H * (1 - 1 / storyCount));
-  ctx.fillStyle = isLimestone ? 'rgba(130, 114, 92, 0.32)' : 'rgba(122, 108, 92, 0.46)';
+  ctx.fillStyle = isLimestone ? 'rgba(128, 112, 90, 0.35)' : 'rgba(118, 104, 88, 0.48)';
   ctx.fillRect(0, gfY, W, H - gfY);
 
-  // 2. Classic 4-Column NYC Sash Apartment Windows (matching concept images!)
-  const cols = [84, 198, 314, 428];
+  // 2. Wide 6-Column Classic NYC Sash Apartment Windows (10 Full Floors!)
+  const cols = [88, 200, 312, 456, 568, 680];
   for (let s = 0; s < storyCount; s++) {
     const rowTop = Math.floor(H * (1 - (s + 1) / storyCount));
     const rowH = Math.floor(H / storyCount);
-    const winW = 66, winH = Math.floor(rowH * 0.58);
+    const winW = 66, winH = Math.floor(rowH * 0.60);
     const winY = rowTop + Math.floor((rowH - winH) * 0.50);
 
+    if (s === 0) {
+      // Ground Floor: Center Arched Apartment Lobby Door + Left & Right NYC Storefront Windows with Striped Awnings!
+      const dW = 104, dH = Math.floor(rowH * 0.82);
+      const dX = W / 2 - dW / 2, dY = H - dH;
+      ctx.fillStyle = '#9c8b72';
+      ctx.fillRect(dX - 10, dY - 12, dW + 20, dH + 12);
+      ctx.fillStyle = '#24352d';
+      ctx.fillRect(dX, dY, dW, dH);
+      ctx.fillStyle = '#3b2416';
+      ctx.fillRect(dX + 7, dY + 18, dW / 2 - 10, dH - 18);
+      ctx.fillRect(dX + dW / 2 + 3, dY + 18, dW / 2 - 10, dH - 18);
+      ctx.fillStyle = '#ffd27a';
+      ctx.fillRect(dX + 8, dY + 5, dW - 16, 10);
+      ectx.fillStyle = '#ffbc52';
+      ectx.fillRect(dX + 8, dY + 5, dW - 16, 10);
+
+      // Left & Right Storefront Shop Windows with Striped Awnings
+      [[144, '#8f2924'], [624, '#1e523a']].forEach(([sx, awnCol]) => {
+        const sw = 186, sh = Math.floor(rowH * 0.66);
+        const x0 = sx - sw / 2, y0 = H - sh - 8;
+        ctx.fillStyle = '#202624';
+        ctx.fillRect(x0 - 4, y0 - 4, sw + 8, sh + 8);
+        const sg = ctx.createLinearGradient(x0, y0, x0, y0 + sh);
+        sg.addColorStop(0, '#ffdf92');
+        sg.addColorStop(1, '#c97a32');
+        ctx.fillStyle = sg;
+        ctx.fillRect(x0, y0, sw, sh);
+        ectx.fillStyle = '#d98c36';
+        ectx.fillRect(x0 + 4, y0 + 22, sw - 8, sh - 26);
+        // Striped fabric awning
+        for (let k = 0; k < 10; k++) {
+          ctx.fillStyle = k % 2 === 0 ? awnCol : '#f2e8d4';
+          ctx.fillRect(x0 - 4 + k * ((sw + 8) / 10), y0 - 6, (sw + 8) / 10 + 1, 24);
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(x0 - 4, y0 + 18, sw + 8, 6);
+      });
+      continue;
+    }
+
     cols.forEach((cx, ci) => {
-      // Ground floor center two bays = recessed brownstone entrance doorway
-      if (s === 0 && ci === 1) {
-        const dW = 86, dH = Math.floor(rowH * 0.80);
-        const dX = 256 - dW / 2, dY = H - dH;
-        ctx.fillStyle = '#9c8b72';
-        ctx.fillRect(dX - 10, dY - 14, dW + 20, dH + 14);
-        ctx.fillStyle = '#24352d';
-        ctx.fillRect(dX, dY, dW, dH);
-        ctx.fillStyle = '#3b2416';
-        ctx.fillRect(dX + 6, dY + 18, dW / 2 - 9, dH - 18);
-        ctx.fillRect(dX + dW / 2 + 3, dY + 18, dW / 2 - 9, dH - 18);
-        // Glowing glass transom
-        ctx.fillStyle = '#ffd078';
-        ctx.fillRect(dX + 8, dY + 5, dW - 16, 11);
-        ectx.fillStyle = '#ffb84d';
-        ectx.fillRect(dX + 8, dY + 5, dW - 16, 11);
-        return;
-      }
-      if (s === 0 && ci === 2) return; // covered by wide center doorway
-
       const x = cx - winW / 2;
-      // Decorative stone lintel & bracketed sill
       ctx.fillStyle = isLimestone ? '#e2d3bc' : '#baa78d';
-      ctx.fillRect(x - 8, winY - 14, winW + 16, 14);
-      ctx.fillRect(x - 6, winY + winH, winW + 12, 10);
-      ctx.fillStyle = 'rgba(20,14,10,0.42)';
-      ctx.fillRect(x - 6, winY + winH + 10, winW + 12, 4);
+      ctx.fillRect(x - 7, winY - 11, winW + 14, 11);
+      ctx.fillRect(x - 5, winY + winH, winW + 10, 9);
+      ctx.fillStyle = 'rgba(20,14,10,0.40)';
+      ctx.fillRect(x - 5, winY + winH + 9, winW + 10, 4);
 
-      // Dark wood window casing
       ctx.fillStyle = '#1e2521';
       ctx.fillRect(x, winY, winW, winH);
 
       const litHash = (s * 7 + ci * 13 + seed * 5) % 5;
-      const isLit = litHash === 0 || litHash === 2 || (s === 2 && ci === 0) || (s === 1 && ci === 3);
+      const isLit = litHash === 0 || litHash === 2 || ((s + ci) % 4 === 1);
       if (isLit) {
         const wg = ctx.createLinearGradient(x, winY, x, winY + winH);
         wg.addColorStop(0, '#ffdc8a');
@@ -568,12 +587,11 @@ function createNYCFacadeTexture(style = 'brick', floors = 4, seed = 1) {
         ctx.fillRect(x + 5, winY + 5, winW - 10, winH - 10);
       }
 
-      // Sash divider bars
       ctx.fillStyle = '#1d221f';
-      ctx.fillRect(x + 4, winY + winH / 2 - 2, winW - 8, 5);
+      ctx.fillRect(x + 4, winY + winH / 2 - 2, winW - 8, 4);
       ctx.fillRect(x + winW / 2 - 2, winY + 4, 4, winH - 8);
       ectx.fillStyle = '#000000';
-      ectx.fillRect(x + 4, winY + winH / 2 - 2, winW - 8, 5);
+      ectx.fillRect(x + 4, winY + winH / 2 - 2, winW - 8, 4);
       ectx.fillRect(x + winW / 2 - 2, winY + 4, 4, winH - 8);
     });
   }
@@ -817,14 +835,14 @@ dioramaAnchor.position.set(0, 0.88, -vrReachDist);
 scene.add(dioramaAnchor);
 
 const blockRoot = new THREE.Group();
-blockRoot.scale.setScalar(0.84);
+blockRoot.scale.setScalar(0.64);
 dioramaAnchor.add(blockRoot);
 
 let targetBlockYaw = -0.52;
 let targetBlockPitch = 0.20;
 
 const vrPanelGroup = new THREE.Group();
-vrPanelGroup.position.set(0.64, 0.22, 0.08);
+vrPanelGroup.position.set(0.66, 0.24, 0.08);
 vrPanelGroup.rotation.y = -0.45;
 dioramaAnchor.add(vrPanelGroup);
 
@@ -969,7 +987,7 @@ function recenterBlock() {
     dioramaAnchor.lookAt(pos.x, dioramaAnchor.position.y, pos.z);
   } else {
     vrReachDist = 0.50;
-    camDist = STAGES[currentStageIdx].layout === '3B' ? 1.48 : (STAGES[currentStageIdx].layout === '2B' ? 1.34 : 1.16);
+    camDist = STAGES[currentStageIdx].layout === '3B' ? 1.62 : (STAGES[currentStageIdx].layout === '2B' ? 1.46 : 1.18);
     dioramaAnchor.position.set(0, comfortMode === 'seated' ? 0.86 : 1.16, -vrReachDist);
     dioramaAnchor.rotation.set(0, 0, 0);
   }
@@ -1115,20 +1133,21 @@ function spawnMiniSparks(origin, colorHex = 0x4dff88, count = 28) {
 }
 
 // =========================================================================
-// 6. GRAND NYC ARCHITECTURAL SCALE & 12 VERIFIED MULTI-TIER STAGES
+// 6. WIDE 10-FLOOR NYC SKYSCRAPER COORDINATE SYSTEM & 12 VERIFIED STAGES
 // =========================================================================
-const B_HALF = 0.14;        // Grand 0.28m x 0.28m NYC building footprint!
-const B_STEP = 0.44;        // 0.16m wide alleyways between buildings!
-const WHEEL_R = 0.068;      // Fire-escape wheel radius (3 full stacked tiers on tall 5-story buildings!)
-const TIER_Y = { 1: 0.140, 2: 0.276, 3: 0.412 }; // Exact seamless landings: T1.N===T2.S (0.208), T2.N===T3.S (0.344)!
-const VERANDA_W = 0.036;    // Authentic narrow NYC wrought-iron fire escape depth (wall 0.016 -> 0.052)
-const WALK_OUT = 0.034;     // Miniature robot walking centerline on verandas & 45° stairs
-const LADDER_OUT = 0.015;   // Slim wall-mounted brass drop-ladder rung offset (+0.003 mount = 0.018 from wall)
-const WALL_LADDER_OUT = 0.018;
-const CLIMB_OUT = 0.029;    // Robot climbing centerline on vertical ladders (chest 0.024 > 0.018 rungs!)
-const START_S_OUT = 0.064;  // Exterior bottom start balcony stand offset (100% outside wheel & crank!)
-const START_SIDE_U = 0.098; // Exterior side start porch U-offset (outside bezel!)
-const DECK_H_HALF = 0.0075; // Half thickness of horizontal veranda deck
+const B_HALF = 0.19;        // Wide 0.38m x 0.38m Manhattan apartment building footprint!
+const B_STEP = 0.54;        // 0.16m wide alleyways between buildings!
+const FLOOR_H = 0.066;      // 10 full stories = 0.660m tall! (8 stories = 0.528m)
+const WHEEL_R = 0.064;      // Fire-escape wheel radius (spans 2 stories = 0.128m)
+const BAY_U = 0.078;        // Dual-bay horizontal wheel center offset (-0.078 Left Bay, +0.078 Right Bay)
+const TIER_Y = { 1: 0.136, 2: 0.264, 3: 0.392, 4: 0.520 }; // 4 seamless stacked tiers up to Floor 9 -> Roof at Floor 10!
+const VERANDA_W = 0.034;    // Authentic wrought-iron NYC fire-escape depth (wall 0.015 -> 0.049)
+const WALK_OUT = 0.032;     // Miniature robot walking centerline on verandas & 45° stairs
+const LADDER_OUT = 0.014;   // Slim wall-mounted brass drop-ladder rung offset (+0.003 mount = 0.017 from wall)
+const WALL_LADDER_OUT = 0.017;
+const CLIMB_OUT = 0.026;    // Robot climbing centerline on vertical ladders (clears rungs cleanly!)
+const START_S_OUT = 0.058;  // Exterior lower start balcony stand offset (100% outside wheel & crank!)
+const DECK_H_HALF = 0.007;  // Half thickness of horizontal veranda arm
 
 const PORT_ORDER = ['E', 'N', 'W', 'S'];
 const FACE_BASIS = {
@@ -1139,9 +1158,7 @@ const FACE_BASIS = {
 };
 
 function buildingRoofY(floors) {
-  if (floors >= 4) return 0.525; // Grand 5-story tenement (supports Tiers 1, 2, 3!)
-  if (floors === 3) return 0.388; // 4-story apartment (supports Tiers 1, 2!)
-  return 0.252;                   // 3-story brownstone (supports Tier 1)
+  return floors * FLOOR_H; // 10 floors = 0.660m, 8 floors = 0.528m!
 }
 function getBuildingCoords(layout, id) {
   if (layout === '1B') return { x: 0, z: 0 };
@@ -1150,8 +1167,9 @@ function getBuildingCoords(layout, id) {
   if (id === 'B') return { x:  B_STEP / 2, z: -B_STEP / 2 };
   return { x: B_STEP / 2, z: B_STEP / 2 }; // C
 }
+function bayOffset(bay) { return (bay || 0) * BAY_U; }
 
-function nodeKey(arr) { return `${arr[0]}:${arr[1]}:${arr[2]}:${arr[3]}`; }
+function nodeKey(arr) { return `${arr[0]}:${arr[1]}:${arr[2]}:${arr[3]}:${arr[4]}`; }
 function rotPort(port, step) {
   const s = ((step % 4) + 4) % 4;
   return PORT_ORDER[(PORT_ORDER.indexOf(port) + s) % 4];
@@ -1176,21 +1194,25 @@ function buildingFacePt(bId, face, u, y, outDist = WALK_OUT) {
 }
 
 function nodeFootPos(nodeArr) {
-  const [bId, face, tier, port] = nodeArr;
+  const [bId, face, tier, bay, port] = nodeArr;
   const b = buildingMap[bId];
   if (face === 'top') return new THREE.Vector3(b.x, b.roofY + 0.008, b.z);
-  const [u, dy] = portOffset2D(port);
+  const [du, dy] = portOffset2D(port);
+  const u = bayOffset(bay) + du;
   const yCenter = TIER_Y[tier];
   const footY = (port === 'E' || port === 'W') ? (yCenter + DECK_H_HALF) : (yCenter + dy);
   return buildingFacePt(bId, face, u, footY, WALK_OUT);
 }
 
 function startStandPos(nodeArr) {
-  const [bId, face, tier, port] = nodeArr;
-  if (port === 'S') return buildingFacePt(bId, face, 0, TIER_Y[tier] - WHEEL_R, START_S_OUT);
-  if (port === 'N') return buildingFacePt(bId, face, 0, TIER_Y[tier] + WHEEL_R, START_S_OUT);
+  const [bId, face, tier, bay, port] = nodeArr;
+  const baseU = bayOffset(bay);
+  if (port === 'S') return buildingFacePt(bId, face, baseU, TIER_Y[tier] - WHEEL_R, START_S_OUT);
+  if (port === 'N') return buildingFacePt(bId, face, baseU, TIER_Y[tier] + WHEEL_R, START_S_OUT);
   const uSign = port === 'E' ? 1 : -1;
-  return buildingFacePt(bId, face, uSign * START_SIDE_U, TIER_Y[tier] + DECK_H_HALF, WALK_OUT);
+  // Stand safely outside the wheel bezel on the side porch!
+  const standU = baseU + uSign * (WHEEL_R + 0.024);
+  return buildingFacePt(bId, face, standU, TIER_Y[tier] + DECK_H_HALF, WALK_OUT);
 }
 
 function getWheelPortEdges(w, step) {
@@ -1203,289 +1225,329 @@ function getWheelPortEdges(w, step) {
   else if (w.type === 'stair_tee') base = [['W', 'E'], ['W', 'N']];
   else base = [['W', 'N'], ['E', 'S']];
   return base.map(([a, b]) => [
-    [w.b, w.f, w.tier, rotPort(a, step)],
-    [w.b, w.f, w.tier, rotPort(b, step)]
+    [w.b, w.f, w.tier, w.bay, rotPort(a, step)],
+    [w.b, w.f, w.tier, w.bay, rotPort(b, step)]
   ]);
 }
 
-// 12 Mathematically Verified Grand Multi-Tier Manhattan Stages!
+// 12 Mathematically Verified Wide 10-Floor Manhattan Stages!
 const STAGES = [
   {
-    id: 1, name: "Lower East Fire Escape", layout: "1B", par: 7, startYaw: -0.55, startPitch: 0.16,
-    desc: "Climb a 4-story red-brick tenement! Align both stacked front staircases and wrap around the corner veranda to reach the rooftop water-tower portal.",
-    buildings: [{ id: "A", style: "brick", floors: 3 }],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"], boxes: [],
+    id: 1, name: "Ten-Story Tenement", layout: "1B", par: 10, startYaw: -0.20, startPitch: 0.14,
+    desc: "A wide 10-floor Manhattan brick building with dual side-by-side fire-escape bays! Climb Floors 2–5 on the left bay, cross the iron bridge to the right bay, and ascend to Floor 10!",
+    buildings: [{ id: "A", style: "brick", floors: 10 }],
+    start: ["A", "front", 1, -1, "W"], portal: ["A", "top", 0, 0, "PORTAL"], boxes: [],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "A", f: "right", tier: 2, type: "stair_elbow", startStep: 2, couples: [] }
+      { b: "A", f: "front", tier: 1, bay: -1, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "A", f: "front", tier: 2, bay: -1, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 2, bay:  1, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "A", f: "front", tier: 3, bay:  1, type: "straight",    startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "straight",    startStep: 0, couples: [] }
     ],
     links: [
-      { kind: "corner_veranda", a: ["A", "front", 2, "E"], b: ["A", "right", 2, "W"] },
-      { kind: "roof_access",    a: ["A", "right", 2, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda", a: ["A", "front", 2, -1, "E"], b: ["A", "front", 2, 1, "W"] },
+      { kind: "roof_access", a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0, 0, "PORTAL"] }
     ]
   },
   {
-    id: 2, name: "Five-Story Tenement", layout: "1B", par: 11, startYaw: -0.58, startPitch: 0.16,
-    desc: "A grand 5-story Manhattan brick building with THREE stacked stories of rotatable fire escapes! Zig-zag around twin corner verandas and light the 2nd-floor Junction Box.",
-    buildings: [{ id: "A", style: "brick", floors: 4 }],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["A", "front", 2, "W"]],
+    id: 2, name: "Dual-Bay Fire Escape", layout: "1B", par: 16, startYaw: -0.22, startPitch: 0.14,
+    desc: "Full 10-story dual-bay zig-zag! Weave back and forth between the Left and Right fire escapes across all 4 tiers, energizing both NYC Junction Boxes along the way.",
+    buildings: [{ id: "A", style: "brick", floors: 10 }],
+    start: ["A", "front", 1, -1, "S"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["A", "front", 1, -1, "W"], ["A", "front", 3, -1, "W"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_tee",   startStep: 0, couples: [] },
-      { b: "A", f: "right", tier: 2, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "A", f: "right", tier: 3, type: "stair_elbow", startStep: 3, couples: [] },
-      { b: "A", f: "front", tier: 3, type: "stair_elbow", startStep: 1, couples: [] }
+      { b: "A", f: "front", tier: 1, bay: -1, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 1, bay:  1, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "A", f: "front", tier: 2, bay:  1, type: "stair_elbow", startStep: 3, couples: [] },
+      { b: "A", f: "front", tier: 2, bay: -1, type: "stair_elbow", startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 3, bay: -1, type: "stair_tee",   startStep: 3, couples: [] },
+      { b: "A", f: "front", tier: 4, bay: -1, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "stair_elbow", startStep: 2, couples: [] }
     ],
     links: [
-      { kind: "corner_veranda", a: ["A", "front", 2, "E"], b: ["A", "right", 2, "W"] },
-      { kind: "corner_veranda", a: ["A", "right", 3, "W"], b: ["A", "front", 3, "E"] },
-      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda", a: ["A", "front", 1, -1, "E"], b: ["A", "front", 1,  1, "W"] },
+      { kind: "bay_veranda", a: ["A", "front", 2,  1, "W"], b: ["A", "front", 2, -1, "E"] },
+      { kind: "bay_veranda", a: ["A", "front", 4, -1, "E"], b: ["A", "front", 4,  1, "W"] },
+      { kind: "roof_access", a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 3, name: "SoHo Cast-Iron Tower", layout: "1B", par: 6, startYaw: -0.58, startPitch: 0.16,
-    desc: "A tall 5-story SoHo limestone tower with a coupled cyan gear cable and two Power Boxes! Connect the 1st-floor veranda around the corner and climb all three tiers.",
-    buildings: [{ id: "A", style: "limestone", floors: 4 }],
-    start: ["A", "front", 1, "S"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["A", "front", 1, "W"], ["A", "right", 3, "E"]],
+    id: 3, name: "SoHo 10-Story Lofts", layout: "1B", par: 10, startYaw: -0.58, startPitch: 0.14,
+    desc: "Wide 10-story SoHo limestone tower with cyan (+90°) and ruby (-90°) coupled gear cables! Cross both front bays, wrap around the corner veranda, and climb to the 10th-floor roof.",
+    buildings: [{ id: "A", style: "limestone", floors: 10 }],
+    start: ["A", "front", 1, -1, "W"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["A", "front", 2, -1, "W"], ["A", "right", 4, 0, "E"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_tee",   startStep: 0, couples: [{ idx: 1, delta: 1 }] },
-      { b: "A", f: "right", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "A", f: "right", tier: 2, type: "straight",    startStep: 0, couples: [] },
-      { b: "A", f: "right", tier: 3, type: "stair_tee",   startStep: 1, couples: [] }
+      { b: "A", f: "front", tier: 1, bay: -1, type: "stair_elbow", startStep: 2, couples: [{ idx: 1, delta: 1 }] },
+      { b: "A", f: "front", tier: 2, bay: -1, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 2, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "A", f: "right", tier: 2, bay:  0, type: "stair_elbow", startStep: 2, couples: [{ idx: 4, delta: -1 }] },
+      { b: "A", f: "right", tier: 3, bay:  0, type: "straight",    startStep: 0, couples: [] },
+      { b: "A", f: "right", tier: 4, bay:  0, type: "stair_tee",   startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "corner_veranda", a: ["A", "front", 1, "E"], b: ["A", "right", 1, "W"] },
-      { kind: "roof_access",    a: ["A", "right", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda",    a: ["A", "front", 2, -1, "E"], b: ["A", "front", 2, 1, "W"] },
+      { kind: "corner_veranda", a: ["A", "front", 2,  1, "E"], b: ["A", "right", 2, 0, "W"] },
+      { kind: "roof_access",    a: ["A", "right", 4,  0, "N"], b: ["A", "top",   0, 0, "PORTAL"] }
     ]
   },
   {
-    id: 4, name: "Twin-Tower Zig-Zag", layout: "2B", par: 9, startYaw: -0.18, startPitch: 0.16,
-    desc: "Classic 2-building Manhattan block! Walk across the lower alley skybridge to the Limestone tower, climb its stairs, and cross the upper bridge back to the 5-story Water Tower!",
+    id: 4, name: "Twin 10-Story Zig-Zag", layout: "2B", par: 15, startYaw: -0.16, startPitch: 0.14,
+    desc: "Two wide 10-story NYC buildings! Cross the lower steel alley skybridge to the Limestone skyscraper, climb all 4 tiers while powering both right-bay boxes, and cross the high skybridge back!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 3 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 }
     ],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["B", "front", 2, "E"]],
+    start: ["A", "front", 1, -1, "W"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["B", "front", 2, 1, "E"], ["B", "front", 4, 1, "E"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [] },
-      { b: "B", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "stair_tee",   startStep: 0, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 1, couples: [] },
-      { b: "A", f: "front", tier: 3, type: "straight",    startStep: 0, couples: [] }
+      { b: "A", f: "front", tier: 1, bay: -1, type: "straight",    startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 1, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 1, bay: -1, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "B", f: "front", tier: 2, bay: -1, type: "stair_tee",   startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 2, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 3, bay: -1, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "front", tier: 4, bay: -1, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "B", f: "front", tier: 4, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "stair_elbow", startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "alley_bridge", a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
-      { kind: "alley_bridge", a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",  a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda",  a: ["A", "front", 1, -1, "E"], b: ["A", "front", 1,  1, "W"] },
+      { kind: "alley_bridge", a: ["A", "front", 1,  1, "E"], b: ["B", "front", 1, -1, "W"] },
+      { kind: "bay_veranda",  a: ["B", "front", 2, -1, "E"], b: ["B", "front", 2,  1, "W"] },
+      { kind: "bay_veranda",  a: ["B", "front", 4, -1, "E"], b: ["B", "front", 4,  1, "W"] },
+      { kind: "alley_bridge", a: ["B", "front", 4, -1, "W"], b: ["A", "front", 4,  1, "E"] },
+      { kind: "roof_access",  a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 5, name: "Double Catwalk Alley", layout: "2B", par: 12, startYaw: -0.16, startPitch: 0.18,
-    desc: "TWO Swinging Alley Skybridges stacked between twin 5-story towers! Pivot both steel catwalks into place to energize both Junction Boxes and reach Building B's roof.",
+    id: 5, name: "Alley Drawbridges", layout: "2B", par: 16, startYaw: -0.15, startPitch: 0.16,
+    desc: "TWO Swinging Alley Drawbridges stacked at Floors 2 and 6 between twin 10-story towers! Swing both steel catwalks into place to energize both boxes and climb to Floor 10!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 4 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 }
     ],
-    start: ["A", "front", 1, "S"], portal: ["B", "top", 0, "PORTAL"],
-    boxes: [["A", "front", 2, "W"], ["B", "front", 3, "E"]],
+    start: ["A", "front", 1, 1, "S"], portal: ["B", "top", 0, 0, "PORTAL"],
+    boxes: [["A", "front", 3, -1, "W"], ["B", "front", 4, 1, "E"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 1, bay:  1, type: "stair_elbow", startStep: 0, couples: [] },
       { type: "skybridge", alley: "AB", tier: 1, side: "front",
-        nodeA: ["A", "front", 1, "E"], nodeB: ["B", "front", 1, "W"], startStep: 1, couples: [] },
-      { b: "B", f: "front", tier: 1, type: "stair_elbow", startStep: 2, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "stair_tee",   startStep: 3, couples: [] },
-      { type: "skybridge", alley: "AB", tier: 2, side: "front",
-        nodeA: ["A", "front", 2, "E"], nodeB: ["B", "front", 2, "W"], startStep: 1, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "straight",    startStep: 1, couples: [] },
-      { b: "B", f: "front", tier: 3, type: "stair_tee",   startStep: 1, couples: [] }
+        nodeA: ["A", "front", 1, 1, "E"], nodeB: ["B", "front", 1, -1, "W"], startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 1, bay: -1, type: "stair_elbow", startStep: 2, couples: [] },
+      { b: "B", f: "front", tier: 2, bay: -1, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "front", tier: 3, bay: -1, type: "stair_tee",   startStep: 3, couples: [] },
+      { type: "skybridge", alley: "AB", tier: 3, side: "front",
+        nodeA: ["A", "front", 3, 1, "E"], nodeB: ["B", "front", 3, -1, "W"], startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 3, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 3, bay: -1, type: "straight",    startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 4, bay: -1, type: "stair_tee",   startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 4, bay:  1, type: "straight",    startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "roof_access", a: ["B", "front", 3, "N"], b: ["B", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda", a: ["A", "front", 3,  1, "W"], b: ["A", "front", 3, -1, "E"] },
+      { kind: "bay_veranda", a: ["B", "front", 4, -1, "E"], b: ["B", "front", 4,  1, "W"] },
+      { kind: "roof_access", a: ["B", "front", 4, -1, "N"], b: ["B", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 6, name: "Brooklyn Cable Works", layout: "2B", par: 7, startYaw: -0.18, startPitch: 0.16,
-    desc: "High-altitude 3rd-tier skybridge with cyan (+90°) and ruby (-90°) overhead cables linking the twin 5-story buildings across the alley!",
+    id: 6, name: "Cross-Alley Cable Grid", layout: "2B", par: 7, startYaw: -0.16, startPitch: 0.14,
+    desc: "High-altitude Floor 9 skybridge with cascading cyan (+90°) and ruby (-90°) overhead cables linking the twin 10-story towers across the alley!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 4 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 }
     ],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["B", "front", 1, "E"], ["B", "front", 3, "E"]],
+    start: ["A", "front", 1, 1, "W"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["B", "front", 1, -1, "E"], ["B", "front", 4, -1, "E"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [{ idx: 1, delta: 1 }] },
-      { b: "B", f: "front", tier: 1, type: "stair_tee",   startStep: 2, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "straight",    startStep: 0, couples: [{ idx: 3, delta: -1 }] },
-      { b: "B", f: "front", tier: 3, type: "stair_tee",   startStep: 0, couples: [] },
-      { b: "A", f: "front", tier: 3, type: "stair_elbow", startStep: 1, couples: [] }
+      { b: "A", f: "front", tier: 1, bay:  1, type: "straight",    startStep: 1, couples: [{ idx: 1, delta: 1 }] },
+      { b: "B", f: "front", tier: 1, bay: -1, type: "stair_tee",   startStep: 2, couples: [] },
+      { b: "B", f: "front", tier: 2, bay: -1, type: "straight",    startStep: 0, couples: [{ idx: 3, delta: -1 }] },
+      { b: "B", f: "front", tier: 3, bay: -1, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "front", tier: 4, bay: -1, type: "stair_tee",   startStep: 0, couples: [{ idx: 5, delta: 1 }] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "stair_elbow", startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "alley_bridge", a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
-      { kind: "alley_bridge", a: ["B", "front", 3, "W"], b: ["A", "front", 3, "E"] },
-      { kind: "roof_access",  a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "alley_bridge", a: ["A", "front", 1,  1, "E"], b: ["B", "front", 1, -1, "W"] },
+      { kind: "alley_bridge", a: ["B", "front", 4, -1, "W"], b: ["A", "front", 4,  1, "E"] },
+      { kind: "roof_access",  a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 7, name: "Double Fire Escape", layout: "2B", par: 8, startYaw: -0.18, startPitch: 0.16,
-    desc: "Twin Parallel 45° Diagonal Stairs on Building A's 2nd tier! Route one branch left to the power box and loop back from Building B to climb the second parallel stair to Tier 3!",
+    id: 7, name: "Double-Stair Tenements", layout: "2B", par: 11, startYaw: -0.16, startPitch: 0.14,
+    desc: "Twin Parallel 45° Diagonal Stairs on Building A's 2nd tier! Feed the left bay to light Box 1, loop across the 8-story neighbor to light Box 2, and climb past Box 3 to Floor 10!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 3 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 8 }
     ],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["A", "front", 2, "W"], ["B", "front", 1, "E"]],
+    start: ["A", "front", 1, 1, "W"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["A", "front", 2, -1, "W"], ["B", "front", 1, -1, "E"], ["A", "front", 4, 1, "W"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_tee",    startStep: 3, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "double_stair", startStep: 0, couples: [] },
-      { b: "B", f: "front", tier: 1, type: "stair_tee",    startStep: 2, couples: [] },
-      { b: "B", f: "front", tier: 2, type: "stair_elbow",  startStep: 3, couples: [] },
-      { b: "A", f: "front", tier: 3, type: "straight",     startStep: 0, couples: [] }
+      { b: "A", f: "front", tier: 1, bay:  1, type: "stair_tee",    startStep: 3, couples: [] },
+      { b: "A", f: "front", tier: 2, bay:  1, type: "double_stair", startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 2, bay: -1, type: "straight",     startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 1, bay: -1, type: "stair_tee",    startStep: 2, couples: [] },
+      { b: "B", f: "front", tier: 2, bay: -1, type: "stair_elbow",  startStep: 3, couples: [] },
+      { b: "A", f: "front", tier: 3, bay:  1, type: "straight",     startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "stair_tee",    startStep: 2, couples: [] }
     ],
     links: [
-      { kind: "alley_bridge", a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
-      { kind: "alley_bridge", a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",  a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda",  a: ["A", "front", 2,  1, "W"], b: ["A", "front", 2, -1, "E"] },
+      { kind: "alley_bridge", a: ["A", "front", 1,  1, "E"], b: ["B", "front", 1, -1, "W"] },
+      { kind: "alley_bridge", a: ["B", "front", 2, -1, "W"], b: ["A", "front", 2,  1, "E"] },
+      { kind: "roof_access",  a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 8, name: "Back-Alley Wrap", layout: "2B", par: 11, startYaw: -0.45, startPitch: 0.18,
-    desc: "Full 360° climb around twin 5-story towers! Cross the front skybridge, climb all three stories on Building B's side facade, wrap to the rear, and cross the high back skybridge!",
+    id: 8, name: "Midtown 360° Skywalk", layout: "2B", par: 13, startYaw: -0.45, startPitch: 0.16,
+    desc: "Full 360° climb around twin 10-story towers! Cross the front skybridge, climb all 4 tiers up Building B's side facade, wrap around to the rear, and cross the high Floor-9 back skybridge!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 4 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 }
     ],
-    start: ["A", "front", 1, "W"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["B", "right", 1, "S"], ["B", "back", 3, "N"]],
+    start: ["A", "front", 1, 1, "W"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["B", "right", 1, 0, "S"], ["B", "back", 4, 1, "N"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [] },
-      { b: "B", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [{ idx: 2, delta: 1 }] },
-      { b: "B", f: "right", tier: 1, type: "stair_tee",   startStep: 3, couples: [] },
-      { b: "B", f: "right", tier: 2, type: "straight",    startStep: 0, couples: [] },
-      { b: "B", f: "right", tier: 3, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "B", f: "back",  tier: 3, type: "stair_tee",   startStep: 2, couples: [] },
-      { b: "A", f: "back",  tier: 3, type: "stair_elbow", startStep: 2, couples: [] }
+      { b: "A", f: "front", tier: 1, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "B", f: "front", tier: 1, bay:  0, type: "straight",    startStep: 1, couples: [{ idx: 2, delta: 1 }] },
+      { b: "B", f: "right", tier: 1, bay:  0, type: "stair_tee",   startStep: 3, couples: [] },
+      { b: "B", f: "right", tier: 2, bay:  0, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "right", tier: 3, bay:  0, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "right", tier: 4, bay:  0, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "B", f: "back",  tier: 4, bay:  1, type: "stair_tee",   startStep: 2, couples: [] },
+      { b: "A", f: "back",  tier: 4, bay: -1, type: "stair_elbow", startStep: 2, couples: [] }
     ],
     links: [
-      { kind: "alley_bridge",   a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
-      { kind: "corner_veranda", a: ["B", "front", 1, "E"], b: ["B", "right", 1, "W"] },
-      { kind: "corner_veranda", a: ["B", "right", 3, "E"], b: ["B", "back",  3, "W"] },
-      { kind: "alley_bridge",   a: ["B", "back",  3, "E"], b: ["A", "back",  3, "W"] },
-      { kind: "roof_access",    a: ["A", "back",  3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "alley_bridge",   a: ["A", "front", 1, 1, "E"], b: ["B", "front", 1,  0, "W"] },
+      { kind: "corner_veranda", a: ["B", "front", 1, 0, "E"], b: ["B", "right", 1,  0, "W"] },
+      { kind: "corner_veranda", a: ["B", "right", 4, 0, "E"], b: ["B", "back",  4,  1, "W"] },
+      { kind: "alley_bridge",   a: ["B", "back",  4, 1, "E"], b: ["A", "back",  4, -1, "W"] },
+      { kind: "roof_access",    a: ["A", "back",  4, -1, "N"], b: ["A", "top",  0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 9, name: "Midtown Courtyard", layout: "3B", par: 11, startYaw: -0.58, startPitch: 0.20,
-    desc: "Enter the 3-Building Manhattan Complex! Seven fire-escape wheels across all 3 towers, twin alley skybridges, and two Junction Boxes leading up to the 5-story Water Tower!",
+    id: 9, name: "Three-Tower Courtyard", layout: "3B", par: 15, startYaw: -0.58, startPitch: 0.18,
+    desc: "Welcome to the Grand 3-Building 10-Story Manhattan Block! Ten fire-escape wheels across 3 wide towers (10F + 10F + 8F), courtyard skybridges, and a full climb to the Water Tower!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 4 },
-      { id: "C", style: "brick2", floors: 3 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 },
+      { id: "C", style: "brick2", floors: 8 }
     ],
-    start: ["C", "front", 1, "E"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["B", "left", 1, "W"], ["C", "left", 2, "E"]],
+    start: ["C", "front", 1, 1, "E"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["B", "left", 1, 1, "W"], ["C", "left", 3, -1, "E"]],
     wheels: [
-      { b: "C", f: "front", tier: 1, type: "straight",    startStep: 1, couples: [] },
-      { b: "C", f: "left",  tier: 1, type: "stair_tee",   startStep: 3, couples: [] },
-      { b: "C", f: "left",  tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "B", f: "left",  tier: 1, type: "stair_tee",   startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 2, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 1, couples: [] },
-      { b: "A", f: "front", tier: 3, type: "straight",    startStep: 0, couples: [] }
+      { b: "C", f: "front", tier: 1, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "C", f: "front", tier: 1, bay: -1, type: "straight",    startStep: 1, couples: [] },
+      { b: "C", f: "left",  tier: 1, bay: -1, type: "stair_tee",   startStep: 3, couples: [] },
+      { b: "C", f: "left",  tier: 2, bay: -1, type: "straight",    startStep: 0, couples: [] },
+      { b: "C", f: "left",  tier: 3, bay: -1, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "B", f: "left",  tier: 1, bay:  1, type: "stair_tee",   startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 2, bay:  1, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "left",  tier: 3, bay:  1, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 3, bay:  1, type: "stair_elbow", startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "straight",    startStep: 0, couples: [] }
     ],
     links: [
-      { kind: "corner_veranda", a: ["C", "front", 1, "W"], b: ["C", "left",  1, "E"] },
-      { kind: "alley_bridge",   a: ["C", "left",  1, "W"], b: ["B", "left",  1, "E"] },
-      { kind: "corner_veranda", a: ["B", "left",  2, "E"], b: ["B", "front", 2, "W"] },
-      { kind: "alley_bridge",   a: ["B", "front", 2, "W"], b: ["A", "front", 2, "E"] },
-      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda",    a: ["C", "front", 1,  1, "W"], b: ["C", "front", 1, -1, "E"] },
+      { kind: "corner_veranda", a: ["C", "front", 1, -1, "W"], b: ["C", "left",  1, -1, "E"] },
+      { kind: "alley_bridge",   a: ["C", "left",  1, -1, "W"], b: ["B", "left",  1,  1, "E"] },
+      { kind: "corner_veranda", a: ["B", "left",  3,  1, "E"], b: ["B", "front", 3, -1, "W"] },
+      { kind: "alley_bridge",   a: ["B", "front", 3, -1, "W"], b: ["A", "front", 3,  1, "E"] },
+      { kind: "roof_access",    a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 10, name: "Three-Tower Circuit", layout: "3B", par: 13, startYaw: -0.58, startPitch: 0.20,
-    desc: "Climb all 3 stories of the central Limestone tower via a Swinging Courtyard Skybridge, then cross the high 3rd-tier catwalk over to Building A's rooftop portal!",
+    id: 10, name: "Courtyard Drawbridge", layout: "3B", par: 16, startYaw: -0.58, startPitch: 0.18,
+    desc: "Swing the Courtyard Alley Drawbridge into alignment, climb all 4 tiers of the 10-story Limestone tower, and cross the Floor-9 skybridge onto the Water Tower roof!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 4 },
-      { id: "C", style: "brick2", floors: 3 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 },
+      { id: "C", style: "brick2", floors: 8 }
     ],
-    start: ["C", "front", 1, "S"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["C", "front", 1, "E"], ["B", "left", 2, "W"]],
+    start: ["C", "front", 1, -1, "S"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["C", "front", 1, 1, "E"], ["B", "left", 3, 1, "W"]],
     wheels: [
-      { b: "C", f: "front", tier: 1, type: "stair_tee",   startStep: 0, couples: [] },
-      { b: "C", f: "left",  tier: 1, type: "straight",    startStep: 1, couples: [] },
+      { b: "C", f: "front", tier: 1, bay: -1, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "C", f: "front", tier: 1, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "C", f: "left",  tier: 1, bay: -1, type: "straight",    startStep: 1, couples: [] },
       { type: "skybridge", alley: "BC", tier: 1, side: "left",
-        nodeA: ["C", "left", 1, "W"], nodeB: ["B", "left", 1, "E"], startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 1, type: "stair_elbow", startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 2, type: "stair_tee",   startStep: 3, couples: [] },
-      { b: "B", f: "left",  tier: 3, type: "stair_elbow", startStep: 0, couples: [] },
-      { b: "A", f: "front", tier: 3, type: "stair_elbow", startStep: 1, couples: [] }
+        nodeA: ["C", "left", 1, -1, "W"], nodeB: ["B", "left", 1, 1, "E"], startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 1, bay:  1, type: "stair_elbow", startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 2, bay:  1, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "left",  tier: 3, bay:  1, type: "stair_tee",   startStep: 3, couples: [] },
+      { b: "B", f: "left",  tier: 4, bay:  1, type: "stair_elbow", startStep: 0, couples: [] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "stair_elbow", startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "corner_veranda", a: ["C", "front", 1, "W"], b: ["C", "left",  1, "E"] },
-      { kind: "corner_veranda", a: ["B", "left",  3, "E"], b: ["B", "front", 3, "W"] },
-      { kind: "alley_bridge",   a: ["B", "front", 3, "W"], b: ["A", "front", 3, "E"] },
-      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda",    a: ["C", "front", 1, -1, "E"], b: ["C", "front", 1,  1, "W"] },
+      { kind: "corner_veranda", a: ["C", "front", 1, -1, "W"], b: ["C", "left",  1, -1, "E"] },
+      { kind: "corner_veranda", a: ["B", "left",  4,  1, "E"], b: ["B", "front", 4, -1, "W"] },
+      { kind: "alley_bridge",   a: ["B", "front", 4, -1, "W"], b: ["A", "front", 4,  1, "E"] },
+      { kind: "roof_access",    a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 11, name: "Uptown Cable Relay", layout: "3B", par: 8, startYaw: -0.52, startPitch: 0.20,
-    desc: "Start on Building A! Energize THREE Power Boxes across all three Manhattan towers with cyan & ruby cables, then climb all 3 tiers of the Limestone tower to the roof!",
+    id: 11, name: "Manhattan Power Grid", layout: "3B", par: 11, startYaw: -0.52, startPitch: 0.18,
+    desc: "Start on Building A! Energize THREE NYC Junction Boxes across all three wide towers using cyan & ruby cables, then ascend all 10 floors of the Limestone tower!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 4 },
-      { id: "C", style: "brick2", floors: 3 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 },
+      { id: "C", style: "brick2", floors: 8 }
     ],
-    start: ["A", "front", 1, "W"], portal: ["B", "top", 0, "PORTAL"],
-    boxes: [["A", "front", 2, "W"], ["C", "left", 1, "E"], ["B", "left", 3, "W"]],
+    start: ["A", "front", 1, 1, "W"], portal: ["B", "top", 0, 0, "PORTAL"],
+    boxes: [["A", "front", 2, -1, "W"], ["C", "left", 1, -1, "E"], ["B", "left", 4, 1, "W"]],
     wheels: [
-      { b: "A", f: "front", tier: 1, type: "stair_tee",   startStep: 3, couples: [{ idx: 1, delta: 1 }] },
-      { b: "A", f: "front", tier: 2, type: "stair_elbow", startStep: 3, couples: [] },
-      { b: "B", f: "left",  tier: 1, type: "stair_elbow", startStep: 1, couples: [{ idx: 3, delta: -1 }] },
-      { b: "C", f: "left",  tier: 1, type: "straight",    startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 2, type: "straight",    startStep: 0, couples: [] },
-      { b: "B", f: "left",  tier: 3, type: "stair_tee",   startStep: 2, couples: [] }
+      { b: "A", f: "front", tier: 1, bay:  1, type: "stair_tee",   startStep: 3, couples: [{ idx: 1, delta: 1 }] },
+      { b: "A", f: "front", tier: 2, bay:  1, type: "stair_elbow", startStep: 3, couples: [] },
+      { b: "A", f: "front", tier: 2, bay: -1, type: "straight",    startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 1, bay:  1, type: "stair_elbow", startStep: 1, couples: [{ idx: 4, delta: -1 }] },
+      { b: "C", f: "left",  tier: 1, bay: -1, type: "straight",    startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 2, bay:  1, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "left",  tier: 3, bay:  1, type: "straight",    startStep: 0, couples: [] },
+      { b: "B", f: "left",  tier: 4, bay:  1, type: "stair_tee",   startStep: 2, couples: [] }
     ],
     links: [
-      { kind: "alley_bridge",   a: ["A", "front", 1, "E"], b: ["B", "front", 1, "W"] },
-      { kind: "corner_veranda", a: ["B", "front", 1, "W"], b: ["B", "left",  1, "E"] },
-      { kind: "alley_bridge",   a: ["B", "left",  1, "E"], b: ["C", "left",  1, "W"] },
-      { kind: "roof_access",    a: ["B", "left",  3, "N"], b: ["B", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda",    a: ["A", "front", 2,  1, "W"], b: ["A", "front", 2, -1, "E"] },
+      { kind: "alley_bridge",   a: ["A", "front", 1,  1, "E"], b: ["B", "front", 1, -1, "W"] },
+      { kind: "corner_veranda", a: ["B", "front", 1, -1, "W"], b: ["B", "left",  1,  1, "E"] },
+      { kind: "alley_bridge",   a: ["B", "left",  1,  1, "E"], b: ["C", "left",  1, -1, "W"] },
+      { kind: "roof_access",    a: ["B", "left",  4,  1, "N"], b: ["B", "top",   0,  0, "PORTAL"] }
     ]
   },
   {
-    id: 12, name: "Grand Manhattan Block", layout: "3B", par: 8, startYaw: -0.58, startPitch: 0.22,
-    desc: "The Grand Finale! 3 tall NYC towers, 7 rotatable fire escapes & high swinging catwalk, cascading cyan & ruby cables, and 3 Power Boxes. Sit back as the camera flies alongside your robot!",
+    id: 12, name: "Empire Block Finale", layout: "3B", par: 13, startYaw: -0.58, startPitch: 0.20,
+    desc: "The Grand 10-Story Finale! All 3 wide towers, 10 fire-escape wheels & high swinging drawbridge, cascading cyan & ruby cables, and 3 NYC Power Boxes lighting up the entire block!",
     buildings: [
-      { id: "A", style: "brick", floors: 4 },
-      { id: "B", style: "limestone", floors: 4 },
-      { id: "C", style: "brick2", floors: 3 }
+      { id: "A", style: "brick", floors: 10 },
+      { id: "B", style: "limestone", floors: 10 },
+      { id: "C", style: "brick2", floors: 8 }
     ],
-    start: ["C", "front", 1, "S"], portal: ["A", "top", 0, "PORTAL"],
-    boxes: [["C", "front", 2, "E"], ["B", "left", 2, "W"], ["A", "front", 3, "W"]],
+    start: ["C", "front", 1, -1, "S"], portal: ["A", "top", 0, 0, "PORTAL"],
+    boxes: [["C", "front", 2, 1, "E"], ["B", "left", 3, 1, "W"], ["A", "front", 4, -1, "W"]],
     wheels: [
-      { b: "C", f: "front", tier: 1, type: "straight",    startStep: 0, couples: [{ idx: 1, delta: 1 }] },
-      { b: "C", f: "front", tier: 2, type: "stair_tee",   startStep: 0, couples: [] },
-      { b: "C", f: "left",  tier: 2, type: "straight",    startStep: 1, couples: [] },
+      { b: "C", f: "front", tier: 1, bay: -1, type: "straight",    startStep: 0, couples: [{ idx: 1, delta: 1 }] },
+      { b: "C", f: "front", tier: 2, bay: -1, type: "stair_tee",   startStep: 0, couples: [] },
+      { b: "C", f: "front", tier: 2, bay:  1, type: "straight",    startStep: 1, couples: [] },
+      { b: "C", f: "left",  tier: 2, bay: -1, type: "straight",    startStep: 1, couples: [] },
       { type: "skybridge", alley: "BC", tier: 2, side: "left",
-        nodeA: ["C", "left", 2, "W"], nodeB: ["B", "left", 2, "E"], startStep: 1, couples: [] },
-      { b: "B", f: "left",  tier: 2, type: "stair_tee",   startStep: 2, couples: [{ idx: 5, delta: -1 }] },
-      { b: "B", f: "left",  tier: 3, type: "stair_elbow", startStep: 0, couples: [{ idx: 6, delta: 1 }] },
-      { b: "A", f: "front", tier: 3, type: "stair_tee",   startStep: 1, couples: [] }
+        nodeA: ["C", "left", 2, -1, "W"], nodeB: ["B", "left", 2, 1, "E"], startStep: 1, couples: [] },
+      { b: "B", f: "left",  tier: 2, bay:  1, type: "stair_elbow", startStep: 1, couples: [{ idx: 6, delta: -1 }] },
+      { b: "B", f: "left",  tier: 3, bay:  1, type: "stair_tee",   startStep: 3, couples: [] },
+      { b: "B", f: "left",  tier: 4, bay:  1, type: "stair_elbow", startStep: 0, couples: [{ idx: 8, delta: 1 }] },
+      { b: "A", f: "front", tier: 4, bay:  1, type: "stair_tee",   startStep: 1, couples: [] },
+      { b: "A", f: "front", tier: 4, bay: -1, type: "straight",    startStep: 1, couples: [] }
     ],
     links: [
-      { kind: "corner_veranda", a: ["C", "front", 2, "W"], b: ["C", "left",  2, "E"] },
-      { kind: "corner_veranda", a: ["B", "left",  3, "E"], b: ["B", "front", 3, "W"] },
-      { kind: "alley_bridge",   a: ["B", "front", 3, "W"], b: ["A", "front", 3, "E"] },
-      { kind: "roof_access",    a: ["A", "front", 3, "N"], b: ["A", "top", 0, "PORTAL"] }
+      { kind: "bay_veranda",    a: ["C", "front", 2, -1, "E"], b: ["C", "front", 2,  1, "W"] },
+      { kind: "corner_veranda", a: ["C", "front", 2, -1, "W"], b: ["C", "left",  2, -1, "E"] },
+      { kind: "corner_veranda", a: ["B", "left",  4,  1, "E"], b: ["B", "front", 4, -1, "W"] },
+      { kind: "alley_bridge",   a: ["B", "front", 4, -1, "W"], b: ["A", "front", 4,  1, "E"] },
+      { kind: "bay_veranda",    a: ["A", "front", 4,  1, "W"], b: ["A", "front", 4, -1, "E"] },
+      { kind: "roof_access",    a: ["A", "front", 4,  1, "N"], b: ["A", "top",   0,  0, "PORTAL"] }
     ]
   }
 ];
 
-const SAVE_KEY = 'manhattan_block_fire_escape_vr_v2';
+const SAVE_KEY = 'manhattan_block_fire_escape_vr_v3';
 let savedStars = {};
 try { savedStars = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) {}
 function saveStarScore(lvlId, stars) {
@@ -1505,7 +1567,7 @@ function updateTotalStarsUI() {
 // =========================================================================
 function buildHumanoidBot() {
   const root = new THREE.Group();
-  const s = 0.50; // Authentic miniature NYC architectural proportion (~4.4cm vs 52.5cm tall building!)
+  const s = 0.40; // Authentic 10-story NYC human-to-building scale (~3.5cm vs 66cm 10-floor skyscraper!)
   const inner = new THREE.Group();
   inner.scale.setScalar(s);
   root.add(inner);
@@ -1648,7 +1710,7 @@ function buildDecorativeGear(radius, teeth = 10, mat = sharedMats.brass) {
 // Builds the Octagonal Mahogany & Brass NYC Diorama Base (matching Image 2!)
 function buildManhattanBase(layout) {
   const g = new THREE.Group();
-  const baseR = layout === '3B' ? 0.54 : (layout === '2B' ? 0.49 : 0.32);
+  const baseR = layout === '3B' ? 0.66 : (layout === '2B' ? 0.60 : 0.38);
 
   // Octagonal Mahogany Frame
   const outerOct = new THREE.Mesh(new THREE.CylinderGeometry(baseR, baseR + 0.028, 0.052, 8), sharedMats.mahogany);
@@ -1677,8 +1739,8 @@ function buildManhattanBase(layout) {
 
   // Engraved Brass Front Nameplate Plaque
   const plaqueTxt = layout === '3B'
-    ? 'MANHATTAN BLOCK • 3-BUILDING COMPLEX'
-    : (layout === '2B' ? 'NYC FIRE-ESCAPE DIORAMA • TWIN TOWERS' : 'NYC TENEMENT • FIRE-ESCAPE DIORAMA');
+    ? 'MANHATTAN 10-FLOOR BLOCK • 3-TOWER COMPLEX'
+    : (layout === '2B' ? 'NYC 10-STORY TWIN TOWERS • FIRE ESCAPES' : '10-STORY NYC TENEMENT • FIRE ESCAPES');
   const plaque = new THREE.Mesh(
     new THREE.PlaneGeometry(baseR * 0.72, 0.040),
     new THREE.MeshBasicMaterial({ map: createPlaqueTexture(plaqueTxt) })
@@ -1877,21 +1939,19 @@ function buildNYCBuilding(spec, layout, isWaterTowerBuilding, seed) {
     g.add(dentF, dentB, dentR, dentL);
   }
 
-  // Parapet Walls with Clean Ladder Gate Openings at Midpoints
+  // Parapet Corner Pillars & Low Perimeter Curb (keeps all Left, Center, and Right roof ladders 100% open!)
   const parMat = spec.style === 'limestone' ? sharedMats.stoneTrim : sharedMats.woodTower;
-  const segLen = B_HALF - 0.024;
-  const off = B_HALF - segLen / 2;
-  [-off, off].forEach(s => {
-    [-B_HALF + 0.006, B_HALF - 0.006].forEach(ex => {
-      const pw = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.016, segLen), parMat);
-      pw.position.set(ex, roofY + 0.015, s);
-      g.add(pw);
-    });
-    [-B_HALF + 0.006, B_HALF - 0.006].forEach(ez => {
-      const pw = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.016, 0.012), parMat);
-      pw.position.set(s, roofY + 0.015, ez);
-      g.add(pw);
-    });
+  [[-B_HALF + 0.012, -B_HALF + 0.012], [B_HALF - 0.012, -B_HALF + 0.012],
+   [-B_HALF + 0.012,  B_HALF - 0.012], [B_HALF - 0.012,  B_HALF - 0.012]].forEach(([px, pz]) => {
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.022, 0.026), parMat);
+    pier.position.set(px, roofY + 0.017, pz);
+    g.add(pier);
+  });
+  [[-B_HALF + 0.005, 0, 0.010, B_HALF * 2 - 0.01], [B_HALF - 0.005, 0, 0.010, B_HALF * 2 - 0.01],
+   [0, -B_HALF + 0.005, B_HALF * 2 - 0.01, 0.010], [0, B_HALF - 0.005, B_HALF * 2 - 0.01, 0.010]].forEach(([px, pz, pw, pd]) => {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.008, pd), parMat);
+    curb.position.set(px, roofY + 0.010, pz);
+    g.add(curb);
   });
 
   // Brick Chimneys with Terra-Cotta Flue Pots
@@ -1928,7 +1988,7 @@ function buildNYCBuilding(spec, layout, isWaterTowerBuilding, seed) {
     coneRoof.position.y = 0.150;
     wt.add(barrel, coneRoof);
     g.add(wt);
-  } else if (spec.floors === 3 && spec.id === 'C') {
+  } else if (spec.id === 'C') {
     // Shorter Front-Right Building: Rooftop Bulkhead + Glass Skylight + NYC Clothesline!
     const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.032, 0.046), sharedMats.stoneTrim);
     hatch.position.set(0.068, roofY + 0.022, -0.062);
@@ -2215,7 +2275,8 @@ function buildWheelUnit(spec, idx) {
     const posA = nodeFootPos(spec.nodeA);
     const posB = nodeFootPos(spec.nodeB);
     const mid = posA.clone().add(posB).multiplyScalar(0.5);
-    const span = posA.distanceTo(posB);
+    const totalSpan = posA.distanceTo(posB);
+    const swingSpan = Math.min(totalSpan, 0.148); // Fits cleanly inside the 0.16m open alleyway when swung 90°!
     const baseDir = posB.clone().sub(posA).normalize();
     const baseYaw = Math.atan2(baseDir.x, baseDir.z);
 
@@ -2223,50 +2284,64 @@ function buildWheelUnit(spec, idx) {
     mount.position.copy(mid);
     mount.rotation.y = baseYaw;
 
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.006, 10, 32), sharedMats.brass);
+    const conduitMat = makeRedGreenConduitMat();
+    const deckW = VERANDA_W;
+
+    // Fixed Steel Abutment Piers extending from building ports to the alley drawbridge rim
+    const pierLen = Math.max(0, (totalSpan - swingSpan) / 2);
+    if (pierLen > 0.004) {
+      [-1, 1].forEach(sideZ => {
+        const zCenter = sideZ * (swingSpan / 2 + pierLen / 2);
+        const pDeck = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.009, pierLen + 0.008), sharedMats.ironDeck);
+        pDeck.position.set(0, -0.0045, zCenter);
+        const pStrip = new THREE.Mesh(new THREE.BoxGeometry(0.0075, 0.0028, pierLen + 0.006), conduitMat);
+        pStrip.position.set(0, 0.0018, zCenter);
+        mount.add(pDeck, pStrip);
+      });
+    }
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.006, 10, 32), sharedMats.brass);
     ring.rotation.x = Math.PI / 2;
     ring.position.y = -0.014;
     mount.add(ring);
 
     const arrowMat = new THREE.MeshBasicMaterial({ color: 0xffe47a, transparent: true, opacity: 0, side: THREE.DoubleSide });
     [0, Math.PI].forEach(ba => {
-      const arc = new THREE.Mesh(new THREE.RingGeometry(0.056, 0.064, 18, 1, ba + 0.25, 0.95), arrowMat);
+      const arc = new THREE.Mesh(new THREE.RingGeometry(0.054, 0.062, 18, 1, ba + 0.25, 0.95), arrowMat);
       arc.rotation.x = -Math.PI / 2;
       arc.position.y = -0.013;
       mount.add(arc);
     });
 
     const wheel = new THREE.Group();
-    const conduitMat = makeRedGreenConduitMat();
-    const deckW = VERANDA_W;
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.009, span + 0.012), sharedMats.ironDeck);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.009, swingSpan + 0.008), sharedMats.ironDeck);
     deck.position.y = -0.0045;
     deck.userData = { wheelIdx: idx };
-    const truss = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.85, 0.010, span), sharedMats.iron);
+    const truss = new THREE.Mesh(new THREE.BoxGeometry(deckW * 0.85, 0.010, swingSpan), sharedMats.iron);
     truss.position.y = -0.014;
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.0028, span + 0.008), conduitMat);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.0075, 0.0028, swingSpan + 0.006), conduitMat);
     strip.position.y = 0.0018;
     wheel.add(deck, truss, strip);
 
     [-1, 1].forEach(s => {
       const rx = s * (deckW / 2 - 0.0025);
-      const topR = new THREE.Mesh(new THREE.BoxGeometry(0.0034, 0.0034, span), sharedMats.iron);
+      const topR = new THREE.Mesh(new THREE.BoxGeometry(0.0032, 0.0032, swingSpan), sharedMats.iron);
       topR.position.set(rx, 0.020, 0);
       wheel.add(topR);
       for (let i = 0; i < 5; i++) {
-        const pz = (i / 4 - 0.5) * (span - 0.01);
+        const pz = (i / 4 - 0.5) * (swingSpan - 0.01);
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.020, 6), sharedMats.iron);
         post.position.set(rx, 0.010, pz);
         wheel.add(post);
       }
-      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.014, 12), sharedMats.brass);
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.014, 12), sharedMats.brass);
       knob.rotation.z = Math.PI / 2;
       knob.position.set(s * (deckW / 2 + 0.009), 0.005, 0);
       knob.userData = { wheelIdx: idx };
       wheel.add(knob);
     });
 
-    const hitMesh = new THREE.Mesh(new THREE.CylinderGeometry(span * 0.55, span * 0.55, 0.070, 20), new THREE.MeshBasicMaterial({ visible: false }));
+    const hitMesh = new THREE.Mesh(new THREE.CylinderGeometry(swingSpan * 0.62, swingSpan * 0.62, 0.072, 20), new THREE.MeshBasicMaterial({ visible: false }));
     hitMesh.userData = { wheelIdx: idx };
     wheel.add(hitMesh);
 
@@ -2289,7 +2364,7 @@ function buildWheelUnit(spec, idx) {
   const b = buildingMap[spec.b];
   const fb = FACE_BASIS[spec.f];
   const mount = new THREE.Group();
-  mount.position.set(b.x, TIER_Y[spec.tier], b.z).addScaledVector(fb.n, B_HALF + 0.003);
+  mount.position.set(b.x, TIER_Y[spec.tier], b.z).addScaledVector(fb.n, B_HALF + 0.003).addScaledVector(fb.u, bayOffset(spec.bay));
   if (spec.f === 'right') mount.rotation.y = Math.PI / 2;
   else if (spec.f === 'left') mount.rotation.y = -Math.PI / 2;
   else if (spec.f === 'back') mount.rotation.y = Math.PI;
@@ -2439,6 +2514,12 @@ function buildStaticLinkSegments(lk) {
   const posA = nodeFootPos(lk.a);
   const posB = nodeFootPos(lk.b);
 
+  if (lk.kind === 'bay_veranda') {
+    const fA = lk.a[1];
+    const nA = FACE_BASIS[fA].n.clone();
+    return [{ kind: 'walk', from: posA, to: posB, wallFace: fA, sideNormal: nA }];
+  }
+
   if (lk.kind === 'corner_veranda') {
     const [bId, fA] = lk.a;
     const fB = lk.b[1];
@@ -2461,13 +2542,17 @@ function buildStaticLinkSegments(lk) {
   }
 
   if (lk.kind === 'roof_access') {
-    const [bId, sFace] = lk.a;
+    const [bId, sFace, tier, bay] = lk.a;
     const b = buildingMap[bId];
-    const nS = FACE_BASIS[sFace].n.clone();
+    const fb = FACE_BASIS[sFace];
+    const nS = fb.n.clone();
+    const uBay = bayOffset(bay);
     const roofY = b.roofY + 0.008;
-    const ladBot = buildingFacePt(bId, sFace, 0, posA.y, CLIMB_OUT);
-    const ladTop = buildingFacePt(bId, sFace, 0, roofY, CLIMB_OUT);
-    const roofEdge = new THREE.Vector3(b.x, roofY, b.z).addScaledVector(nS, B_HALF - 0.012);
+    const ladBot = buildingFacePt(bId, sFace, uBay, posA.y, CLIMB_OUT);
+    const ladTop = buildingFacePt(bId, sFace, uBay, roofY, CLIMB_OUT);
+    const roofEdge = new THREE.Vector3(b.x, roofY, b.z)
+      .addScaledVector(nS, B_HALF - 0.014)
+      .addScaledVector(fb.u, uBay);
     const portalPt = getPortalLocalPos(bId);
     const segs = [
       { kind: 'walk',  from: posA,     to: ladBot,   wallFace: sFace, sideNormal: nS, micro: true },
@@ -2523,14 +2608,15 @@ function buildStaticLinkVisual(lk) {
 }
 
 function buildNYCPowerBox(nodeArr) {
-  const [bId, face, tier, port] = nodeArr;
+  const [bId, face, tier, bay, port] = nodeArr;
   const fp = nodeFootPos(nodeArr);
-  const [u] = portOffset2D(port);
+  const [du] = portOffset2D(port);
+  const u = bayOffset(bay) + du;
   let pos;
   if (port === 'E' || port === 'W') {
-    pos = buildingFacePt(bId, face, u + (port === 'E' ? 0.022 : -0.022), fp.y, WALK_OUT);
+    pos = buildingFacePt(bId, face, u + (port === 'E' ? 0.020 : -0.020), fp.y, WALK_OUT);
   } else {
-    pos = buildingFacePt(bId, face, 0, fp.y, WALK_OUT + 0.016);
+    pos = buildingFacePt(bId, face, u, fp.y, WALK_OUT + 0.016);
   }
 
   const g = new THREE.Group();
@@ -2619,7 +2705,7 @@ function loadStage(idx) {
   const st = STAGES[idx];
   targetBlockYaw = st.startYaw;
   targetBlockPitch = st.startPitch;
-  camDist = st.layout === '3B' ? 1.50 : (st.layout === '2B' ? 1.36 : 1.18);
+  camDist = st.layout === '3B' ? 1.62 : (st.layout === '2B' ? 1.46 : 1.18);
 
   buildManhattanBase(st.layout);
 
@@ -2627,38 +2713,39 @@ function loadStage(idx) {
     buildingMap[bSpec.id] = buildNYCBuilding(bSpec, st.layout, bSpec.id === 'A', bi + idx * 3 + 1);
   });
 
-  // Exterior Start Porch
-  const [sB, sFace, sTier, sPort] = st.start;
+  // Exterior Start Porch (supports Left/Center/Right bays cleanly!)
+  const [sB, sFace, sTier, sBay, sPort] = st.start;
   const startPos = startStandPos(st.start);
+  const startU = bayOffset(sBay);
   {
     const g = new THREE.Group();
     const fb = FACE_BASIS[sFace];
     const yaw = Math.atan2(fb.n.x, fb.n.z);
     if (sPort === 'S' || sPort === 'N') {
       const depth = START_S_OUT + 0.020;
-      const w = 0.048;
+      const w = 0.044;
       const yDeck = sPort === 'S' ? (TIER_Y[sTier] - WHEEL_R) : (TIER_Y[sTier] + WHEEL_R);
-      g.position.copy(buildingFacePt(sB, sFace, 0, yDeck, 0));
+      g.position.copy(buildingFacePt(sB, sFace, startU, yDeck, 0));
       g.rotation.y = yaw;
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.010, depth), sharedMats.ironDeck);
-      deck.position.set(0, -0.005, depth / 2);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.009, depth), sharedMats.ironDeck);
+      deck.position.set(0, -0.0045, depth / 2);
       const stripMat = makeRedGreenConduitMat();
       startConduitMats.push(stripMat);
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.0075, 0.0028, depth - 0.014), stripMat);
-      strip.position.set(0, 0.0016, depth / 2 - 0.003);
-      const railH = 0.019;
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.0026, depth - 0.014), stripMat);
+      strip.position.set(0, 0.0015, depth / 2 - 0.003);
+      const railH = 0.018;
       [-w / 2 + 0.0025, w / 2 - 0.0025].forEach(rx => {
-        const sr = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.003, depth - 0.006), sharedMats.iron);
+        const sr = new THREE.Mesh(new THREE.BoxGeometry(0.0028, 0.0028, depth - 0.006), sharedMats.iron);
         sr.position.set(rx, railH, depth / 2);
         g.add(sr);
       });
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, 0.003, 0.003), sharedMats.iron);
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, 0.0028, 0.0028), sharedMats.iron);
       fr.position.set(0, railH, depth - 0.003);
       g.add(deck, strip, fr);
     } else {
       const uSign = sPort === 'E' ? 1 : -1;
-      const pA = buildingFacePt(sB, sFace, uSign * (WHEEL_R - 0.004), startPos.y, WALK_OUT);
-      const pB = buildingFacePt(sB, sFace, uSign * (B_HALF - 0.014), startPos.y, WALK_OUT);
+      const pA = buildingFacePt(sB, sFace, startU + uSign * (WHEEL_R - 0.004), startPos.y, WALK_OUT);
+      const pB = buildingFacePt(sB, sFace, startU + uSign * (WHEEL_R + 0.040), startPos.y, WALK_OUT);
       const ver = buildNYCVeranda(pA, pB, sFace, {});
       if (ver.conduitMat) startConduitMats.push(ver.conduitMat);
     }
@@ -2676,21 +2763,22 @@ function loadStage(idx) {
 
   st.links.forEach(lk => staticLinkVisuals.push(buildStaticLinkVisual(lk)));
 
-  // Shared Fire-Escape Landings between stacked tiers (Tier 1<->2 and Tier 2<->3!)
-  const faceTiers = {};
+  // Shared Fire-Escape Landings between stacked tiers (1<->2, 2<->3, 3<->4) on same (building, face, bay)!
+  const faceBayTiers = {};
   st.wheels.forEach(w => {
     if (w.type !== 'skybridge') {
-      const k = `${w.b}:${w.f}`;
-      if (!faceTiers[k]) faceTiers[k] = new Set();
-      faceTiers[k].add(w.tier);
+      const k = `${w.b}:${w.f}:${w.bay}`;
+      if (!faceBayTiers[k]) faceBayTiers[k] = new Set();
+      faceBayTiers[k].add(w.tier);
     }
   });
-  Object.entries(faceTiers).forEach(([k, tSet]) => {
-    const [bId, face] = k.split(':');
-    [[1, 2], [2, 3]].forEach(([tLo, tHi]) => {
+  Object.entries(faceBayTiers).forEach(([k, tSet]) => {
+    const parts = k.split(':');
+    const bId = parts[0], face = parts[1], bay = Number(parts[2]);
+    [[1, 2], [2, 3], [3, 4]].forEach(([tLo, tHi]) => {
       if (tSet.has(tLo) && tSet.has(tHi)) {
-        const lp = buildingFacePt(bId, face, 0, TIER_Y[tLo] + WHEEL_R, WALK_OUT);
-        const landing = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.008, 0.036), sharedMats.ironDeck);
+        const lp = buildingFacePt(bId, face, bayOffset(bay), TIER_Y[tLo] + WHEEL_R, WALK_OUT);
+        const landing = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.008, 0.034), sharedMats.ironDeck);
         landing.position.copy(lp).setY(lp.y - 0.004);
         blockRoot.add(landing);
       }
@@ -2742,15 +2830,19 @@ function buildGraph() {
   const ft = {};
   wheels.forEach(w => {
     if (!w.isSkybridge) {
-      const k = `${w.spec.b}:${w.spec.f}`;
+      const k = `${w.spec.b}:${w.spec.f}:${w.spec.bay}`;
       if (!ft[k]) ft[k] = new Set();
       ft[k].add(w.spec.tier);
     }
   });
   Object.entries(ft).forEach(([k, set]) => {
-    const [bId, face] = k.split(':');
-    if (set.has(1) && set.has(2)) addE(nodeKey([bId, face, 1, 'N']), nodeKey([bId, face, 2, 'S']), { kind: 'stacked_landing' });
-    if (set.has(2) && set.has(3)) addE(nodeKey([bId, face, 2, 'N']), nodeKey([bId, face, 3, 'S']), { kind: 'stacked_landing' });
+    const parts = k.split(':');
+    const bId = parts[0], face = parts[1], bay = Number(parts[2]);
+    [[1, 2], [2, 3], [3, 4]].forEach(([tLo, tHi]) => {
+      if (set.has(tLo) && set.has(tHi)) {
+        addE(nodeKey([bId, face, tLo, bay, 'N']), nodeKey([bId, face, tHi, bay, 'S']), { kind: 'stacked_landing' });
+      }
+    });
   });
 
   wheels.forEach((w, wi) => {
@@ -2768,18 +2860,18 @@ function buildWheelTraversalSegments(w, uArr, vArr) {
     const sideN = FACE_BASIS[w.spec.nodeA[1]].n.clone();
     return [{ kind: 'walk', from: posA, to: posB, sideNormal: sideN }];
   }
-  const pA = uArr[3], pB = vArr[3];
+  const pA = uArr[4], pB = vArr[4];
   const isHorizA = (pA === 'E' || pA === 'W');
   const isHorizB = (pB === 'E' || pB === 'W');
-  const bId = w.spec.b, face = w.spec.f;
+  const bId = w.spec.b, face = w.spec.f, uBay = bayOffset(w.spec.bay);
   const wallN = FACE_BASIS[face].n.clone();
 
   if (isHorizA && isHorizB) {
     return [{ kind: 'walk', from: posA, to: posB, sideNormal: wallN }];
   }
   if (!isHorizA && !isHorizB) {
-    const cA = buildingFacePt(bId, face, 0, posA.y, CLIMB_OUT);
-    const cB = buildingFacePt(bId, face, 0, posB.y, CLIMB_OUT);
+    const cA = buildingFacePt(bId, face, uBay, posA.y, CLIMB_OUT);
+    const cB = buildingFacePt(bId, face, uBay, posB.y, CLIMB_OUT);
     return [
       { kind: 'walk',  from: posA, to: cA, sideNormal: wallN },
       { kind: 'climb', from: cA,   to: cB, wallNormal: wallN, sideNormal: wallN },
@@ -2811,8 +2903,8 @@ function buildHumanRoute(startK, portalK, parent) {
   for (let i = 0; i < chain.length - 1; i++) {
     const kA = chain[i], kB = chain[i + 1];
     const meta = parent.get(kB)?.meta;
-    const uArr = kA.split(':').map((v, idx) => idx === 2 ? Number(v) : v);
-    const vArr = kB.split(':').map((v, idx) => idx === 2 ? Number(v) : v);
+    const uArr = kA.split(':').map((v, idx) => (idx === 2 || idx === 3) ? Number(v) : v);
+    const vArr = kB.split(':').map((v, idx) => (idx === 2 || idx === 3) ? Number(v) : v);
 
     if (meta?.kind === 'wheel') {
       allSegs.push(...buildWheelTraversalSegments(wheels[meta.idx], uArr, vArr));
@@ -2868,9 +2960,9 @@ function evaluateCircuit(silent = false) {
     }
 
     const activePorts = new Set();
-    edges.forEach(([a, b]) => { activePorts.add(a[3]); activePorts.add(b[3]); });
+    edges.forEach(([a, b]) => { activePorts.add(a[4]); activePorts.add(b[4]); });
     PORT_ORDER.forEach(p => {
-      const k = nodeKey([w.spec.b, w.spec.f, w.spec.tier, p]);
+      const k = nodeKey([w.spec.b, w.spec.f, w.spec.tier, w.spec.bay, p]);
       const lit = visited.has(k) && activePorts.has(p);
       w.portMats[p].color.setHex(lit ? 0x4dff88 : 0xff4d58);
       w.portMats[p].emissive.setHex(lit ? 0x00cc44 : 0xa8121c);
@@ -3504,16 +3596,16 @@ renderer.setAnimationLoop(() => {
         const focusPt = tmpWorldBot.clone().add(new THREE.Vector3(0, 0.025, 0));
         // Slight angle along travel direction for a cinematic side-profile view
         const desiredPos = focusPt.clone()
-          .addScaledVector(tmpSideWorld, 0.25)
-          .add(new THREE.Vector3(0, 0.055, 0));
+          .addScaledVector(tmpSideWorld, 0.20)
+          .add(new THREE.Vector3(0, 0.042, 0));
         camera.position.lerp(desiredPos, Math.min(1, dt * 4.2));
         camCurrentLook.lerp(focusPt, Math.min(1, dt * 6.0));
         camera.lookAt(camCurrentLook);
       }
     } else {
       // Standard puzzle-solving overview camera
-      const focusY = dioramaAnchor.position.y + 0.23;
-      const desiredPos = new THREE.Vector3(0, focusY + 0.26, dioramaAnchor.position.z + camDist);
+      const focusY = dioramaAnchor.position.y + 0.24;
+      const desiredPos = new THREE.Vector3(0, focusY + 0.25, dioramaAnchor.position.z + camDist);
       const desiredLook = new THREE.Vector3(dioramaAnchor.position.x, focusY, dioramaAnchor.position.z);
       camera.position.lerp(desiredPos, Math.min(1, dt * 8));
       camCurrentLook.lerp(desiredLook, Math.min(1, dt * 8));
