@@ -98,7 +98,7 @@ const leafTex=tex(256,(g,s)=>{
 });
 
 /* ---------- ground ---------- */
-const FLATS=[[-6,5,3],[0,4,1.5],[5,-2,1.3],[-4,-5,1.4],[7,7,1.2],[-3,1.5,.6],[6,3.5,.6],[1,-7,.6]]; // pond, logs, burrows
+const FLATS=[[-6,5,3],[0,4,1.5],[5,-2,1.3],[-4,-5,1.4],[7,7,1.2],[-3,1.5,.6],[6,3.5,.6],[1,-7,.6],[7,-6,.6]]; // pond, logs, burrows
 function gh(x,z){ // ground height
   let k=1; for(const [fx,fz,r] of FLATS) k=Math.min(k,THREE.MathUtils.smoothstep(Math.hypot(x-fx,z-fz),r,r+2.2));
   return k*(.24*Math.sin(x*.62+1.3)*Math.cos(z*.55)+.13*Math.sin((x-z)*.91)+.11*Math.cos(x*.33+z*.71));
@@ -639,7 +639,7 @@ function freeSpot(minFromRabbit){
 }
 const stow=g=>{g.visible=false;g.position.set(99,0,99);};
 function put(g,min){const [x,z]=freeSpot(min);g.position.set(x,gh(x,z),z);g.visible=true;}
-const burrows=[[-3,1.5],[6,3.5],[1,-7]].map(([x,z])=>{
+const burrows=[[-3,1.5],[6,3.5],[1,-7],[7,-6]].map(([x,z])=>{
   const g=new THREE.Group();
   const hole=new THREE.Mesh(new THREE.CircleGeometry(.26,24),new THREE.MeshBasicMaterial({color:0x0c0704}));
   hole.rotation.x=-Math.PI/2; hole.position.y=.035;
@@ -647,7 +647,8 @@ const burrows=[[-3,1.5],[6,3.5],[1,-7]].map(([x,z])=>{
   mound.rotation.x=-Math.PI/2; mound.position.y=.02; mound.receiveShadow=mound.castShadow=true;
   g.add(hole,mound); g.position.set(x,gh(x,z),z); scene.add(g);
   for(let i=colliders.length-1;i>=0;i--) if(Math.hypot(colliders[i].x-x,colliders[i].z-z)<colliders[i].r+.45) colliders.splice(i,1);
-  return {g,x,z,cool:0};
+  const dots=[-1,0,1].map(k=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicMaterial({color:0xff7ab8}));d.position.set(k*.13,.42,0);d.visible=false;g.add(d);return d;});
+  return {g,x,z,cool:0,dots};
 });
 const home=new THREE.Group();
 {
@@ -784,43 +785,82 @@ async function loadBaby(){
   for(const c of g.animations){act[c.name]=mixer.clipAction(c);act[c.name].play();act[c.name].setEffectiveWeight(c.name==='Idle'?1:0);}
   const ring=new THREE.Mesh(new THREE.RingGeometry(.3,.36,24),new THREE.MeshBasicMaterial({color:0xff9ecb,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));
   ring.rotation.x=-Math.PI/2; ring.position.y=.05; root.add(ring);
-  return {root,mixer,act,ring,x:0,z:0,dir:0,mode:'gone',wait:0};
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,4,10,1,true),new THREE.MeshBasicMaterial({color:0xff7ab8,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  beam.position.y=2.4; root.add(beam);
+  return {root,mixer,act,ring,beam,x:0,z:0,dir:0,mode:'gone',grace:0,age:0,walk:0,timer:0};
 }
 const following=()=>babies.filter(b=>b.mode==='follow');
-function placeBaby(b){const [x,z]=freeSpot(3);Object.assign(b,{x,z,dir:Math.random()*TAU,mode:'lost',wait:0});}
-function resetBabies(){trail.length=0; babies.forEach(b=>{if(role==='rabbit') placeBaby(b); else {b.mode='gone';}});}
+const safeCount=()=>babies.filter(b=>b.mode==='safe'||b.mode==='entering').length;
+const loose=b=>b.mode==='lost'||b.mode==='follow';
+const stayTime=()=>Math.max(18,35-2*(state.level-1))+Math.random()*9; // how long a baby stays in a burrow
+function placeBaby(b){const [x,z]=freeSpot(3);Object.assign(b,{x,z,dir:Math.random()*TAU,mode:'lost',grace:8,age:0,walk:0,timer:0});}
+function resetBabies(){trail.length=0; babies.forEach(b=>{if(role==='rabbit') placeBaby(b); else b.mode='gone';});}
+// a baby pops out of the burrow farthest from the fox, so you have time to reach it
+function emerge(b){
+  const h=burrows.slice().sort((p,q)=>Math.hypot(q.x-state.f.x,q.z-state.f.z)-Math.hypot(p.x-state.f.x,p.z-state.f.z))[0];
+  const a=Math.atan2(-h.x,-h.z)+(Math.random()-.5)*2;
+  Object.assign(b,{x:h.x+Math.sin(a)*.55,z:h.z+Math.cos(a)*.55,dir:a,mode:'lost',grace:5,age:0,walk:0,from:h});
+  burst(b.x,.1,b.z,0xff9ecb,16); tone(1300,1900,.15,'sine',.16); tone(1300,1900,.15,'sine',.16,.2);
+  flash('A baby popped out of a burrow! Follow the pink light',2.6);
+}
+function stashBabies(hole){
+  const list=following(); if(!list.length) return;
+  list.forEach((b,i)=>{b.mode='entering';b.hole=hole;b.timer=.25*i;});
+  const pts=100*list.length*state.level; state.score+=pts;
+  let text=(list.length>1?list.length+' babies':'Baby')+' safe in the burrow! +'+pts;
+  if(safeCount()===babies.length){const bonus=300*state.level; state.score+=bonus; text='All babies safe! +'+(pts+bonus);}
+  sfx.level(); flash(text,2.2);
+}
+function eaten(b){
+  const lose=200*state.level; state.score=Math.max(0,state.score-lose);
+  burst(b.x,.2,b.z,0xffffff,20); b.mode='gone'; b.timer=12; state.combo=0;
+  flash('The fox got a baby! -'+lose,2.4); tone(700,160,.55,'sawtooth',.14);
+}
 function updateBabies(dt){
-  const r=state.r,f=state.f, live=state.started&&!state.over;
+  const r=state.r,f=state.f, live=state.started&&!state.over&&role==='rabbit';
   const last=trail[0];
   if(!last||Math.hypot(r.x-last.x,r.z-last.z)>.08){trail.unshift({x:r.x,z:r.z});if(trail.length>60) trail.pop();}
   let place_=0;
   for(const b of babies){
-    let moving=false;
-    if(b.mode==='lost'&&live&&state.hidden<=0&&b.wait<=0&&Math.hypot(r.x-b.x,r.z-b.z)<.4){
-      b.mode='follow'; tone(900,1400,.12,'sine',.16); tone(1100,1700,.12,'sine',.14,.12); flash('A baby bunny follows you. Take it home!',2);
-    }
-    b.wait-=dt;
-    if(b.mode==='follow'){
+    let moving=false, size=.55;
+    if(b.mode==='lost'){
+      if(live){b.grace-=dt; b.age+=dt;}
+      // little aimless hops while waiting to be found
+      b.walk-=dt; if(b.walk<-2.5){b.walk=.6+Math.random()*.5; b.dir+=(Math.random()-.5)*2.6;}
+      if(b.walk>0&&live){b.x+=Math.sin(b.dir)*.45*dt;b.z+=Math.cos(b.dir)*.45*dt;collide(b,.08,0);moving=true;}
+      if(live&&state.hidden<=0&&Math.hypot(r.x-b.x,r.z-b.z)<.4){
+        b.mode='follow'; tone(900,1400,.12,'sine',.16); tone(1100,1700,.12,'sine',.14,.12); flash('A baby follows you. Take it to a burrow!',1.8);
+      }
+    }else if(b.mode==='follow'){
       const want=.38*(++place_); let d=0, goal=trail[trail.length-1]||r, prev=r;
       for(const q of trail){d+=Math.hypot(q.x-prev.x,q.z-prev.z); prev=q; if(d>=want){goal=q;break;}}
       const dx=goal.x-b.x,dz=goal.z-b.z,l=Math.hypot(dx,dz);
       if(l>.05){const step=Math.min(l,dt*5);b.x+=dx/l*step;b.z+=dz/l*step;b.dir=Math.atan2(dx,dz);moving=true;}
-      // the fox scares a straggler into running off to hide (no bunny is ever hurt)
-      if(live&&state.stun<=0&&state.head<=0&&Math.hypot(f.x+Math.sin(f.dir)*.3-b.x,f.z+Math.cos(f.dir)*.3-b.z)<.25){
-        burst(b.x,.15,b.z,0xff9ecb,12); placeBaby(b); b.wait=2; flash('A bunny got scared and ran off to hide!',2); tone(1200,500,.2,'sine',.14);
+    }else if(b.mode==='entering'){ // hop to the hole one after another, then slip inside
+      b.timer-=dt;
+      const dx=b.hole.x-b.x,dz=b.hole.z-b.z,l=Math.hypot(dx,dz);
+      if(b.timer<=0){
+        if(l>.06){const step=Math.min(l,dt*3);b.x+=dx/l*step;b.z+=dz/l*step;b.dir=Math.atan2(dx,dz);moving=true;size=.3+.25*Math.min(l,1);}
+        else{b.mode='safe';b.timer=stayTime();burst(b.x,.08,b.z,0x9a7a52,8);}
       }
+    }else if(b.mode==='safe'){
+      if(live){b.timer-=dt; if(b.timer<=0) emerge(b);}
+    }else if(b.mode==='gone'&&live){
+      b.timer-=dt; if(b.timer<=0) emerge(b);
     }
-    b.root.visible=b.mode!=='gone'&&!(b.mode==='follow'&&state.hidden>0);
-    b.ring.visible=b.mode==='lost';
+    if(loose(b)&&live&&b.grace<=0&&state.head<=0&&state.stun<=0&&state.safe<=0&&Math.hypot(f.x+Math.sin(f.dir)*.3-b.x,f.z+Math.cos(f.dir)*.3-b.z)<.25) eaten(b);
+    b.root.visible=b.mode!=='gone'&&b.mode!=='safe';
+    b.ring.visible=b.beam.visible=b.mode==='lost';
+    b.root.scale.setScalar(size);
     b.root.position.set(b.x,gh(b.x,b.z),b.z); b.root.rotation.y=b.dir;
     for(const n of ['Idle','Hop']) b.act[n].setEffectiveWeight(THREE.MathUtils.damp(b.act[n].getEffectiveWeight(),(moving?n==='Hop':n==='Idle')?1:0,14,dt));
     b.act.Hop.timeScale=1.9; b.mixer.update(dt);
   }
-}
-function deliver(){
-  const list=following(); if(!list.length) return;
-  const pts=150*list.length*state.level; state.score+=pts; list.forEach(b=>{b.mode='gone';burst(b.x,.2,b.z,0xff9ecb,14);});
-  sfx.level(); flash(list.length+(list.length>1?' bunnies':' bunny')+' safe at home! +'+pts,2.2);
+  // pink dots over a burrow show how many babies are inside
+  for(const h of burrows){
+    const n=babies.filter(b=>b.mode==='safe'&&b.hole===h).length;
+    h.dots.forEach((d,i)=>{d.visible=i<n; d.position.y=.42+Math.sin(time.value*3+i)*.03;});
+  }
 }
 
 const COLORS=[['Brown',0,[1,1,1]],['Snow white',500,[1.9,2.3,2.9]],['Golden',1500,[1.9,1.45,.35]],['Midnight',3000,[.2,.2,.26]],['Sky blue',6000,[.6,1.1,2.6]]];
@@ -858,7 +898,7 @@ function changeColor(){if(!atMenu()) return; colorIx=cycle(COLORS,colorIx); dres
 function changeHat(){if(!atMenu()) return; hatIx=cycle(HATS,hatIx); dress(); save();}
 
 /* ---------- game state ---------- */
-const GOAL=10, SUNSET=120, CATCHES=3;
+const GOAL=10, SUNSET=150, CATCHES=3;
 let fox,rabbit,best=0;
 const state={started:false};
 const bestKey=()=>'rabbitRunBest_'+role;
@@ -871,7 +911,7 @@ function reset(){
     f:{x:0,z:-4,y:0,dir:0,speed:0,jump:-1,dur:1,height:0,cool:0}});
   camYaw=0; jumpQueued=false;
   try{best=+localStorage.getItem(bestKey())||0;}catch(e){best=0;}
-  burrows.forEach(b=>b.cool=0); carrots.forEach(stow); carrots.forEach(c=>put(c,2)); stow(golden); stow(mushroom); banked=0; resetLogs(); put(home,5); home.visible=role==='rabbit'; resetBabies();
+  burrows.forEach(b=>b.cool=0); carrots.forEach(stow); carrots.forEach(c=>put(c,2)); stow(golden); stow(mushroom); banked=0; resetLogs(); stow(home); resetBabies();
 }
 function begin(){
   initAudio();
@@ -883,7 +923,7 @@ function gameOver(why){
   if(state.score>best){best=state.score;try{localStorage.setItem(bestKey(),best);}catch(e){}}
 }
 function nextLevel(){
-  state.level++; state.theme=(state.theme+1)%3; state.got=0; state.homeOpen=false; state.stun=0; state.pounce=null; resetLogs(); put(home,4); resetBabies(); bank();
+  state.level++; state.theme=(state.theme+1)%3; state.got=0; state.homeOpen=false; state.stun=0; state.pounce=null; resetLogs(); resetBabies(); bank();
   state.clock=role==='fox'?90:SUNSET; state.safe=2.5; sfx.level();
   flash('Level '+state.level+': '+PLACES[state.theme],2.5);
 }
@@ -997,9 +1037,18 @@ function smartFox(dt){
     if(dist<2.6){flash('Ambush!',1);sfx.pounce(hear(f.x,f.z).pan);f.cool=0;f.dir=Math.atan2(r.x-f.x,r.z-f.z);}
     setMode('chase',0);
   }
-  let goal=state.mode==='chase'?r:state.spot, crouch=false;
+  let goal=state.mode==='chase'?r:state.spot, crouch=false, prey=null;
+  if(live&&(state.mode==='chase'||state.mode==='sniff')){
+    let near=6;
+    for(const b of babies){
+      if(!loose(b)||b.grace>0||(b.mode==='lost'&&b.age<8)) continue;
+      const d=Math.hypot(b.x-f.x,b.z-f.z); if(d<near&&(unseen||d<dist*.75)){near=d;prey=b;}
+    }
+    if(prey) goal=prey;
+  }
   let want=Math.atan2(goal.x-f.x,goal.z-f.z), target=Math.min(2.25+state.level*.13,3.4);
-  if(state.mode==='chase'){ if(dist>3.8) target+=Math.min((dist-3.8)*.6,1.8); }
+  if(prey){ target=1.9+Math.min(state.level*.08,.6); }
+  else if(state.mode==='chase'){ if(dist>3.8) target+=Math.min((dist-3.8)*.6,1.8); }
   else{
     const left=Math.hypot(goal.x-f.x,goal.z-f.z);
     if(state.mode==='sniff'){
@@ -1019,7 +1068,7 @@ function smartFox(dt){
       if(o.c.h>1&&o.d<.8&&!crouch&&!(waiting&&o.d<.2)) want=f.dir-Math.sign(o.off||1)*1.2;
       else if(o.c.h<=1&&o.d<.55&&f.speed>1.2&&f.cool<=0) startJump(.55,o.c.h+.18);
     }
-    if(state.mode==='chase'&&live&&!unseen&&state.safe<=0&&dist<1.3&&dist>.6&&f.cool<=0&&f.jump<0&&Math.abs(wrap(want-f.dir))<.35){
+    if(!prey&&state.mode==='chase'&&live&&!unseen&&state.safe<=0&&dist<1.3&&dist>.6&&f.cool<=0&&f.jump<0&&Math.abs(wrap(want-f.dir))<.35){
       startJump(.5,.28);f.speed=2.8+Math.min(state.level*.15,.9);f.cool=2;state.pounce={min:9,lives:state.lives};sfx.pounce(hear(f.x,f.z).pan);}
     if(!state.over) f.dir+=THREE.MathUtils.clamp(wrap(want-f.dir),-2.6*dt,2.6*dt);
   }
@@ -1098,9 +1147,7 @@ function updateItems(dt){
       state.got++; state.combo=state.comboT>0?state.combo+1:1; state.comboT=5;
       const mult=Math.min(state.combo,5); state.score+=10*state.level*mult;
       if(mult>1){flash('COMBO x'+mult+'  +'+10*state.level*mult,1); tone(500+mult*180,500+mult*200,.18,'square',.08,.14);} state.stamina=Math.min(1,state.stamina+.35);
-      if(state.got>=GOAL&&!state.homeOpen){
-        state.homeOpen=true; sfx.level(); flash('Home is open! Follow the gold light',3);
-      }
+      if(state.got===GOAL&&safeCount()<babies.length) flash('Carrots done! Now hide all the babies',2.4);
     }
   }
   if(role==='rabbit'){
@@ -1108,14 +1155,7 @@ function updateItems(dt){
     if(live&&state.powerIn<=0){ const g=Math.random()<.5?golden:mushroom; if(!golden.visible&&!mushroom.visible) put(g,3); state.powerIn=14; }
     if(eat(golden)){burst(golden.position.x,.3,golden.position.z,0xffd21f,24);stow(golden);state.boost=7;state.stamina=1;state.score+=50*state.level;sfx.power();flash('Golden carrot: super speed!');}
     if(eat(mushroom)){burst(mushroom.position.x,.3,mushroom.position.z,0xb980ff,24);stow(mushroom);state.invisible=6;sfx.power();flash('Magic mushroom: the fox cannot see you!',2);}
-    const atHome=live&&state.hidden<=0&&Math.hypot(r.x-home.position.x,r.z-home.position.z)<.45;
-    if(atHome) deliver();
-    home.children.at(-1).visible=state.homeOpen||following().length>0;
-    if(state.homeOpen&&atHome){
-      const bonus=Math.round(state.clock)*state.level; state.score+=100+bonus; burst(r.x,.3,r.z,0xffe27a,40);
-      state.lives=Math.min(3,state.lives+1); nextLevel(); setMode('chase',0);
-      const f=state.f; f.x=-r.x*.6; f.z=-r.z*.6-3; f.speed=0; collide(f,.22,0);
-    }
+
   }
   if(live&&state.head<=0){
     state.clock-=dt;
@@ -1125,15 +1165,21 @@ function updateItems(dt){
     }
   }
   for(const b of burrows){
-    b.cool-=dt; b.g.scale.setScalar(b.cool>0?.7:1);
-    if(live&&state.hidden<=0&&b.cool<=0&&r.y<.05&&Math.hypot(r.x-b.x,r.z-b.z)<.27){
-      // sometimes it is a tunnel: you come out of another hole, the one farthest from the fox
-      let exit=b;
-      if(Math.random()<.65) exit=burrows.filter(o=>o!==b).sort((p,q)=>Math.hypot(q.x-state.f.x,q.z-state.f.z)-Math.hypot(p.x-state.f.x,p.z-state.f.z))[0];
-      const secs=exit===b?2.2:1.8;
-      state.tunnel={from:b,to:exit,secs}; state.hidden=secs; b.cool=14; exit.cool=14; r.x=b.x; r.z=b.z; sfx.hide();
-      flash(role==='fox'?'It went down a burrow!':exit===b?'Hiding...':'Into the tunnel!',secs); burst(b.x,.08,b.z,0x9a7a52,12);
+    b.cool-=dt;
+    const there=live&&state.hidden<=0&&r.y<.05&&Math.hypot(r.x-b.x,r.z-b.z)<.3;
+    if(there&&role==='rabbit') stashBabies(b); // works even while the hole is resting
+    if(there&&b.cool<=0){
+      // always out of a different hole: the one farthest from the fox
+      const exit=burrows.filter(o=>o!==b).sort((p,q)=>Math.hypot(q.x-state.f.x,q.z-state.f.z)-Math.hypot(p.x-state.f.x,p.z-state.f.z))[0];
+      const secs=1.8;
+      state.tunnel={from:b,to:exit,secs}; state.hidden=secs; b.cool=5; exit.cool=5; r.x=b.x; r.z=b.z; sfx.hide();
+      if(role==='fox') flash('It went down a burrow!',secs); else if(state.flashFor<=0) flash('Into the tunnel!',secs);
+      burst(b.x,.08,b.z,0x9a7a52,12);
     }
+  }
+  if(role==='rabbit'&&live&&state.got>=GOAL&&safeCount()===babies.length){
+    const bonus=Math.round(state.clock)*state.level; state.score+=200+bonus;
+    state.lives=Math.min(3,state.lives+1); nextLevel(); setMode('chase',0);
   }
   if(state.hidden>0){
     state.hidden-=dt; const t=state.tunnel, u=THREE.MathUtils.smoothstep(1-state.hidden/t.secs,0,1);
@@ -1141,7 +1187,7 @@ function updateItems(dt){
     if(t.to!==t.from&&Math.random()<dt*22) burst(r.x,.03,r.z,0x7a5a38,1); // dirt shows where the digging is
     if(state.hidden<=0){
       r.x=t.to.x; r.z=t.to.z; r.vy=2.3; r.phase=.12; state.safe=1.2; burst(r.x,.1,r.z,0x9a7a52,16); sfx.jump();
-      if(t.to!==t.from) flash(role==='fox'?'It popped out of another hole!':'Out the other hole!',1.2);
+      if(role==='fox') flash('It popped out of another hole!',1.2); else if(state.flashFor<=0) flash('Out another hole!',1.2);
     }
   }
   for(const b of bits) if(b.life>0){b.life-=dt;b.v.y-=4*dt;b.m.position.addScaledVector(b.v,dt);b.m.scale.setScalar(Math.max(b.life*2,0));if(b.life<=0)b.m.visible=false;}
@@ -1225,7 +1271,7 @@ let lastText='';
 function messages(){
   const secs=Math.max(0,Math.ceil(state.clock)), inVR=renderer.xr.isPresenting, touch='ontouchstart' in window;
   const top=role==='rabbit'
-    ?`${'\u2764'.repeat(Math.max(state.lives,0))}  Carrots ${Math.min(state.got,GOAL)}/${GOAL}${state.combo>1?' x'+Math.min(state.combo,5):''}  Bunnies ${following().length}  Sunset ${secs}s`
+    ?`${'\u2764'.repeat(Math.max(state.lives,0))}  Carrots ${Math.min(state.got,GOAL)}/${GOAL}${state.combo>1?' x'+Math.min(state.combo,5):''}  Safe babies ${safeCount()}/${babies.length}  Sunset ${secs}s`
     :`Catches ${state.caughtCount%CATCHES}/${CATCHES}  Time ${secs}s`;
   const second=`Level ${state.level} ${PLACES[state.theme]}  Score ${state.score}  Best ${best}`;
   const power=state.boost>0?`SUPER SPEED ${Math.ceil(state.boost)}s`:state.invisible>0?`INVISIBLE ${Math.ceil(state.invisible)}s`:'';
@@ -1233,7 +1279,7 @@ function messages(){
   if(state.over){mid=state.why+': '+state.score+' points';sub=inVR?'Trigger: again. B: switch animal':'Tap or press R to play again';}
   else if(!state.started){
     mid=role==='rabbit'?'RABBIT RUN':'FOX HUNT';
-    sub=(role==='rabbit'?`Eat ${GOAL} carrots, then get home before sunset.`:`Catch the rabbit ${CATCHES} times before time runs out.`)
+    sub=(role==='rabbit'?`Eat ${GOAL} carrots and hide all 3 babies before sunset.`:`Catch the rabbit ${CATCHES} times before time runs out.`)
       +'\n'+(inVR?'Trigger: start  B: animal  Stick click: place':'Tap or press Space to start')
       +(role==='rabbit'?'\n'+(inVR?'Right stick up: color  down: hat':'Dash into logs. Lead the fox into the pond.')+'\n'+nextUnlock():'');
   }
