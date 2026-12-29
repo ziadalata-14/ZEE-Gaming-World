@@ -673,6 +673,45 @@ const mushroom=makeItem(c=>{
   cap.position.y=.055;
   for(let i=0;i<6;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.015,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));const a=i*1.05;d.position.set(Math.cos(a)*.075,.135,Math.sin(a)*.075);c.add(d);}
   c.add(stem,cap);},0xb980ff);
+const lam=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.25,roughness:.6});
+const part3=(c,geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);c.add(m);return m;};
+const orb=new THREE.SphereGeometry(1,12,10);
+const clover=makeItem(c=>{const m=lam(0x2fbf4a);for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;part3(c,orb,m,Math.cos(a)*.065,.03,Math.sin(a)*.065,.065,.022,.065);}
+  part3(c,new THREE.CylinderGeometry(.012,.012,.14,6),m,0,-.04,0);},0x58ff72);
+const lavenderItem=makeItem(c=>{const m=lam(0x8a63d8),g=lam(0x4f8a3a);
+  for(const x of [-.05,0,.05]){part3(c,new THREE.CylinderGeometry(.007,.007,.2,5),g,x,-.02,0);for(let i=0;i<5;i++)part3(c,orb,m,x+(i%2?.012:-.012),.05+i*.026,0,.02,.02,.02);}},0x9b7bff);
+const bell=makeItem(c=>{const m=new THREE.MeshStandardMaterial({color:0xffcc33,emissive:0x6a4a00,metalness:.5,roughness:.35});
+  part3(c,new THREE.CylinderGeometry(.04,.1,.13,16),m,0,0,0); part3(c,orb,m,0,.065,0,.042,.035,.042); part3(c,orb,m,0,-.08,0,.028,.028,.028);
+  part3(c,new THREE.TorusGeometry(.025,.008,6,14),m,0,.115,0);},0xff9ecb);
+const berry=makeItem(c=>{part3(c,new THREE.ConeGeometry(.085,.16,16),lam(0xe0262f),0,-.02,0).rotation.x=Math.PI; part3(c,orb,lam(0xe0262f),0,.055,0,.085,.045,.085);
+  for(let i=0;i<5;i++){const a=i*1.256;part3(c,orb,lam(0x3f9a32),Math.cos(a)*.04,.1,Math.sin(a)*.04,.04,.008,.018).rotation.y=-a;}},0xff5a5a);
+const powers=[golden,mushroom,clover,lavenderItem,bell,berry];
+const bubble=new THREE.Mesh(new THREE.SphereGeometry(.34,20,14),new THREE.MeshBasicMaterial({color:0x7dffa0,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending}));
+bubble.visible=false; scene.add(bubble);
+function spawnPower(){
+  if(powers.filter(p=>p.visible).length>=2) return;
+  // only offer what helps right now
+  const choice=powers.filter(p=>!p.visible&&!(p===clover&&state.shield)&&!(p===bell&&!babies.some(b=>b.mode==='lost')));
+  const weighted=choice.flatMap(p=>(p===bell||(p===berry&&state.lives<3))?[p,p,p]:[p]);
+  const g=weighted[Math.floor(Math.random()*weighted.length)];
+  if(g){put(g,2.5); g.userData.life=22;}
+}
+function updatePowers(dt,live,eat){
+  state.powerIn-=dt;
+  if(live&&state.head<=0&&state.powerIn<=0){spawnPower(); state.powerIn=8;}
+  for(const p of powers) if(p.visible&&live){p.userData.life-=dt; if(p.userData.life<=0) stow(p);}
+  const take=(p,color)=>{if(!eat(p)) return false; burst(p.position.x,.3,p.position.z,color,24); stow(p); sfx.power(); return true;};
+  if(take(golden,0xffd21f)){state.boost=7;state.stamina=1;state.score+=50*state.level;flash('Golden carrot: super speed!');}
+  if(take(mushroom,0xb980ff)){state.invisible=6;flash('Magic mushroom: the fox cannot see you!',2);}
+  if(take(clover,0x58ff72)){state.shield=true;flash('Lucky clover: shield against one bite!',2.2);}
+  if(take(lavenderItem,0x9b7bff)) stunFox(6,'Lavender: the fox is getting sleepy...',0);
+  if(take(bell,0xff9ecb)){babies.forEach(b=>{if(b.mode==='lost') b.mode='follow';});flash('Bunny bell: your babies come running!',2.2);}
+  if(take(berry,0xff5a5a)){
+    if(state.lives<3){state.lives++;flash('Strawberry: one extra life!',2);}
+    else{state.clock+=25;flash('Strawberry: 25 more seconds of daylight!',2);}
+  }
+  bubble.visible=!!state.shield&&state.hidden<=0&&view!==2; bubble.position.set(state.r.x,state.r.y+gh(state.r.x,state.r.z)+.22,state.r.z);
+}
 function freeSpot(minFromRabbit){
   for(let n=0;n<200;n++){
     const a=Math.random()*TAU,r=2+Math.random()*9,x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -846,7 +885,7 @@ async function loadBaby(){
 const following=()=>babies.filter(b=>b.mode==='follow');
 const safeCount=()=>babies.filter(b=>b.mode==='safe'||b.mode==='entering').length;
 const loose=b=>b.mode==='lost'||b.mode==='follow';
-const stayTime=()=>Math.max(18,35-2*(state.level-1))+Math.random()*9; // how long a baby stays in a burrow
+const stayTime=()=>Math.max(60,90-4*(state.level-1))+Math.random()*15; // how long a baby stays in a burrow
 function placeBaby(b){const [x,z]=freeSpot(3);Object.assign(b,{x,z,dir:Math.random()*TAU,mode:'lost',grace:8,age:0,walk:0,timer:0});}
 function resetBabies(){resetEvents(); trail.length=0; babies.forEach(b=>{if(role==='rabbit') placeBaby(b); else b.mode='gone';});}
 // a baby pops out of the burrow farthest from the fox, so you have time to reach it
@@ -865,10 +904,10 @@ function stashBabies(hole){
   if(safeCount()===babies.length){const bonus=300*state.level; state.score+=bonus; text='All babies safe! +'+(pts+bonus);}
   sfx.level(); flash(text,2.2);
 }
-function eaten(b,who='fox'){
+function eaten(b){
   const lose=200*state.level; state.score=Math.max(0,state.score-lose);
-  burst(b.x,.2,b.z,0xffffff,20); b.mode='gone'; b.timer=12; state.combo=0;
-  flash('The '+who+' got a baby! -'+lose,2.4); tone(700,160,.55,'sawtooth',.14);
+  burst(b.x,.2,b.z,0xffffff,20); b.mode='gone'; b.timer=30; state.combo=0;
+  flash('The fox got a baby! -'+lose,2.4); tone(700,160,.55,'sawtooth',.14);
 }
 function updateBabies(dt){
   const r=state.r,f=state.f, live=state.started&&!state.over&&role==='rabbit';
@@ -881,7 +920,7 @@ function updateBabies(dt){
       if(live){b.grace-=dt; b.age+=dt;}
       // little aimless hops while waiting to be found
       b.walk-=dt; if(b.walk<-2.5){b.walk=.6+Math.random()*.5; b.dir+=(Math.random()-.5)*2.6;}
-      if(b.walk>0&&live){b.x+=Math.sin(b.dir)*.45*dt;b.z+=Math.cos(b.dir)*.45*dt;collide(b,.08,0);moving=true;}
+      if(b.walk>0&&live){b.x+=Math.sin(b.dir)*.25*dt;b.z+=Math.cos(b.dir)*.25*dt;collide(b,.08,0);moving=true;}
       if(live&&state.hidden<=0&&Math.hypot(r.x-b.x,r.z-b.z)<.4){
         b.mode='follow'; tone(900,1400,.12,'sine',.16); tone(1100,1700,.12,'sine',.14,.12); flash('A baby follows you. Take it to a burrow!',1.8);
       }
@@ -959,13 +998,13 @@ const bestKey=()=>'rabbitRunBest_'+role;
 const flash=(text,secs=1.6)=>{state.flash=text;state.flashFor=secs;};
 function reset(){
   Object.assign(state,{started:false,t:0,head:3,over:false,overFor:0,why:'',score:0,got:0,level:1,lives:3,safe:0,hidden:0,boost:0,invisible:0,
-    stamina:1,dashing:false,flash:'',flashFor:0,theme:place,clock:role==='fox'?90:SUNSET,homeOpen:false,powerIn:8,caughtCount:0,combo:0,comboT:0,slow:0,stun:0,wary:0,pounce:null,
+    stamina:1,dashing:false,flash:'',flashFor:0,theme:place,clock:role==='fox'?90:SUNSET,homeOpen:false,powerIn:5,caughtCount:0,combo:0,comboT:0,slow:0,stun:0,wary:0,pounce:null,
     mode:'chase',modeFor:0,spot:null,lurkWait:8,seen:{x:0,z:0},tunnel:null,
     r:{x:0,z:0,y:0,vy:0,dir:0,speed:0,phase:0},
     f:{x:0,z:-4,y:0,dir:0,speed:0,jump:-1,dur:1,height:0,cool:0}});
   camYaw=0; jumpQueued=false;
   try{best=+localStorage.getItem(bestKey())||0;}catch(e){best=0;}
-  burrows.forEach(b=>b.cool=0); carrots.forEach(stow); carrots.forEach(c=>put(c,2)); stow(golden); stow(mushroom); banked=0; resetLogs(); stow(home); resetBabies();
+  burrows.forEach(b=>b.cool=0); carrots.forEach(stow); carrots.forEach(c=>put(c,2)); powers.forEach(stow); state.shield=false; bubble.visible=false; banked=0; resetLogs(); stow(home); resetBabies();
 }
 function begin(){
   initAudio();
@@ -1150,7 +1189,9 @@ function smartFox(dt){
   if(live&&!unseen&&state.safe<=0&&noseGap()<.24&&Math.abs(f.y-r.y)<.3) lifeLost(true);
 }
 function lifeLost(byFox){
-  const f=state.f,r=state.r; sfx.caught(); state.lives--; state.combo=0; state.pounce=null; state.slow=0;
+  const f=state.f,r=state.r;
+  if(byFox&&state.shield){state.shield=false; state.safe=2.5; state.pounce=null; burst(r.x,.25,r.z,0x58ff72,30); stunFox(2.5,'The clover saved you!',0); return;}
+  sfx.caught(); state.lives--; state.combo=0; state.pounce=null; state.slow=0;
   if(byFox) burst(r.x,.25,r.z,0xffffff,22);
   if(state.lives<=0){gameOver(byFox?'The fox got you':'The sun went down');return;}
   f.x=r.x-Math.sin(f.dir)*3; f.z=r.z-Math.cos(f.dir)*3; f.jump=-1; f.y=0; f.speed=0; collide(f,.22,0);
@@ -1212,7 +1253,7 @@ function updateItems(dt){
   const r=state.r, live=state.started&&!state.over;
   state.safe-=dt; state.flashFor-=dt; state.comboT-=dt; state.stun-=dt; state.wary-=dt; if(state.comboT<=0) state.combo=0; state.boost-=dt; state.invisible-=dt;
   const eat=g=>g.visible&&live&&state.hidden<=0&&r.y<.4&&Math.hypot(r.x-g.position.x,r.z-g.position.z)<.32;
-  for(const g of [...carrots,golden,mushroom]){
+  for(const g of [...carrots,...powers]){
     g.userData.c.rotation.y+=dt*2; g.userData.c.position.y=.24+Math.sin(time.value*3+g.position.x)*.04;
   }
   for(const c of carrots) if(eat(c)){
@@ -1225,11 +1266,7 @@ function updateItems(dt){
     }
   }
   if(role==='rabbit'){
-    state.powerIn-=dt;
-    if(live&&state.powerIn<=0){ const g=Math.random()<.5?golden:mushroom; if(!golden.visible&&!mushroom.visible) put(g,3); state.powerIn=14; }
-    if(eat(golden)){burst(golden.position.x,.3,golden.position.z,0xffd21f,24);stow(golden);state.boost=7;state.stamina=1;state.score+=50*state.level;sfx.power();flash('Golden carrot: super speed!');}
-    if(eat(mushroom)){burst(mushroom.position.x,.3,mushroom.position.z,0xb980ff,24);stow(mushroom);state.invisible=6;sfx.power();flash('Magic mushroom: the fox cannot see you!',2);}
-
+    updatePowers(dt,live,eat);
   }
   if(live&&state.head<=0){
     state.clock-=dt;
@@ -1276,21 +1313,14 @@ function setGhost(on){
 
 /* ---------- camera ---------- */
 const camPos=new V3(0,2,-2.5), look=new V3(), aim=new V3(); let vrBase=null, vrFrames=0;
-const CAM_H=2.5, VR_EYE=1.6;
+const CAM_H=1.4, VR_EYE=1.2;
 // how far back to stand, at a fixed height, so both animals stay in view
-function fitDistance(mid,yaw,tanH,tanV){
-  const sx=Math.sin(yaw), cz=Math.cos(yaw);
-  for(let d=2.4;d<11;d+=.2){
-    const pitch=Math.atan2(CAM_H-mid.y,d), c=Math.cos(pitch), n=Math.sin(pitch);
-    const fits=[state.r,state.f].every(a=>{
-      const x=a.x-(mid.x-sx*d), y=.3-CAM_H, z=a.z-(mid.z-cz*d);
-      const fwd=(x*sx+z*cz)*c-y*n, side=z*sx-x*cz, up=(x*sx+z*cz)*n+y*c;
-      return fwd>.5 && Math.abs(side)<fwd*tanH && Math.abs(up)<fwd*tanV;
-    });
-    if(fits) return d;
-  }
-  return 11;
-}
+// points from your animal to the other one when it is out of the close view
+const pointer=new THREE.Mesh(new THREE.ConeGeometry(.09,.26,3),new THREE.MeshBasicMaterial({color:0xff4a2a,transparent:true,opacity:.9,depthTest:false,fog:false}));
+pointer.geometry.rotateX(Math.PI/2); pointer.geometry.scale(1,.25,1); pointer.renderOrder=9; pointer.visible=false; scene.add(pointer);
+// short fade while the rabbit is under ground, so the view never flies across the field
+const veil=new THREE.Mesh(new THREE.SphereGeometry(.3,16,10),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.BackSide,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));
+veil.renderOrder=999; veil.frustumCulled=false; veil.visible=false; scene.add(veil);
 let camDist=3;
 function updateCamera(dt,input){
   const r=state.r, f=state.f, inVR=renderer.xr.isPresenting, me=role==='fox'?f:r, eyeH=role==='fox'?.5:.3;
@@ -1298,7 +1328,23 @@ function updateCamera(dt,input){
   const blink=state.safe>0&&Math.sin(time.value*30)>.3;
   rabbit.root.visible=state.hidden<=0&&!(role==='rabbit'&&(view===2||blink))&&!(role==='fox'&&blink);
   fox.root.visible=!(role==='fox'&&view===2);
-  const mid=new V3((r.x+f.x)/2,.2,(r.z+f.z)/2);
+  // stay close to your animal, leaning only a little towards the other one
+  const other=role==='fox'?r:f, gap=Math.hypot(other.x-me.x,other.z-me.z);
+  const lean=gap>0?Math.min(gap*.3,.5)/gap:0;
+  let px=me.x, pz=me.z, dark=0, cutNow=false;
+  if(state.hidden>0&&state.tunnel&&role==='rabbit'){
+    const t=state.tunnel, half=t.secs/2, end=state.hidden<half?t.to:t.from;
+    px=end.x; pz=end.z; dark=THREE.MathUtils.clamp(1.6-Math.abs(state.hidden-half)/.25,0,1);
+    cutNow=Math.abs(state.hidden-half)<dt;
+  }
+  const mid=new V3(px+(state.hidden>0?0:(other.x-me.x)*lean),.2,pz+(state.hidden>0?0:(other.z-me.z)*lean));
+  const wantDist=1.9+THREE.MathUtils.clamp(gap-1.5,0,2)*.3;
+  pointer.visible=state.started&&!state.over&&gap>2.8&&view!==2&&other===f&&state.hidden<=0;
+  if(pointer.visible){
+    const a=Math.atan2(other.x-me.x,other.z-me.z), x=me.x+Math.sin(a)*.65, z=me.z+Math.cos(a)*.65;
+    pointer.position.set(x,gh(x,z)+.14,z); pointer.rotation.y=a; pointer.scale.setScalar(1+.15*Math.sin(time.value*8));
+  }
+  veil.material.opacity=dark; veil.visible=dark>0;
   focusA.value.set(r.x,.3,r.z); focusB.value.set(f.x,.3,f.z);
   if(inVR){
     // the headset owns the view: we only move the rig, and never turn it smoothly
@@ -1306,12 +1352,13 @@ function updateCamera(dt,input){
     if(!vrBase&&++vrFrames>15&&head.y>.5) vrBase=head.y;
     const sx=Math.sin(camYaw), cz=Math.cos(camYaw);
     let tx,tz,eye;
-    if(view===0){camDist=THREE.MathUtils.damp(camDist,fitDistance(mid,camYaw,.65,9),2.5,dt); tx=mid.x-sx*camDist; tz=mid.z-cz*camDist; eye=VR_EYE;}
+    if(view===0){camDist=THREE.MathUtils.damp(camDist,wantDist-.1,1,dt); tx=mid.x-sx*camDist; tz=mid.z-cz*camDist; eye=VR_EYE;}
     else{const back=view===2?-.2:1.5; tx=me.x-sx*back; tz=me.z-cz*back; eye=view===2?eyeH+me.y+gh(me.x,me.z):1.05;}
     const offset=new V3(head.x,0,head.z).applyAxisAngle(new V3(0,1,0),camYaw+Math.PI);
-    rig.position.lerp(look.set(tx-offset.x,eye-(vrBase??head.y),tz-offset.z),1-Math.exp(-dt*(view===2?20:3.5)));
+    rig.position.lerp(look.set(tx-offset.x,eye-(vrBase??head.y),tz-offset.z),cutNow?1:1-Math.exp(-dt*(view===2?20:5)));
     rig.position.y=Math.max(rig.position.y,.3-head.y); // eyes can never go under the ground
     rig.rotation.y=camYaw+Math.PI;
+    veil.position.copy(head).applyAxisAngle(new V3(0,1,0),rig.rotation.y).add(rig.position);
     return;
   }
   vrBase=null; vrFrames=0; rig.position.set(0,0,0); rig.rotation.set(0,0,0);
@@ -1319,20 +1366,17 @@ function updateCamera(dt,input){
   const sx=Math.sin(camYaw), cz=Math.cos(camYaw);
   if(view===2){
     camPos.set(me.x+sx*.2,eyeH+me.y+gh(me.x,me.z),me.z+cz*.2); camera.position.copy(camPos);
-    camera.lookAt(me.x+sx*3,eyeH-.05+me.y+gh(me.x,me.z),me.z+cz*3); return;
+    veil.position.copy(camPos); camera.lookAt(me.x+sx*3,eyeH-.05+me.y+gh(me.x,me.z),me.z+cz*3); return;
   }
   if(view===1){
     camPos.lerp(look.set(me.x-sx*1.6,.9,me.z-cz*1.6),1-Math.exp(-dt*8)); aim.set(me.x,.22,me.z);
   }else{
-    const tanV=Math.tan(camera.fov*Math.PI/360);
-    const want=fitDistance(mid,camYaw,tanV*camera.aspect*.75,tanV*.68);
-    camDist=THREE.MathUtils.damp(camDist,want,want>camDist?6:2,dt); // back off quickly, close in gently
-    camPos.x=THREE.MathUtils.damp(camPos.x,mid.x-sx*camDist,6,dt);
-    camPos.z=THREE.MathUtils.damp(camPos.z,mid.z-cz*camDist,6,dt);
-    camPos.y=CAM_H;
-    aim.lerp(mid,1-Math.exp(-dt*9)); aim.y=mid.y;
+    camDist=THREE.MathUtils.damp(camDist,wantDist,1,dt); // drift gently, never zoom quickly
+    const k=cutNow?1:1-Math.exp(-dt*7);
+    aim.x+=(mid.x-aim.x)*k; aim.z+=(mid.z-aim.z)*k; aim.y=mid.y;
+    camPos.set(aim.x-sx*camDist,CAM_H,aim.z-cz*camDist);
   }
-  camera.position.copy(camPos); camera.lookAt(aim);
+  camera.position.copy(camPos); veil.position.copy(camPos); camera.lookAt(aim);
 }
 
 /* ---------- messages ---------- */
@@ -1348,7 +1392,7 @@ function messages(){
     ?`${'\u2764'.repeat(Math.max(state.lives,0))}  Carrots ${Math.min(state.got,GOAL)}/${GOAL}${state.combo>1?' x'+Math.min(state.combo,5):''}  Safe babies ${safeCount()}/${babies.length}  Sunset ${secs}s`
     :`Catches ${state.caughtCount%CATCHES}/${CATCHES}  Time ${secs}s`;
   const second=`Level ${state.level} ${PLACES[state.theme]}${state.sky==='rain'?' (rain)':state.sky==='fog'?' (fog)':''}  Score ${state.score}  Best ${best}`;
-  const power=state.boost>0?`SUPER SPEED ${Math.ceil(state.boost)}s`:state.invisible>0?`INVISIBLE ${Math.ceil(state.invisible)}s`:'';
+  const power=state.shield&&state.boost<=0&&state.invisible<=0?'CLOVER SHIELD':state.boost>0?`SUPER SPEED ${Math.ceil(state.boost)}s`:state.invisible>0?`INVISIBLE ${Math.ceil(state.invisible)}s`:'';
   let mid='', sub='';
   if(state.over){mid='GAME OVER\n'+state.why+': '+state.score+' points';sub=inVR?'A: continue level '+state.level+'    B: new game':'Continue level '+state.level+', or start a new game?';}
   else if(!state.started){
@@ -1466,33 +1510,8 @@ function updateBirds(dt){
   }
 }
 
-/* ---------- angry goose, hawk and weather ---------- */
+/* ---------- angry goose and weather ---------- */
 const goose=waterfowl.find(b=>b.kind==='goose');
-const hawk=new THREE.Group(), hawkWings=[];
-const hawkShadow=new THREE.Group(), bushRings=[];
-{
-  const brown=new THREE.MeshStandardMaterial({color:0x6b4a2c,roughness:.8,side:THREE.DoubleSide});
-  const dark=new THREE.MeshStandardMaterial({color:0x3a2817,roughness:.8,side:THREE.DoubleSide});
-  const pale=new THREE.MeshStandardMaterial({color:0xd9c3a0,roughness:.8});
-  const blob=(mat,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);hawk.add(m);return m;};
-  blob(brown,0,0,0,.11,.09,.24); blob(pale,0,-.035,.04,.085,.065,.16); blob(brown,0,.05,.24,.07,.065,.075);
-  const beak=new THREE.Mesh(new THREE.ConeGeometry(.025,.07,8),new THREE.MeshStandardMaterial({color:0xf2b705}));beak.position.set(0,.035,.33);beak.rotation.x=Math.PI/2+.4;hawk.add(beak);
-  const flat=(pts)=>{const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(Math.PI/2);return g;};
-  const WING=[[0,.12],[.35,.13],[.72,.02],[.66,-.04],[.74,-.08],[.6,-.1],[.64,-.15],[.3,-.13],[0,-.11]];
-  for(const x of [-1,1]){
-    const g=flat(WING.map(p=>[p[0]*x,p[1]])), w=new THREE.Mesh(g,brown); w.position.x=x*.07; hawk.add(w); hawkWings.push(w);
-    const tip=new THREE.Mesh(flat([[.45*x,.08],[.72*x,.02],[.74*x,-.08],[.45*x,-.08]]),dark); tip.position.y=.004; w.add(tip);
-  }
-  const tail=new THREE.Mesh(flat([[-.05,-.18],[.05,-.18],[.14,-.42],[0,-.46],[-.14,-.42]]),dark);hawk.add(tail);
-  hawk.scale.setScalar(1.15); hawk.visible=false; scene.add(hawk);
-  const shade=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide});
-  for(const pts of [WING,WING.map(p=>[-p[0],p[1]]),[[-.09,.3],[.09,.3],[.14,-.42],[-.14,-.42]]]) hawkShadow.add(new THREE.Mesh(flat(pts),shade));
-  hawkShadow.scale.setScalar(1.25); hawkShadow.visible=false; scene.add(hawkShadow);
-  for(const b of bushes){
-    const m=new THREE.Mesh(new THREE.RingGeometry(b.r+.32,b.r+.42,32),new THREE.MeshBasicMaterial({color:0x8dff6a,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));
-    m.rotation.x=-Math.PI/2; m.position.set(b.x,gh(b.x,b.z)+.09,b.z); m.visible=false; scene.add(m); bushRings.push(m);
-  }
-}
 const rain=(()=>{
   const n=700, a=new Float32Array(n*6);
   for(let i=0;i<n;i++){const x=(Math.random()-.5)*18,y=Math.random()*5,z=(Math.random()-.5)*18; a.set([x,y,z,x+.05,y+.38,z],i*6);}
@@ -1552,59 +1571,14 @@ function updateGoose(dt,live){
   g.wings[0].rotation.z=-flap; g.wings[1].rotation.z=flap; g.ripple.visible=onWater;
   if(g.busy==='return'&&l<.15){g.busy=null; g.ripple.visible=true;}
 }
-const underBush=o=>bushes.some(b=>Math.hypot(o.x-b.x,o.z-b.z)<b.r+.55);
-// a follower huddles with its parent, so the rabbit's cover counts for it too
-const covered=b=>underBush(b)||(b.mode==='follow'&&underBush(state.r));
-function endHawk(wait){state.hawk=null; state.hawkWait=wait; hawk.visible=hawkShadow.visible=false; bushRings.forEach(m=>m.visible=false);}
-function callHawk(){
-  if(!babies.some(loose)) return false;
-  state.hawk={t:0,phase:'circle',a:Math.random()*TAU,cx:state.r.x,cz:state.r.z};
-  flash('HAWK! Get your babies to a bush or a burrow',2.8);
-  tone(2300,1300,.7,'sawtooth',.1); return true;
-}
-function updateHawk(dt,live){
-  const h=state.hawk;
-  if(!h){
-    if(live&&role==='rabbit'&&state.head<=0){state.hawkWait-=dt; if(state.hawkWait<=0&&!callHawk()) state.hawkWait=5;}
-    return;
-  }
-  if(!live){endHawk(20);return;}
-  h.t+=dt;
-  const out=babies.filter(loose), open=out.filter(b=>!covered(b));
-  let x,y,z;
-  if(h.phase==='circle'){
-    h.a+=dt*1.7; h.cx=THREE.MathUtils.damp(h.cx,state.r.x,1.5,dt); h.cz=THREE.MathUtils.damp(h.cz,state.r.z,1.5,dt);
-    x=h.cx+Math.cos(h.a)*1.9; z=h.cz+Math.sin(h.a)*1.9; y=1.45;
-    if(h.t>9){
-      if(open.length){h.phase='dive'; h.target=open[0]; h.t=0; h.from=hawk.position.clone(); flash('The hawk is diving!',1.2); tone(2600,700,.9,'sawtooth',.13);}
-      else{h.phase='leave'; h.t=0; h.from=hawk.position.clone(); const pts=150*state.level; state.score+=pts; flash('Babies safe from the hawk! +'+pts,2.2); sfx.level();}
-    }
-  }else if(h.phase==='dive'){
-    const b=h.target, k=Math.min(h.t/1.4,1);
-    x=h.from.x+(b.x-h.from.x)*k; z=h.from.z+(b.z-h.from.z)*k; y=h.from.y+(gh(b.x,b.z)+.2-h.from.y)*k*k;
-    if(k>=1){
-      if(loose(b)&&!covered(b)) eaten(b,'hawk'); else flash('The hawk missed!',1.8);
-      h.phase='leave'; h.t=0; h.from=new V3(x,y,z);
-    }
-  }else{
-    x=h.from.x+h.t*2.5; z=h.from.z-h.t*2.5; y=h.from.y+h.t*2.2;
-    if(h.t>2){endHawk(30+Math.random()*15);return;}
-  }
-  const dx=x-hawk.position.x, dz=z-hawk.position.z;
-  hawk.visible=true; hawk.position.set(x,y,z); if(Math.hypot(dx,dz)>1e-4) hawk.rotation.y=Math.atan2(dx,dz);
-  const flap=h.phase==='dive'?.6:Math.sin(time.value*(h.phase==='leave'?12:5))*.35;
-  hawkWings[0].rotation.z=-flap; hawkWings[1].rotation.z=flap;
-  hawkShadow.visible=h.phase!=='leave'; hawkShadow.position.set(x,gh(x,z)+.11,z); hawkShadow.rotation.y=hawk.rotation.y;
-  bushRings.forEach(m=>{m.visible=h.phase!=='leave'; m.material.opacity=.55+.35*Math.sin(time.value*7);});
-}
 function resetEvents(){
-  state.scared=0; state.gooseWait=4; endHawk(25); state.sky='clear'; state.lastSky='clear'; state.skyFor=22; state.wet=0;
+  state.scared=0; state.gooseWait=4; state.sky='clear'; state.lastSky='clear'; state.skyFor=22; state.wet=0;
   rain.visible=false;
   if(goose.busy){goose.busy=null; goose.x=POND.x+Math.cos(goose.at)*goose.orbit; goose.z=POND.z+Math.sin(goose.at)*goose.orbit; goose.ripple.visible=true;}
 }
 function updateEvents(dt){
   const live=state.started&&!state.over;
-  updateSky(dt,live); updateGoose(dt,live); updateHawk(dt,live);
+  updateSky(dt,live); updateGoose(dt,live);
 }
 
 /* ---------- loop ---------- */
@@ -1650,9 +1624,9 @@ try{
   quality(false); reset();
   const clock=new THREE.Clock();
   const frame=()=>{update(Math.min(clock.getDelta(),.05));renderer.render(scene,camera);};
-  window.game={state,update,reset,keys,begin,carrots,burrows,home,golden,mushroom,info:renderer.info,camera,
+  window.game={state,update,reset,keys,begin,carrots,burrows,home,golden,mushroom,powers,clover,lavenderItem,bell,berry,info:renderer.info,camera,
     render:()=>renderer.render(scene,camera),stop:()=>renderer.setAnimationLoop(null),press:()=>{jumpQueued=true;},
-    setYaw:v=>{camYaw=v;},setView:v=>{view=v;},changeRole,changePlace,renderer,babies,logs,changeColor,changeHat,continueGame,newGame,waterfowl,setSky,callHawk,bushes,setTotal:v=>{total=v;},getTotal:()=>total};
+    setYaw:v=>{camYaw=v;},setView:v=>{view=v;},changeRole,changePlace,renderer,babies,logs,changeColor,changeHat,continueGame,newGame,waterfowl,setSky,bushes,setTotal:v=>{total=v;},getTotal:()=>total};
   renderer.setAnimationLoop(frame);
 }catch(e){hud.textContent='Could not load: '+e.message;console.error(e);}
 </script></body></html>
