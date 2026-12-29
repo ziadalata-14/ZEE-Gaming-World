@@ -4,6 +4,8 @@
 <title>Rabbit Run</title>
 <style>
 body{margin:0;overflow:hidden;background:#8fbbe0;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#menu{position:fixed;bottom:232px;width:100%;display:none;justify-content:center;gap:10px}
+#menu button{font:700 16px system-ui;padding:12px 16px;border-radius:24px;border:0;background:#fffd;color:#234}
 #hud{white-space:pre-line;position:fixed;top:10px;left:10px;right:10px;color:#fff;text-shadow:0 1px 3px #000;font-size:15px;pointer-events:none}
 #big{position:fixed;top:28%;width:100%;text-align:center;color:#fff;font-size:34px;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none;white-space:pre-line;line-height:1.35}
 .touch{position:fixed;bottom:90px;border-radius:50%;background:#fff4;border:2px solid #fff8;display:none}
@@ -16,6 +18,7 @@ body{margin:0;overflow:hidden;background:#8fbbe0;font-family:system-ui,sans-seri
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <div id="hud">Loading...</div><div id="big"></div>
+<div id="menu"><button id="role">Play as: Rabbit</button><button id="place">Place: Meadow</button></div>
 <div id="stick" class="touch"><div id="knob"></div></div><div id="jump" class="touch">JUMP</div><div id="dash" class="touch">DASH</div><div id="view" class="touch">VIEW</div><div id="bar"><div id="fill"></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -40,12 +43,13 @@ const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xb9d3e6,22,75);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.03,300);
 const rig=new THREE.Group(); rig.add(camera); scene.add(rig);
-const time={value:0};
+const time={value:0}, snow={value:0};
+const bushes=[], flowerMeshes=[];
 const focusA={value:new V3()}, focusB={value:new V3()};
 
 /* ---------- light and sky ---------- */
 const SUN=new V3(.45,.7,.35).normalize();
-scene.add(new THREE.HemisphereLight(0xcfe6ff,0x52602f,1.5));
+const hemi=new THREE.HemisphereLight(0xcfe6ff,0x52602f,1.5); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffedc8,3);
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});
@@ -53,17 +57,17 @@ sun.shadow.bias=-.0004; sun.shadow.normalBias=.02;
 scene.add(sun,sun.target);
 
 const sky=new THREE.Mesh(new THREE.SphereGeometry(150,32,16),new THREE.ShaderMaterial({
-  side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{time,sunDir:{value:SUN}},
+  side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{time,sunDir:{value:SUN},top:{value:new THREE.Color(0x3373cc)},hor:{value:new THREE.Color(0xb8d4e8)},cloud:{value:.85}},
   vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float time;uniform vec3 sunDir;varying vec3 d;
+  fragmentShader:`uniform float time;uniform vec3 sunDir;uniform vec3 top;uniform vec3 hor;uniform float cloud;varying vec3 d;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
   void main(){vec3 v=normalize(d);float y=max(v.y,0.);
-    vec3 c=mix(vec3(.72,.83,.91),vec3(.20,.45,.80),pow(y,.6));
+    vec3 c=mix(hor,top,pow(y,.6));
     float s=max(dot(v,sunDir),0.);c+=vec3(1.,.85,.55)*(pow(s,600.)*3.+pow(s,8.)*.18);
     float cl=smoothstep(.48,.78,fbm(v.xz/(y+.18)*1.6+time*.004))*smoothstep(.02,.2,y);
-    c=mix(c,vec3(1.,.98,.95),cl*.85);gl_FragColor=vec4(c,1.);
+    c=mix(c,mix(hor,vec3(1.,.98,.95),min(cloud,1.)),cl*cloud);gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }`}));
 scene.add(sky);
@@ -203,6 +207,7 @@ for(const [x,z,a,len] of [[0,4,.15,2.6],[5,-2,1.35,2.2],[-4,-5,-.6,2.4],[7,7,2.2
     const a=rnd(TAU), r=i<20?rnd(4,13):rnd(14.5,19), x=Math.cos(a)*r, z=Math.sin(a)*r, s=rnd(.35,.7);
     if(Math.hypot(x-POND.x,z-POND.z)<POND.r+.6) continue;
     canopy(x,hill(x,z)+s*.45,z,s,s*.65,55,s*.55);
+    if(r<ARENA-1) bushes.push({x,z});
     if(r<ARENA) colliders.push({x,z,r:s*.6,h:9});
   }
   instanced(trunkGeo,barkMat,trunks);
@@ -251,8 +256,8 @@ let grass;
   for(let i=0;i<110;i++){const a=rnd(TAU),r=rnd(1,15),cx=Math.cos(a)*r,cz=Math.sin(a)*r,c=colours[i%4];
     if(Math.hypot(cx-POND.x,cz-POND.z)<POND.r+.8) continue;
     for(let j=0;j<6;j++){const it={x:cx+rnd(-.35,.35),y:0,z:cz+rnd(-.35,.35),s:rnd(.7,1.3)};stems.push(it);heads.push({...it,c});}}
-  instanced(stem,new THREE.MeshStandardMaterial({color:0x4d7a2a}),stems,false);
-  instanced(head,new THREE.MeshStandardMaterial({roughness:.7}),heads,false);
+  flowerMeshes.push(instanced(stem,new THREE.MeshStandardMaterial({color:0x4d7a2a}),stems,false),
+    instanced(head,new THREE.MeshStandardMaterial({roughness:.7}),heads,false));
 }
 
 /* ---------- butterflies ---------- */
@@ -265,6 +270,20 @@ const butterflies=[];
     butterflies.push({b,l,r,x:rnd(-8,8),z:rnd(-8,8),p:rnd(TAU)});
   }
 }
+
+/* ---------- snow cover ---------- */
+scene.traverse(o=>{
+  if(!o.isMesh||o===sky) return;
+  for(const m of [].concat(o.material)){
+    if(!m.isMeshStandardMaterial||m.userData.snowy||m.metalness>.2) continue;
+    m.userData.snowy=true;
+    const before=m.onBeforeCompile, key=m.customProgramCacheKey();
+    m.onBeforeCompile=(sh,r)=>{before.call(m,sh,r); sh.uniforms.snow=snow;
+      sh.fragmentShader='uniform float snow;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.66,.80)*(.55+1.5*dot(diffuseColor.rgb,vec3(.33))),snow*.8);');};
+    m.customProgramCacheKey=()=>'snow'+key;
+  }
+});
 
 /* ---------- animals with shell fur ---------- */
 function furMaterial(layer,density){
@@ -313,18 +332,28 @@ function blend(a,weights,dt){
 /* ---------- input ---------- */
 const keys={}; let jumpQueued=false, camYaw=0, view=0, dragging=null, touchDash=false, vrDash=false;
 const stickInput={x:0,y:0};
+let role='rabbit', place=0;                       // role: who you control; place: starting scenery
+const PLACES=['Meadow','Snow forest','Night'];
+const atMenu=()=>!state.started||(state.over&&state.overFor>.8);
+function changeRole(){ if(!atMenu()) return false; role=role==='rabbit'?'fox':'rabbit'; reset(); return true; }
+function changePlace(){ if(!atMenu()) return false; place=(place+1)%3; reset(); return true; }
 addEventListener('keydown',e=>{keys[e.code]=true;
-  if(e.code==='Space'){jumpQueued=true;e.preventDefault();begin();}
-  if(e.code==='KeyV') view=(view+1)%3;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat){jumpQueued=true;begin();}}
   if(e.code==='Enter') begin();
+  if(e.code==='KeyV') view=(view+1)%3;
+  if(e.code==='KeyF') changeRole();
+  if(e.code==='KeyP') changePlace();
+  if(e.code==='KeyM') muted=!muted;
   if(e.code==='KeyR'){reset();begin();}});
 addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('pointerdown',e=>{begin(); dragging={id:e.pointerId,x:e.clientX};});
 addEventListener('pointermove',e=>{if(dragging&&e.pointerId===dragging.id){camYaw-=(e.clientX-dragging.x)*.006;dragging.x=e.clientX;}});
 addEventListener('pointerup',e=>{if(dragging&&e.pointerId===dragging.id) dragging=null;});
+const $=id=>document.getElementById(id);
+$('role').addEventListener('click',changeRole); $('place').addEventListener('click',changePlace);
 if('ontouchstart' in window){
-  const stick=document.getElementById('stick'),knob=document.getElementById('knob'),jb=document.getElementById('jump');
-  stick.style.display=jb.style.display='block';
+  const stick=$('stick'),knob=$('knob'),jb=$('jump'),db=$('dash'),vb=$('view');
+  stick.style.display=jb.style.display=db.style.display=vb.style.display='block';
   const move=e=>{const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-60)/50,y=(e.clientY-r.top-60)/50;
     const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;} stickInput.x=x;stickInput.y=-y;knob.style.transform=`translate(${x*40}px,${y*40}px)`;};
   const stop=()=>{stickInput.x=stickInput.y=0;knob.style.transform='';};
@@ -332,13 +361,12 @@ if('ontouchstart' in window){
   stick.addEventListener('pointermove',e=>{if(stick.hasPointerCapture(e.pointerId)) move(e);});
   stick.addEventListener('pointerup',stop); stick.addEventListener('pointercancel',stop);
   jb.addEventListener('pointerdown',()=>{jumpQueued=true;begin();});
-  const db=document.getElementById('dash'), vb=document.getElementById('view'); db.style.display=vb.style.display='block';
   db.addEventListener('pointerdown',e=>{db.setPointerCapture(e.pointerId);touchDash=true;});
   for(const ev of ['pointerup','pointercancel']) db.addEventListener(ev,()=>touchDash=false);
   vb.addEventListener('pointerdown',()=>view=(view+1)%3);
 }
 const prevButtons={}; let snapReady=true;
-function readInput(dt){
+function readInput(){
   let x=stickInput.x,y=stickInput.y;
   x+=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   y+=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
@@ -349,36 +377,118 @@ function readInput(dt){
     const ax=gp.axes[2]||0, ay=gp.axes[3]||0;
     if(src.handedness==='left'){ if(Math.abs(ax)>.15) x+=ax; if(Math.abs(ay)>.15) y-=ay; }
     else { if(Math.abs(ax)>.7&&snapReady){camYaw-=Math.sign(ax)*Math.PI/6;snapReady=false;} if(Math.abs(ax)<.3) snapReady=true; }
-    const pressed=i=>gp.buttons[i]&&gp.buttons[i].pressed, was=prevButtons[src.handedness]||[];
-    const now=[0,4,5].map(pressed); if(pressed(1)) vrDash=true;
-    if((now[0]&&!was[0])||(now[1]&&!was[1])){jumpQueued=true;begin();}
-    if(now[2]&&!was[2]) view=(view+1)%3;
+    const pressed=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed), was=prevButtons[src.handedness]||[];
+    const now=[0,4,5,3].map(pressed); if(pressed(1)) vrDash=true;
+    const tap=i=>now[i]&&!was[i];
+    if(tap(0)||tap(1)){jumpQueued=true;begin();}
+    if(tap(2)&&!changeRole()) view=(view+1)%3;     // B / Y
+    if(tap(3)) changePlace();                       // stick click
     prevButtons[src.handedness]=now;
   }
   const l=Math.hypot(x,y); if(l>1){x/=l;y/=l;}
   return {x,y};
 }
 
-/* ---------- sound (synthesised, no files) ---------- */
-let audio=null;
-function tone(freq,end,dur,type='sine',vol=.18,delay=0){
-  if(!audio) return; const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
+/* ---------- sound and music, all synthesised ---------- */
+let audio=null, master=null, noise=null, windGain=null, muted=false;
+function initAudio(){
+  if(audio){ if(audio.state==='suspended') audio.resume(); return; }
+  try{
+    audio=new AudioContext(); master=audio.createGain(); master.connect(audio.destination);
+    noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
+    const d=noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const s=audio.createBufferSource(); s.buffer=noise; s.loop=true;
+    const f=audio.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420;
+    windGain=audio.createGain(); windGain.gain.value=.03; s.connect(f).connect(windGain).connect(master); s.start();
+  }catch(e){audio=null;}
+}
+function out(node,pan){ if(!pan) return node.connect(master); const p=audio.createStereoPanner(); p.pan.value=pan; node.connect(p).connect(master); }
+function tone(freq,end,dur,type='sine',vol=.18,delay=0,pan=0){
+  if(!audio||audio.state!=='running') return; const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
   o.type=type; o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(end,t+dur);
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t+dur);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  o.connect(g); out(g,pan); o.start(t); o.stop(t+dur+.02);
+}
+function hiss(freq,dur,vol,delay=0,pan=0){
+  if(!audio||audio.state!=='running') return; const t=audio.currentTime+delay,s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+  s.buffer=noise; f.type='bandpass'; f.frequency.value=freq; f.Q.value=1.4;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  s.connect(f).connect(g); out(g,pan); s.start(t,Math.random()); s.stop(t+dur);
 }
 const sfx={
   jump:()=>tone(260,620,.16,'sine',.12),
   carrot:()=>{tone(660,660,.09,'triangle');tone(990,990,.14,'triangle',.18,.08);},
-  level:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,'triangle',.18,i*.11)),
+  power:()=>[440,587,880,1175].forEach((f,i)=>tone(f,f*1.02,.14,'square',.07,i*.06)),
+  level:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.18,'triangle',.18,i*.11)),
   caught:()=>tone(420,70,.6,'sawtooth',.14),
-  pounce:()=>tone(180,90,.25,'square',.08),
+  pounce:p=>{hiss(600,.3,.25,0,p);tone(180,90,.25,'square',.08,0,p);},
   hide:()=>tone(300,120,.3,'sine',.15),
-  dash:()=>tone(200,900,.22,'triangle',.07)
+  dash:()=>hiss(1500,.3,.18),
+  sniff:p=>{hiss(2400,.08,.16,0,p);hiss(2400,.1,.16,.16,p);}
 };
+// where something is, relative to your head: left/right and loudness
+const hearPos=new V3(), hearDir=new V3();
+function hear(x,z){
+  camera.getWorldPosition(hearPos); camera.getWorldDirection(hearDir);
+  const dx=x-hearPos.x,dz=z-hearPos.z,d=Math.hypot(dx,dz)||1, fl=Math.hypot(hearDir.x,hearDir.z)||1;
+  return {pan:THREE.MathUtils.clamp((-hearDir.z*dx+hearDir.x*dz)/fl/d,-1,1), gain:1/(1+d*.35)};
+}
+const snd={beat:0,next:0,bird:2,foxStep:0,rabbitStep:0,breath:0};
+const SCALES=[[220,261.6,293.7,329.6,392,440],[246.9,293.7,329.6,370,440,493.9],[196,233.1,261.6,293.7,349.2,392]];
+function soundscape(dt){
+  if(!audio) return;
+  master.gain.value=muted?0:1;
+  if(audio.state!=='running') return;
+  const r=state.r,f=state.f,gap=Math.hypot(r.x-f.x,r.z-f.z);
+  const playing=state.started&&!state.over;
+  const danger=playing&&state.head<=0?THREE.MathUtils.clamp((4.5-gap)/3.5,0,1):0;
+  windGain.gain.value=state.theme===1?.07:.03;
+  // music: speeds up and adds drums as the two get close
+  const step=60/(88+danger*84)/2;
+  if(snd.next<audio.currentTime) snd.next=audio.currentTime+.05;
+  while(playing&&snd.next<audio.currentTime+.12){
+    const at=snd.next-audio.currentTime, scale=SCALES[state.theme], b=snd.beat++;
+    if(b%4===0) tone(scale[[0,0,3,2][(b>>3)%4]]/2,scale[[0,0,3,2][(b>>3)%4]]/2,step*3.2,'triangle',.09,at);
+    if([1,0,1,1,0,1,0,1][b%8]||danger>.6) tone(scale[(b*5+(b>>4))%6]*(danger>.5?2:1),scale[(b*5+(b>>4))%6]*(danger>.5?2:1),step*.9,'sine',.045+danger*.02,at);
+    if(danger>.35&&b%2===0) tone(95,45,.12,'sine',.12*danger,at);
+    if(danger>.7) hiss(6000,.04,.05,at);
+    snd.next+=step;
+  }
+  snd.bird-=dt;
+  if(snd.bird<=0){
+    snd.bird=1.5+Math.random()*4; const pan=Math.random()*1.6-.8;
+    if(state.theme===0){const f0=2200+Math.random()*1600;for(let i=0;i<2+Math.random()*3;i++) tone(f0,f0*(1.15+Math.random()*.2),.08,'sine',.035,i*.11,pan);}
+    else if(state.theme===2){tone(410,390,.35,'sine',.07,0,pan);tone(390,360,.5,'sine',.07,.5,pan);} // owl
+  }
+  if(state.theme===2&&Math.random()<dt*3) for(let i=0;i<3;i++) tone(4300,4300,.03,'sine',.012,i*.05,Math.random()*2-1); // crickets
+  snd.rabbitStep-=dt;
+  if(r.speed>.4&&r.y===0&&state.hidden<=0&&snd.rabbitStep<=0){snd.rabbitStep=Math.max(.2,.75-r.speed*.13);const h=hear(r.x,r.z);hiss(state.theme===1?1800:340,.09,.3*h.gain,0,h.pan);}
+  snd.foxStep-=dt;
+  if(f.speed>.25&&f.jump<0&&snd.foxStep<=0){snd.foxStep=Math.max(.11,.4-f.speed*.085);const h=hear(f.x,f.z);hiss(state.theme===1?1300:230,.07,.34*h.gain,0,h.pan);}
+  snd.breath-=dt;
+  if(danger>.45&&snd.breath<=0){snd.breath=.55-danger*.2;const h=hear(f.x,f.z);hiss(900,.16,.3*h.gain*danger,0,h.pan);}
+}
 
-/* ---------- carrots, burrows, sparkles ---------- */
-const carrots=[];
+/* ---------- carrots, power-ups, burrows, home, sparkles ---------- */
+const orange=new THREE.MeshStandardMaterial({color:0xff7a14,emissive:0x7a2c00,roughness:.6});
+const green=new THREE.MeshStandardMaterial({color:0x52b52c,emissive:0x1d4a0c});
+const gold=new THREE.MeshStandardMaterial({color:0xffd21f,emissive:0xa87800,metalness:.5,roughness:.25});
+const carrotBody=new THREE.ConeGeometry(.055,.24,10); carrotBody.rotateX(Math.PI);
+const carrotLeaf=new THREE.ConeGeometry(.018,.13,6); carrotLeaf.translate(0,.06,0);
+function makeItem(build,ringColor){
+  const g=new THREE.Group(), c=new THREE.Group(); build(c); c.position.y=.24;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.2,.26,28),new THREE.MeshBasicMaterial({color:ringColor,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2; ring.position.y=.04; g.add(c,ring); g.userData.c=c; scene.add(g); return g;
+}
+const carrotShape=mat=>c=>{c.add(new THREE.Mesh(carrotBody,mat));for(const k of [-1,0,1]){const l=new THREE.Mesh(carrotLeaf,green);l.position.y=.11;l.rotation.z=k*.45;c.add(l);}};
+const carrots=[0,1,2,3,4].map(()=>makeItem(carrotShape(orange),0xffe45a));
+const golden=makeItem(c=>{carrotShape(gold)(c);c.scale.setScalar(1.35);},0xffd21f);
+const mushroom=makeItem(c=>{
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.13,10),new THREE.MeshStandardMaterial({color:0xf4ead8}));
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.11,16,10,0,TAU,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x9b4dff,emissive:0x4a168a}));
+  cap.position.y=.055;
+  for(let i=0;i<6;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.015,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));const a=i*1.05;d.position.set(Math.cos(a)*.075,.135,Math.sin(a)*.075);c.add(d);}
+  c.add(stem,cap);},0xb980ff);
 function freeSpot(minFromRabbit){
   for(let n=0;n<200;n++){
     const a=Math.random()*TAU,r=2+Math.random()*9,x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -387,20 +497,8 @@ function freeSpot(minFromRabbit){
   }
   return [0,2];
 }
-{
-  const body=new THREE.ConeGeometry(.055,.24,10); body.rotateX(Math.PI);
-  const leaf=new THREE.ConeGeometry(.018,.13,6); leaf.translate(0,.06,0);
-  const orange=new THREE.MeshStandardMaterial({color:0xff7a14,emissive:0x7a2c00,roughness:.6});
-  const green=new THREE.MeshStandardMaterial({color:0x52b52c,emissive:0x1d4a0c});
-  const ringMat=new THREE.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:.65,side:THREE.DoubleSide,depthWrite:false});
-  for(let i=0;i<5;i++){
-    const g=new THREE.Group(), c=new THREE.Group(); c.add(new THREE.Mesh(body,orange));
-    for(const k of [-1,0,1]){const l=new THREE.Mesh(leaf,green);l.position.y=.11;l.rotation.z=k*.45;c.add(l);}
-    c.position.y=.24; const ring=new THREE.Mesh(new THREE.RingGeometry(.2,.26,28),ringMat);
-    ring.rotation.x=-Math.PI/2; ring.position.y=.03; g.add(c,ring); g.userData.c=c; scene.add(g); carrots.push(g);
-  }
-}
-function moveCarrot(g,min){const [x,z]=freeSpot(min);g.position.set(x,0,z);}
+const stow=g=>{g.visible=false;g.position.set(99,0,99);};
+function put(g,min){const [x,z]=freeSpot(min);g.position.set(x,0,z);g.visible=true;}
 const burrows=[[-3,1.5],[6,3.5],[1,-7]].map(([x,z])=>{
   const g=new THREE.Group();
   const hole=new THREE.Mesh(new THREE.CircleGeometry(.26,24),new THREE.MeshBasicMaterial({color:0x0c0704}));
@@ -409,8 +507,19 @@ const burrows=[[-3,1.5],[6,3.5],[1,-7]].map(([x,z])=>{
   mound.rotation.x=-Math.PI/2; mound.position.y=.02; mound.receiveShadow=mound.castShadow=true;
   g.add(hole,mound); g.position.set(x,0,z); scene.add(g);
   for(let i=colliders.length-1;i>=0;i--) if(Math.hypot(colliders[i].x-x,colliders[i].z-z)<colliders[i].r+.45) colliders.splice(i,1);
-  return {g,x,z,mound,cool:0};
+  return {g,x,z,cool:0};
 });
+const home=new THREE.Group();
+{
+  const wood=new THREE.MeshStandardMaterial({color:0x8a5a30,roughness:1});
+  for(const x of [-.34,.34]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.55,8),wood);p.position.set(x,.27,0);p.castShadow=true;home.add(p);}
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(.58,.36,4),new THREE.MeshStandardMaterial({color:0xc4452f}));
+  roof.position.y=.72; roof.rotation.y=Math.PI/4; roof.castShadow=true; home.add(roof);
+  const door=new THREE.Mesh(new THREE.CircleGeometry(.26,20),new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.8,side:THREE.DoubleSide}));
+  door.position.y=.24; home.add(door);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,7,20,1,true),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  beam.position.y=3.5; home.add(beam); scene.add(home);
+}
 const bits=[];
 {
   const geo=new THREE.OctahedronGeometry(.022);
@@ -422,24 +531,76 @@ function burst(x,y,z,color,n){
     b.v.set(Math.random()-.5,Math.random()*.9+.3,Math.random()-.5).multiplyScalar(1.8);}
 }
 
-/* ---------- game ---------- */
+/* ---------- places: meadow, snow, night ---------- */
+function flakes(count,color,size,additive){
+  const a=new Float32Array(count*3); for(let i=0;i<count;i++){a[i*3]=(Math.random()-.5)*24;a[i*3+1]=Math.random()*5;a[i*3+2]=(Math.random()-.5)*24;}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(a,3));
+  const dot=tex(64,(c,s)=>{const gr=c.createRadialGradient(32,32,0,32,32,30);gr.addColorStop(0,'#fff');gr.addColorStop(.4,'#fffc');gr.addColorStop(1,'#fff0');c.fillStyle=gr;c.fillRect(0,0,s,s);});
+  const p=new THREE.Points(g,new THREE.PointsMaterial({map:dot,color,size,transparent:true,depthWrite:false,blending:additive?THREE.AdditiveBlending:THREE.NormalBlending}));
+  p.frustumCulled=false; p.visible=false; scene.add(p); return p;
+}
+const snowfall=flakes(900,0xffffff,.05,false), fireflies=flakes(130,0xd8ff6a,.09,true);
+const THEMES=[
+  {top:0x3373cc,hor:0xb8d4e8,fog:0xb9d3e6,sun:0xffedc8,sunI:3,hemiI:1.5,hemi:0xcfe6ff,ground:0x52602f,cloud:.85,snow:0},
+  {top:0x7f9cc0,hor:0xdfe7ef,fog:0xd5e0ea,sun:0xfff0e0,sunI:1.6,hemiI:1.05,hemi:0xdfeaff,ground:0x8a92a0,cloud:1,snow:1},
+  {top:0x050a20,hor:0x1d2c52,fog:0x1b2a4c,sun:0xb4ccff,sunI:2.2,hemiI:1.6,hemi:0x5a78c0,ground:0x141c2a,cloud:.12,snow:0}];
+const dusk={top:new THREE.Color(0x4a4a8c),hor:new THREE.Color(0xff9a58),fog:new THREE.Color(0xd89a80),sun:new THREE.Color(0xff8a3a)};
+function applyPlace(late){
+  const t=THEMES[state.theme], k=state.theme===2?0:late;
+  sky.material.uniforms.top.value.set(t.top).lerp(dusk.top,k);
+  sky.material.uniforms.hor.value.set(t.hor).lerp(dusk.hor,k);
+  sky.material.uniforms.cloud.value=t.cloud;
+  scene.fog.color.set(t.fog).lerp(dusk.fog,k*.7);
+  sun.color.set(t.sun).lerp(dusk.sun,k); sun.intensity=t.sunI*(1-k*.25);
+  hemi.intensity=t.hemiI*(1-k*.25); hemi.color.set(t.hemi); hemi.groundColor.set(t.ground);
+  snow.value=t.snow;
+  snowfall.visible=state.theme===1; fireflies.visible=state.theme===2;
+  const bloom=state.theme===0; flowerMeshes.forEach(m=>m.visible=state.theme!==1); butterflies.forEach(b=>b.b.visible=bloom);
+}
+function weather(dt){
+  const who=role==='fox'?state.f:state.r;
+  if(snowfall.visible){
+    const p=snowfall.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.55; if(y<0) y+=5; p.setY(i,y); p.setX(i,p.getX(i)+Math.sin(time.value+i)*dt*.12);}
+    p.needsUpdate=true; snowfall.position.set(who.x,0,who.z);
+  }
+  if(fireflies.visible){
+    const p=fireflies.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){p.setY(i,.15+((i%9)/9)*1.3+Math.sin(time.value*.9+i*3)*.12);p.setX(i,p.getX(i)+Math.sin(time.value*.6+i)*dt*.2);p.setZ(i,p.getZ(i)+Math.cos(time.value*.5+i*2)*dt*.2);}
+    p.needsUpdate=true; fireflies.material.opacity=.7+.3*Math.sin(time.value*3);
+  }
+}
+
+/* ---------- game state ---------- */
+const GOAL=10, SUNSET=120, CATCHES=3;
 let fox,rabbit,best=0;
-try{best=+localStorage.getItem('rabbitRunScore')||0;}catch(e){}
 const state={started:false};
+const bestKey=()=>'rabbitRunBest_'+role;
+const flash=(text,secs=1.6)=>{state.flash=text;state.flashFor=secs;};
 function reset(){
-  Object.assign(state,{started:false,t:0,head:3,over:false,overFor:0,score:0,got:0,level:1,lives:3,safe:0,hidden:0,stamina:1,dashing:false,flash:'',flashFor:0,
+  Object.assign(state,{started:false,t:0,head:3,over:false,overFor:0,why:'',score:0,got:0,level:1,lives:3,safe:0,hidden:0,boost:0,invisible:0,
+    stamina:1,dashing:false,flash:'',flashFor:0,theme:place,clock:role==='fox'?90:SUNSET,homeOpen:false,powerIn:8,caughtCount:0,
+    mode:'chase',modeFor:0,spot:null,lurkWait:8,seen:{x:0,z:0},tunnel:null,
     r:{x:0,z:0,y:0,vy:0,dir:0,speed:0,phase:0},
     f:{x:0,z:-4,y:0,dir:0,speed:0,jump:-1,dur:1,height:0,cool:0}});
   camYaw=0; jumpQueued=false;
-  burrows.forEach(b=>b.cool=0); carrots.forEach(c=>c.position.set(99,0,99)); carrots.forEach(c=>moveCarrot(c,2));
+  try{best=+localStorage.getItem(bestKey())||0;}catch(e){best=0;}
+  burrows.forEach(b=>b.cool=0); carrots.forEach(stow); carrots.forEach(c=>put(c,2)); stow(golden); stow(mushroom); home.visible=false;
 }
 function begin(){
-  try{audio=audio||new AudioContext(); if(audio.state==='suspended') audio.resume();}catch(e){}
+  initAudio();
   if(state.over){ if(state.overFor<.8) return; reset(); }
   state.started=true;
 }
-const flash=(text,secs=1.6)=>{state.flash=text;state.flashFor=secs;};
-reset();
+function gameOver(why){
+  state.over=true; state.why=why;
+  if(state.score>best){best=state.score;try{localStorage.setItem(bestKey(),best);}catch(e){}}
+}
+function nextLevel(){
+  state.level++; state.theme=(state.theme+1)%3; state.got=0; state.homeOpen=false; home.visible=false;
+  state.clock=role==='fox'?90:SUNSET; state.safe=2.5; sfx.level();
+  flash('Level '+state.level+': '+PLACES[state.theme],2.5);
+}
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function collide(o,radius,y){
   for(const c of colliders){
@@ -449,22 +610,21 @@ function collide(o,radius,y){
   }
   const r=Math.hypot(o.x,o.z); if(r>ARENA){o.x*=ARENA/r;o.z*=ARENA/r;}
 }
-function updateRabbit(dt,input){
-  const r=state.r;
+function stickToWorld(input){
   let yaw=camYaw;
   if(renderer.xr.isPresenting){const v=camera.getWorldDirection(new V3()); yaw=Math.atan2(v.x,v.z);} // move where you look
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
-  const mx=fx*input.y-fz*input.x, mz=fz*input.y+fx*input.x, mag=Math.hypot(mx,mz);
-  const frozen=state.over||!state.started||state.hidden>0;
-  const wantDash=(keys.ShiftLeft||keys.ShiftRight||touchDash||vrDash)&&mag>.1&&!frozen;
-  if(wantDash&&!state.dashing&&state.stamina>.25){state.dashing=true;sfx.dash();}
-  if(!wantDash||state.stamina<=0) state.dashing=false;
-  state.stamina=THREE.MathUtils.clamp(state.stamina+dt*(state.dashing?-.55:.16),0,1);
-  r.speed=THREE.MathUtils.damp(r.speed,frozen?0:mag*(state.dashing?4.3:3),9,dt);
-  if(state.dashing&&Math.random()<dt*25) burst(r.x,.05,r.z,0xc9b58a,1);
-  if(mag>.1&&!frozen) r.dir+=wrap(Math.atan2(mx,mz)-r.dir)*Math.min(1,dt*12);
-  if(jumpQueued&&r.y<=0&&!frozen){r.vy=2.7;r.phase=.12;sfx.jump();}
-  jumpQueued=false;
+  return {x:fx*input.y-fz*input.x, z:fz*input.y+fx*input.x, mag:Math.hypot(input.x,input.y)};
+}
+function dashControl(dt,mag,frozen){
+  const want=(keys.ShiftLeft||keys.ShiftRight||touchDash||vrDash)&&mag>.1&&!frozen;
+  if(want&&!state.dashing&&state.stamina>.25){state.dashing=true;sfx.dash();}
+  if(!want||state.stamina<=0) state.dashing=false;
+  state.stamina=THREE.MathUtils.clamp(state.stamina+dt*(state.dashing?-.5:.16),0,1);
+}
+// shared physics
+function moveRabbit(dt){
+  const r=state.r;
   r.vy-=9.8*dt; r.y=Math.max(0,r.y+r.vy*dt); if(r.y===0&&r.vy<0) r.vy=0;
   r.x+=Math.sin(r.dir)*r.speed*dt; r.z+=Math.cos(r.dir)*r.speed*dt;
   collide(r,.14,r.y);
@@ -476,39 +636,14 @@ function updateRabbit(dt,input){
   rabbit.root.position.set(r.x,r.y,r.z);
   rabbit.root.rotation.set(THREE.MathUtils.clamp(-r.vy*.09,-.3,.3)*(r.y>0?1:0),r.dir,0);
 }
-function updateFox(dt){
-  const f=state.f, r=state.r;
-  const dx=r.x-f.x, dz=r.z-f.z, dist=Math.hypot(dx,dz);
-  let want=Math.atan2(dx,dz);
-  const lost=state.hidden>0;
-  if(lost) want=Math.atan2(-f.x,-f.z)+Math.sin(state.t*1.7)*1.4; // sniffing around
-  if(f.jump<0){
-    let target=state.head>0?.35:2.25+state.level*.13;
-    if(dist>4.5) target+=Math.min((dist-4.5)*.45,1.6); // never lets you get far out of sight
-    if(lost) target=.6; if(state.safe>0) target=.5;
-    if(!state.started) target=0;
-    if(state.over) target=0;
-    f.speed=THREE.MathUtils.damp(f.speed,target,state.over?6:2.2,dt);
-    // steer around tall things, jump low ones
-    f.cool-=dt;
-    for(const c of colliders){
-      const ox=c.x-f.x,oz=c.z-f.z,d=Math.hypot(ox,oz)-c.r;
-      if(d>.9) continue;
-      const off=wrap(Math.atan2(ox,oz)-f.dir);
-      if(Math.abs(off)>.9) continue;
-      if(c.h>1&&d<.8) want=f.dir-Math.sign(off||1)*1.2;
-      else if(c.h<=1&&d<.55&&f.speed>1.2&&f.cool<=0){startJump(.55,c.h+.18);break;}
-    }
-    // pounce when close
-    if(!state.over&&!lost&&state.safe<=0&&state.head<=0&&dist<1.3&&dist>.6&&f.cool<=0&&Math.abs(wrap(want-f.dir))<.35){startJump(.5,.28);f.speed=2.8+state.level*.15;f.cool=2;sfx.pounce();}
-    if(!state.over) f.dir+=THREE.MathUtils.clamp(wrap(want-f.dir),-2.6*dt,2.6*dt);
-  }
-  let pitch=0;
+function startJump(dur,height){const f=state.f;f.jump=0;f.dur=dur;f.height=height;}
+function moveFox(dt,crouch){
+  const f=state.f; let pitch=0;
   if(f.jump>=0){
     f.jump+=dt/f.dur; const u=Math.min(f.jump,1);
     f.y=Math.sin(Math.PI*u)*f.height; pitch=-Math.cos(Math.PI*u)*.28*Math.sin(Math.PI*Math.min(u*1.2,1));
     fox.act.Jump.time=u*.999; fox.act.Jump.timeScale=0;
-    if(u>=1){f.jump=-1;f.y=0;f.cool=.9;}
+    if(u>=1){f.jump=-1;f.y=0;f.cool=Math.max(f.cool,.5);}
   }
   f.x+=Math.sin(f.dir)*f.speed*dt; f.z+=Math.cos(f.dir)*f.speed*dt;
   collide(f,.22,f.y);
@@ -516,72 +651,244 @@ function updateFox(dt){
   else if(f.speed>1.1){blend(fox,{Run:1},dt);fox.act.Run.timeScale=f.speed/1.6;}
   else if(f.speed>.08){blend(fox,{Walk:1},dt);fox.act.Walk.timeScale=f.speed/.37;}
   else blend(fox,{Idle:1},dt);
-  fox.root.position.set(f.x,f.y,f.z); fox.root.rotation.set(pitch,f.dir,0);
-  // caught when the fox's nose reaches the rabbit
-  const nx=f.x+Math.sin(f.dir)*.34, nz=f.z+Math.cos(f.dir)*.34;
-  if(!state.over&&state.head<=0&&!lost&&state.safe<=0&&Math.hypot(nx-r.x,nz-r.z)<.24&&Math.abs(f.y-r.y)<.3) caught();
+  fox.root.position.set(f.x,f.y-(crouch?.07:0),f.z); fox.root.rotation.set(pitch,f.dir,0);
 }
-function caught(){
-  const f=state.f,r=state.r; sfx.caught(); burst(r.x,.25,r.z,0xffffff,22); state.lives--;
-  if(state.lives<=0){
-    state.over=true;
-    if(state.score>best){best=state.score;try{localStorage.setItem('rabbitRunScore',best);}catch(e){}}
-    return;
+// obstacle sense shared by both computer-controlled animals
+function obstacle(a,range){
+  for(const c of colliders){
+    const ox=c.x-a.x,oz=c.z-a.z,d=Math.hypot(ox,oz)-c.r;
+    if(d>range) continue;
+    const off=wrap(Math.atan2(ox,oz)-a.dir);
+    if(Math.abs(off)<.9) return {c,d,off};
   }
-  // you wriggle free: the fox is pushed back and you get a moment to get away
-  f.x=r.x-Math.sin(f.dir)*3; f.z=r.z-Math.cos(f.dir)*3; f.jump=-1; f.y=0; f.speed=0; collide(f,.22,0);
-  state.safe=2.5; flash('You wriggled free! '+state.lives+(state.lives>1?' lives':' life')+' left');
+  return null;
 }
+const noseGap=()=>Math.hypot(state.f.x+Math.sin(state.f.dir)*.34-state.r.x,state.f.z+Math.cos(state.f.dir)*.34-state.r.z);
+
+/* ---------- you are the rabbit ---------- */
+function playerRabbit(dt,input){
+  const r=state.r, m=stickToWorld(input);
+  const frozen=state.over||!state.started||state.hidden>0;
+  dashControl(dt,m.mag,frozen);
+  r.speed=THREE.MathUtils.damp(r.speed,frozen?0:m.mag*((state.dashing?4.3:3)+(state.boost>0?.9:0)),9,dt);
+  if((state.dashing||state.boost>0)&&r.speed>1&&Math.random()<dt*22) burst(r.x,.05,r.z,state.boost>0?0xffd21f:0xc9b58a,1);
+  if(m.mag>.1&&!frozen) r.dir+=wrap(Math.atan2(m.x,m.z)-r.dir)*Math.min(1,dt*12);
+  if(jumpQueued&&r.y<=0&&!frozen){r.vy=2.7;r.phase=.12;sfx.jump();}
+  jumpQueued=false;
+  moveRabbit(dt);
+}
+// the clever fox: chases, sniffs where it lost you, hides in bushes, waits beside burrows
+function setMode(mode,secs,spot){state.mode=mode;state.modeFor=secs;state.spot=spot||null;}
+function smartFox(dt){
+  const f=state.f, r=state.r;
+  const dist=Math.hypot(r.x-f.x,r.z-f.z);
+  const unseen=state.hidden>0||state.invisible>0;
+  const live=state.started&&!state.over&&state.head<=0;
+  state.modeFor-=dt; state.lurkWait-=dt; f.cool-=dt;
+  if(unseen&&state.mode!=='sniff') setMode('sniff',9,{x:state.seen.x,z:state.seen.z});
+  if(!unseen) state.seen={x:r.x,z:r.z};
+  if(state.mode==='sniff'&&!unseen){
+    const ready=burrows.filter(b=>Math.hypot(b.x-r.x,b.z-r.z)>2.5).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z))[0];
+    if(state.tunnel&&ready&&Math.random()<.4){setMode('ambush',9,{x:ready.x-.7,z:ready.z-.3}); flash('The fox is waiting by a burrow...',2);}
+    else setMode('chase',0);
+    state.tunnel=null;
+  }
+  if(state.mode==='chase'&&live&&!unseen&&dist>4.5&&state.lurkWait<=0&&bushes.length){
+    const near=bushes.filter(b=>Math.hypot(b.x-r.x,b.z-r.z)>2.5).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z))[0];
+    state.lurkWait=16;
+    if(near&&Math.random()<.6){setMode('lurk',8,{x:near.x,z:near.z}); flash('The fox slipped into a bush...',2);}
+  }
+  const waiting=state.mode==='ambush'||state.mode==='lurk';
+  if(waiting&&(state.modeFor<=0||dist<2.1)){
+    if(dist<2.6){flash('Ambush!',1);sfx.pounce(hear(f.x,f.z).pan);f.cool=0;f.dir=Math.atan2(r.x-f.x,r.z-f.z);}
+    setMode('chase',0);
+  }
+  let goal=state.mode==='chase'?r:state.spot, crouch=false;
+  let want=Math.atan2(goal.x-f.x,goal.z-f.z), target=Math.min(2.25+state.level*.13,3.4);
+  if(state.mode==='chase'){ if(dist>3.8) target+=Math.min((dist-3.8)*.6,1.8); }
+  else{
+    const left=Math.hypot(goal.x-f.x,goal.z-f.z);
+    if(state.mode==='sniff'){
+      target=left>.8?1.7:.45;
+      if(left<=.8){want=f.dir+1.4*dt*8; if(Math.random()<dt*1.6) sfx.sniff(hear(f.x,f.z).pan);}
+      if(!unseen&&state.modeFor<=0) setMode('chase',0);
+    }else if(left<.45){target=0;crouch=true;want=Math.atan2(r.x-f.x,r.z-f.z);}
+    else target=2.6;
+  }
+  if(state.head>0) target=.35;
+  if(state.safe>0) target=.5;
+  if(!state.started||state.over) target=0;
+  if(f.jump<0){
+    f.speed=THREE.MathUtils.damp(f.speed,target,state.over?6:2.6,dt);
+    const o=obstacle(f,.9);
+    if(o){
+      if(o.c.h>1&&o.d<.8&&!crouch&&!(waiting&&o.d<.2)) want=f.dir-Math.sign(o.off||1)*1.2;
+      else if(o.c.h<=1&&o.d<.55&&f.speed>1.2&&f.cool<=0) startJump(.55,o.c.h+.18);
+    }
+    if(state.mode==='chase'&&live&&!unseen&&state.safe<=0&&dist<1.3&&dist>.6&&f.cool<=0&&f.jump<0&&Math.abs(wrap(want-f.dir))<.35){
+      startJump(.5,.28);f.speed=2.8+Math.min(state.level*.15,.9);f.cool=2;sfx.pounce(hear(f.x,f.z).pan);}
+    if(!state.over) f.dir+=THREE.MathUtils.clamp(wrap(want-f.dir),-2.6*dt,2.6*dt);
+  }
+  moveFox(dt,crouch);
+  if(live&&!unseen&&state.safe<=0&&noseGap()<.24&&Math.abs(f.y-r.y)<.3) lifeLost(true);
+}
+function lifeLost(byFox){
+  const f=state.f,r=state.r; sfx.caught(); state.lives--;
+  if(byFox) burst(r.x,.25,r.z,0xffffff,22);
+  if(state.lives<=0){gameOver(byFox?'The fox got you':'The sun went down');return;}
+  f.x=r.x-Math.sin(f.dir)*3; f.z=r.z-Math.cos(f.dir)*3; f.jump=-1; f.y=0; f.speed=0; collide(f,.22,0);
+  state.safe=2.5; setMode('chase',0);
+  const left=state.lives+(state.lives>1?' lives':' life')+' left';
+  flash((byFox?'You wriggled free! ':'Too late! ')+left,2);
+}
+
+/* ---------- you are the fox ---------- */
+function playerFox(dt,input){
+  const f=state.f, r=state.r, m=stickToWorld(input);
+  const frozen=state.over||!state.started||state.head>0;
+  dashControl(dt,m.mag,frozen);
+  f.cool-=dt;
+  if(m.mag>.1&&!frozen&&f.jump<0) f.dir+=wrap(Math.atan2(m.x,m.z)-f.dir)*Math.min(1,dt*7);
+  if(f.jump<0) f.speed=THREE.MathUtils.damp(f.speed,frozen?0:m.mag*(state.dashing?4.3:3.05),6,dt);
+  if(jumpQueued&&f.jump<0&&f.cool<=0&&!frozen){startJump(.55,.45);f.speed=Math.max(f.speed,3.2);f.cool=.9;sfx.pounce(0);}
+  jumpQueued=false;
+  if(state.dashing&&Math.random()<dt*22) burst(f.x,.05,f.z,0xc9b58a,1);
+  moveFox(dt,false);
+  if(!frozen&&state.hidden<=0&&state.safe<=0&&noseGap()<.34&&Math.abs(f.y-r.y)<.4){
+    sfx.caught(); burst(r.x,.25,r.z,0xffffff,22); state.caughtCount++; state.score+=100*state.level+Math.round(state.clock);
+    state.clock=Math.min(state.clock+15,90); state.safe=2;
+    // the rabbit slips away and turns up somewhere else
+    const [x,z]=freeSpot(0); const far=[[x,z],freeSpot(0),freeSpot(0)].sort((a,b)=>Math.hypot(b[0]-f.x,b[1]-f.z)-Math.hypot(a[0]-f.x,a[1]-f.z))[0];
+    r.x=far[0]; r.z=far[1]; r.speed=0;
+    if(state.caughtCount%CATCHES===0) nextLevel(); else flash('Caught it! The rabbit slipped away',1.8);
+  }
+}
+function cleverRabbit(dt){
+  const r=state.r, f=state.f;
+  const gap=Math.hypot(r.x-f.x,r.z-f.z);
+  const live=state.started&&!state.over&&state.head<=0;
+  let want=r.dir, target=0;
+  if(live&&state.hidden<=0){
+    if(gap<3.6){
+      want=Math.atan2(r.x-f.x,r.z-f.z)+Math.sin(state.t*3.3)*(gap<1.6?1.1:.4);
+      target=Math.min(2.55+state.level*.1,3.1);
+      const hole=burrows.find(b=>b.cool<=0&&Math.hypot(b.x-r.x,b.z-r.z)<2.2&&Math.hypot(b.x-f.x,b.z-f.z)>Math.hypot(b.x-r.x,b.z-r.z)+.5);
+      if(hole) want=Math.atan2(hole.x-r.x,hole.z-r.z);
+    }else{
+      const c=carrots.slice().sort((a,b)=>Math.hypot(a.position.x-r.x,a.position.z-r.z)-Math.hypot(b.position.x-r.x,b.position.z-r.z))[0].position;
+      want=Math.atan2(c.x-r.x,c.z-r.z); target=1.3;
+    }
+    if(Math.hypot(r.x,r.z)>10.5){ // stay off the edge: swing back inwards, on the side away from the fox
+      const side=Math.sign(r.z*f.x-r.x*f.z)||1;
+      want=Math.atan2(-r.x+side*r.z*.9,-r.z-side*r.x*.9);
+    }
+    const o=obstacle(r,.7);
+    if(o){ if(o.c.h>1) want=r.dir-Math.sign(o.off||1)*1.3; else if(o.d<.4&&r.y<=0){r.vy=2.7;r.phase=.12;} }
+  }
+  r.speed=THREE.MathUtils.damp(r.speed,target,7,dt);
+  if(target>0) r.dir+=THREE.MathUtils.clamp(wrap(want-r.dir),-5*dt,5*dt);
+  moveRabbit(dt);
+}
+
+/* ---------- items, burrows, goals ---------- */
 function updateItems(dt){
-  const r=state.r;
-  state.safe-=dt; state.flashFor-=dt;
-  for(const c of carrots){
-    c.userData.c.rotation.y+=dt*2; c.userData.c.position.y=.24+Math.sin(time.value*3+c.position.x)*.04;
-    if(state.started&&!state.over&&r.y<.4&&Math.hypot(r.x-c.position.x,r.z-c.position.z)<.32){
-      burst(c.position.x,.25,c.position.z,0xffa52e,14); state.got++; state.score+=10*state.level; state.stamina=Math.min(1,state.stamina+.35);
-      moveCarrot(c,4);
-      if(state.got%5===0){state.level++; sfx.level(); flash('Level '+state.level+'! The fox is faster');} else sfx.carrot();
+  const r=state.r, live=state.started&&!state.over;
+  state.safe-=dt; state.flashFor-=dt; state.boost-=dt; state.invisible-=dt;
+  const eat=g=>g.visible&&live&&state.hidden<=0&&r.y<.4&&Math.hypot(r.x-g.position.x,r.z-g.position.z)<.32;
+  for(const g of [...carrots,golden,mushroom]){
+    g.userData.c.rotation.y+=dt*2; g.userData.c.position.y=.24+Math.sin(time.value*3+g.position.x)*.04;
+  }
+  for(const c of carrots) if(eat(c)){
+    burst(c.position.x,.25,c.position.z,0xffa52e,14); put(c,4); sfx.carrot();
+    if(role==='rabbit'){
+      state.got++; state.score+=10*state.level; state.stamina=Math.min(1,state.stamina+.35);
+      if(state.got>=GOAL&&!state.homeOpen){
+        state.homeOpen=true; put(home,5); sfx.level(); flash('Home is open! Follow the gold light',3);
+      }
+    }
+  }
+  if(role==='rabbit'){
+    state.powerIn-=dt;
+    if(live&&state.powerIn<=0){ const g=Math.random()<.5?golden:mushroom; if(!golden.visible&&!mushroom.visible) put(g,3); state.powerIn=14; }
+    if(eat(golden)){burst(golden.position.x,.3,golden.position.z,0xffd21f,24);stow(golden);state.boost=7;state.stamina=1;state.score+=50*state.level;sfx.power();flash('Golden carrot: super speed!');}
+    if(eat(mushroom)){burst(mushroom.position.x,.3,mushroom.position.z,0xb980ff,24);stow(mushroom);state.invisible=6;sfx.power();flash('Magic mushroom: the fox cannot see you!',2);}
+    if(state.homeOpen&&live&&Math.hypot(r.x-home.position.x,r.z-home.position.z)<.45){
+      const bonus=Math.round(state.clock)*state.level; state.score+=100+bonus; burst(r.x,.3,r.z,0xffe27a,40);
+      state.lives=Math.min(3,state.lives+1); nextLevel(); setMode('chase',0);
+      const f=state.f; f.x=-r.x*.6; f.z=-r.z*.6-3; f.speed=0; collide(f,.22,0);
+    }
+  }
+  if(live&&state.head<=0){
+    state.clock-=dt;
+    if(state.clock<=0){
+      if(role==='fox') gameOver('The rabbit got away');
+      else{ state.clock=45; lifeLost(false); }
     }
   }
   for(const b of burrows){
-    b.cool-=dt; b.mound.material.opacity=1; b.g.scale.setScalar(b.cool>0?.7:1);
-    if(state.started&&!state.over&&state.hidden<=0&&b.cool<=0&&r.y<.05&&Math.hypot(r.x-b.x,r.z-b.z)<.27){
-      state.hidden=2.5; b.cool=14; r.x=b.x; r.z=b.z; sfx.hide(); flash('Hiding...',2.5); burst(b.x,.08,b.z,0x9a7a52,10);
+    b.cool-=dt; b.g.scale.setScalar(b.cool>0?.7:1);
+    if(live&&state.hidden<=0&&b.cool<=0&&r.y<.05&&Math.hypot(r.x-b.x,r.z-b.z)<.27){
+      // sometimes it is a tunnel: you come out of another hole, the one farthest from the fox
+      let exit=b;
+      if(Math.random()<.65) exit=burrows.filter(o=>o!==b).sort((p,q)=>Math.hypot(q.x-state.f.x,q.z-state.f.z)-Math.hypot(p.x-state.f.x,p.z-state.f.z))[0];
+      const secs=exit===b?2.2:1.8;
+      state.tunnel={from:b,to:exit,secs}; state.hidden=secs; b.cool=14; exit.cool=14; r.x=b.x; r.z=b.z; sfx.hide();
+      flash(role==='fox'?'It went down a burrow!':exit===b?'Hiding...':'Into the tunnel!',secs); burst(b.x,.08,b.z,0x9a7a52,12);
     }
   }
-  if(state.hidden>0){state.hidden-=dt; if(state.hidden<=0){state.safe=1.2; burst(r.x,.1,r.z,0x9a7a52,10);}}
+  if(state.hidden>0){
+    state.hidden-=dt; const t=state.tunnel, u=THREE.MathUtils.smoothstep(1-state.hidden/t.secs,0,1);
+    r.x=t.from.x+(t.to.x-t.from.x)*u; r.z=t.from.z+(t.to.z-t.from.z)*u;
+    if(t.to!==t.from&&Math.random()<dt*22) burst(r.x,.03,r.z,0x7a5a38,1); // dirt shows where the digging is
+    if(state.hidden<=0){
+      r.x=t.to.x; r.z=t.to.z; r.vy=2.3; r.phase=.12; state.safe=1.2; burst(r.x,.1,r.z,0x9a7a52,16); sfx.jump();
+      if(t.to!==t.from) flash(role==='fox'?'It popped out of another hole!':'Out the other hole!',1.2);
+    }
+  }
   for(const b of bits) if(b.life>0){b.life-=dt;b.v.y-=4*dt;b.m.position.addScaledVector(b.v,dt);b.m.scale.setScalar(Math.max(b.life*2,0));if(b.life<=0)b.m.visible=false;}
 }
-function startJump(dur,height){const f=state.f;f.jump=0;f.dur=dur;f.height=height;}
+// a see-through rabbit while the mushroom lasts
+let ghost=false;
+function setGhost(on){
+  if(on===ghost) return; ghost=on;
+  rabbit.skin.material.transparent=on; rabbit.skin.material.opacity=on?.3:1; rabbit.skin.material.needsUpdate=true;
+  rabbit.fur.visible(!on);
+}
 
 /* ---------- camera ---------- */
 const camPos=new V3(0,2,-2.5), look=new V3(), aim=new V3(); let vrBase=null, vrFrames=0;
-// distance needed, looking along `fwd`, so both animals sit inside the view
-function fitDistance(mid,fwd,tanH,tanV,min){
-  const right=new V3().crossVectors(fwd,new V3(0,1,0)).normalize(), up=new V3().crossVectors(right,fwd);
-  let d=min;
-  for(const a of [state.r,state.f]) for(const h of [0,.6]){
-    const p=new V3(a.x-mid.x,a.y+h-mid.y,a.z-mid.z), z=p.dot(fwd);
-    d=Math.max(d,Math.abs(p.dot(right))/tanH-z,Math.abs(p.dot(up))/tanV-z);
+const CAM_H=2.5, VR_EYE=1.6;
+// how far back to stand, at a fixed height, so both animals stay in view
+function fitDistance(mid,yaw,tanH,tanV){
+  const sx=Math.sin(yaw), cz=Math.cos(yaw);
+  for(let d=2.4;d<11;d+=.2){
+    const pitch=Math.atan2(CAM_H-mid.y,d), c=Math.cos(pitch), n=Math.sin(pitch);
+    const fits=[state.r,state.f].every(a=>{
+      const x=a.x-(mid.x-sx*d), y=.3-CAM_H, z=a.z-(mid.z-cz*d);
+      const fwd=(x*sx+z*cz)*c-y*n, side=z*sx-x*cz, up=(x*sx+z*cz)*n+y*c;
+      return fwd>.5 && Math.abs(side)<fwd*tanH && Math.abs(up)<fwd*tanV;
+    });
+    if(fits) return d;
   }
-  return Math.min(d,11);
+  return 11;
 }
+let camDist=3;
 function updateCamera(dt,input){
-  const r=state.r, f=state.f, inVR=renderer.xr.isPresenting;
-  rabbit.root.visible=state.hidden<=0&&view!==2&&!(state.safe>0&&state.hidden<=0&&Math.sin(time.value*30)>.3);
+  const r=state.r, f=state.f, inVR=renderer.xr.isPresenting, me=role==='fox'?f:r, eyeH=role==='fox'?.5:.3;
+  setGhost(state.invisible>0);
+  const blink=state.safe>0&&Math.sin(time.value*30)>.3;
+  rabbit.root.visible=state.hidden<=0&&!(role==='rabbit'&&(view===2||blink))&&!(role==='fox'&&blink);
+  fox.root.visible=!(role==='fox'&&view===2);
   const mid=new V3((r.x+f.x)/2,.2,(r.z+f.z)/2);
-  const gap=Math.hypot(r.x-f.x,r.z-f.z);
   focusA.value.set(r.x,.3,r.z); focusB.value.set(f.x,.3,f.z);
   if(inVR){
     // the headset owns the view: we only move the rig, and never turn it smoothly
     const head=camera.position;
-    // Measure the player's height only once real headset poses are arriving
     if(!vrBase&&++vrFrames>15&&head.y>.5) vrBase=head.y;
-    else if(vrBase) vrBase=THREE.MathUtils.damp(vrBase,head.y,1.5,dt); // recovers if you sit down or stand up
-    const fwd=new V3(Math.sin(camYaw),0,Math.cos(camYaw));
+    const sx=Math.sin(camYaw), cz=Math.cos(camYaw);
     let tx,tz,eye;
-    if(view===0){const d=fitDistance(mid,fwd,.62,9,1.7); tx=mid.x-fwd.x*d; tz=mid.z-fwd.z*d; eye=THREE.MathUtils.clamp(d*.55,1.1,3.2);}
-    else{const back=view===2?-.1:1.5; tx=r.x-fwd.x*back; tz=r.z-fwd.z*back; eye=view===2?.32+r.y:1.05;}
+    if(view===0){camDist=THREE.MathUtils.damp(camDist,fitDistance(mid,camYaw,.65,9),2.5,dt); tx=mid.x-sx*camDist; tz=mid.z-cz*camDist; eye=VR_EYE;}
+    else{const back=view===2?-.2:1.5; tx=me.x-sx*back; tz=me.z-cz*back; eye=view===2?eyeH+me.y:1.05;}
     const offset=new V3(head.x,0,head.z).applyAxisAngle(new V3(0,1,0),camYaw+Math.PI);
     rig.position.lerp(look.set(tx-offset.x,eye-(vrBase??head.y),tz-offset.z),1-Math.exp(-dt*(view===2?20:3.5)));
     rig.position.y=Math.max(rig.position.y,.3-head.y); // eyes can never go under the ground
@@ -589,54 +896,67 @@ function updateCamera(dt,input){
     return;
   }
   vrBase=null; vrFrames=0; rig.position.set(0,0,0); rig.rotation.set(0,0,0);
-  if(!dragging&&input.y>.3) camYaw+=wrap(r.dir-camYaw)*Math.min(1,dt*.7*input.y);
+  if(!dragging&&input.y>.3) camYaw+=wrap(me.dir-camYaw)*Math.min(1,dt*.7*input.y);
   const sx=Math.sin(camYaw), cz=Math.cos(camYaw);
   if(view===2){
-    camPos.set(r.x+sx*.15,.3+r.y,r.z+cz*.15); camera.position.copy(camPos);
-    camera.lookAt(r.x+sx*3,.25+r.y,r.z+cz*3); return;
+    camPos.set(me.x+sx*.2,eyeH+me.y,me.z+cz*.2); camera.position.copy(camPos);
+    camera.lookAt(me.x+sx*3,eyeH-.05+me.y,me.z+cz*3); return;
   }
   if(view===1){
-    camPos.lerp(look.set(r.x-sx*1.6,.9,r.z-cz*1.6),1-Math.exp(-dt*8)); aim.set(r.x,.22,r.z);
+    camPos.lerp(look.set(me.x-sx*1.6,.9,me.z-cz*1.6),1-Math.exp(-dt*8)); aim.set(me.x,.22,me.z);
   }else{
-    const pitch=THREE.MathUtils.clamp(.5+gap*.05,.55,.9);
-    const fwd=new V3(sx*Math.cos(pitch),-Math.sin(pitch),cz*Math.cos(pitch));
     const tanV=Math.tan(camera.fov*Math.PI/360);
-    const d=fitDistance(mid,fwd,tanV*camera.aspect*.72,tanV*.62,2.3);
-    camPos.lerp(look.copy(mid).addScaledVector(fwd,-d),1-Math.exp(-dt*6));
-    aim.lerp(mid,1-Math.exp(-dt*9));
+    const want=fitDistance(mid,camYaw,tanV*camera.aspect*.75,tanV*.68);
+    camDist=THREE.MathUtils.damp(camDist,want,want>camDist?6:2,dt); // back off quickly, close in gently
+    camPos.x=THREE.MathUtils.damp(camPos.x,mid.x-sx*camDist,6,dt);
+    camPos.z=THREE.MathUtils.damp(camPos.z,mid.z-cz*camDist,6,dt);
+    camPos.y=CAM_H;
+    aim.lerp(mid,1-Math.exp(-dt*9)); aim.y=mid.y;
   }
   camera.position.copy(camPos); camera.lookAt(aim);
 }
 
 /* ---------- messages ---------- */
-const hud=document.getElementById('hud'), big=document.getElementById('big');
-const panel=document.createElement('canvas'); panel.width=512; panel.height=128;
+const hud=$('hud'), big=$('big'), fill=$('fill'), menu=$('menu');
+const panel=document.createElement('canvas'); panel.width=512; panel.height=160;
 const panelTex=new THREE.CanvasTexture(panel); panelTex.colorSpace=THREE.SRGBColorSpace;
 const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:panelTex,depthTest:false,fog:false,toneMapped:false}));
-sprite.scale.set(.6,.15,1); sprite.position.set(0,.28,-1.2); sprite.renderOrder=9; camera.add(sprite);
+sprite.scale.set(.64,.2,1); sprite.position.set(0,.3,-1.2); sprite.renderOrder=9; camera.add(sprite);
 let lastText='';
-const fill=document.getElementById('fill');
 function messages(){
-  const top=`${'\u2764'.repeat(Math.max(state.lives,0))}   Score ${state.score}   Level ${state.level}   Best ${best}`;
-  const touch='ontouchstart' in window, inVR=renderer.xr.isPresenting;
+  const secs=Math.max(0,Math.ceil(state.clock)), inVR=renderer.xr.isPresenting, touch='ontouchstart' in window;
+  const top=role==='rabbit'
+    ?`${'\u2764'.repeat(Math.max(state.lives,0))}  Carrots ${Math.min(state.got,GOAL)}/${GOAL}  Sunset ${secs}s`
+    :`Catches ${state.caughtCount%CATCHES}/${CATCHES}  Time ${secs}s`;
+  const second=`Level ${state.level} ${PLACES[state.theme]}  Score ${state.score}  Best ${best}`;
+  const power=state.boost>0?`SUPER SPEED ${Math.ceil(state.boost)}s`:state.invisible>0?`INVISIBLE ${Math.ceil(state.invisible)}s`:'';
   let mid='', sub='';
-  if(state.over){mid='Game over: '+state.score+' points';sub=inVR?'Trigger or A to play again':'Tap or press R to play again';}
-  else if(!state.started){mid='RABBIT RUN';sub=(inVR?'Trigger or A to start':'Tap or press Space to start')+'\nEat carrots. Hide in burrows. Dodge the fox.';}
-  else if(state.head>0){mid='Run in '+Math.ceil(state.head);}
-  else if(state.flashFor>0){mid=state.flash;}
-  const help=touch?'':'WASD move  Space jump  Shift dash  V view';
-  const text=top+'\n'+help; if(hud.textContent!==text) hud.textContent=text;
-  const shown=mid+(sub?'\n'+sub:''); if(big.textContent!==shown){big.textContent=shown; big.style.fontSize=mid.length>16?'22px':'34px';}
+  if(state.over){mid=state.why+': '+state.score+' points';sub=inVR?'Trigger: again. B: switch animal':'Tap or press R to play again';}
+  else if(!state.started){
+    mid=role==='rabbit'?'RABBIT RUN':'FOX HUNT';
+    sub=(role==='rabbit'?`Eat ${GOAL} carrots, then get home before sunset.`:`Catch the rabbit ${CATCHES} times before time runs out.`)
+      +'\n'+(inVR?'Trigger: start  B: animal  Stick click: place':'Tap or press Space to start');
+  }
+  else if(state.head>0) mid=(role==='rabbit'?'Run in ':'Hunt in ')+Math.ceil(state.head);
+  else if(state.flashFor>0) mid=state.flash;
+  const help=touch?'':`WASD move  Space ${role==='fox'?'pounce':'jump'}  Shift dash  V view  M mute`;
+  const text=[top,second,power||help].join('\n'); if(hud.textContent!==text) hud.textContent=text;
+  const shown=mid+(sub?'\n'+sub:''); if(big.textContent!==shown){big.textContent=shown; big.style.fontSize=sub||mid.length>16?'21px':'34px';}
+  const atStart=!state.started||state.over;
+  menu.style.display=atStart&&!inVR?'flex':'none';
+  $('role').textContent='Play as: '+(role==='rabbit'?'Rabbit':'Fox'); $('place').textContent='Place: '+PLACES[place];
   fill.style.width=state.stamina*100+'%';
   sprite.visible=inVR;
-  const key=top+mid+sub+Math.round(state.stamina*20);
+  const key=top+second+power+mid+sub+Math.round(state.stamina*20);
   if(sprite.visible&&key!==lastText){
-    lastText=key; const g=panel.getContext('2d'); g.clearRect(0,0,512,128);
-    g.fillStyle='#0008';g.fillRect(0,0,512,128);g.fillStyle='#fff';g.textAlign='center';
-    g.font='bold 30px sans-serif';g.fillText(top,256,34);
-    g.font='bold 30px sans-serif';g.fillText(mid,256,74,500);
-    g.font='20px sans-serif';g.fillText(sub.split('\n')[0]||'Stick: move  A: jump  Grip: dash  B: view',256,101,500);
-    g.fillStyle='#ffd23f';g.fillRect(156,113,200*state.stamina,8);
+    lastText=key; const g=panel.getContext('2d'); g.clearRect(0,0,512,160);
+    g.fillStyle='#0008';g.fillRect(0,0,512,160);g.fillStyle='#fff';g.textAlign='center';
+    g.font='bold 26px sans-serif';g.fillText(top,256,30,500);
+    g.font='20px sans-serif';g.fillText(power||second,256,56,500);
+    g.font='bold 28px sans-serif';g.fillText(mid,256,92,500);
+    g.font='19px sans-serif';const lines=sub?sub.split('\n'):['Stick: move  A: jump  Grip: dash  B: view'];
+    lines.forEach((l,i)=>g.fillText(l,256,119+i*22,500));
+    g.fillStyle='#ffd23f';g.fillRect(156,150,200*state.stamina,6);
     panelTex.needsUpdate=true;
   }
 }
@@ -644,20 +964,25 @@ function messages(){
 /* ---------- loop ---------- */
 function update(dt){
   time.value+=dt;
-  const input=readInput(dt);
+  const input=readInput();
   if(state.over) state.overFor+=dt; else if(state.started){ if(state.head>0) state.head-=dt; else state.t+=dt; }
-  updateRabbit(dt,input); updateFox(dt); updateItems(dt);
+  if(role==='rabbit'){playerRabbit(dt,input); smartFox(dt);} else {playerFox(dt,input); cleverRabbit(dt);}
+  updateItems(dt);
   rabbit.mixer.update(dt); fox.mixer.update(dt);
   updateCamera(dt,input);
-  sun.target.position.set(state.r.x,0,state.r.z); sun.position.copy(sun.target.position).addScaledVector(SUN,15);
+  const me=role==='fox'?state.f:state.r;
+  sun.target.position.set(me.x,0,me.z); sun.position.copy(sun.target.position).addScaledVector(SUN,15);
   for(const b of butterflies){const t=time.value*.5+b.p;
     b.b.position.set(b.x+Math.sin(t)*1.4,.45+.2*Math.sin(t*3.1),b.z+Math.cos(t*1.3)*1.4);
     b.b.rotation.y=Math.atan2(Math.cos(t),-Math.sin(t*1.3)*1.3);
     const flap=Math.sin(time.value*16+b.p)*1.1; b.l.rotation.z=flap; b.r.rotation.z=-flap;}
-  messages();
+  applyPlace(state.started?THREE.MathUtils.smoothstep(1-state.clock/(role==='fox'?90:SUNSET),.45,1):0);
+  weather(dt); soundscape(dt); messages();
 }
+let inHeadset=false;
 function quality(vr){ // lighter settings inside a headset to hold frame rate
-  furLayers(fox,vr?6:16); furLayers(rabbit,vr?6:16);
+  inHeadset=vr; furLayers(fox,vr?6:16); furLayers(rabbit,vr?6:16);
+  rabbit.fur.visible(!ghost);
   grass.count=vr?6000:14000;
   sun.shadow.mapSize.set(vr?1024:2048,vr?1024:2048);
   if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
@@ -668,11 +993,14 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 
 try{
   [fox,rabbit]=await Promise.all([loadAnimal(FOX_GLB,300),loadAnimal(RABBIT_GLB,380)]);
-  quality(false);
+  rabbit.fur={visible:v=>{furLayers(rabbit,inHeadset?6:16); if(!v) rabbit.shells.forEach(s=>s.visible=false);}};
+  rabbit.skin=rabbit.shells[0].parent.children.find(o=>o.isSkinnedMesh&&!rabbit.shells.includes(o));
+  quality(false); reset();
   const clock=new THREE.Clock();
   const frame=()=>{update(Math.min(clock.getDelta(),.05));renderer.render(scene,camera);};
-  window.game={state,update,reset,keys,render:()=>renderer.render(scene,camera),info:renderer.info,camera,fox,rabbit,
-    stop:()=>renderer.setAnimationLoop(null),press:()=>{jumpQueued=true;},begin,carrots,burrows,setView:v=>{view=v;},setYaw:v=>{camYaw=v;}};
+  window.game={state,update,reset,keys,begin,carrots,burrows,home,golden,mushroom,info:renderer.info,camera,
+    render:()=>renderer.render(scene,camera),stop:()=>renderer.setAnimationLoop(null),press:()=>{jumpQueued=true;},
+    setYaw:v=>{camYaw=v;},setView:v=>{view=v;},changeRole,changePlace,renderer};
   renderer.setAnimationLoop(frame);
 }catch(e){hud.textContent='Could not load: '+e.message;console.error(e);}
 </script></body></html>
