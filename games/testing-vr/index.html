@@ -597,12 +597,12 @@ function genRun(M){clearRun(M);const F=window.__force||{},order=F.order||shuf(['
  const types=F.types?['n','w','e'].map(k=>F.types[k]):shuf(['chasm','stones','blades']);RUN.types={};['n','w','e'].forEach((k,i)=>{RUN.types[k]=types[i];buildTrap(M,k,types[i])});rebuildFloor(M);
  ['c',order[0],order[1]].forEach((z,i)=>{const K=M.keys[cols[i]],s=spotFrom(SPOTS[z].key);K.g.position.set(s[0],s[2],s[1]);K.y=s[2];K.zone=z;K.got=0;K.g.visible=true});
  {const gz=pickOne([order[0],order[1]]),s=spotFrom(SPOTS[gz].gun);RUN.gunZone=gz;M.gun.g.position.set(s[0],s[2],s[1]);M.gun.gl.position.set(s[0],s[2]+.07,s[1])}
- {const di=order.indexOf(RUN.dark),lz=pickOne(['c',...order.slice(0,di)]),s=spotFrom(SPOTS[lz].lamp);placeLantern(s,lz)}
+ {const di=order.indexOf(RUN.dark),zs=shuf(['c',...order.slice(0,di)]);RUN.buttons=[];if(!zs.some(z=>placeNiche(z))){const lz=zs[0],s=spotFrom(SPOTS[lz].lamp);placeLantern(s,lz)}}
  RUN.pcell=pickOne(M.cells.filter(c=>c.zone==order[2]));placePrisoner(M,RUN.pcell);
  for(const k of['c',...order])RUN.plan[k]=planZone(M,k,RUN.stage[k]);
  for(const v of M.vermin)if(trapAt(v.o.position.x,v.o.position.z,.3)){const [x,z]=M.pickV();v.o.position.set(x,0,z);v.tx=x;v.tz=z}
  setDark(M);placeGoblin(M);RUN.witch=witchMake()}
-function clearRun(M){for(let i=M.LS.length;i--;)if(M.LS[i].run)M.LS.splice(i,1);M.snap=1;if(!RUN)return;for(const k in RUN.npc){const n=RUN.npc[k];if(n?.g)n.g.parent?.remove(n.g)}if(RUN.witch)RUN.witch.g.parent?.remove(RUN.witch.g);RUN.grp.parent?.remove(RUN.grp);if(crystals.length)closeShop();if(LANT.held){LANT.held.parent?.remove(LANT.held)}LANT.on=0;LANT.light.intensity=0;RUN=null}
+function clearRun(M){for(let i=blocks.length;i--;)if(blocks[i].run)blocks.splice(i,1);for(let i=M.LS.length;i--;)if(M.LS[i].run)M.LS.splice(i,1);M.snap=1;if(!RUN)return;for(const k in RUN.npc){const n=RUN.npc[k];if(n?.g)n.g.parent?.remove(n.g)}if(RUN.witch)RUN.witch.g.parent?.remove(RUN.witch.g);RUN.grp.parent?.remove(RUN.grp);if(crystals.length)closeShop();if(LANT.held){LANT.held.parent?.remove(LANT.held)}LANT.on=0;LANT.light.intensity=0;RUN=null}
 /* who waits in each zone: few of them, but tougher the deeper you go */
 function planZone(M,k,st){const S=SPOTS[k],out=[];if(!S)return out;const ok=p=>!trapAt(p[0],p[1],1.2)&&!takenNear(p[0],p[1],1.4);
  const types=[['walker','walker','run'],['walker','skz','run'],['skz','run','brute'],['skz','skz','brute']][st],stands=shuf(S.stand.filter(ok)),piles=shuf(S.pile.filter(ok)),F=S.focus;
@@ -612,11 +612,11 @@ function planZone(M,k,st){const S=SPOTS[k],out=[];if(!S)return out;const ok=p=>!
  const cells=shuf(M.cells.filter(c=>c.zone==k&&c!=RUN.pcell)).slice(0,st>=2?2:st>=1?1:0);
  for(const c of cells)out.push({cell:c,x:c.p[0],z:c.p[1],face:c.hd,r:3.7,t:st>=2?'skz':'walker'});return out}
 function skelPileKd(){return skelKd()}
-function storyStart(){const M=MAPS.dungeon;Object.assign(ST,{on:1,t:0,lat:[],boss:0,lockT:0,got:{},zones:{},won:0,gun:0,lantern:0,freed:0,cleared:{},wT:R(55,30),dT:R(8,4),hbT:0,dk:0,darkMsg:0,hurtT:0,pend:0});wave=1;
+function storyStart(){const M=MAPS.dungeon;Object.assign(ST,{on:1,t:0,lat:[],sawNiche:0,boss:0,lockT:0,got:{},zones:{},won:0,gun:0,lantern:0,freed:0,cleared:{},wT:R(55,30),dT:R(8,4),hbT:0,dk:0,darkMsg:0,hurtT:0,pend:0});wave=1;
  for(const k in M.Z){M.Z[k].open=k=='c'?1:0;M.Z[k].rects.length=M.Z[k].base}
  for(const k in M.gates){const g=M.gates[k];g.open=0;g.y=0;g.g.position.y=0}
  for(const c of M.cells){c.burst=0;c.bars.forEach(b=>b.visible=true)}for(const l of M.lids)l.m.visible=true;M.gun.g.visible=M.gun.gl.visible=true;
- for(const f of bonesFx)scene.remove(f.o);bonesFx.length=0;M.reset();Object.assign(PV,{y:0,vy:0,gr:1,pit:null,safe:[...MAP.start.slice(0,2)],out:0});
+ for(const f of bonesFx)scene.remove(f.o);bonesFx.length=0;M.reset();Object.assign(PV,{y:0,vy:0,gr:1,pit:null,safe:[...MAP.start.slice(0,2)],out:0,jmp:0,air:0,buf:0,stone:0});
  genRun(M);openZone('c');storyObj();brief();ambStart();tipOnce('jump');tipOnce('dkey')}
 function openZone(k,now=true){const M=MAPS.dungeon;if(now)M.Z[k].open=1;if(ST.zones[k])return;ST.zones[k]=1;quietSpawn=1;const st=RUN.stage[k]??0;
  for(const s of RUN.plan[k]||[])sleeper(s,st,k);quietSpawn=0;
@@ -647,7 +647,7 @@ function storyObj(){const M=MAPS.dungeon,g=ST.got;let o='';
  if(ST.boss)o=ST.boss>=3?'Escape with the Captain':'Destroy the Bone King';
  else{for(const z of RUN.order){const G=M.gates[z];if(!G.open){o=g[G.key]?`Open the ${GATE_NAME[z]} gate`:`Find the ${G.key} key`;break}}
   if(!o){if(!ST.freed)o='Find the prisoner and free him';else if(!M.gates.h.open)o='Bring the Bone Key to the throne room';else o='Enter the throne room'}
-  if(RUN.dark&&M.gates[RUN.dark]&&!ST.lantern&&M.gates[RUN.dark].open&&!ST.cleared[RUN.dark])o='Find a lantern for the dark '+(RUN.dark=='n'?'crypt':RUN.dark=='w'?'prison':'passage')}
+  if(RUN.dark&&M.gates[RUN.dark]&&!ST.lantern&&(M.gates[RUN.dark].open||ST.sawNiche)&&!ST.cleared[RUN.dark]){const N=RUN.niche;o=!N?'Find a lantern for the dark':N.open?'Take the lantern from its niche':ST.sawNiche?`Push the button with the ${N.sign} sign`:'Find the hidden lantern niche'}}
  ST.obj=o;hud()}
 /* ---- the lantern: the only light in the dark passage ---- */
 const LANT={on:0,light:new THREE.PointLight(0xffb066,0,13,1.5),held:null,vr:null};scene.add(LANT.light);
@@ -655,6 +655,38 @@ function lanternMesh(s=1){const g=new THREE.Group(),iron=std({color:0x1a1714,rou
  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.03,10).translate(0,.015,0),iron),new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.17,10).translate(0,.115,0),glass),new THREE.Mesh(new THREE.ConeGeometry(.085,.07,10).translate(0,.235,0),iron),new THREE.Mesh(new THREE.TorusGeometry(.04,.007,5,12).translate(0,.29,0),iron));
  for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;g.add(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.2,4).translate(Math.cos(a)*.07,.115,Math.sin(a)*.07),iron))}
  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:new THREE.Color(3,1.6,.5),blending:THREE.AdditiveBlending,depthWrite:false}));f.position.y=.11;f.scale.set(.09,.14,1);g.add(f);g.userData.f=f;g.scale.setScalar(s);return g}
+const SIGNS=['eye','moon','skull','hand'],SIGN_NAME={eye:'eye',moon:'moon',skull:'skull',hand:'hand'},signTx={};
+function signT(k){return signTx[k]??=tex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle=g.strokeStyle='#fff';g.lineWidth=10;g.lineCap='round';
+ if(k=='eye'){g.beginPath();g.moveTo(10,64);g.quadraticCurveTo(64,8,118,64);g.quadraticCurveTo(64,120,10,64);g.stroke();g.beginPath();g.arc(64,64,17,0,7);g.fill()}
+ else if(k=='moon'){g.beginPath();g.arc(60,64,46,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(84,50,42,0,7);g.fill();g.globalCompositeOperation='source-over'}
+ else if(k=='skull'){g.beginPath();g.arc(64,54,38,0,7);g.fill();g.fillRect(42,74,44,30);g.globalCompositeOperation='destination-out';for(const x of[48,80]){g.beginPath();g.arc(x,56,11,0,7);g.fill()}g.beginPath();g.moveTo(64,70);g.lineTo(57,84);g.lineTo(71,84);g.fill();for(const x of[52,64,76])g.fillRect(x-2.5,92,5,14);g.globalCompositeOperation='source-over'}
+ else{g.beginPath();g.ellipse(64,88,26,26,0,0,7);g.fill();for(const [x,l,a] of[[44,42,-.3],[56,52,-.08],[68,54,.04],[80,46,.16],[94,30,.8]]){g.save();g.translate(x,80);g.rotate(a);g.fillRect(-6.5,-l,13,l);g.beginPath();g.arc(0,-l,6.5,0,7);g.fill();g.restore()}}})}
+const signM=k=>new THREE.MeshBasicMaterial({map:signT(k),color:new THREE.Color(.55,1.5,.95),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+/* walls where a niche or a button can sit: [x, z, normal x, normal z] */
+const WALLS={c:[[-11.45,-17.3,1,0],[11.45,-6.5,-1,0],[11.45,-17.7,-1,0],[7.6,-23.45,0,1],[-8.2,-.75,0,-1],[8.2,-.75,0,-1]],
+ n:[[-7,-47.85,0,-1],[7,-47.85,0,-1],[-7.8,-63.95,0,1],[7.8,-63.95,0,1]],w:[[-53.75,-9.6,1,0],[-53.75,-14.4,1,0],[-35.85,-6.4,-1,0],[-35.85,-17.6,-1,0]],
+ e:[[30.1,-9.72,0,-1],[33.2,-9.72,0,-1],[30.6,-14.28,0,1],[18.2,-14.28,0,1],[34.3,-14.28,0,1]]};
+function wallObj(s,y){const G=new THREE.Group();G.position.set(s[0],y,s[1]);G.rotation.y=Math.atan2(s[2],s[3]);RUN.grp.add(G);return G}
+function placeNiche(zone){const K=MAPS.dungeon.kit,list=shuf(WALLS[zone].filter(s=>!trapAt(s[0],s[1],1)&&!takenNear(s[0],s[1],1.4)));if(!list.length)return false;
+ const ns=list[0],signs=shuf(SIGNS),sign=signs[0];RUN.taken.push(ns);const G=wallObj(ns,0),st=K.stoneM,add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;G.add(o);return o};
+ add(box(1.12,.86,.56),st,0,.43,.28);add(box(.17,1.22,.56),st,-.475,1.47,.28);add(box(.17,1.22,.56),st,.475,1.47,.28);add(box(1.2,.2,.62),st,0,2.18,.3);add(box(.8,1.22,.04),K.darkM,0,1.47,.04);
+ const slab=add(box(.8,1.16,.1),std({color:0x6a625a,roughness:.9,bumpMap:K.floorM.map,bumpScale:2}),0,1.46,.5);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),signM(sign));sg.position.set(0,2.6,.03);G.add(sg);const sg2=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),signM(sign));sg2.position.set(0,1.5,.556);slab.add(sg2);sg2.position.set(0,.04,.056);
+ const lp=lanternMesh(1.6);lp.position.set(0,.86,.26);G.add(lp);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:new THREE.Color(1.4,.8,.3),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));gl.position.set(0,1.15,.3);gl.scale.setScalar(1.6);G.add(gl);
+ G.updateMatrixWorld(true);const w=lp.getWorldPosition(V());blocks.push({x:ns[0]+ns[2]*.3,z:ns[1]+ns[3]*.3,r:.55,t:'c',run:1});RUN.lamp={g:lp,gl,zone,x:w.x+ns[2]*.3,z:w.z+ns[3]*.3};RUN.niche={G,slab,sign,open:0,t:0,p:G.position.clone().add(V(0,1.5,0))};
+ /* the buttons: one with the niche's sign, the others are traps */
+ const bs=list.slice(1,4);bs.forEach((b,i)=>{const sgn=i==0?sign:signs[i],B=wallObj(b,1.3),pl=new THREE.Mesh(box(.44,.44,.07),st);pl.position.z=.035;pl.castShadow=true;B.add(pl);
+  const kn=new THREE.Mesh(new THREE.CylinderGeometry(.14,.15,.1,20).rotateX(Math.PI/2),std({color:0x4a443d,roughness:.7,metalness:.3}));kn.position.z=.11;B.add(kn);const sm=new THREE.Mesh(new THREE.CircleGeometry(.12,20),signM(sgn));sm.position.z=.051;kn.add(sm);
+  const g2=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:new THREE.Color(.4,1,.7),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.35}));g2.position.z=.2;g2.scale.setScalar(.75);B.add(g2);
+  B.updateMatrixWorld(true);const p=kn.getWorldPosition(V()),bt={p,kn,sm,g2,ok:i==0,sign:sgn,pressed:0,zone,x:p.x+b[2]*.5,z:p.z+b[3]*.5};RUN.taken.push(b);RUN.buttons.push(bt);RUN.targets.push(bt.tg={p,r:.3,on:1,hit:()=>pressButton(bt)})});return true}
+function pressButton(b){if(b.pressed||!MAPS.dungeon.Z[b.zone].open||state!='play')return;b.pressed=1;b.tg.on=0;b.kn.position.z=.06;snd.lever(b.p);
+ if(b.ok){b.sm.material.color.setRGB(.6,1.8,1);const N=RUN.niche;N.open=1;N.t=0;ST.sawNiche=1;snd.grind(N.p);say(`The ${b.sign} button. Stone grinds: the lantern niche is open!`,3);storyObj()}
+ else{b.sm.material.color.setRGB(1.6,.15,.1);b.g2.material.color.setRGB(1,.1,.05);const D=Math.hypot(PX-b.p.x,PZ-b.p.z);say(`Wrong button! You need the ${RUN.niche.sign} sign`,2.6);
+  if(D<7){later(.25,()=>{snd.whoosh(V(PX,1.5,PZ));hitPlayer(1);blood(V(PX,1.4,PZ),V(0,.3,0),10,.008)})}}}
+function nicheTick(dt){const N=RUN.niche;if(!N)return;if(!ST.sawNiche&&Math.hypot(PX-N.p.x,PZ-N.p.z)<7&&MAPS.dungeon.Z[RUN.lamp.zone].open){ST.sawNiche=1;say(`A sealed niche with the ${N.sign} sign. Find the button that matches it`,3.4);storyObj()}
+ if(N.open&&N.t<1){N.t=Math.min(1,N.t+dt/1.6);N.slab.position.y=1.46-1.2*N.t*N.t*(3-2*N.t);if(Math.random()<dt*14)puffFx(N.p.clone().add(V(0,-.9,0)),DUST,V(0,.3,0),.15,.7,.8,.5);if(N.t>=1)shake=Math.max(shake,.2)}
+ RUN.lamp.gl.material.opacity=N.open?(.45+.2*Math.sin(ST.t*3))*N.t:0;
+ for(const b of RUN.buttons){if(!b.pressed){b.g2.material.opacity=.25+.15*Math.sin(ST.t*3+b.p.x);if(Math.hypot(PX-b.x,PZ-b.z)<.9&&MAPS.dungeon.Z[b.zone].open)pressButton(b)}}}
 function placeLantern(s,zone){const g=lanternMesh(1.6);g.position.set(s[0],s[2],s[1]);RUN.grp.add(g);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:new THREE.Color(1.4,.8,.3),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.6}));gl.position.set(s[0],s[2]+.25,s[1]);gl.scale.setScalar(1.6);RUN.grp.add(gl);RUN.lamp={g,gl,zone,x:s[0],z:s[1]}}
 function takeLantern(){ST.lantern=1;RUN.lamp.g.visible=RUN.lamp.gl.visible=false;LANT.on=1;
  if(!LANT.held){LANT.held=lanternMesh(.55);LANT.vr=lanternMesh(.8)}fpRig.add(LANT.held);LANT.held.position.set(-.36,-.36,-.62);
@@ -674,7 +706,7 @@ function darkTick(dt){const M=MAPS.dungeon,inD=RUN.dark&&zoneAt(PX,PZ,0)==RUN.da
  if(ST.flick>0){ST.flick-=dt;FLK=Math.random()<.45?.12:1}else FLK=1}
 /* without a light you cannot go on: the dark stops you a few steps in */
 function darkBlock(x,z){if(!MAP?.story||!ST.on||!RUN?.dark||ST.lantern)return false;const k=RUN.dark;if(zoneAt(x,z,0)!=k)return false;const u=cUV(k,x,z)[0];if(u<3.4)return false;
- if((ST.darkMsg-=0)<=ST.t){ST.darkMsg=ST.t+4;say('It is pitch black. You need a light.',2.6);snd.whisper(V(PX+R(2,-2),1.6,PZ+R(2,-2)));tipOnce('dark')}return true}
+ if((ST.darkMsg-=0)<=ST.t){ST.darkMsg=ST.t+4;say('It is pitch black. Find the hidden lantern first.',2.6);snd.whisper(V(PX+R(2,-2),1.6,PZ+R(2,-2)));tipOnce('dark')}return true}
 /* ---- the prisoner: Captain Aldric, locked in a cell somewhere deep inside ---- */
 function npcMake(k){const C=CHARS[k];if(!C)return null;const root=SkeletonUtils.clone(C.src),g=new THREE.Group();root.scale.setScalar(C.s0);g.add(root);root.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false}});
  const mixer=new THREE.AnimationMixer(root),A={};for(const n in C.clips){A[n]=mixer.clipAction(C.clips[n]);A[n].play();A[n].setEffectiveWeight(n=='idle'?1:0)}A.idle.time=R(2);return{g,root,mixer,A,w:0}}
@@ -726,8 +758,8 @@ function witchTick(dt){const W=RUN.witch;if(!W)return;
  const a=W.out?Math.max(0,1-(W.t-W.out)/.35):Math.min(1,W.t/.9);for(const m of W.mats)m.opacity=a*(.62+.12*Math.sin(W.t*9));W.gl.material.opacity=a*.35;p.y=.05+Math.sin(W.t*1.7)*.06+(W.out?(W.t-W.out)*1.2:0);
  W.hd+=wrapA(Math.atan2(PX-p.x,PZ-p.z)-W.hd)*Math.min(1,dt*2);W.g.rotation.y=W.hd;W.mixer.update(dt);if(W.out&&a<=0){W.on=0;W.out=0;W.g.visible=false}}
 /* ---- traps: a chasm with a lever and a drawbridge, stepping stones over a pit, swinging blades and floor spikes ---- */
-const PV={y:0,vy:0,gr:1,pit:null,safe:[0,-3.2],out:0};
-function groundAt(x,z){if(!RUN||!MAP?.story)return 0;for(const P of RUN.pits)if(inB(P,x,z)){let g=-40;for(const s of P.sup)if(s.on&&inB(s,x,z,.05))g=Math.max(g,s.y);return g}return 0}
+const PV={y:0,vy:0,gr:1,pit:null,safe:[0,-3.2],out:0,jmp:0,air:0,buf:0,stone:0};
+let GSUP=null;function groundAt(x,z,pad=.03){GSUP=null;if(!RUN||!MAP?.story)return 0;for(const P of RUN.pits)if(inB(P,x,z)){let g=-40;for(const s of P.sup)if(s.on&&inB(s,x,z,s.stone?pad:.05)&&s.y>g){g=s.y;GSUP=s}return g}return 0}
 function nearPit(x,z,m){if(!RUN||!MAP?.story)return false;return RUN.pits.some(P=>inB(P,x,z,m))}
 function scaleUV(g,a,b){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*a,uv.getY(i)*b);return g}
 function trapGroup(k,u,v=0,y=0){const f=CF[k],[x,z]=cAt(k,u,v),G=new THREE.Group();G.position.set(x,y,z);G.rotation.y=f.th;RUN.grp.add(G);return G}
@@ -754,9 +786,9 @@ function buildTrap(M,k,type){const K=M.kit,f=CF[k],s=Math.sin(f.th),c=Math.cos(f
   const sup={...cBox(k,u0-.3,u1+.3,-.86,.86),y:.04,on:0};P.sup.push(sup);
   const L={k,p:lp,knob,pv,gl,bp,Bg,BL,chains,sup,u1,state:0,t:0};RUN.levers.push(L);RUN.targets.push({p:lp,r:.34,on:1,hit:()=>pullLever(L)})}
  else if(type=='stones'){const u0=1.3,u1=6.4,{P}=pit(M,k,u0,u1,9);const sv=Math.random()<.5?1:-1,loose=Math.random()*2|0;
-  [[u0+1.475,.8*sv],[u0+3.625,-.8*sv]].forEach(([u,v],i)=>{const G=trapGroup(k,u,v,0),col=new THREE.Mesh(box(1.2,9,1.35),K.stoneM);col.position.y=-4.55;col.castShadow=col.receiveShadow=true;G.add(col);
-   const cap=new THREE.Mesh(box(1.28,.12,1.43),K.stoneM);cap.position.y=-.06;cap.castShadow=cap.receiveShadow=true;G.add(cap);for(let j=0;j<3;j++){const ch=new THREE.Mesh(box(R(.2,.08),.05,R(.2,.08)),K.stoneM);ch.position.set(R(.5,-.5),-.2-R(.4),R(.5,-.5));G.add(ch)}
-   const sup={...cBox(k,u-.675,u+.675,v-.6,v+.6),y:0,on:1};P.sup.push(sup);RUN.stones.push({G,sup,loose:i==loose,t:0,sunk:0,u,v,k})})}
+  [[u0+1.475,.3*sv],[u0+3.625,-.3*sv]].forEach(([u,v],i)=>{const G=trapGroup(k,u,v,0),col=new THREE.Mesh(box(1.7,9,1.35),K.stoneM);col.position.y=-4.55;col.castShadow=col.receiveShadow=true;G.add(col);
+   const cap=new THREE.Mesh(box(1.78,.12,1.43),std({color:0x7a7064,roughness:.8,bumpMap:K.floorM.map,bumpScale:1}));cap.position.y=-.06;cap.castShadow=cap.receiveShadow=true;G.add(cap);for(let j=0;j<3;j++){const ch=new THREE.Mesh(box(R(.2,.08),.05,R(.2,.08)),K.stoneM);ch.position.set(R(.5,-.5),-.2-R(.4),R(.5,-.5));G.add(ch)}
+   const sup={...cBox(k,u-.675,u+.675,v-.85,v+.85),y:0,on:1,stone:1};P.sup.push(sup);RUN.stones.push({G,sup,loose:i==loose,t:0,sunk:0,u,v,k})})}
  else{/* spikes first, then the swinging blades */
   for(const [a,b,ph] of[[2,3.2,0],[4.2,5.4,1.3]]){const G=trapGroup(k,(a+b)/2),sp=[];for(let v=-2.1;v<=2.11;v+=.42)for(let u=-.5;u<=.51;u+=.33)sp.push(new THREE.ConeGeometry(.045,.62,6).translate(v+R(.05,-.05),.31,u));
    const spk=new THREE.Mesh(mergeGeometries(sp),std({color:0x6e6a66,metalness:.85,roughness:.35}));spk.castShadow=true;spk.position.y=-.66;G.add(spk);
@@ -789,10 +821,11 @@ function trapTick(dt){const t=ST.t,play=state=='play';ST.hurtT-=dt;
  for(const S of RUN.stones){if(!S.loose)continue;const on=inB(S.sup,PX,PZ,.05)&&PV.gr;if(on&&!S.sunk){S.t+=dt;if(S.t>.12){S.sunk=1;S.sup.y=-.16;snd.crumble(S.G.position);shake=Math.max(shake,.25);puffFx(S.G.position.clone().add(V(0,-.2,0)),DUST,V(0,-.3,0),.3,1.2,1,.5)}}
   const y=S.sunk?-.16+Math.sin(t*23)*.008*(on?1:0):0;S.G.position.y+=(y-S.G.position.y)*Math.min(1,dt*10)}}
 /* the player's feet: jumping, and falling into the dark */
-function jump(){if(state!='play'||!PV.gr||PV.out)return;PV.vy=3.4;PV.gr=0;snd.jump()}
+function jump(){if(state!='play'||PV.out)return;if(PV.gr||(PV.air<.22&&!PV.jmp&&PV.y>-.45)){PV.vy=3.8;PV.gr=0;PV.jmp=1;PV.air=.5;PV.buf=0;snd.jump()}else PV.buf=.25}
 function vertTick(dt,x,z){if(!MAP?.story){PV.y=0;PV.vy=0;PV.gr=1;return[x,z]}
  if(PV.y<-.4&&PV.pit){const P=PV.pit;x=clamp(x,P.x0+.25,P.x1-.25);z=clamp(z,P.z0+.25,P.z1-.25)}
- const g=groundAt(x,z);if(!PV.gr||g<PV.y-.2||PV.vy>0){PV.vy-=13*dt;const ny=PV.y+PV.vy*dt;if(PV.vy<=0&&ny<=g&&PV.y>=g-.12){if(PV.vy<-4)snd.step(.9);PV.y=g;PV.vy=0;PV.gr=1}else{PV.y=ny;PV.gr=0}}else{PV.y=g;PV.vy=0;PV.gr=1}
+ PV.buf-=dt;const g=groundAt(x,z,PV.jmp?.32:.03);if(!PV.gr||g<PV.y-.2||PV.vy>0){PV.vy-=13*dt;PV.air+=dt;const ny=PV.y+PV.vy*dt;if(PV.vy<=0&&ny<=g&&PV.y>=g-.14){if(PV.vy<-4)snd.step(.9);PV.y=g;PV.vy=0;PV.gr=1;PV.jmp=0;PV.air=0;if(PV.buf>0)jump()}else{PV.y=ny;PV.gr=0}}else{PV.y=g;PV.vy=0;PV.gr=1;PV.jmp=0;PV.air=0}
+ PV.stone=PV.gr&&!!GSUP?.stone;
  if(!PV.pit&&PV.y<-.4){PV.pit=RUN?.pits.find(P=>inB(P,x,z,.3))||null;snd.fall();PV.out=0}
  if(PV.gr&&PV.y>-.05&&!nearPit(x,z,.8))PV.safe=[x,z];
  if(PV.y<-4.2&&!PV.out&&state=='play'){PV.out=1;$('fade').style.opacity=1;setTimeout(()=>{if(state!='play'&&state!='pause')return;hitPlayer(2);const [sx,sz]=PV.safe;PV.y=0;PV.vy=0;PV.gr=1;PV.pit=null;
@@ -802,10 +835,10 @@ function vertTick(dt,x,z){if(!MAP?.story){PV.y=0;PV.vy=0;PV.gr=1;return[x,z]}
 function monFall(m,dt){m.fv=(m.fv||0)+13*dt;m.fy=(m.fy||0)-m.fv*dt;const p=m.g.position;const P=RUN.pits.find(P=>inB(P,p.x,p.z,.4));if(P){p.x=clamp(p.x,P.x0+.3,P.x1-.3);p.z=clamp(p.z,P.z0+.3,P.z1-.3)}
  p.y=m.fy;m.g.rotation.x=Math.min(1.2,(m.g.rotation.x||0)+dt*1.5);if(m.mix)mixAnim(m,dt,0,m.hd);if(m.fy<-7){m.pit=1;kill(m,false);pop('Pitfall',V(p.x,1.2,p.z),'#ffb03a',1.2);m.g.rotation.x=0;release(m);return false}return true}
 /* ---- the mission, told at the start ---- */
-function brief(){const t=`The Bone King holds Captain Aldric somewhere in this dungeon. Find the three keys and match each one to the gate that shows its colour. Free the Captain from his cell: shoot the lock. He carries the Bone Key to the throne room. One passage has gone dark, so find a lantern first. Watch for pits, blades and spikes, and jump with ${coarse?'the Jump button':'Space'}. Then destroy the Bone King and get out alive.`;
+function brief(){const t=`The Bone King holds Captain Aldric somewhere in this dungeon. Find the three keys and match each one to the gate that shows its colour. Free the Captain from his cell: shoot the lock. He carries the Bone Key to the throne room. One passage has gone dark. Its lantern is sealed in a hidden wall niche marked with a sign: find the button with the same sign and push it (walk into it or shoot it). The wrong button will hurt you. Watch for pits, blades and spikes, and jump with ${coarse?'the Jump button':'Space'}; walk slowly on the stone columns. Then destroy the Bone King and get out alive.`;
  $('briefT').textContent=t;$('brief').classList.add('on');ST.briefT=12;
  if(renderer.xr.isPresenting){const c=document.createElement('canvas');c.width=1024;c.height=560;const g=c.getContext('2d');g.fillStyle='rgba(8,6,4,.82)';g.fillRect(0,0,1024,560);g.strokeStyle='#ffb03a';g.lineWidth=4;g.strokeRect(6,6,1012,548);g.fillStyle='#ffb03a';g.font='64px Creepster,sans-serif';g.fillText('Your mission',40,86);g.fillStyle='#eafff6';g.font='30px Rubik,sans-serif';
-  const vt='The Bone King holds Captain Aldric here. Find three keys, each for the gate of its colour. Shoot the lock of his cell to free him; he has the Bone Key to the throne room. A dark passage needs a lantern. Jump with a thumbstick click. Watch for pits, blades and spikes.';let y=150,line='';for(const w of vt.split(' ')){if(g.measureText(line+w).width>940){g.fillText(line,40,y);y+=44;line=''}line+=w+' '}g.fillText(line,40,y);
+  const vt='The Bone King holds Captain Aldric here. Find three keys, each for the gate of its colour. Shoot the lock of his cell to free him; he has the Bone Key to the throne room. A dark passage needs the lantern sealed in a niche: push the button with the same sign as the niche. Jump with a thumbstick click. Watch for pits, blades and spikes.';let y=150,line='';for(const w of vt.split(' ')){if(g.measureText(line+w).width>940){g.fillText(line,40,y);y+=44;line=''}line+=w+' '}g.fillText(line,40,y);
   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,fog:false,toneMapped:false,depthTest:false,transparent:true}));s.renderOrder=9;s.scale.set(4.4,2.4,1);s.position.copy(ahead(5,1.7));scene.add(s);ST.briefS=s}}
 function briefTick(dt){if(ST.briefT>0){ST.briefT-=dt;if(ST.briefT<=0)briefOff()}}
 function briefOff(){ST.briefT=0;$('brief').classList.remove('on');if(ST.briefS){scene.remove(ST.briefS);ST.briefS.material.map.dispose();ST.briefS=null}}
@@ -833,7 +866,7 @@ function storyTick(dt){const M=MAPS.dungeon;ST.t+=dt;if(ST.lat?.length)for(let i
  for(const id in M.keys){const K=M.keys[id];if(K.got)continue;K.g.rotation.y+=dt*1.6;K.g.position.y=K.y+Math.sin(ST.t*2.2)*.05;if(!M.Z[K.zone].open||state!='play')continue;
   if(Math.hypot(PX-K.g.position.x,PZ-K.g.position.z)<1.7){K.got=1;ST.got[id]=1;K.g.visible=false;snd.up();say(`You found the ${id} key. Look for the gate with the ${id} sign`,3);pop(id+' key',K.g.position.clone().add(V(0,.7,0)),'#ffe04a',1.1);
    for(const m of mons)if(m.sleep&&!m.dead&&Math.hypot(m.g.position.x-PX,m.g.position.z-PZ)<13)wake(m);const zk=zoneAt(PX,PZ,0)||K.zone,st=RUN.stage[zk]??0;ST.pend++;later(.9,()=>{ST.pend--;if(!ST.cleared[zk])riseGroup(st>=2?3:2,zk,st,st>=2)});storyObj()}}
- if(RUN.lamp&&!ST.lantern&&M.Z[RUN.lamp.zone].open&&state=='play'){RUN.lamp.gl.material.opacity=.45+.2*Math.sin(ST.t*3);if(Math.hypot(PX-RUN.lamp.x,PZ-RUN.lamp.z)<1.6)takeLantern()}
+ if(RUN.lamp&&!ST.lantern&&M.Z[RUN.lamp.zone].open&&state=='play'){if(RUN.niche)nicheTick(dt);else RUN.lamp.gl.material.opacity=.45+.2*Math.sin(ST.t*3);if((!RUN.niche||RUN.niche.t>.8)&&Math.hypot(PX-RUN.lamp.x,PZ-RUN.lamp.z)<1.6)takeLantern()}
  if(!ST.gun&&M.Z[RUN.gunZone].open&&Math.hypot(PX-M.gun.g.position.x,PZ-M.gun.g.position.z)<1.8){ST.gun=1;M.gun.g.visible=M.gun.gl.visible=false;WS.has.shotgun=1;WS.res.shotgun+=16;WS.mag.shotgun=magSize('shotgun');snd.pickup();say('You found a shotgun',2.4);switchTo('shotgun');hud()}
  else if(!ST.gun)M.gun.gl.material.opacity=.35+.2*Math.sin(ST.t*4);
  /* a section with nothing left in it stays clear */
@@ -1408,7 +1441,7 @@ function movePlayer(real,vr){
  if(vr){const mh=SET.left?'right':'left';for(const g of ctrls){const a=g.pad?.axes;if(!a||a.length<4)continue;const ax=a[2],ay=a[3];
    if(g.hand==mh){if(Math.hypot(ax,ay)>.15){f-=ay;sd+=ax}}else if(g.hand){if(SET.turn=='smooth'){if(Math.abs(ax)>.2)turnBy(-ax*2*real)}else if(Math.abs(ax)>.7){if(!g.snap){g.snap=1;snapTurn(ax>0?-1:1)}}else if(Math.abs(ax)<.3)g.snap=0}}}
  else{if((coarse?firing:mouseIn)&&Math.abs(aim.x)>.72)t-=Math.sign(aim.x)*Math.min(1,(Math.abs(aim.x)-.72)/.24)*1.15;PL.yaw+=t*2.3*real}
- const a=vr?viewYaw():PL.yaw,fx=-Math.sin(a),fz=-Math.cos(a),rx=Math.cos(a),rz=-Math.sin(a),l=Math.hypot(f,sd),sp=(vr?2.9:4.5)*(PV.gr?1:vr?1.2:.8),k=l>1?1/l:1;
+ const a=vr?viewYaw():PL.yaw,fx=-Math.sin(a),fz=-Math.cos(a),rx=Math.cos(a),rz=-Math.sin(a),l=Math.hypot(f,sd),sp=(vr?2.9:4.5)*(PV.gr?(PV.stone?.55:1):vr?1.2:.85),k=l>1?1/l:1;
  const wx=(fx*f+rx*sd)*k*sp,wz=(fz*f+rz*sd)*k*sp,ac=Math.min(1,real*(l>.05?9:12));PL.vx+=(wx-PL.vx)*ac;PL.vz+=(wz-PL.vz)*ac;
  const v=Math.hypot(PL.vx,PL.vz);
  if(vr){const e=eyePos();let [nx,nz]=push(e.x+PL.vx*real,e.z+PL.vz*real,.3);if(darkBlock(nx,nz)){nx=e.x;nz=e.z}[nx,nz]=vertTick(real,nx,nz);rig.position.x+=nx-e.x;rig.position.z+=nz-e.z;rig.position.y=hill(nx,nz)+PV.y+(SET.seated?.45:0);vigTarget=SET.vig?Math.min(1,v/2.4):0}
@@ -1436,14 +1469,14 @@ function hud(){$('score').textContent=score.toLocaleString();$('wave').textConte
 function begin(){if(!MIX.src)return;audio();useMap(SET.map);toStart();mons.forEach(release);mons.length=0;fires.forEach(f=>scene.remove(f.m));fires.length=0;crystals.forEach(x=>scene.remove(x.g));crystals.length=0;score=0;hp=8;combo=0;charge=0;wave=0;boss=null;up={dmg:0,reload:0,mags:0,rapid:0};cash=0;queue=[];drops.forEach(d=>scene.remove(d.g));drops.length=0;armory();vmPlay(gun,'draw',.8,{now:1});pums.forEach(u=>scene.remove(u.g));pums.length=0;state='play';document.body.classList.add('play');$('quit').style.display='none';next=.6;ST.on=0;briefOff();ambStop();if(!MAP.story&&RUN)clearRun(MAPS.dungeon);tipsStart();if(MAP.story){next=0;storyStart()}hud()}
 const TIPS={walk:coarse?'Left stick walks and turns · touch anywhere to aim and fire':'Walk with W A S D · turn with Q / E or the screen edges · hold to fire',
  reload:coarse?'Reload and Switch buttons are above Mega blast':'R reloads · 1 2 3 or the mouse wheel changes gun',behind:'A red glow means a zombie is close behind you. Turn around!',
- drops:'Walk over ammo boxes and medkits to pick them up',shop:'Shop: shoot what you want to buy, then shoot Next wave',zap:'Shoot a glowing power box to shock the zombies around it',crate:'Shoot a DANGER crate to blow up the zombies near it',chand:'Shoot the chandelier when zombies are under it',dkey:'Find the first key. Each gate shows the colour of the key it needs.',jump:coarse?'Tap Jump to leap over gaps and pits':'Space jumps · F sets off the Mega blast',dark:'Find the lantern before you go into the dark'},
- TIPS_VR={walk:'Left stick walks · right stick turns · pull a trigger to fire',reload:'Point the gun at the ground to reload · B or Y changes gun',behind:'A red glow means a zombie is close behind you',drops:'Walk over ammo boxes and medkits to pick them up',shop:'Shoot what you want to buy, then shoot Next wave',zap:'Shoot a glowing power box to shock the zombies around it',crate:'Shoot a DANGER crate to blow up the zombies near it',chand:'Shoot the chandelier when zombies are under it',dkey:'Each gate shows the colour of the key it needs',jump:'Click a thumbstick to jump',dark:'Find the lantern before you go into the dark'};
+ drops:'Walk over ammo boxes and medkits to pick them up',shop:'Shop: shoot what you want to buy, then shoot Next wave',zap:'Shoot a glowing power box to shock the zombies around it',crate:'Shoot a DANGER crate to blow up the zombies near it',chand:'Shoot the chandelier when zombies are under it',dkey:'Find the first key. Each gate shows the colour of the key it needs.',jump:coarse?'Tap Jump to leap over gaps and pits':'Space jumps · F sets off the Mega blast',dark:'The lantern sits in a sealed niche. Push the button with the same sign'},
+ TIPS_VR={walk:'Left stick walks · right stick turns · pull a trigger to fire',reload:'Point the gun at the ground to reload · B or Y changes gun',behind:'A red glow means a zombie is close behind you',drops:'Walk over ammo boxes and medkits to pick them up',shop:'Shoot what you want to buy, then shoot Next wave',zap:'Shoot a glowing power box to shock the zombies around it',crate:'Shoot a DANGER crate to blow up the zombies near it',chand:'Shoot the chandelier when zombies are under it',dkey:'Each gate shows the colour of the key it needs',jump:'Click a thumbstick to jump',dark:'Push the button with the niche sign to free the lantern'};
 let tipSeen={},tipQ=[],tipT=0,tipNow='';try{tipSeen=JSON.parse(localStorage.getItem('zn-tips'))||{}}catch(e){}
 function tipOnce(k){if(tipSeen[k]||tipQ.includes(k)||tipNow==k)return;tipQ.push(k)}
 let tipDelay=0;function tipsStart(){tipQ=[];tipT=0;tipNow='';tipDelay=1.5}
 function tipTick(dt){if(tipDelay>0&&(tipDelay-=dt)<=0)tipOnce('walk');if(tipT>0){tipT-=dt;if(tipT<=0){$('tip').style.opacity=0;tipNow='';hud()}return}if(!tipQ.length||state!='play')return;
  tipNow=tipQ.shift();tipSeen[tipNow]=1;try{localStorage.setItem('zn-tips',JSON.stringify(tipSeen))}catch(e){}const t=(renderer.xr.isPresenting?TIPS_VR:TIPS)[tipNow];$('tip').textContent=t;$('tip').style.opacity=1;tipT=6;hud()}
-function toStart(){Object.assign(PV,{y:0,vy:0,gr:1,pit:null,out:0});const [x,z,y]=MAP.start;Object.assign(PL,{x,z,yaw:y,vx:0,vz:0});if(!renderer.xr.isPresenting){rig.position.set(x,hill(x,z),z);rig.rotation.y=y}else{const e=eyePos();rig.position.x+=x-e.x;rig.position.z+=z-e.z}PX=x;PZ=z}
+function toStart(){Object.assign(PV,{y:0,vy:0,gr:1,pit:null,out:0,jmp:0,air:0,buf:0,stone:0});const [x,z,y]=MAP.start;Object.assign(PL,{x,z,yaw:y,vx:0,vz:0});if(!renderer.xr.isPresenting){rig.position.set(x,hill(x,z),z);rig.rotation.y=y}else{const e=eyePos();rig.position.x+=x-e.x;rig.position.z+=z-e.z}PX=x;PZ=z}
 /* after each boss the fight moves to the next place */
 const MAP_ORDER=['graveyard','dungeon'];
 function moveOn(){const k=MAP_ORDER[(MAP_ORDER.indexOf(MAP.key)+1)%MAP_ORDER.length];$('fade').style.opacity=1;setTimeout(()=>{pums.forEach(u=>scene.remove(u.g));pums.length=0;drops.forEach(d=>scene.remove(d.g));drops.length=0;useMap(k);toStart();$('fade').style.opacity=0;say('On to the '+MAPS[k].name.toLowerCase(),2.4)},520)}
