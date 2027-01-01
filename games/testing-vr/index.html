@@ -1673,7 +1673,8 @@ function vrMenuTick(real,vr){const open=!!(vr&&state!='play'&&MIX.src);if(open&&
  if(!open)return;
  const e=camera.getWorldPosition(_vme);VRM.dim.position.copy(e);camera.getWorldDirection(_vmd);_vmd.y=0;if(_vmd.lengthSq()<1e-6)_vmd.set(0,0,-1);_vmd.normalize();
  if(!VRM.place){_vmt.copy(VRM.panel.position).sub(e);_vmt.y=0;_vmt.normalize();if(_vmt.dot(_vmd)<.3){if((VRM.away+=real)>1.2)VRM.place=1}else VRM.away=0}
- if(VRM.place){VRM.place=0;VRM.away=0;VRM.panel.position.set(e.x+_vmd.x*1.9,e.y-.1,e.z+_vmd.z*1.9);VRM.panel.lookAt(e.x,e.y-.1,e.z)}
+ /* wait for the headset to report where your head is (the first frames in VR still have the camera on the floor), then put the menu at eye height */
+ if(VRM.place){if(vr&&camera.position.y<.3){VRM.panel.visible=false}else{VRM.place=0;VRM.away=0;VRM.panel.visible=true;VRM.panel.position.set(e.x+_vmd.x*1.9,e.y-.04,e.z+_vmd.z*1.9);VRM.panel.lookAt(e.x,e.y-.04,e.z)}}
  const k=state+'|'+VRM.home+'|'+VRM.sub;if(k!=VRM.k){VRM.k=k;VRM.dirty=1;VRM.hov=[null,null]}
  VRM.panel.updateMatrixWorld(true);_vmn.set(0,0,1).applyQuaternion(VRM.panel.quaternion);
  ctrls.forEach((u,i)=>{const R=VRM.rays[i];if(!R)return;const live=!!u.pad;let hov=null,len=2.2;R.dot.visible=false;
