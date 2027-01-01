@@ -26,7 +26,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #mega u{position:absolute;inset:0;background:#2fa36b;transform-origin:left;transform:scaleX(0)}#mega span{position:relative}
 #mega.full u{background:#b8ff5c}#mega.full{color:#0b2410}
 #cross{position:absolute;width:44px;height:44px;margin:-22px;left:50%;top:50%}
-#hurt{box-shadow:inset 0 0 140px 50px #ff2a10;opacity:0}#flash{background:#d8ffb0;opacity:0}
+#hurt{background:radial-gradient(ellipse at center,rgba(255,42,16,0) 42%,rgba(255,42,16,.45) 78%,rgba(255,30,10,.92) 100%);opacity:0;will-change:opacity}#flash{background:#d8ffb0;opacity:0;will-change:opacity}
 #over{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:3vh 20px;overflow-y:auto;pointer-events:auto;background:linear-gradient(#06141a99,#06141a00 38%,#06141a00 48%,#06141aee 82%)}
 .play #over{display:none}#over.fail{background:radial-gradient(ellipse at 50% 36%,#8a000088,#1c0000f0 72%)}#over.fail h1{color:#ff2a2a;text-shadow:0 0 34px #d00,0 6px 0 #2a0000}#over.win h1{color:#ffd24a;text-shadow:0 0 28px #c70,0 6px 0 #3a2000}
 h1{font:400 clamp(56px,11vw,120px)/.9 Creepster,Rubik,sans-serif;margin:0;color:#b8ff5c;text-shadow:0 6px 0 #0b2a1c}
@@ -1249,7 +1249,7 @@ function brief(){const b=briefText(),ctl=renderer.xr.isPresenting?'':coarse?'Jum
 function briefTick(){}
 function briefOff(){if(!BRIEF&&!ST.briefS)return;BRIEF=0;$('brief').classList.remove('on');if(ST.briefS){scene.remove(ST.briefS);ST.briefS.material.map.dispose();ST.briefS=null}}
 /* ---- the graveyard: a task for every wave, and dawn after the Gravelord ---- */
-const GW=[{k:'kill',n:7,q:{walker:5,run:2},cap:2},{k:'kill',n:9,q:{walker:5,run:3,brute:1},cap:3},{k:'boss',q:{walker:3,run:2},cap:2}];
+const GW=[{k:'kill',n:7,q:{walker:5,run:2},cap:2},{k:'kill',n:9,q:{walker:5,run:3,brute:1},cap:3},{k:'boss',q:{},cap:0}];
 const GQ={w:null,got:0,items:[],fin:0,grp:new THREE.Group()},XT=[];GY.add(GQ.grp);
 function gmText(){const W=GQ.w;if(!W)return'';return W.k=='kill'?`Destroy ${W.n} zombies · ${Math.max(0,W.n-GQ.got)} left`:W.k=='candles'?`Gather the soul candles ${GQ.got}/${W.n}`:W.k=='lanterns'?`Shoot the grave lanterns ${GQ.got}/${W.n}`:'Destroy the Gravelord'}
 function gmHud(){if(CP.ch!='yard'||!GQ.w)return CP.obj||'';if(GQ.won){const n=mons.filter(m=>!m.dead).length;return n?`Kill the last zombies · ${n} left`:CP.obj}return`Wave ${Math.min(wave,3)}/3 · ${gmText()}`}
@@ -1426,7 +1426,7 @@ function outStatues(){if(STAT.built||!CHARS.night||!CHARS.guard)return;STAT.buil
  const Kn=bakeAdj(gd.src,gd.clips.idle,.5,r=>{rotW2(bnO(r,'Head'),XA,.15)}),knight=make(Kn,null,3.1,0);const yC=roadH(ROAD.len);for(const s of[-1,1])place(knight,s*4.05,-144.7,yC+1.08,0);
  if(mu){const G=bakeAdj(mu.src,mu.punch,.64),gro=make(G,null,2.8,1);for(const s of[-1,1])place(gro,s*6.3,-134.8,yC+1.08,Math.atan2(-s*.4,1))}}
 /* ---- the campaign state ---- */
-function cpStart(){const M=MAPS.graveyard;LAT2.length=0;zvIntro(0);Object.assign(CP,{ch:'gate',front:0,back:0,key:0,keyUp:0,u:0,ev:{},open:0,ot:0,lockT:0,hintT:0,lastObj:'',amb:R(14,8),chest:CP.chest});
+function cpStart(){const M=MAPS.graveyard;LAT2.length=0;zvIntro(0);crowReset();Object.assign(CP,{ch:'gate',front:0,back:0,key:0,keyUp:0,u:0,ev:{},open:0,ot:0,lockT:0,hintT:0,lastObj:'',amb:R(14,8),chest:CP.chest});
  const F=OUT.front,B=OUT.back;F.t=B.t=0;for(const o of[F.lock,CP.chest?.lock]){const i=bonesFx.findIndex(f=>f.o==o);if(i>=0)bonesFx.splice(i,1)}gateAnim(F,0,0);gateAnim(B,0,0);if(F.lock.parent!=GY){GY.add(F.lock)}F.lock.visible=true;F.lock.position.set(F.cx,F.y0+1.42,F.cz+.07);F.lock.rotation.set(0,0,0);B.lock.visible=true;B.sealM.opacity=.85;
  if(!F.tg){F.tg={p:V(),r:.45,on:1,hit:()=>openFront()};OT.push(F.tg)}F.tg.on=1;F.lock.updateMatrixWorld(true);F.lockBody.getWorldPosition(F.tg.p);
  for(const G of OUT.ghosts)ghostOff(G);for(const c of OUT.crows){c.st=0;c.t=0;c.g.visible=true;c.g.position.set(c.x,c.y,c.z)}
@@ -1503,7 +1503,51 @@ function cpTick(dt,t){const M=MAPS.graveyard;outStatues();
 /* ---- into the castle: same guns, gold and score; die in there and you start again at the gate ---- */
 function carryNow(){return{score,cash,hp,up:{...up},WS:{cur:WS.cur,has:{...WS.has},mag:{...WS.mag},res:{...WS.res}}}}
 function restoreCarry(c){if(!c)return;score=c.score;cash=c.cash;hp=Math.max(c.hp,5);Object.assign(up,c.up);Object.assign(WS.has,c.WS.has);Object.assign(WS.mag,c.WS.mag);Object.assign(WS.res,c.WS.res);if(WS.has[c.WS.cur])try{switchTo(c.WS.cur)}catch(e){}hud()}
-function enterDungeon(){CP.carry=carryNow();CP.ch='dungeon';SET.map='dungeon';beginMap();restoreCarry(CP.carry);zvIntro(3.6);setFade(1,1);setTimeout(()=>setFade(0),250)}
+function enterDungeon(){CP.carry=carryNow();CP.ch='dungeon';SET.map='dungeon';beginMap();restoreCarry(CP.carry);zvIntro(3.6);crowReset();setFade(1,1);setTimeout(()=>setFade(0),250)}
+
+/* ---------- black crows: they circle overhead, caw, then dive at your face to peck; shoot or cut them down ---------- */
+const CROW=(()=>{const black=new THREE.MeshStandardMaterial({color:0x0c0d12,roughness:.38,metalness:.3}),fm=new THREE.MeshStandardMaterial({color:0x0e1016,roughness:.45,metalness:.25,side:THREE.DoubleSide}),bk=new THREE.MeshStandardMaterial({color:0x2b2722,roughness:.3,metalness:.35}),eye=new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,.35,.15),toneMapped:false,fog:false});
+ const ni=g=>g.index?g.toNonIndexed():g;
+ const body=mergeGeometries([new THREE.SphereGeometry(.12,16,12).scale(.9,.82,1.9),new THREE.SphereGeometry(.088,14,10).translate(0,.065,.21),new THREE.SphereGeometry(.05,10,8).scale(1,.8,1.4).translate(0,-.02,-.2)].map(ni));
+ const beak=mergeGeometries([new THREE.ConeGeometry(.03,.15,8).rotateX(Math.PI/2).translate(0,.05,.34),new THREE.ConeGeometry(.02,.1,8).rotateX(Math.PI/2+.25).translate(0,.025,.32)].map(ni));
+ const tail=mergeGeometries([-2,-1,0,1,2].map(i=>ni(new THREE.BoxGeometry(.05,.008,.24).translate(0,0,-.12).rotateY(i*.17).translate(i*.008,.01,-.24))));
+ const s=new THREE.Shape(),P=[[0,.1],[.16,.12],[.32,.09],[.47,.02],[.56,-.05],[.5,-.1],[.47,-.06],[.43,-.14],[.39,-.08],[.34,-.16],[.29,-.09],[.23,-.16],[.17,-.1],[.1,-.14],[.04,-.09],[0,-.1]];
+ s.moveTo(P[0][0],-P[0][1]);for(const [x,f] of P.slice(1))s.lineTo(x,-f);const wing=new THREE.ShapeGeometry(s).rotateX(-Math.PI/2);
+ const claw=mergeGeometries([-1,1].map(k=>ni(new THREE.ConeGeometry(.012,.09,5).rotateX(Math.PI*.8).translate(k*.04,-.1,.03))));
+ return{black,fm,bk,eye,body,beak,tail,wing,claw,eyeG:new THREE.SphereGeometry(.014,8,6)}})();
+const CR={list:[],w:{},road:{},told:0};
+function makeCrow(){const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const C=CROW;inner.add(new THREE.Mesh(C.body,C.black),new THREE.Mesh(C.beak,C.bk),new THREE.Mesh(C.tail,C.fm));const cl=new THREE.Mesh(C.claw,C.bk);inner.add(cl);
+ for(const k of[-1,1]){const e=new THREE.Mesh(C.eyeG,C.eye);e.position.set(k*.05,.09,.27);inner.add(e)}
+ const L=new THREE.Group(),Rr=new THREE.Group();L.position.set(.06,.05,.04);Rr.position.set(-.06,.05,.04);const wl=new THREE.Mesh(C.wing,C.fm),wr=new THREE.Mesh(C.wing,C.fm);wr.scale.x=-1;L.add(wl);Rr.add(wr);inner.add(L,Rr);
+ g.scale.setScalar(1.9);scene.add(g);return{g,inner,L,Rr,cl}}
+function crowCaw(p,k=1){if(!ac)return;const q=pan3(p,2.6,1);for(let i=0;i<(k>1?3:2);i++){const f=R(1050,880)*(k>1?1.15:1);tone(f,f*.52,.17,.16*k,'sawtooth',i*.2,q);tone(f*1.5,f*.7,.12,.06*k,'square',i*.2,q);nzS(q,2600,900,.15,.1*k,i*.2,'bandpass',3)}}
+function crowSpawn(n){for(let i=0;i<n;i++){const a=R(6.283),d=R(32,24),x=PX+Math.sin(a)*d,z=PZ+Math.cos(a)*d,M=makeCrow();
+  const c={...M,p:V(x,hill(x,z)+R(10,7),z),v:V(-Math.sin(a)*5,0,-Math.cos(a)*5),st:'in',t:0,hits:0,life:0,ang:a+R(.6,-.6),rad:R(8.5,6),hgt:R(5.5,4),spin:Math.random()<.5?1:-1,cd:R(3,1.6)+i*1.6,dead:0,bank:0,ph:R(6.3)};
+  c.tg={p:c.p,r:.55,on:1,hit:q=>crowKill(c,q)};OT.push(c.tg);CR.list.push(c);if(i==0)later2(.4,()=>crowCaw(c.p,1.2))}
+ if(!CR.told){CR.told=1;say('Crows! Shoot them before they dive at you',2.6)}}
+function crowOut(c){const i=OT.indexOf(c.tg);if(i>=0)OT.splice(i,1);c.tg.on=0}
+function feathers(p,n){goo(p,new THREE.Color(.025,.025,.035),n,3.2,.028);puffFx(p,new THREE.Color(.08,.08,.1),V(0,.4,0),.1,.7,.6,.5)}
+function crowKill(c,q){if(c.dead)return;c.dead=1;c.t=0;crowOut(c);feathers(c.p,22);spark(c.p,new THREE.Color(1,.2,.1),8,3,.04,6,.3);crowCaw(c.p,1.3);score+=75;pop('+75',c.p.clone().add(V(0,.4,0)),'#fff',1);c.v.multiplyScalar(.35);c.v.y=Math.max(c.v.y,1.5);hud()}
+function crowReset(){for(const c of CR.list){scene.remove(c.g);crowOut(c)}CR.list.length=0;CR.w={};CR.road={}}
+/* when they come: twice along the road, and two in each of the first two graveyard waves; never while the Gravelord is up */
+function crowTick(dt,t){if(state=='play'){if(CP.ch=='road'){const u=roadU(PX,PZ);if(u>24&&!CR.road.a){CR.road.a=1;crowSpawn(3)}if(u>63&&!CR.road.b){CR.road.b=1;crowSpawn(3)}}
+  if(CP.ch=='yard'&&GQ.w&&GQ.w.k=='kill'&&waveT>6&&!CR.w[wave]&&wave<=2){CR.w[wave]=1;crowSpawn(2)}}
+ if(!CR.list.length)return;const e=eyePos();let diving=0;for(const c of CR.list)if(c.st=='dive'&&!c.dead)diving++;
+ for(let i=CR.list.length;i--;){const c=CR.list[i];c.t+=dt;c.life+=dt;
+  if(c.dead){c.v.y-=12*dt;c.p.addScaledVector(c.v,dt);c.inner.rotation.x+=dt*7;c.inner.rotation.z+=dt*4;const gy=hill(c.p.x,c.p.z)+.08;if(c.p.y<gy){c.p.y=gy;c.v.set(0,0,0)}c.g.position.copy(c.p);c.L.rotation.z=.2;c.Rr.rotation.z=-.2;if(c.t>4){scene.remove(c.g);CR.list.splice(i,1)}continue}
+  const leave=c.hits>=3||c.life>34||state!='play'||(CP.ch=='yard'&&GQ.w?.k=='boss')||CP.ch=='enter'||CP.ch=='dungeon';if(leave&&c.st!='away'){c.st='away';c.t=0;crowOut(c)}
+  let want,spd;
+  if(c.st=='in'||c.st=='circle'||c.st=='climb'){c.ang+=dt*c.spin*7.5/c.rad;const tx=e.x+Math.sin(c.ang)*c.rad,tz=e.z+Math.cos(c.ang)*c.rad;want=V(tx,hill(tx,tz)+c.hgt,tz);spd=c.st=='climb'?7.5:6.5;
+   if(c.st!='circle'&&c.p.distanceTo(want)<2.5)c.st='circle';
+   if(c.st=='circle'){c.cd-=dt;if(Math.random()<dt*.25)crowCaw(c.p,.7);if(c.cd<=0&&diving<1&&state=='play'){c.st='dive';c.t=0;diving++;crowCaw(c.p,1.4)}}}
+  else if(c.st=='dive'){want=e.clone().add(V(0,-.08,0));spd=7.5+c.t*2.5;if(c.p.distanceTo(e)<.6&&state=='play'){hitPlayer(1);feathers(c.p,6);crowCaw(c.p,1.2);c.hits++;c.st='climb';c.t=0;c.cd=R(4.5,2.5);c.hgt=R(5.5,4);c.v.multiplyScalar(-.3);c.v.y=4;c.ang+=R(2,1)*c.spin}else if(c.t>3.4){c.st='climb';c.t=0;c.cd=R(3,1.6)}}
+  else{const d=V(c.v.x,0,c.v.z);if(d.lengthSq()<.1)d.set(1,0,0);want=c.p.clone().add(d.normalize().multiplyScalar(12)).add(V(0,6,0));spd=9;if(c.t>5){scene.remove(c.g);CR.list.splice(i,1);continue}}
+  const d=want.sub(c.p),dl=d.length()||1,prev=c.v.clone();c.v.lerp(d.multiplyScalar(spd/dl),Math.min(1,dt*(c.st=='dive'?4.5:2.2)));c.p.addScaledVector(c.v,dt);
+  const gy=hill(c.p.x,c.p.z)+(c.st=='dive'?.4:1.2);if(c.p.y<gy)c.p.y=gy;
+  c.g.position.copy(c.p);c.g.lookAt(c.p.x+c.v.x,c.p.y+c.v.y,c.p.z+c.v.z);
+  const turn=(prev.x*c.v.z-prev.z*c.v.x)/Math.max(1,dt*60);c.bank+=(clamp(-turn*.35,-.7,.7)-c.bank)*Math.min(1,dt*4);c.inner.rotation.z=c.bank;
+  if(c.st=='dive'){const near=c.p.distanceTo(e)<2.2;c.L.rotation.set(0,near?.1:.95,near?.35:.1);c.Rr.rotation.set(0,near?-.1:-.95,near?-.35:-.1);c.cl.visible=near}
+  else{const glide=Math.sin(t*.7+c.ph)>.55&&c.st=='circle',f=glide?.08:Math.sin(t*13+c.ph)*.75;c.L.rotation.set(0,0,f+.05);c.Rr.rotation.set(0,0,-f-.05);c.cl.visible=false}}}
 
 function storyWin(){ST.boss=3;const M=MAPS.dungeon;M.gates.h.open=1;M.Z.e.open=1;storyObj();later(2.6,()=>say('"You did it! The portal is open. Into the light!"',3))}
 /* ---- treasure chests: oak planks under iron bands, brass studs, a brass hasp and a blue padlock. The keys hide in some, gold in the rest ---- */
@@ -2367,7 +2411,7 @@ function resume(){if(state!='pause')return;state='play';document.body.classList.
 function quit(){state='play';end(false);CP.retry=0;$('restart').style.display='none';$('go').textContent='Play';$('over').classList.remove('win','fail');$('title').textContent='Zombie Night';$('quit').style.display='none'}
 function startWave(){wave++;waveT=0;const add=(t,n)=>{for(let i=0;i<n;i++)queue.push(t)};
  const W=GW[Math.min(wave,3)-1];GQ.w=W;GQ.got=0;gmClear();for(const [t,n] of Object.entries(W.q))add(t,n);queue.sort(()=>Math.random()-.5);
- if(W.k=='boss'){boss=spawn('boss');boss.hp=boss.max=120;boss.drop=.88;boss.stg=3;say('Wave 3: the Gravelord',3);snd.roar();shake=1}else{say(`Wave ${wave}: ${gmText()}`,3)}
+ if(W.k=='boss'){queue=[];boss=spawn('boss');boss.hp=boss.max=120;boss.drop=.88;boss.stg=3;say('Wave 3: the Gravelord',3);snd.roar();shake=1}else{say(`Wave ${wave}: ${gmText()}`,3)}
  if(W.k=='candles')gmItems('candle',W.n);if(W.k=='lanterns')gmItems('lantern',W.n);
  if(wave==2)tipOnce('reload');pumpkins();if(ZAPS.length)tipOnce('zap');if(pums.some(u=>u.crate))tipOnce('crate');if(MAP.ch&&wave>=2)tipOnce('chand');spawnT=.6;hud()}
 function end(win){state='over';zvStopIntro();firing=false;ambStop();briefOff();LANT.on=0;LANT.light.intensity=0;if(LANT.held)LANT.held.visible=false;if(crystals.length)closeShop();mons.forEach(m=>{goo(cen(m),m.rim,12,5);release(m)});mons.length=0;boss=null;queue=[];fires.forEach(f=>scene.remove(f.m));fires.length=0;hud();document.body.classList.remove('play');if(score>best){best=score;try{localStorage.setItem('monster-night-best',best)}catch(e){}}
@@ -2430,6 +2474,8 @@ function worldHit(o,d,maxT){let best=maxT,kind=null,nx=0,ny=1,nz=0;const dl=Math
   t+=.25+t*.02}
  return{t:best,kind,n:V(nx,ny,nz)}}
 var IMPS=[],impT=0;
+const HURTV=(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10),new THREE.MeshBasicMaterial({color:0xff1a08,transparent:true,opacity:0,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));m.renderOrder=999;m.visible=false;camera.add(m);return m})();
+function hurtVR(real){const on=renderer.xr.isPresenting&&hurt>.02;HURTV.visible=on;if(on)HURTV.material.opacity=Math.min(.42,hurt*.42)}
 const BBAR=(()=>{const g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.6,depthWrite:false,fog:false}),fm=new THREE.MeshBasicMaterial({color:0xff4a2a,fog:false,toneMapped:false}),bg=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.2),bm),fl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.12).translate(1.1,0,0),fm);fl.position.set(-1.1,0,.005);g.add(bg,fl);g.visible=false;g.renderOrder=7;scene.add(g);return{g,fl,fm}})();
 function bossBar(){const B=BBAR,on=!!(boss&&!boss.dead&&state=='play'&&renderer.xr.isPresenting&&boss.rise>=1);B.g.visible=on;if(!on)return;const h=boss.hw?boss.hw.y:cen(boss).y+boss.T.h*.9;B.g.position.set(boss.g.position.x,h+1.1,boss.g.position.z);B.g.quaternion.copy(camera.getWorldQuaternion(new THREE.Quaternion()));B.fl.scale.x=Math.max(.001,boss.hp/boss.max);B.fm.color.setHex(boss.st>.3?0xffd040:0xff4a2a)}
 /* bright streaks that fly off the stone, fall and bounce, and a star-shaped glint where the bullet strikes */
@@ -2656,7 +2702,7 @@ function step(dt,real){time+=dt;
  for(let i=orbs.length;i--;){const m=orbs[i],u=m.userData;u.t+=dt;if(u.t<.45){u.v.y-=9*dt;m.position.addScaledVector(u.v,dt)}else{q1.copy(eyePos()).add(V(0,-.5,0)).sub(m.position);const l=q1.length();m.position.addScaledVector(q1,Math.min(1,(8+u.t*18)*dt/l));if(l<.7){scene.remove(m);orbs.splice(i,1);const w=charge<1;charge=Math.min(1,charge+.022);snd.orb();if(w&&charge>=1)snd.up();hud()}}}
  for(const c of crystals){c.m.rotation.y+=dt*1.6;c.m.position.y=Math.sin(time*2+c.p.x)*.12}
  for(const s of mist){s.position.x+=s.userData.v*dt;if(Math.abs(s.position.x)>22)s.position.x*=-.98;s.userData.o??=s.material.opacity;s.material.opacity=s.userData.o*ss01((Math.hypot(s.position.x-PX,s.position.z-PZ)-2.5)/7)}
- castleTick(dt,time);if(MAP==MAPS.graveyard)cpTick(dt,time);fadeTick(dt);impTick(dt);bossBar();
+ castleTick(dt,time);if(MAP==MAPS.graveyard){cpTick(dt,time);crowTick(dt,time)}fadeTick(dt);impTick(dt);bossBar();hurtVR(real);
  if(Math.random()<dt*7)spark(V(PX+R(14,-14),R(2.6,.4),PZ+R(14,-14)),new THREE.Color(...MAP.mote),1,.5,.13,-.1,3);MAP.tick?.(dt,time);
  boom.intensity*=Math.exp(-9*dt);muzzleL.intensity*=Math.exp(-24*dt)}
 renderer.setAnimationLoop(()=>{const real=Math.min(clock.getDelta(),.05),vr=renderer.xr.isPresenting;frame(real,vr)});
@@ -2677,7 +2723,7 @@ function frame(real,vr,skip){if(state=='pause'){if(vr)renderer.render(scene,came
   if(g.vm)vmTick(g,real);flashTick(g,real);
   if(g.slide>0){g.slide=Math.max(0,g.slide-real*14);g.mv.position.z=-Math.sin(g.slide*Math.PI)*.028}
   if(g.pump>0){g.pump+=real*2.6;const t=Math.min(1,g.pump);if(t>.3&&!g.ejected){g.ejected=1;eject(g);snd.pump()}g.mv.position.z=-Math.sin(clamp((t-.25)/.6,0,1)*Math.PI)*.075;if(g.pump>=1){g.pump=0;g.mv.position.z=0}}}gunFx(real);
- hurt=Math.max(0,hurt-real*1.6);flash=Math.max(0,flash-real*2);$('hurt').style.opacity=hurt*.8+(hp<=2&&state=='play'?.22:0);$('flash').style.opacity=flash;if(msgT>0&&(msgT-=real)<=0)$('msg').style.opacity=0;$('combo').style.transform=`scale(${1+Math.max(0,comboT-2.35)*1.6})`;
+ hurt=Math.max(0,hurt-real*1.6);flash=Math.max(0,flash-real*2);{const h=$('hurt'),o=Math.round((hurt*.8+(hp<=2&&state=='play'?.22:0))*40)/40;if(h._o!==o){h._o=o;h.style.opacity=o}const fl=$('flash'),fo=Math.round(flash*40)/40;if(fl._o!==fo){fl._o=fo;fl.style.opacity=fo}}if(msgT>0&&(msgT-=real)<=0)$('msg').style.opacity=0;$('combo').style.transform=`scale(${1+Math.max(0,comboT-2.35)*1.6})`;
  sparkM.uniforms.h.value=renderer.domElement.height*(vr?.9:.8);
  if(vr)renderer.render(scene,camera);else if(!skip)composer.render();
  fps+=(1/Math.max(real,.001)-fps)*.04;fpsT+=real;if(!vr&&fpsT>3&&fps<42&&ratio>.8){ratio=Math.max(.8,ratio*.8);fpsT=0;size()}}
@@ -2685,7 +2731,7 @@ SET.map='graveyard';useMap(SET.map);toStart();
 size();
 if(best)$('best').textContent='Best score: '+best.toLocaleString();
 loadMix().then(()=>{wave=1;spawn('walker',-2.1,-4.9);spawn('brute',1.9,-6.2);spawn('run',.1,-5.4);spawn('walker',-4.6,-8);spawn('run',4.4,-8.2);spawn('boss');mons.forEach(m=>{m.sp=.0001;m.rise=.999});wave=0;pumpkins();$('go').textContent='Play'}).then(()=>loadVM()).catch(e=>console.error(e)).then(()=>{pums.forEach(u=>scene.remove(u.g));pums.length=0;pumpkins()}).catch(e=>{console.error(e);$('go').textContent='Could not load the zombie'});document.fonts?.load('84px Creepster').catch(()=>{});
-window.__g={get ZV(){return ZV},get ac(){return ac},zvVoice,get SWD(){return SWD},swing,swordVR,meleeTargets,get gun(){return gun},get ctrls(){return ctrls},worldHit,rayHit,impact,set pitch(v){pitch=v},get CP(){return CP},OUT,bakeAdj,poseWeep,posePray,bnO,ikArm,cpHint,get GQ(){return GQ},roadPt,roadU,openFront,openRoadChest,beginDungeon(){SET.map='dungeon';beginMap()},outStatues,get CHESTS(){return RUN?.chests},openChest,get HALL(){return MAPS.dungeon.hall},get COINS(){return COINS},set st(v){state=v},get X(){return{blocks,hpSet:v=>{hp=v},fires,renderer,composer,scene,camera,mons,hill,THREE,damage,makeGun,muzzleFlash,flashTick,gunFx}},begin,frame,spawn,mons,get s(){return{state,wave,score,hp,combo,charge,q:queue.length,fps}},set aimAt(v){aim.set(...v)},set fire(v){firing=v},cen,camera,set w(v){wave=v;next=.1},set face(v){PL.yaw=v},get WS(){return WS},useMap,get MAP(){return MAP},toStart,STATS,keys,get boss(){return boss},reload,switchTo,cycleGun,offer,take,pause,resume,drop,drops,set cash(v){cash=v},get cash(){return cash},GUNS,ctrls,get tip(){return tipNow},get pl(){return[PX,PZ,PL.yaw]},crystals,set cg(v){charge=v},mega,pums,noloop(){renderer.setAnimationLoop(null)},bonesFx,fpScene,fpRig,vmPlay,get ZAPS(){return ZAPS},zap,get PROPS(){return PROPS},get gun(){return gun},get aimP(){return aimP},VMDEF,PL,get ST(){return ST},get RUN(){return RUN},MAPS,PV,jump,freeCaptain,groundAt,storyObj,LANT,CHARS,MODELS,get hp(){return hp},briefOff,brief,hint,get BRIEF(){return BRIEF},GQ,get wave(){return wave}};
+window.__g={get CR(){return CR},crowSpawn,get ZV(){return ZV},get ac(){return ac},zvVoice,get SWD(){return SWD},swing,swordVR,meleeTargets,get gun(){return gun},get ctrls(){return ctrls},worldHit,rayHit,impact,set pitch(v){pitch=v},get CP(){return CP},OUT,bakeAdj,poseWeep,posePray,bnO,ikArm,cpHint,get GQ(){return GQ},roadPt,roadU,openFront,openRoadChest,beginDungeon(){SET.map='dungeon';beginMap()},outStatues,get CHESTS(){return RUN?.chests},openChest,get HALL(){return MAPS.dungeon.hall},get COINS(){return COINS},set st(v){state=v},get X(){return{blocks,hpSet:v=>{hp=v},fires,renderer,composer,scene,camera,mons,hill,THREE,damage,makeGun,muzzleFlash,flashTick,gunFx}},begin,frame,spawn,mons,get s(){return{state,wave,score,hp,combo,charge,q:queue.length,fps}},set aimAt(v){aim.set(...v)},set fire(v){firing=v},cen,camera,set w(v){wave=v;next=.1},set face(v){PL.yaw=v},get WS(){return WS},useMap,get MAP(){return MAP},toStart,STATS,keys,get boss(){return boss},reload,switchTo,cycleGun,offer,take,pause,resume,drop,drops,set cash(v){cash=v},get cash(){return cash},GUNS,ctrls,get tip(){return tipNow},get pl(){return[PX,PZ,PL.yaw]},crystals,set cg(v){charge=v},mega,pums,noloop(){renderer.setAnimationLoop(null)},bonesFx,fpScene,fpRig,vmPlay,get ZAPS(){return ZAPS},zap,get PROPS(){return PROPS},get gun(){return gun},get aimP(){return aimP},VMDEF,PL,get ST(){return ST},get RUN(){return RUN},MAPS,PV,jump,freeCaptain,groundAt,storyObj,LANT,CHARS,MODELS,get hp(){return hp},briefOff,brief,hint,get BRIEF(){return BRIEF},GQ,get wave(){return wave}};
 </script>
 </body>
 </html>
